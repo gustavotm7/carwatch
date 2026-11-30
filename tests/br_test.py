@@ -1,60 +1,24 @@
-"""One-off: is the FIPE API up (and its model names for more brands), what are Autotrader's manual Eclipses,
-and can Cars & Bids results be read politely?"""
+"""One-off: can Cars & Bids past auctions be read from its sitemap and plain auction pages?"""
 import json, os, re, sys, time, requests
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collector"))
-import car_collector as cc
 here = os.path.dirname(__file__)
+s = requests.Session(); s.headers.update({"User-Agent": "Mozilla/5.0 (compatible; CarWatch/1.0; personal price tracker)"})
 out = {}
-s = requests.Session(); s.headers.update({"User-Agent": "CarWatch/1.0 (personal used-car price tracker)"})
-
-# 1. FIPE
-F = {}
-for base in cc.FIPE_BASES:
-    try:
-        r = s.get(base + "/references", timeout=30)
-        F[base] = [r.status_code, r.text[:200]]
-    except Exception as e:
-        F[base] = ["error", str(e)[:200]]
-out["fipe_refs"] = F
-base = cc.FIPE_BASES[0]
-try:
-    brands = s.get(base + "/cars/brands", timeout=30).json()
-    out["fipe_brands"] = [b["name"] for b in brands]
-    want = ["VW", "GM", "Fiat", "Ford", "Renault", "Citro", "Peugeot", "Audi", "Subaru", "Honda", "Mitsubishi", "Toyota"]
-    models = {}
-    for b in brands:
-        if any(b["name"].upper().startswith(w.upper()) for w in want):
-            time.sleep(0.3)
-            ms = s.get(f"{base}/cars/brands/{b['code']}/models", timeout=30).json()
-            models[b["name"]] = [m["name"] for m in ms]
-    out["fipe_models"] = models
-    # sample years for one old model to see how far back FIPE goes
-    gm = next(b for b in brands if b["name"].upper().startswith("GM"))
-    ms = s.get(f"{base}/cars/brands/{gm['code']}/models", timeout=30).json()
-    mon = [m for m in ms if m["name"].upper().startswith(("MONZA", "OPALA", "CHEVETTE"))][:4]
-    out["fipe_old_years"] = {m["name"]: s.get(f"{base}/cars/brands/{gm['code']}/models/{m['code']}/years", timeout=30).json() for m in mon}
-except Exception as e:
-    out["fipe_error"] = str(e)[:300]
-
-# 2. Autotrader Eclipse
-s2 = requests.Session(); s2.headers.update({"User-Agent": cc.UA, "Accept-Language": "en-CA,en;q=0.8"})
-cc.load_config(os.path.join(here, "..", "cars_config.json"))
-try:
-    r = s2.get("https://www.autotrader.ca/cars/mitsubishi/eclipse/tr_manual", timeout=30)
-    ids = [m.group(1) for m in cc.LINK_RE["autotrader"].finditer(r.text)]
-    out["eclipse"] = {"status": r.status_code, "n": len(ids), "links": sorted(set(ids))[:25]}
-except Exception as e:
-    out["eclipse"] = str(e)[:200]
-
-# 3. Cars & Bids
-C = {}
-for u in ["https://carsandbids.com/robots.txt", "https://carsandbids.com/past-auctions/?q=s2000",
-          "https://carsandbids.com/search?q=s2000"]:
-    try:
-        r = s2.get(u, timeout=30)
-        C[u] = [r.status_code, r.headers.get("server"), r.headers.get("cf-mitigated"), r.text[:1500]]
-    except Exception as e:
-        C[u] = ["error", str(e)[:200]]
+r = s.get("https://carsandbids.com/cab-sitemap/xml_sitemap.xml", timeout=30)
+out["index"] = [r.status_code, r.headers.get("content-type"), r.text[:1500]]
+subs = re.findall(r"<loc>([^<]+)</loc>", r.text)
+out["subs"] = subs[:40]
+auc = [u for u in subs if "auction" in u.lower()][:2] or subs[:2]
+for u in auc:
     time.sleep(2)
-out["carsandbids"] = C
+    x = s.get(u, timeout=30)
+    locs = re.findall(r"<loc>([^<]+)</loc>", x.text)
+    out.setdefault("sub", {})[u] = [x.status_code, len(locs), locs[:5], [l for l in locs if re.search(r"s2000|miata|m3|350z|gti", l)][:8]]
+page = next((l for v in out.get("sub", {}).values() for l in v[3]), None)
+if page:
+    time.sleep(2)
+    p = s.get(page, timeout=30)
+    t = p.text
+    out["page"] = {"url": page, "status": p.status_code, "len": len(t), "title": re.findall(r"<title>([^<]*)</title>", t)[:1],
+                   "og": re.findall(r'<meta[^>]+(?:og:title|og:description|description)[^>]+>', t)[:4],
+                   "sold": re.findall(r".{80}(?:Sold for|sold for|Bid to).{80}", t)[:4], "ld": re.findall(r'application/ld\+json">(.{0,800})', t)[:2]}
 json.dump(out, open(os.path.join(here, "br_results.json"), "w"), indent=1, ensure_ascii=False, default=str)
