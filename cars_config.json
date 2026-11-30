@@ -146,10 +146,10 @@
       "none": ["hatch|\\bhb\\b|\\b5 ?(dr|door|portes)\\b|type ?r|hybrid|hybride|del ?sol"],
       "none_body": ["hatch"], "bodies": ["sedan", "coupe"],
       "generations": [
-        {"family": "FA5", "bodies": ["sedan"], "daily": true, "years": [2006, 2011], "name": "FA5 Civic", "color": "#EB87B0", "smg_risk": false,
+        {"family": "FA5", "bodies": ["sedan"], "daily": true, "years": [2006, 2011], "name": "FA5 Civic", "color": "#EB87B0", "smg_risk": false, "allow_auto": true,
          "desc": "Honda Civic 8th gen sedan 2006-2011",
          "trims": [["\\bsi\\b", "Si"], ["\\bex ?l\\b", "EX-L"], ["\\bsport\\b", "Sport"], ["\\bex\\b", "EX"], ["\\blx\\b", "LX"], ["\\bdx ?g\\b", "DX-G"], ["\\bdx\\b", "DX"]],
-         "split": [{"match": "\\bsi\\b", "family": "FA5_SI", "daily": false, "name": "FA5 Civic Si", "color": "#E271A1",
+         "split": [{"match": "\\bsi\\b", "family": "FA5_SI", "allow_auto": false, "daily": false, "name": "FA5 Civic Si", "color": "#E271A1",
                     "desc": "Honda Civic Si 8th gen sedan (2.0, manual)", "trims": [["\\bsi\\b", "Si"]]}]},
         {"family": "FB", "bodies": ["sedan"], "daily": true, "years": [2012, 2015], "name": "FB Civic", "color": "#E27FA7", "smg_risk": false, "allow_auto": true,
          "desc": "Honda Civic 9th gen sedan 2012-2015",
@@ -169,7 +169,7 @@
           "need": "\\bsi\\b",
           "desc": "Honda Civic Si coupe (FC3) 2017-2020, 1.5 turbo (208 cv), 6-speed manual"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/honda/civic/tr_manual?fregfrom=2006&fregto=2015", "https://www.autotrader.ca/cars/honda/civic/tr_automatic?fregfrom=2012&fregto=2015"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/honda-civic-sedan-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/honda-civic-si/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/honda-civic-si-coupe/k0c174l0"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/honda/civic/tr_manual?fregfrom=2006&fregto=2015", "https://www.autotrader.ca/cars/honda/civic/tr_automatic?fregfrom=2006&fregto=2015"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/honda-civic-sedan-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/honda-civic-si/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/honda-civic-si-coupe/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Yaris sedan", "brand": "Toyota", "make": "toyota", "match": ["\\byaris\\b"],

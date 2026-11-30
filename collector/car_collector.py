@@ -112,7 +112,7 @@ SCORE = {
     "gearbox": {"\u2714 Manual": 0.0, "? Unconfirmed": -0.5, "\u26A0 Conflict": -1.0, "Automatic": 0.0},
     "red": {"Rebuilt title": -3.0, "Salvage title": -4.0, "Accident mentioned": -1.0, "Sold as-is": -1.0,
             "Needs work": -1.5, "Modified": -0.5, "Price hidden": -1.0, "Gearbox problem": -1.0,
-            "Clutch slipping": -0.5},
+            "Clutch slipping": -0.5, "Mileage looks wrong": -0.5},
     "green": {"Rod bearings done": 1.0, "Subframe reinforced": 0.5, "VANOS/timing done": 0.5,
               "Clutch done": 0.5, "Gearbox serviced": 0.5, "Service records": 0.5, "No accidents stated": 0.5,
               "One owner": 0.5, "Winter stored": 0.5},
@@ -393,6 +393,25 @@ FLAG_RULES = {
 }
 GEAR_ONLY = {"Clutch done": "manual", "Clutch slipping": "manual"}      # no clutch pedal on an automatic
 GEAR_FLAGS = ("Gearbox serviced", "Gearbox problem", "Clutch slipping")  # added later: also read from stored ad text
+
+
+BAD_FOR_FIT = r"Rebuilt|Salvage|Mileage looks wrong"      # left out of the fair-price model
+KM_PLACEHOLDER = re.compile(r"^(\d)\1{4,}$|^1234567?8?9?$|^12345$")
+
+
+def km_flags(rows):
+    """'Mileage looks wrong': over 600,000 km, a placeholder (123456, 999999), or over 60,000 km a year past
+    150,000 km. The ad stays listed, but its km would bend the fair price of every similar car."""
+    yr = dt.date.today().year
+    for r in rows:
+        if r["status"] != "active":
+            continue
+        red = [f for f in (r.get("red_flags") or "").split("; ") if f and f != "Mileage looks wrong"]
+        km = int(r["km"]) if str(r["km"]).isdigit() else 0
+        age = max(1, yr - int(float(r["year"])) + 1) if r["year"] else 1
+        if km and (km > 600000 or KM_PLACEHOLDER.match(str(km)) or (km > 150000 and km / age > 60000)):
+            red.append("Mileage looks wrong")
+        r["red_flags"] = "; ".join(red)
 
 
 def gear_flags(rows):
@@ -1354,7 +1373,7 @@ def fit_fair_price(active, adj=None):
     def ly(r):
         return math.log(float(r["price"])) - adj.get(area_of(r), 0.0) - VADJ.get((mkey(r), version_of(r)), 0.0)
     data = [r for r in active if r["price"] and r["km"] and r["year"]
-            and not re.search(r"Rebuilt|Salvage", r.get("red_flags", ""))]
+            and not re.search(BAD_FOR_FIT, r.get("red_flags", ""))]
     if len(data) < 8:
         return {}, 0.0, 0.2
     fams = sorted({mkey(r) for r in data})
@@ -1518,7 +1537,7 @@ def fit_with_areas(active):
     br = COUNTRY["country"] == "BR"
     if br:
         load_geo()
-    usable = [r for r in active if r["price"] and r["year"] and not re.search(r"Rebuilt|Salvage", r.get("red_flags", ""))]
+    usable = [r for r in active if r["price"] and r["year"] and not re.search(BAD_FOR_FIT, r.get("red_flags", ""))]
 
     def clip(x):
         return max(-AREA_CLIP, min(AREA_CLIP, x))
@@ -1667,7 +1686,9 @@ FIPE = {}              # the cache
 
 
 def fipe_get(sess, path, st):
-    if st["left"] <= 0 or time_up():
+    # Not tied to the run's time budget: a run that used its time on the ad sites (most Brazilian runs) still
+    # updates FIPE, within its own request budget (a few minutes at most).
+    if st["left"] <= 0:
         return None
     st["left"] -= 1
     time.sleep(0.2)
@@ -2376,8 +2397,7 @@ def alert_topic(brand, model, daily=False):
     return f'carwatch-{COUNTRY["country"].lower()}-{s}' + ("-daily" if daily else "")
 
 
-def phone_alerts(sess, rows, today):
-    """Today's new ads and price cuts, one message per model topic (at most 6 cars listed)."""
+def topic_of_family():
     where = {}
     for m in MODELS:
         brand = m.get("brand") or m["model"]
@@ -2385,10 +2405,21 @@ def phone_alerts(sess, rows, today):
             where[g["family"]] = alert_topic(brand, m["model"], bool(g.get("daily")))
             for sp in g.get("split", []):
                 where[sp["family"]] = alert_topic(brand, m["model"], bool(sp.get("daily", g.get("daily"))))
-    cap, br = MAX_PRICE.get(COUNTRY["country"], 10 ** 7), COUNTRY["country"] == "BR"
+    return where
+
+
+def _money_fmt():
+    br = COUNTRY["country"] == "BR"
     sym = "R$ " if br else "$"
-    money = lambda v: sym + (f"{int(v):,}".replace(",", "." if br else ","))
-    events, seen = {}, set()
+    return br, sym, (lambda v: sym + (f"{int(v):,}".replace(",", "." if br else ",")))
+
+
+def alert_events(rows, today):
+    """[(model topic, row, line)] for today's new ads and price cuts; the same car on two sites counts once."""
+    where = topic_of_family()
+    cap = MAX_PRICE.get(COUNTRY["country"], 10 ** 7)
+    br, sym, money = _money_fmt()
+    out, seen = [], set()
     for r in rows:
         if r["status"] != "active" or not r["price"] or int(r["price"]) > cap or r["family"] not in where:
             continue
@@ -2405,27 +2436,132 @@ def phone_alerts(sess, rows, today):
         else:
             continue
         seen.add(dup)
-        events.setdefault(where[r["family"]], []).append(line)
+        out.append((where[r["family"]], r, line))
+    return out
+
+
+def ntfy_send(sess, topic, body, title="CarWatch"):
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     app = f'https://{repo.split("/")[0]}.github.io/{repo.split("/")[1]}/' if "/" in repo else ""
+    head = {"Title": title, "Tags": "car"} | ({"Click": app} if app else {})
+    for attempt in range(3):
+        try:
+            r = sess.post(NTFY + topic, data=body.encode("utf-8"), headers=head, timeout=20)
+            if r.status_code == 429 and attempt < 2:     # ntfy.sh allows bursts of 60, then one every few seconds
+                time.sleep(int(r.headers.get("Retry-After", "0") or 0) or 12)
+                continue
+            ok = r.status_code == 200
+        except Exception as e:
+            print("   alert failed:", topic, e)
+            ok = False
+        time.sleep(1.5)
+        return ok
+    return False
+
+
+def phone_alerts(sess, rows, today):
+    """Today's new ads and price cuts, one message per model topic (at most 6 cars listed)."""
+    br = COUNTRY["country"] == "BR"
+    events = {}
+    for topic, _, line in alert_events(rows, today):
+        events.setdefault(topic, []).append(line)
     sent = 0
     for topic, lines in sorted(events.items()):
         if len(lines) > 25:                              # a model's first day of tracking: no flood
             lines = [f'{len(lines)} {"anúncios novos (primeiro dia acompanhando este carro)" if br else "new ads (first day tracking this car)"}']
         body = "\n".join(lines[:6]) + (f'\n+{len(lines) - 6} {"mais" if br else "more"}' if len(lines) > 6 else "")
-        head = {"Title": "CarWatch", "Tags": "car"} | ({"Click": app} if app else {})
-        for attempt in range(2):
-            try:
-                r = sess.post(NTFY + topic, data=body.encode("utf-8"), headers=head, timeout=20)
-                if r.status_code == 429 and not attempt:
-                    time.sleep(10)
-                    continue
-                sent += r.status_code == 200
-            except Exception as e:
-                print("   alert failed:", topic, e)
-            break
-        time.sleep(1.5)
+        sent += ntfy_send(sess, topic, body)
     return sent, len(events)
+
+
+# Personal alerts: the app writes watches/<country>-<id>-<time>.json (through GitHub's new-file page) with its own
+# topic, the garage's models and optional limits; the newest file per id counts.
+#   {"id": "k3f9x2", "country": "ca", "topic": "carwatch-ca-me-k3f9x2...", "weekly": true,
+#    "models": [{"topic": "carwatch-ca-honda-s2000", "label": "Honda S2000", "max_price": 40000, "max_km": 100000,
+#                "min_year": 2004, "auto": false}]}
+def load_watches(folder):
+    newest = {}
+    for path in sorted(glob.glob(os.path.join(folder, "*.json"))):
+        try:
+            w = json.load(open(path, encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            print("   watch file not read:", os.path.basename(path), e)
+            continue
+        if str(w.get("country", "")).upper() != COUNTRY["country"] or not re.fullmatch(r"carwatch-[a-z0-9-]{8,80}", str(w.get("topic", ""))):
+            continue
+        k = w.get("id") or w["topic"]
+        if k not in newest or os.path.basename(path) > newest[k][0]:
+            newest[k] = (os.path.basename(path), w)
+    return [w for _, w in newest.values()]
+
+
+def _fits(rule, r):
+    def num(k):
+        try:
+            return float(rule[k]) if rule.get(k) not in (None, "") else None
+        except (TypeError, ValueError):
+            return None
+    price, km, year = int(r["price"]), int(r["km"]) if str(r["km"]).isdigit() else None, int(float(r["year"] or 0))
+    if num("max_price") and price > num("max_price"):
+        return False
+    if num("max_km") and (km is None or km > num("max_km")):
+        return False
+    if num("min_year") and year < num("min_year"):
+        return False
+    if num("max_year") and year > num("max_year"):
+        return False
+    return r["trans"] != "a" or bool(rule.get("auto"))
+
+
+def watch_alerts(sess, rows, today, watches):
+    """One message per personal topic: today's new ads and price cuts within that garage's limits."""
+    br = COUNTRY["country"] == "BR"
+    ev = alert_events(rows, today)
+    sent = 0
+    for w in watches:
+        rules = {m["topic"]: m for m in w.get("models", []) if m.get("topic")}
+        lines = [line for topic, r, line in ev if topic in rules and _fits(rules[topic], r)]
+        if not lines:
+            continue
+        body = "\n".join(lines[:8]) + (f'\n+{len(lines) - 8} {"mais" if br else "more"}' if len(lines) > 8 else "")
+        sent += ntfy_send(sess, w["topic"], body, "CarWatch: " + ("seus limites" if br else "your limits"))
+    return sent
+
+
+def weekly_summary(sess, rows, today, watches):
+    """Sundays: per watched model, ads now and their median ask against the snapshot a week ago, new and sold."""
+    br, sym, money = _money_fmt()
+    where = topic_of_family()
+    week_ago = (d(today) - dt.timedelta(days=7)).isoformat()
+    old_path = os.path.join(DATA_DIR, SNAPSHOT_FMT.format(d(week_ago)))
+    old = load_rows(old_path) if os.path.exists(old_path) else []
+    cap = MAX_PRICE.get(COUNTRY["country"], 10 ** 7)
+
+    def med(xs):
+        xs = sorted(xs)
+        return xs[len(xs) // 2] if xs else None
+    sent = 0
+    for w in watches:
+        if not w.get("weekly"):
+            continue
+        out = []
+        for m in w.get("models", []):
+            mine = lambda rs, st: [r for r in rs if where.get(r["family"]) == m.get("topic") and r["status"] == st
+                                   and r["price"] and int(r["price"]) <= cap and _fits(m, r)]
+            now, then = mine(rows, "active"), mine(old, "active")
+            new = sum(1 for r in now if r["first_seen"] > week_ago)
+            sold = sum(1 for r in mine(rows, "gone") if r["last_seen"] >= week_ago)
+            a, b = med([int(r["price"]) for r in now]), med([int(r["price"]) for r in then])
+            if not now and not sold:
+                continue
+            sign = "+" if a and b and a >= b else "\u2212"
+            ch = f" ({sign}{abs(round(100 * (a / b - 1)))}%)" if a and b and abs(a / b - 1) >= .01 else ""
+            out.append(f'{m.get("label") or m["topic"]}: {len(now)} {"à venda" if br else "for sale"}, '
+                       + (f'{"mediana" if br else "median"} {money(a)}{ch}, ' if a else "")
+                       + f'{new} {"novos" if br else "new"}, {sold} {"vendidos" if br else "sold"}')
+        if out:
+            sent += ntfy_send(sess, w["topic"], "\n".join(out[:12]), "CarWatch: " + ("sua semana" if br else "your week"))
+    return sent
 
 
 # --------------------------------------------------------------------------------------------
@@ -3113,6 +3249,7 @@ def run(args):
         if not args.no_photos:
             download_photos(sess, rows + new_rows, stats)
     gear_flags(rows + new_rows)
+    km_flags(rows + new_rows)
     for r in rows + new_rows:                            # a split can land an automatic in a manual-only
         if r["status"] == "active" and r["trans"] == "a" and r["family"] not in ALLOW_AUTO:   # generation (FB Si)
             r["status"], r["note"] = "skip", (r["note"] + "; automatic in a manual-only generation").strip("; ")
@@ -3177,6 +3314,13 @@ def run(args):
     if sess is not None and os.environ.get("CARWATCH_ALERTS") == "1":
         sent, topics = phone_alerts(sess, all_rows, today.isoformat())
         run_info.append(f"Phone alerts: {sent} of {topics} model topics sent")
+        watches = load_watches(os.path.join(os.path.dirname(os.path.abspath(args.config)), "watches"))
+        if watches:
+            n = watch_alerts(sess, all_rows, today.isoformat(), watches)
+            msg = f"Personal alerts: {len(watches)} watch lists, {n} messages sent"
+            if today.weekday() == 6 and os.environ.get("GITHUB_EVENT_NAME", "schedule") == "schedule":   # Sunday run
+                msg += f", {weekly_summary(sess, all_rows, today.isoformat(), watches)} weekly summaries"
+            run_info.append(msg)
     if args.keep_snapshots:
         prune_snapshots(args.keep_snapshots)
     print(f"snapshot: {os.path.basename(snap.path)} | active {n_active}, gone {n_gone}")

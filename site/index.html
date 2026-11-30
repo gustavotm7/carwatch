@@ -175,6 +175,11 @@ span.dot{display:none!important}
 .alerts li span{flex:1;min-width:0;display:flex;flex-direction:column}
 .alerts small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .alerts .chip{text-decoration:none;padding:7px 11px;min-height:34px;font-size:14px}
+.alerts.watch li{flex-direction:column;align-items:stretch;gap:6px}
+.wl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.wl label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+.wl input{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:15px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px}
+.wa{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}
 .pk-sort{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
 .pk-sort .opt{flex:none}
 .md{border-top:1px solid var(--line)}
@@ -560,7 +565,7 @@ const L = (en, pt) => PT() ? pt : en;
 const dec = (v, n = 1) => v.toLocaleString(CUR().locale, {minimumFractionDigits: n, maximumFractionDigits: n});
 const FLAG_PT = {
   "Rebuilt title": "Recuperado de sinistro", "Salvage title": "Perda total", "Accident mentioned": "Leilão ou sinistro",
-  "Sold as-is": "Vendido no estado", "Needs work": "Precisa de reparo", "Modified": "Modificado", "Price hidden": "Preço oculto",
+  "Sold as-is": "Vendido no estado", "Needs work": "Precisa de reparo", "Modified": "Modificado", "Price hidden": "Preço oculto", "Mileage looks wrong": "Km suspeita",
   "Rod bearings done": "Bronzinas trocadas", "Subframe reinforced": "Subchassi reforçado", "VANOS/timing done": "VANOS/corrente feitos",
   "Clutch done": "Embreagem trocada", "Service records": "Revisões comprovadas", "No accidents stated": "Sem batida ou leilão",
   "One owner": "Único dono", "Winter stored": "Guardado no inverno", "Gearbox serviced": "Câmbio revisado",
@@ -851,9 +856,11 @@ function offerFor(c) {
   const base = Math.min(c.price, F);
   return {F, k, room, start: roundTo(base * (1 - room)), close: roundTo(base * (1 - room / 2)), max: roundTo(F * (1 + D.good))};
 }
+// no fair-price verdict when the price is hidden or the km can't be right (667,435 km on a Monza)
+const noDeal = c => c.red.includes("Price hidden") || c.red.includes("Mileage looks wrong");
 function dealPill(c) {
   const vs = vsOf(c), k = dealOf(vs);
-  if (!k || c.red.includes("Price hidden")) return "";
+  if (!k || noDeal(c)) return "";
   const pct = Math.round(Math.abs(vs) * 100);
   return `<span class="deal dl-${k}">${L(...DEAL_SHORT[k])}${pct >= 1 && k !== "fair" ? ` <b>${vs > 0 ? "−" : "+"}${pct}%</b>` : ""}</span>`;
 }
@@ -882,7 +889,7 @@ function dealScale(vs, extra = []) {             // six equal bands, a marker fo
 }
 function verdictHTML(c) {
   const o = offerFor(c);
-  if (!o || c.red.includes("Price hidden")) return "";
+  if (!o || noDeal(c)) return "";
   const vs = 1 - c.price / o.F, k = dealOf(vs), mk = mkOfCar(c), pct = Math.round(Math.abs(vs) * 100);
   const hard = c.red.some(f => HARD().includes(f)), where = LOCAL && c._lf ? L(` near ${esc(LOC.active.name)}`, ` perto de ${esc(LOC.active.name)}`) : "";
   const what = esc([c.name, c.year, verOf(c) || "", c.trans === "a" ? L("automatic", "automático") : ""].filter(Boolean).join(" "));
@@ -1232,9 +1239,66 @@ function alertsSheet() {
       <button class="chip" type="button" data-copy="${esc(alertTopic(m))}">${L("Copy", "Copiar")}</button></li>`).join("")}</ul>`
       : `<p class="none">${L("Star a car first: its alerts appear here.", "Marque um carro primeiro: os alertas dele aparecem aqui.")}</p>`}
     <p class="fine">${L("Each alert covers the whole model, every generation. Anyone with a topic name can read it, and it only carries public ad details.",
-      "Cada alerta cobre o modelo inteiro, todas as gerações. Quem souber o nome do tópico pode lê-lo, e ele só traz dados públicos dos anúncios.")}</p>`,
+      "Cada alerta cobre o modelo inteiro, todas as gerações. Quem souber o nome do tópico pode lê-lo, e ele só traz dados públicos dos anúncios.")}</p>
+    ${ms.length ? watchHTML(ms) : ""}`,
     L("Phone alerts", "Alertas no celular"));
 }
+// Your own limits: one personal topic for the whole garage, only ads within each model's limits, and a Sunday
+// summary. The site has no server, so the list is saved as a small file in the CarWatch repository through
+// GitHub's new-file page (the collector reads watches/*.json; the newest file per id counts).
+const REPO_BRANCH = "carwatch-test";
+const watchKey = () => "cw-watch-" + COUNTRY;
+function myWatch() {
+  let w = lsGet(watchKey(), null);
+  if (!w || !w.id) {
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
+    w = {id, topic: `carwatch-${COUNTRY.toLowerCase()}-me-${id}`, weekly: true, models: {}, saved: null};
+    lsSet(watchKey(), w);
+  }
+  return w;
+}
+function watchFileURL(ms) {
+  const w = myWatch(), gh = location.hostname.endsWith(".github.io");
+  const owner = gh ? location.hostname.split(".")[0] : "gustavotm7", repo = (gh && location.pathname.split("/").filter(Boolean)[0]) || "carwatch";
+  const models = ms.map(m => ({topic: alertTopic(m), label: `${m.brand} ${m.model}`, ...(w.models[alertTopic(m)] || {})}));
+  const body = JSON.stringify({id: w.id, country: COUNTRY.toLowerCase(), topic: w.topic, weekly: !!w.weekly, models}, null, 1);
+  const stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 12);
+  return `https://github.com/${owner}/${repo}/new/${REPO_BRANCH}?filename=${encodeURIComponent(`watches/${COUNTRY.toLowerCase()}-${w.id}-${stamp}.json`)}&value=${encodeURIComponent(body)}`;
+}
+function watchHTML(ms) {
+  const w = myWatch(), sym = CUR().sym.trim();
+  const f = (t, k, ph, label) => `<label><span>${label}</span><input inputmode="numeric" data-w="${esc(t)}|${k}" value="${esc(String((w.models[t] || {})[k] ?? ""))}" placeholder="${ph}"></label>`;
+  return `<h3>${L("3. Your own limits (optional)", "3. Seus limites (opcional)")}</h3>
+    <p class="fine">${L("One alert for your whole garage, only with the ads inside your limits, plus a Sunday summary. Leave a box empty for no limit.",
+      "Um alerta para a garagem toda, só com os anúncios dentro dos seus limites, e um resumo aos domingos. Deixe vazio para não limitar.")}</p>
+    <ul class="alerts watch">${ms.map(m => { const t = alertTopic(m); return `<li><b>${esc(m.brand)} ${esc(m.model)}</b>
+      <div class="wl">${f(t, "max_price", L("any", "qualquer"), L(`Up to ${sym}`, `Até ${sym}`))}${f(t, "max_km", L("any", "qualquer"), L("Up to km", "Até km"))}${f(t, "min_year", L("any", "qualquer"), L("From year", "A partir de"))}</div>
+      ${m.daily ? `<label class="wa"><input type="checkbox" data-w="${esc(t)}|auto"${(w.models[t] || {}).auto ? " checked" : ""}> ${L("Automatics too", "Automáticos também")}</label>` : ""}</li>`; }).join("")}</ul>
+    <label class="wa"><input type="checkbox" data-w="|weekly"${w.weekly ? " checked" : ""}> ${L("Sunday summary: ads for sale, median price, new and sold", "Resumo de domingo: à venda, preço mediano, novos e vendidos")}</label>
+    <p><a class="primary" id="watchSave" href="${esc(watchFileURL(ms))}" target="_blank" rel="noopener">${L("Save on GitHub", "Salvar no GitHub")}</a></p>
+    <p class="fine">${L("GitHub opens with the file filled in: tap Commit changes. It applies from the next daily update. Change a limit? Save again: the newest file counts.",
+      "O GitHub abre com o arquivo pronto: toque em Commit changes. Vale a partir da próxima atualização diária. Mudou um limite? Salve de novo: o arquivo mais novo vale.")}${w.saved ? ` ${L("Last saved", "Salvo por último")} ${fmtShort(w.saved)}.` : ""}</p>
+    <ul class="alerts"><li><span><b>${L("Your alert", "Seu alerta")}</b><small>${esc(w.topic)}</small></span>
+      <a class="chip" href="ntfy://ntfy.sh/${esc(w.topic)}">${L("Subscribe", "Assinar")}</a>
+      <button class="chip" type="button" data-copy="${esc(w.topic)}">${L("Copy", "Copiar")}</button></li></ul>`;
+}
+document.addEventListener("input", e => {
+  const el = e.target.closest && e.target.closest("[data-w]");
+  if (!el) return;
+  const w = myWatch(), [t, k] = el.dataset.w.split("|");
+  if (!t) w[k] = el.checked;
+  else {
+    const m = w.models[t] = w.models[t] || {};
+    if (el.type === "checkbox") m[k] = el.checked;
+    else { const v = parseInt(el.value.replace(/\D/g, ""), 10); if (v) m[k] = v; else delete m[k]; }
+  }
+  lsSet(watchKey(), w);
+  const a = document.getElementById("watchSave");
+  if (a) a.href = watchFileURL(garageKeys().map(k2 => modelsHere().get(k2)).filter(Boolean));
+});
+document.addEventListener("click", e => {
+  if (e.target.closest && e.target.closest("#watchSave")) { const w = myWatch(); w.saved = new Date().toISOString(); lsSet(watchKey(), w); }
+});
 // Since your last visit: new ads and price cuts among the starred cars
 const visitKey = () => "cw-visit-" + COUNTRY;
 function inGarage(c) {
@@ -2637,7 +2701,7 @@ function tileTap(uf) {
 function compareStrip(c) {
   const v0 = vsOf(c);
   if (v0 == null || !c.year) return "";
-  const peers = DATA.cars.filter(x => x.name === c.name && x.year && Math.abs(x.year - c.year) <= 1 && vsOf(x) != null && x.id !== c.id && !x.red.includes("Price hidden"));
+  const peers = DATA.cars.filter(x => x.name === c.name && x.year && Math.abs(x.year - c.year) <= 1 && vsOf(x) != null && x.id !== c.id && !noDeal(x));
   if (peers.length < 5) return "";
   const W = 340, H = 74, lim = .3, X = v => 8 + (Math.max(-lim, Math.min(lim, v)) + lim) / (2 * lim) * (W - 16);
   const dots = peers.map((x, i) => `<circle cx="${X(-vsOf(x)).toFixed(1)}" cy="${(14 + (i * 7) % 35).toFixed(1)}" r="3" fill="#69717d" opacity=".75"/>`).join("");

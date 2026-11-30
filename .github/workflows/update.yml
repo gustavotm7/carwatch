@@ -18,9 +18,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Canada and Brazil run side by side, each with its own time budget; each saves only its own files.
   collect:
+    strategy:
+      fail-fast: false                 # a problem with one country never stops the other
+      matrix:
+        include:
+          - {cc: ca, config: cars_config.json, dir: data, json: site/data/cars.json, budget: 85,
+             extra: "--skip-sources carpages", files: "data site/data/cars.json site/data/cars_auto.json"}
+          - {cc: br, config: cars_config_br.json, dir: data_br, json: site/data/cars_br.json, budget: 85,
+             extra: "--no-comps", files: "data_br site/data/cars_br.json site/data/cars_br_auto.json site/data/geo_br.json"}
     runs-on: ubuntu-latest
-    timeout-minutes: 150           # each collector stops opening pages at its own time budget (--max-minutes)
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,42 +51,39 @@ jobs:
           git log --oneline -1
       - name: Collect
         env: {CARWATCH_ALERTS: "1"}
-        timeout-minutes: 60              # hard stop if a site hangs; the budget below normally ends it at ~50
+        timeout-minutes: 100             # hard stop if a site hangs; the budget below normally ends it first
         run: |
-          python -u collector/car_collector.py --config cars_config.json --data-dir data \
-            --export-json site/data/cars.json --no-xlsx --no-photos --keep-snapshots 14 \
-            --max-new 400 --max-minutes 50 --skip-sources carpages $ARGS
-      - name: Collect Brazil
-        env: {CARWATCH_ALERTS: "1"}
-        continue-on-error: true          # a problem with the Brazilian sites never stops the Canadian update
-        timeout-minutes: 65
-        run: |
-          python -u collector/car_collector.py --config cars_config_br.json --data-dir data_br \
-            --export-json site/data/cars_br.json --no-xlsx --no-photos --keep-snapshots 14 \
-            --max-new 400 --max-minutes 55 --no-comps $ARGS
+          python -u collector/car_collector.py --config ${{ matrix.config }} --data-dir ${{ matrix.dir }} \
+            --export-json ${{ matrix.json }} --no-xlsx --no-photos --keep-snapshots 14 \
+            --max-new 400 --max-minutes ${{ matrix.budget }} ${{ matrix.extra }} $ARGS
       - name: Save data
         run: |
           git config user.name "carwatch-bot"
           git config user.email "carwatch-bot@users.noreply.github.com"
-          git add -A data data_br site/data
-          git commit -qm "Data update $(date -u +%Y-%m-%d)" || echo "no changes"
-          # GitHub sometimes answers a push with a passing server error: try again before losing the run's work
-          for i in 1 2 3 4 5; do
+          for f in ${{ matrix.files }}; do if [ -e "$f" ]; then git add -A "$f"; fi; done
+          git commit -qm "Data update ${{ matrix.cc }} $(date -u +%Y-%m-%d)" || echo "no changes"
+          # the other country may have pushed meanwhile (different files), and GitHub sometimes answers a push
+          # with a passing server error: try again before losing the run's work
+          for i in 1 2 3 4 5 6; do
             git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q && exit 0
-            echo "Push failed (try $i of 5), trying again in $((20 * i)) s"; sleep $((20 * i))
+            echo "Push failed (try $i of 6), trying again in $((15 * i)) s"; sleep $((15 * i))
           done
           exit 1
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
 
-  deploy:
+  publish:
     needs: collect
+    if: ${{ !cancelled() }}            # publish whatever was saved, even if one country failed
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}    # the branch as both countries left it
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v4
