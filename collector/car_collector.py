@@ -1012,6 +1012,7 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
         else:
             if time_up() or (stop_at and time.time() > stop_at):   # this ad keeps its status until the next run
                 stats["late"] = stats.get("late", 0) + 1
+                stats.setdefault("late_ids", set()).add(row["listing_id"])
                 continue
             outcome, res = check_listing(sess, row)
             stats["checked"] += 1
@@ -3243,6 +3244,11 @@ def run(args):
         refresh_existing(sess, rows, today.isoformat(), stats, new_waiting=bool(found))
         t2 = time.time()
         new_rows = discover_new(sess, rows, today.isoformat(), stats, args.max_new, found)
+        late = stats.pop("late_ids", set())
+        if late and not time_up():                       # new ads done early: re-check what was held back
+            stats["late"] = 0
+            refresh_existing(sess, [r for r in rows if r["listing_id"] in late], today.isoformat(), stats)
+            stats.pop("late_ids", None)
         stats["minutes"] = (round((t1 - t0) / 60), round((t2 - t1) / 60), round((time.time() - t2) / 60))
         for r in rows + new_rows:
             apply_split(r)
