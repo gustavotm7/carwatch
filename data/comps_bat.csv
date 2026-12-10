@@ -489,6 +489,7 @@ id,family,title,year,body,km,trans,price,cur,cad,sold,url
 73173102,E91,2008 BMW 335i Touring M Sport,2008,wagon,107000,a,13250,USD,18000,2024-04-09,https://bringatrailer.com/listing/2008-bmw-335i-touring/
 71938298,E91,2006 BMW 325xi Sports Wagon,2006,wagon,,a,6650,USD,9000,2024-03-28,https://bringatrailer.com/listing/2006-bmw-325xi-sports-wagon-2/
 68765714,E91,2007 BMW 328i Sports Wagon 6-Speed,2007,wagon,,m,11099,USD,14900,2024-02-02,https://bringatrailer.com/listing/2007-bmw-328i-sports-wagon-8/
+127835835,E60M5,2008 BMW M5,2008,sedan,,a,12750,USD,18200,2026-12-09,https://bringatrailer.com/listing/2008-bmw-m5-245/
 121841670,E60M5,2007 BMW M5 6-Speed,2007,sedan,,m,52000,USD,73900,2026-12-04,https://bringatrailer.com/listing/2007-bmw-m5-118/
 127384726,E60M5,2008 BMW M5 6-Speed,2008,sedan,99800,m,60500,USD,86200,2026-11-27,https://bringatrailer.com/listing/2008-bmw-m5-243/
 127072377,E60M5,40k-Mile 2007 BMW M5,2007,sedan,64400,a,27888,USD,39900,2026-11-24,https://bringatrailer.com/listing/2007-bmw-m5-123/
@@ -589,7 +590,7 @@ id,family,title,year,body,km,trans,price,cur,cad,sold,url
 70306118,E60M5,32k-Mile 2008 BMW M5,2008,sedan,51500,a,31750,USD,42900,2024-02-06,https://bringatrailer.com/listing/2008-bmw-m5-181/
 68977842,E60M5,2008 BMW M5,2008,sedan,138400,a,21250,USD,28600,2024-01-29,https://bringatrailer.com/listing/2008-bmw-m5-178/
 64360970,E60M5,2008 BMW M5,2008,sedan,107800,a,15250,USD,20100,2023-12-28,https://bringatrailer.com/listing/2008-bmw-m5-168/
-66195033,E60M5,2008 BMW M5 Dinan S2 6-Speed,2008,sedan,,m,58000,USD,78800,2023-12-09,https://bringatrailer.com/listing/2008-bmw-m5-173/
+127662053,E46_330,2006 BMW 330Ci ZHP Coupe 6-Speed,2006,coupe,,m,18000,USD,25700,2026-12-09,https://bringatrailer.com/listing/2006-bmw-330ci-zhp-coupe-23/
 127355029,E46_330,2002 BMW 330Ci Coupe 5-Speed,2002,coupe,,m,6600,USD,9400,2026-12-08,https://bringatrailer.com/listing/2002-bmw-330ci-coupe-20/
 127438061,E46_330,2003 BMW 330Ci Coupe 5-Speed,2003,coupe,,m,6800,USD,9700,2026-12-04,https://bringatrailer.com/listing/2003-bmw-330ci-coupe-12-2/
 126785515,E46_330,2004 BMW 330Ci ZHP Convertible 6-Speed,2004,conv,,m,16750,USD,23800,2026-12-02,https://bringatrailer.com/listing/2004-bmw-330ci-zhp-convertible-19/
@@ -920,6 +921,7 @@ id,family,title,year,body,km,trans,price,cur,cad,sold,url
 68216215,E46_330,42k-Mile 2004 BMW 330i ZHP Sedan,2004,sedan,67600,a,15277,USD,20400,2023-12-19,https://bringatrailer.com/listing/2004-bmw-330i-zhp-sedan-22/
 68863019,E46_330,47k-Mile 2003 BMW 330Ci Convertible,2003,conv,75600,a,14000,USD,18700,2023-12-16,https://bringatrailer.com/listing/2003-bmw-330ci-convertible-20-2/
 67690247,E46_330,2005 BMW 330i ZHP Sedan,2005,sedan,,a,16500,USD,22400,2023-12-12,https://bringatrailer.com/listing/2005-bmw-330i-zhp-50/
+124988952,E46M3,2002 BMW M3 Coupe 6-Speed,2002,coupe,82100,m,40000,USD,57200,2026-12-09,https://bringatrailer.com/listing/2002-bmw-m3-coupe-146/
 125856033,E46M3,2004 BMW M3 Convertible,2004,conv,,a,19250,USD,27500,2026-11-24,https://bringatrailer.com/listing/2004-bmw-m3-convertible-201/
 122690508,E46M3,22-Years-Owned 2003 BMW M3 Coupe,2003,coupe,99800,a,18750,USD,26900,2026-11-23,https://bringatrailer.com/listing/2003-bmw-m3-coupe-319/
 126042321,E46M3,2003 BMW M3 Coupe,2003,coupe,,a,40500,USD,58000,2026-11-22,https://bringatrailer.com/listing/2003-bmw-m3-5-2/
@@ -1334,7 +1336,6 @@ id,family,title,year,body,km,trans,price,cur,cad,sold,url
 69341874,E46M3,2003 BMW M3 Coupe 6-Speed,2003,coupe,91700,m,33500,USD,44700,2024-01-05,https://bringatrailer.com/listing/2003-bmw-m3-coupe-197-2/
 68641735,E46M3,2003 BMW M3 Coupe 6-Speed,2003,coupe,,m,24750,USD,32800,2023-12-22,https://bringatrailer.com/listing/2003-bmw-m3-coupe-236/
 67517963,E46M3,2006 BMW M3 Coupe 6-Speed,2006,coupe,,m,36000,USD,48200,2023-12-18,https://bringatrailer.com/listing/2006-bmw-m3-coupe-128/
-68243309,E46M3,2006 BMW M3 Convertible,2006,conv,,a,17000,USD,23100,2023-12-09,https://bringatrailer.com/listing/2006-bmw-m3-convertible-103/
 126677126,E39M5,2001 BMW M5,2001,sedan,157700,m,36840,USD,52500,2026-12-07,https://bringatrailer.com/listing/2001-bmw-m5-302/
 124213608,E39M5,2001 BMW M5,2001,sedan,,m,32900,USD,46800,2026-12-04,https://bringatrailer.com/listing/2001-bmw-m5-297/
 127109945,E39M5,47k-Mile 2000 BMW M5,2000,sedan,75600,m,64000,USD,91100,2026-12-02,https://bringatrailer.com/listing/2000-bmw-m5-391/
