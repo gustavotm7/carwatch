@@ -5789,6 +5789,47 @@
      "src": "https://xenonzcar.com/s130/buyerguide.html"
     }
    ]
+  },
+  "R56_COOPER": {
+   "intro_en": "The R56 Cooper 1.6 is the most reliable R56: check oil use, the timing chain, the cooling system and the steering pump.",
+   "intro_pt": "O Cooper 1.6 R56 é o R56 mais confiável: confira consumo de óleo, corrente de comando, arrefecimento e bomba da direção.",
+   "items": [
+    {
+     "en": "Start it cold and listen for a rattle from the timing chain; look for oil leaks at the valve cover",
+     "pt": "Dê a partida a frio e escute chocalho da corrente de comando; procure vazamento de óleo na tampa de válvulas",
+     "why_en": "The usual checks on the naturally aspirated R56 engines; the 2011+ N16 got revised timing parts.",
+     "why_pt": "São as conferências de praxe nos motores aspirados do R56; o N16 de 2011 em diante ganhou peças de comando revisadas.",
+     "src": "https://www.motoringfile.com/2026/01/05/the-ultimate-r56-mini-cooper-buyers-guide-2007-2013"
+    },
+    {
+     "en": "Ask how much oil it uses between changes and check the level on the dipstick",
+     "pt": "Pergunte quanto óleo ele consome entre as trocas e confira o nível na vareta",
+     "why_en": "High oil use is the most reported fault of the R56 1.6 engines.",
+     "why_pt": "Consumo alto de óleo é a falha mais relatada dos motores 1.6 do R56.",
+     "src": "https://totalrenting.es/problemas/mini-problemas/problemas-mini-cooper/mini-1-6-problemas/"
+    },
+    {
+     "en": "Look for coolant leaks at the water pump and thermostat housing",
+     "pt": "Procure vazamento de líquido de arrefecimento na bomba d'água e na carcaça da válvula termostática",
+     "why_en": "The plastic housings leak on R50 and R56 Minis, and a leak left alone can overheat the engine.",
+     "why_pt": "As carcaças plásticas vazam nos Mini R50 e R56, e um vazamento ignorado pode superaquecer o motor.",
+     "src": "https://www.getjerry.com/car-repair/common-problems-with-mini-cooper"
+    },
+    {
+     "en": "Turn the wheel lock to lock with the engine running: it should stay light and quiet",
+     "pt": "Gire o volante de batente a batente com o motor ligado: deve ficar leve e sem ruído",
+     "why_en": "The electric power-steering pump is a known R56 weak point.",
+     "why_pt": "A bomba elétrica da direção é um ponto fraco conhecido do R56.",
+     "src": "https://www.parkers.co.uk/mini/hatchback/hatchback-2006/used-review/"
+    },
+    {
+     "en": "Check the clutch: a high bite point or slipping in a high gear means it is worn",
+     "pt": "Confira a embreagem: ponto de acionamento alto ou patinando em marcha alta indica desgaste",
+     "why_en": "Clutch failure is among the common Mini Cooper repairs.",
+     "why_pt": "Falha de embreagem está entre os reparos comuns do Mini Cooper.",
+     "src": "https://mechanicbase.com/?p=65703"
+    }
+   ]
   }
  }
 }
