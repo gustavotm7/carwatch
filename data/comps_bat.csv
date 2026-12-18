@@ -592,6 +592,7 @@ id,family,title,year,body,km,trans,price,cur,cad,sold,url
 70306118,E60M5,32k-Mile 2008 BMW M5,2008,sedan,51500,a,31750,USD,42900,2024-02-06,https://bringatrailer.com/listing/2008-bmw-m5-181/
 68977842,E60M5,2008 BMW M5,2008,sedan,138400,a,21250,USD,28600,2024-01-29,https://bringatrailer.com/listing/2008-bmw-m5-178/
 64360970,E60M5,2008 BMW M5,2008,sedan,107800,a,15250,USD,20100,2023-12-28,https://bringatrailer.com/listing/2008-bmw-m5-168/
+128266443,E46_330,2005 BMW 330Ci ZHP Convertible 6-Speed,2005,conv,,m,12750,USD,18400,2026-12-17,https://bringatrailer.com/listing/2005-bmw-330ci-zhp-convertible-76/
 128328057,E46_330,2006 BMW 330Ci Convertible,2006,conv,98100,a,10000,USD,14400,2026-12-15,https://bringatrailer.com/listing/2006-bmw-330ci-convertible-69/
 128132316,E46_330,2005 BMW 330Ci Coupe,2005,coupe,,a,12250,USD,17600,2026-12-12,https://bringatrailer.com/listing/2005-bmw-330ci-coupe-12/
 127662053,E46_330,2006 BMW 330Ci ZHP Coupe 6-Speed,2006,coupe,,m,18000,USD,25700,2026-12-09,https://bringatrailer.com/listing/2006-bmw-330ci-zhp-coupe-23/
@@ -1337,7 +1338,6 @@ id,family,title,year,body,km,trans,price,cur,cad,sold,url
 69414310,E46M3,2002 BMW M3 Coupe 6-Speed,2002,coupe,,m,43000,USD,57500,2024-01-08,https://bringatrailer.com/listing/2002-bmw-m3-coupe-43/
 69341874,E46M3,2003 BMW M3 Coupe 6-Speed,2003,coupe,91700,m,33500,USD,44700,2024-01-05,https://bringatrailer.com/listing/2003-bmw-m3-coupe-197-2/
 68641735,E46M3,2003 BMW M3 Coupe 6-Speed,2003,coupe,,m,24750,USD,32800,2023-12-22,https://bringatrailer.com/listing/2003-bmw-m3-coupe-236/
-67517963,E46M3,2006 BMW M3 Coupe 6-Speed,2006,coupe,,m,36000,USD,48200,2023-12-18,https://bringatrailer.com/listing/2006-bmw-m3-coupe-128/
 127732766,E39M5,2001 BMW M5,2001,sedan,,m,35500,USD,51000,2026-12-13,https://bringatrailer.com/listing/2001-bmw-m5-305/
 127905266,E39M5,2002 BMW M5,2002,sedan,,m,39000,USD,56000,2026-12-11,https://bringatrailer.com/listing/2002-bmw-m5-311/
 126677126,E39M5,2001 BMW M5,2001,sedan,157700,m,36840,USD,52500,2026-12-07,https://bringatrailer.com/listing/2001-bmw-m5-302/
