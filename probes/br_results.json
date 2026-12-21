@@ -2,7 +2,7 @@
  "index": [
   200,
   "application/xml",
-  "<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/auctions.xml</loc>\n\t\t<lastmod>2026-11-30T05:00:02.295468+00:00</lastmod>\n\t</sitemap>\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/auction-videos.xml</loc>\n\t\t<lastmod>2026-11-30T05:00:02.295496+00:00</lastmod>\n\t</sitemap>\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/makes.xml</loc>\n\t\t<lastmod>2026-11-30T05:00:02.295507+00:00</lastmod>\n\t</sitemap>\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/models.xml</loc>\n\t\t<lastmod>2026-11-30T05:00:02.295517+00:00</lastmod>\n\t</sitemap>\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/default.xml</loc>\n\t\t<lastmod>2025-11-01T00:00:00+00:00</lastmod>\n\t</sitemap>\n</sitemapindex>"
+  "<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/auctions.xml</loc>\n\t\t<lastmod>2026-12-21T05:00:02.182017+00:00</lastmod>\n\t</sitemap>\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/auction-videos.xml</loc>\n\t\t<lastmod>2026-12-21T05:00:02.182045+00:00</lastmod>\n\t</sitemap>\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/makes.xml</loc>\n\t\t<lastmod>2026-12-21T05:00:02.182055+00:00</lastmod>\n\t</sitemap>\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/models.xml</loc>\n\t\t<lastmod>2026-12-21T05:00:02.182065+00:00</lastmod>\n\t</sitemap>\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/default.xml</loc>\n\t\t<lastmod>2025-11-01T00:00:00+00:00</lastmod>\n\t</sitemap>\n</sitemapindex>"
  ],
  "subs": [
   "https://carsandbids.com/cab-sitemap/auctions.xml",
@@ -14,34 +14,34 @@
  "sub": {
   "https://carsandbids.com/cab-sitemap/auctions.xml": [
    200,
-   11542,
+   11609,
    [
     "https://carsandbids.com/auctions/9aQM0NwG/2017-jeep-wrangler-unlimited-sahara-4x4",
+    "https://carsandbids.com/auctions/3zx0NYaB/1999-ferrari-355-f1-spider",
+    "https://carsandbids.com/auctions/rjnxobjp/2005-ferrari-f430-berlinetta",
     "https://carsandbids.com/auctions/KZJdd1aQ/2021-tesla-model-s-plaid",
-    "https://carsandbids.com/auctions/30QpDv0G/2019-honda-civic-si-coupe",
-    "https://carsandbids.com/auctions/Km1z80Qm/2015-ford-mustang-gt-premium-coupe",
-    "https://carsandbids.com/auctions/92xZvNPA/2018-ford-mustang-shelby-gt350"
+    "https://carsandbids.com/auctions/30QpDv0G/2019-honda-civic-si-coupe"
    ],
    [
     "https://carsandbids.com/auctions/927N1VW6/2002-honda-s2000",
     "https://carsandbids.com/auctions/r4yMOxVp/2001-mazda-mx-5-miata",
+    "https://carsandbids.com/auctions/9emXM5Yq/2002-bmw-m3-coupe",
     "https://carsandbids.com/auctions/98wqM7Zd/2008-honda-s2000-cr",
     "https://carsandbids.com/auctions/9ng2mwAN/2017-bmw-m3-30-jahre-m3-limited-edition",
     "https://carsandbids.com/auctions/9lZk1GYE/2018-bmw-m3-competition-package",
     "https://carsandbids.com/auctions/rj0LQXgw/2016-bmw-m3",
-    "https://carsandbids.com/auctions/9Qzl8X6M/2016-bmw-m3-competition-package",
-    "https://carsandbids.com/auctions/rMXQjW8R/2018-bmw-m3-competition-package"
+    "https://carsandbids.com/auctions/9Qzl8X6M/2016-bmw-m3-competition-package"
    ]
   ],
   "https://carsandbids.com/cab-sitemap/auction-videos.xml": [
    200,
-   11542,
+   11609,
    [
     "https://carsandbids.com/auctions/9aQM0NwG/video",
+    "https://carsandbids.com/auctions/3zx0NYaB/video",
+    "https://carsandbids.com/auctions/rjnxobjp/video",
     "https://carsandbids.com/auctions/KZJdd1aQ/video",
-    "https://carsandbids.com/auctions/30QpDv0G/video",
-    "https://carsandbids.com/auctions/Km1z80Qm/video",
-    "https://carsandbids.com/auctions/92xZvNPA/video"
+    "https://carsandbids.com/auctions/30QpDv0G/video"
    ],
    [
     "https://carsandbids.com/auctions/3vJPp5m3/video",
@@ -53,7 +53,7 @@
  "page": {
   "url": "https://carsandbids.com/auctions/927N1VW6/2002-honda-s2000",
   "status": 200,
-  "len": 15455,
+  "len": 15030,
   "title": [
    "2002 Honda S2000 auction - Cars & Bids"
   ],
