@@ -1,69 +1,70 @@
 {
- "index": [
-  200,
-  "application/xml",
-  "<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/auctions.xml</loc>\n\t\t<lastmod>2026-12-21T05:00:02.182017+00:00</lastmod>\n\t</sitemap>\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/auction-videos.xml</loc>\n\t\t<lastmod>2026-12-21T05:00:02.182045+00:00</lastmod>\n\t</sitemap>\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/makes.xml</loc>\n\t\t<lastmod>2026-12-21T05:00:02.182055+00:00</lastmod>\n\t</sitemap>\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/models.xml</loc>\n\t\t<lastmod>2026-12-21T05:00:02.182065+00:00</lastmod>\n\t</sitemap>\n\t<sitemap>\n\t\t<loc>https://carsandbids.com/cab-sitemap/default.xml</loc>\n\t\t<lastmod>2025-11-01T00:00:00+00:00</lastmod>\n\t</sitemap>\n</sitemapindex>"
- ],
- "subs": [
-  "https://carsandbids.com/cab-sitemap/auctions.xml",
-  "https://carsandbids.com/cab-sitemap/auction-videos.xml",
-  "https://carsandbids.com/cab-sitemap/makes.xml",
-  "https://carsandbids.com/cab-sitemap/models.xml",
-  "https://carsandbids.com/cab-sitemap/default.xml"
- ],
- "sub": {
-  "https://carsandbids.com/cab-sitemap/auctions.xml": [
-   200,
-   11609,
-   [
-    "https://carsandbids.com/auctions/9aQM0NwG/2017-jeep-wrangler-unlimited-sahara-4x4",
-    "https://carsandbids.com/auctions/3zx0NYaB/1999-ferrari-355-f1-spider",
-    "https://carsandbids.com/auctions/rjnxobjp/2005-ferrari-f430-berlinetta",
-    "https://carsandbids.com/auctions/KZJdd1aQ/2021-tesla-model-s-plaid",
-    "https://carsandbids.com/auctions/30QpDv0G/2019-honda-civic-si-coupe"
+ "kijiji": [
+  {
+   "url": "https://www.kijiji.ca/v-cars-trucks/oshawa-durham-region/2002-bmw-3-series-m3/1743943489",
+   "status": 200,
+   "len": 351160,
+   "image_mentions": 65,
+   "distinct_images": 18,
+   "has_next_data": true,
+   "json_ld_image": [],
+   "context_before_images": [
+    "htsConvertible Soft TopRollover protection bars\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/oshawa-durham-region/2002-bmw-3-series-m3/1743943489\",\"contentUrl\":\"",
+    "htsConvertible Soft TopRollover protection bars\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/oshawa-durham-region/2002-bmw-3-series-m3/1743943489\",\"contentUrl\":\"",
+    "htsConvertible Soft TopRollover protection bars\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/oshawa-durham-region/2002-bmw-3-series-m3/1743943489\",\"contentUrl\":\"",
+    "htsConvertible Soft TopRollover protection bars\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/oshawa-durham-region/2002-bmw-3-series-m3/1743943489\",\"contentUrl\":\"",
+    "x-pack:center;justify-content:center;overflow:hidden;position:relative;width:100%;border-radius:0.4rem;}/*!sc*/ .esJIoW::before{content:'';background-image:url(",
+    "x-pack:center;justify-content:center;overflow:hidden;position:relative;width:100%;border-radius:0.4rem;}/*!sc*/ .dckOJQ::before{content:'';background-image:url("
    ],
-   [
-    "https://carsandbids.com/auctions/927N1VW6/2002-honda-s2000",
-    "https://carsandbids.com/auctions/r4yMOxVp/2001-mazda-mx-5-miata",
-    "https://carsandbids.com/auctions/9emXM5Yq/2002-bmw-m3-coupe",
-    "https://carsandbids.com/auctions/98wqM7Zd/2008-honda-s2000-cr",
-    "https://carsandbids.com/auctions/9ng2mwAN/2017-bmw-m3-30-jahre-m3-limited-edition",
-    "https://carsandbids.com/auctions/9lZk1GYE/2018-bmw-m3-competition-package",
-    "https://carsandbids.com/auctions/rj0LQXgw/2016-bmw-m3",
-    "https://carsandbids.com/auctions/9Qzl8X6M/2016-bmw-m3-competition-package"
+   "keys_with_images": [
+    "imageUrls"
    ]
-  ],
-  "https://carsandbids.com/cab-sitemap/auction-videos.xml": [
-   200,
-   11609,
-   [
-    "https://carsandbids.com/auctions/9aQM0NwG/video",
-    "https://carsandbids.com/auctions/3zx0NYaB/video",
-    "https://carsandbids.com/auctions/rjnxobjp/video",
-    "https://carsandbids.com/auctions/KZJdd1aQ/video",
-    "https://carsandbids.com/auctions/30QpDv0G/video"
+  },
+  {
+   "url": "https://www.kijiji.ca/v-cars-trucks/calgary/2007-bmw-328xi-touring-e91-wagon-xdrive-fresh-service/1745475232",
+   "status": 200,
+   "len": 288842,
+   "image_mentions": 41,
+   "distinct_images": 10,
+   "has_next_data": true,
+   "json_ld_image": [],
+   "context_before_images": [
+    "range a viewing in Calgary.\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/calgary/2007-bmw-328xi-touring-e91-wagon-xdrive-fresh-service/1745475232\",\"contentUrl\":\"",
+    "range a viewing in Calgary.\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/calgary/2007-bmw-328xi-touring-e91-wagon-xdrive-fresh-service/1745475232\",\"contentUrl\":\"",
+    "range a viewing in Calgary.\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/calgary/2007-bmw-328xi-touring-e91-wagon-xdrive-fresh-service/1745475232\",\"contentUrl\":\"",
+    "range a viewing in Calgary.\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/calgary/2007-bmw-328xi-touring-e91-wagon-xdrive-fresh-service/1745475232\",\"contentUrl\":\"",
+    "x-pack:center;justify-content:center;overflow:hidden;position:relative;width:100%;border-radius:0.4rem;}/*!sc*/ .eCgbSQ::before{content:'';background-image:url(",
+    "x-pack:center;justify-content:center;overflow:hidden;position:relative;width:100%;border-radius:0.4rem;}/*!sc*/ .dQaNDL::before{content:'';background-image:url("
    ],
-   [
-    "https://carsandbids.com/auctions/3vJPp5m3/video",
-    "https://carsandbids.com/auctions/Km4Z01m3/video",
-    "https://carsandbids.com/auctions/98yAd0m3/video"
+   "keys_with_images": [
+    "imageUrls"
    ]
-  ]
- },
- "page": {
-  "url": "https://carsandbids.com/auctions/927N1VW6/2002-honda-s2000",
+  }
+ ],
+ "napista": {
   "status": 200,
-  "len": 15030,
-  "title": [
-   "2002 Honda S2000 auction - Cars & Bids"
-  ],
-  "og": [
-   "<meta content=\"This 2002 Honda S2000 is for sale on Cars & Bids! Auction ends July 15 2026.\" data-react-helmet=\"true\" name=\"description\"/>",
-   "<meta content=\"2002 Honda S2000 - 6-Speed Manual, BMW Yas Marina Blue Exterior, Numerous Modifications\" data-react-helmet=\"true\" property=\"og:title\"/>",
-   "<meta content=\"This 2002 Honda S2000 is for sale on Cars & Bids! Auction ends July 15 2026.\" data-react-helmet=\"true\" property=\"og:description\"/>",
-   "<meta content=\"This 2002 Honda S2000 is for sale on Cars & Bids! Auction ends July 15 2026.\" data-react-helmet=\"true\" name=\"twitter:description\"/>"
-  ],
-  "sold": [],
-  "ld": []
+  "offers": 27,
+  "photos_per_offer": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
  }
 }
