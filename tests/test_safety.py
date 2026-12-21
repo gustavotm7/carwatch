@@ -62,3 +62,27 @@ def test_normal_day_marks_the_sold_ones(monkeypatch):
     stats = run_refresh(cc, monkeypatch, rows, gone)
     assert {r["listing_id"] for r in rows if r["status"] == "gone"} == gone
     assert stats["gone"] == 4 and "safety" not in stats
+
+
+def test_catch_up_pass_counts_the_whole_day(monkeypatch):
+    """A second, catch-up pass of a few held-back ads is judged against every ad of the site confirmed that day,
+    not only its own: 21 Dec 2026, 108 sold NaPista ads out of 188 in the catch-up pass were held back wrongly."""
+    cc = load("ca")
+    rows = make_rows(cc, "autotrader", 60)
+    gone = {r["listing_id"] for r in rows[50:]}
+    page = ld_page("2006 Honda S2000", 2006, 120000, 30000, "Manual", "Convertible")
+
+    class S:
+        def get(self, url, **kw):
+            lid = next(r["listing_id"] for r in rows if r["url"] == url)
+            return Resp(url, 404) if lid in gone else Resp(url, 200, page)
+
+    monkeypatch.setattr(cc.time, "sleep", lambda s: None)
+    monkeypatch.setattr(cc, "DEADLINE", [0.0])
+    cc.SEARCH_SEEN.clear()
+    cc.SEARCH_LISTED.clear()
+    stats = dict(checked=0, failed=0, gone=0, back=0, price_changes=0)
+    cc.refresh_existing(S(), rows[:50], "2026-12-21", stats)          # first pass: 50 confirmed
+    cc.refresh_existing(S(), rows[50:], "2026-12-21", stats)          # catch-up pass: 10 ads, all sold
+    assert {r["listing_id"] for r in rows if r["status"] == "gone"} == gone
+    assert "safety" not in stats

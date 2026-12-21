@@ -1087,7 +1087,7 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
     then); one missing from them is opened every run, oldest check first. While new ads wait to be opened,
     re-checks stop at REFRESH_SHARE of the time left, and the rest carry over to the next run."""
     cand_gone = []
-    seen_by = {}                                         # per site: ads opened, seen on search pages or still listed
+    seen_by = stats.setdefault("seen_by", {})            # per site, all day: ads opened, seen on search pages or listed
     stop_at = 0.0
     if DEADLINE[0] and new_waiting:
         stop_at = time.time() + REFRESH_SHARE * max(0.0, DEADLINE[0] - time.time())
