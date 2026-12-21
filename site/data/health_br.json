@@ -1,31 +1,43 @@
 {
  "country": "BR",
- "updated": "2026-12-21T15:54:27Z",
- "ok": true,
- "problems": [],
- "active": 4039,
- "active_before": 4040,
- "checked": 1138,
+ "updated": "2026-12-21T19:44:53Z",
+ "ok": false,
+ "problems": [
+  {
+   "code": "safety",
+   "en": "napista: 108 ads looked sold out of 188; none marked (blocked or changed?)",
+   "pt": "napista: 108 anúncios pareciam vendidos de 188; nenhum marcado (bloqueio ou mudança?)"
+  }
+ ],
+ "active": 4162,
+ "active_before": 4039,
+ "checked": 1170,
  "unreadable": 0,
- "seen_in_search": 3846,
+ "seen_in_search": 3815,
  "listed": 0,
- "candidates": 79,
- "new": 10,
- "rejected": 55,
- "gone": 13,
- "back": 2,
- "price_changes": 2,
- "late": 0,
+ "candidates": 101,
+ "new": 136,
+ "rejected": 54,
+ "gone": 17,
+ "back": 4,
+ "price_changes": 4,
+ "late": 9,
  "minutes": [
-  26,
-  36,
-  14
+  28,
+  34,
+  23
  ],
  "refused": {},
- "safety": [],
+ "safety": [
+  [
+   "napista",
+   108,
+   188
+  ]
+ ],
  "fipe": "ok",
  "searches": 206,
  "searches_empty": 47,
  "searches_resting": 0,
- "run": "50823722050"
+ "run": "50867429694"
 }
