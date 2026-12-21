@@ -32,3 +32,14 @@ def test_exported(tmp_path):
     assert set(info["families"]) == {"S2K_AP2", "Z350"}
     assert all(0 <= v["err"] < 1 for v in info["families"].values())
     assert info["err"] is not None and info["err_auto"] is None
+
+
+def test_sold_text_dropped_after_14_days():
+    import datetime as dt
+    cc = load("ca")
+    today = dt.date(2026, 12, 21)
+    rows = [{"status": "gone", "desc": "text", "last_seen": "2026-12-06"},       # 15 days: dropped
+            {"status": "gone", "desc": "text", "last_seen": "2026-12-08"},       # 13 days: kept
+            {"status": "active", "desc": "text", "last_seen": "2026-11-01"}]
+    assert cc.drop_sold_text(rows, today) == 1
+    assert [r["desc"] for r in rows] == ["", "text", "text"]

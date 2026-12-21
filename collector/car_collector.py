@@ -865,6 +865,18 @@ def resync_families(rows):
     return n
 
 
+SOLD_TEXT_DAYS = 14                                # an ad gone this long loses its text (its flags stay)
+
+
+def drop_sold_text(rows, today):
+    n = 0
+    for r in rows:
+        if r["status"] == "gone" and r.get("desc") and d(r["last_seen"]) and (today - d(r["last_seen"])).days > SOLD_TEXT_DAYS:
+            r["desc"] = ""
+            n += 1
+    return n
+
+
 def drop_by_desc(rows):
     """A dealer title can name the wrong version ('Corsa GSi' over a 1.0 Corsa Wind). A model's none_desc
     patterns, found in the ad's own description, take the ad off the list."""
@@ -2170,6 +2182,10 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
     autos = [c for c in cars if c["trans"] == "a"]
     cars = [c for c in cars if c["trans"] != "a"]
     auto_path = re.sub(r"\.json$", "", path) + "_auto.json"
+    for c in autos:
+        c["desc"] = c.get("desc", "")[:400]                # keeps the automatics' text light on a phone
+    descs = split_desc(cars)
+    desc_path = re.sub(r"\.json$", "", path) + "_desc.json"
     data = {
         "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
         "country": COUNTRY["country"], "currency": COUNTRY["currency"], "links": COUNTRY["links"],
@@ -2185,6 +2201,7 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         "searches": [{"source": s, "url": u, "ads": n} for s, u, n in (stats or {}).get("searches", [])],
         "cars": cars,
         "auto_file": os.path.basename(auto_path) if autos else None, "auto_count": len(autos),
+        "desc_file": os.path.basename(desc_path),       # ad texts: loaded when a car's details open
         "comps": comp_list,
         "sold_bands": sold_bands(comps, today) if comps else {},
         "sold_hist": sold_history(comps) if comps else {},
@@ -2198,14 +2215,29 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    with open(desc_path, "w", encoding="utf-8") as f:
+        json.dump(descs, f, ensure_ascii=False, separators=(",", ":"))
     if autos or os.path.exists(auto_path):
-        for c in autos:
-            c["desc"] = c["desc"][:400]                  # keeps the automatics file light on a phone
+        adescs = split_desc(autos)
+        adesc_path = re.sub(r"\.json$", "", auto_path) + "_desc.json"
         adata = {**data, "cars": autos, "auto_file": None, "auto_count": len(autos), "gone": [],
+                 "desc_file": os.path.basename(adesc_path),
                  "families": [fams[f] for f in fams if any(c["family"] == f for c in autos)],
                  "names": [n for n in names.values() if any(c["name"] == n["name"] for c in autos)]}
         with open(auto_path, "w", encoding="utf-8") as f:
             json.dump(adata, f, ensure_ascii=False, separators=(",", ":"))
+        with open(adesc_path, "w", encoding="utf-8") as f:
+            json.dump(adescs, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def split_desc(cars):
+    """Takes the ad texts out of the cars: {car id: text}, the app's separate file."""
+    out = {}
+    for c in cars:
+        t = c.pop("desc", "")
+        if t:
+            out[c["id"]] = t
+    return out
 
 
 def prune_snapshots(keep):
@@ -3502,6 +3534,9 @@ def run(args):
                 print(f"FIPE update failed: {e}")
                 FIPE_RUN["tried"] = True
         load_fipe(fpath)
+    n_drop = drop_sold_text(rows + new_rows, today)
+    if n_drop:
+        print(f"ad text dropped from {n_drop} ads sold or removed more than {SOLD_TEXT_DAYS} days ago")
     for r in rows + new_rows:
         snap.add(r)
     snap.finish()

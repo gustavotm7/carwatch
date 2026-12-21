@@ -51,6 +51,16 @@ def check_export(path, country):
     assert d["cars"], "no cars exported"
     fams = {f["family"] for f in d["families"]}
     assert all(c.get("family") in fams for c in d["cars"])
+    # ad texts sit in their own file, keyed by car id
+    assert not any("desc" in c for c in d["cars"])
+    with open(os.path.join(os.path.dirname(str(path)), d["desc_file"]), encoding="utf-8") as f:
+        descs = json.load(f)
+    assert descs and set(descs) <= {c["id"] for c in d["cars"]}
+    if d.get("auto_file"):
+        with open(os.path.join(os.path.dirname(str(path)), d["auto_file"]), encoding="utf-8") as f:
+            a = json.load(f)
+        assert a["desc_file"] != d["desc_file"] and not any("desc" in c for c in a["cars"])
+        assert os.path.exists(os.path.join(os.path.dirname(str(path)), a["desc_file"]))
     return d
 
 
