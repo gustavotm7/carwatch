@@ -100,3 +100,9 @@ def test_fake_web_empty_pages(country, tmp_path):
     check_export(out, country)
     assert "pages asked for" in log
     assert not lost, f"{len(lost)} of {len(before)} live ads marked sold by a web of empty pages"
+
+
+def test_fake_web_every_page_404(country, tmp_path):
+    log, out, before, lost = fake_run(country, tmp_path, "404")
+    check_export(out, country)
+    assert not lost, f"{len(lost)} of {len(before)} live ads marked sold by a web answering 404 everywhere"

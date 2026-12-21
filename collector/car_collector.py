@@ -1004,6 +1004,7 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
     then); one missing from them is opened every run, oldest check first. While new ads wait to be opened,
     re-checks stop at REFRESH_SHARE of the time left, and the rest carry over to the next run."""
     cand_gone = []
+    seen_by = {}                                         # per site: ads opened, seen on search pages or still listed
     stop_at = 0.0
     if DEADLINE[0] and new_waiting:
         stop_at = time.time() + REFRESH_SHARE * max(0.0, DEADLINE[0] - time.time())
@@ -1023,10 +1024,12 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
             outcome, res = "ok", {"price": seen["price"], "km": seen["km"] if (seen.get("km") or 0) >= 500 else None,
                                   "_search": True}
             stats["seen_in_search"] = stats.get("seen_in_search", 0) + 1
+            seen_by[row["source"]] = seen_by.get(row["source"], 0) + 1
         elif (st == "active" and row["listing_id"] in SEARCH_LISTED and row.get("verified")
               and (d(today) - d(row["verified"])).days < 2):
             row["last_seen"] = today                     # still listed; its page is read again tomorrow
             stats["listed"] = stats.get("listed", 0) + 1
+            seen_by[row["source"]] = seen_by.get(row["source"], 0) + 1
             continue
         else:
             if time_up() or (stop_at and time.time() > stop_at):   # this ad keeps its status until the next run
@@ -1035,6 +1038,7 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
                 continue
             outcome, res = check_listing(sess, row)
             stats["checked"] += 1
+            seen_by[row["source"]] = seen_by.get(row["source"], 0) + 1
         if outcome == "ok":
             hidden = res["price"] < MIN_PRICE
             if hidden:                                  # keep the last real price; flag it below
@@ -1065,33 +1069,32 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
         else:
             stats["failed"] += 1
             print("   not read:", row["listing_id"][:20], row["name"], "-", res)
-    # Safety valve: a block page or a site redesign must not wipe the whole list.
-    # A 404/410 is the site saying the ad is gone, never a block page: those always count. The rest are judged
-    # against every ad confirmed today, including the ones seen on Brazilian search pages without opening them
-    # (those are all still for sale, so the ads left to open are mostly the sold ones).
-    sure = [x for x in cand_gone if str(x[1]).startswith(("HTTP 404", "HTTP 410"))]
-    cand_gone = [x for x in cand_gone if x not in sure]
-    for row, reason in sure:
-        row["status"] = "gone"
-        row["note"] = (row["note"] + f"; gone {today}: {reason}").strip("; ")
-        stats["gone"] += 1
-    base = stats["checked"] + stats.get("seen_in_search", 0) + stats.get("listed", 0)
-    limit = max(5, int(0.35 * max(1, base)))
-    if len(cand_gone) > limit:
-        print(f"!! {len(cand_gone)} listings look gone out of {stats['checked']} checked - more than "
-              f"expected, so none were marked gone. The site may be blocking or has changed.")
-        why = {}
-        for row, reason in cand_gone:
-            k = f'{row["source"]}: {re.sub(r"[0-9]+", "N", str(reason))}'
-            why[k] = why.get(k, 0) + 1
-        for k, n in sorted(why.items(), key=lambda x: -x[1])[:6]:
-            print(f"     {n:4d}  {k}")
-        stats["failed"] += len(cand_gone)
-        return
+    # Safety valve: a block page, a site redesign or a site answering 404 for every address must not wipe the
+    # list. Each site's ads that look gone, 404s included, are judged against every ad of that site confirmed
+    # today: opened, seen on its search pages without opening them (those are all still for sale, so the ads
+    # left to open are mostly the sold ones) or still listed. Past the limit, none of that site's are marked.
+    by_src = {}
     for row, reason in cand_gone:
-        row["status"] = "gone"
-        row["note"] = (row["note"] + f"; gone {today}: {reason}").strip("; ")
-        stats["gone"] += 1
+        by_src.setdefault(row["source"], []).append((row, reason))
+    for src, cands in sorted(by_src.items()):
+        base = seen_by.get(src, 0)
+        limit = max(5, int(0.35 * max(1, base)))
+        if len(cands) > limit:
+            print(f"!! {src}: {len(cands)} listings look gone out of {base} confirmed or checked today - more than "
+                  f"expected, so none were marked gone. The site may be blocking or has changed.")
+            why = {}
+            for row, reason in cands:
+                k = f'{src}: {re.sub(r"[0-9]+", "N", str(reason))}'
+                why[k] = why.get(k, 0) + 1
+            for k, n in sorted(why.items(), key=lambda x: -x[1])[:6]:
+                print(f"     {n:4d}  {k}")
+            stats["failed"] += len(cands)
+            stats.setdefault("safety", []).append([src, len(cands), base])
+            continue
+        for row, reason in cands:
+            row["status"] = "gone"
+            row["note"] = (row["note"] + f"; gone {today}: {reason}").strip("; ")
+            stats["gone"] += 1
 
 
 def page_url(source, base, i):
