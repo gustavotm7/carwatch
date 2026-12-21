@@ -1,70 +1,55 @@
 {
- "kijiji": [
-  {
-   "url": "https://www.kijiji.ca/v-cars-trucks/oshawa-durham-region/2002-bmw-3-series-m3/1743943489",
-   "status": 200,
-   "len": 351160,
-   "image_mentions": 65,
-   "distinct_images": 18,
-   "has_next_data": true,
-   "json_ld_image": [],
-   "context_before_images": [
-    "htsConvertible Soft TopRollover protection bars\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/oshawa-durham-region/2002-bmw-3-series-m3/1743943489\",\"contentUrl\":\"",
-    "htsConvertible Soft TopRollover protection bars\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/oshawa-durham-region/2002-bmw-3-series-m3/1743943489\",\"contentUrl\":\"",
-    "htsConvertible Soft TopRollover protection bars\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/oshawa-durham-region/2002-bmw-3-series-m3/1743943489\",\"contentUrl\":\"",
-    "htsConvertible Soft TopRollover protection bars\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/oshawa-durham-region/2002-bmw-3-series-m3/1743943489\",\"contentUrl\":\"",
-    "x-pack:center;justify-content:center;overflow:hidden;position:relative;width:100%;border-radius:0.4rem;}/*!sc*/ .esJIoW::before{content:'';background-image:url(",
-    "x-pack:center;justify-content:center;overflow:hidden;position:relative;width:100%;border-radius:0.4rem;}/*!sc*/ .dckOJQ::before{content:'';background-image:url("
-   ],
-   "keys_with_images": [
-    "imageUrls"
-   ]
+ "422d7ac8-0aff-4bc4-81ab-18e74ad9cc4c": {
+  "saved_photo": {
+   "status": 404,
+   "type": "application/xml; charset=UTF-8",
+   "bytes": 129,
+   "head": "3c3f786d6c2076657273696f",
+   "cache": null
   },
-  {
-   "url": "https://www.kijiji.ca/v-cars-trucks/calgary/2007-bmw-328xi-touring-e91-wagon-xdrive-fresh-service/1745475232",
-   "status": 200,
-   "len": 288842,
-   "image_mentions": 41,
-   "distinct_images": 10,
-   "has_next_data": true,
-   "json_ld_image": [],
-   "context_before_images": [
-    "range a viewing in Calgary.\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/calgary/2007-bmw-328xi-touring-e91-wagon-xdrive-fresh-service/1745475232\",\"contentUrl\":\"",
-    "range a viewing in Calgary.\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/calgary/2007-bmw-328xi-touring-e91-wagon-xdrive-fresh-service/1745475232\",\"contentUrl\":\"",
-    "range a viewing in Calgary.\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/calgary/2007-bmw-328xi-touring-e91-wagon-xdrive-fresh-service/1745475232\",\"contentUrl\":\"",
-    "range a viewing in Calgary.\",\"url\":\"https://www.kijiji.ca/v-cars-trucks/calgary/2007-bmw-328xi-touring-e91-wagon-xdrive-fresh-service/1745475232\",\"contentUrl\":\"",
-    "x-pack:center;justify-content:center;overflow:hidden;position:relative;width:100%;border-radius:0.4rem;}/*!sc*/ .eCgbSQ::before{content:'';background-image:url(",
-    "x-pack:center;justify-content:center;overflow:hidden;position:relative;width:100%;border-radius:0.4rem;}/*!sc*/ .dQaNDL::before{content:'';background-image:url("
-   ],
-   "keys_with_images": [
-    "imageUrls"
-   ]
+  "ad_page": {
+   "status": 410,
+   "photos": 0,
+   "first_now": null,
+   "saved_is_first": false,
+   "saved_in_list": false
   }
- ],
- "napista": {
-  "status": 200,
-  "offers": 27,
-  "photos_per_offer": [
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1,
-   1
-  ]
+ },
+ "1eb05f62-4fed-45fa-a677-020f8f9f240f": {
+  "saved_photo": {
+   "status": 404,
+   "type": "application/xml; charset=UTF-8",
+   "bytes": 129,
+   "head": "3c3f786d6c2076657273696f",
+   "cache": null
+  },
+  "ad_page": {
+   "status": 410,
+   "photos": 0,
+   "first_now": null,
+   "saved_is_first": false,
+   "saved_in_list": false
+  }
+ },
+ "1ac0ab8c-8723-4fce-bbea-3e705caa07ee": {
+  "saved_photo": {
+   "status": 200,
+   "type": "image/jpeg",
+   "bytes": 87527,
+   "head": "ffd8ffe000104a4649460001",
+   "cache": null
+  },
+  "ad_page": {
+   "status": 200,
+   "photos": 12,
+   "first_now": "https://storage.napista.com.br/static/photos/1ac0ab8c-8723-4fce-bbea-3e705caa07ee_ffcec045-dcac-4a5a-8609-b8fb4f1198e5",
+   "saved_is_first": true,
+   "saved_in_list": true
+  },
+  "first_now_answer": {
+   "status": 200,
+   "type": "image/jpeg",
+   "bytes": 87527
+  }
  }
 }
