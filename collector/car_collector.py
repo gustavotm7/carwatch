@@ -251,6 +251,25 @@ def detect_key(title: str, slug: str, year, ignore_make=False):
     return None
 
 
+def identify(title, slug, year, body_raw=""):
+    """What an ad is, from its title, address slug, year and the site's body text, the one step the collector
+    and the tests share. -> (model, (family, gen, name, body), "") for a car on the list; (model, None, reason)
+    when the model is on the list but the body is not (for that year); (None, None, reason) otherwise."""
+    title, slug = title or "", slug or ""
+    key = detect_key(title, slug, year)
+    if not key:
+        return None, None, "not one of the cars on the list"
+    if any(re.search(rx, _norm(body_raw)) for rx in key.get("none_body", [])):
+        return key, None, f"body not on the list ({body_raw})"          # a hatchback Yaris, a coupe Civic
+    text = slug + " " + title
+    body = fix_body(key, body_of(body_raw or "", text), text)
+    try:
+        fam, gen, name = classify(key, year, body, f"{title} {slug}")
+    except ValueError:                                   # a 2012 335i sedan is an F30, not an E90
+        return key, None, f"body not on the list for that year ({body})"
+    return key, (fam, gen, name, body), ""
+
+
 def fix_body(model, body, text=""):
     """Bodies the car never came in (a 'Sedan' 370Z) fall back to the model's own list."""
     allowed = model.get("bodies") or []
@@ -1182,26 +1201,20 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
             continue
         info = parse_listing(r.text)
         slug = url.rsplit("/", 1)[-1] if source != "kijiji" else url.rsplit("/", 2)[-2]
-        key = detect_key(info.get("title", ""), slug, info.get("year"))
+        key, ident, why = identify(info.get("title", ""), slug, info.get("year"), info.get("body_raw", ""))
         reason = ""
         if not key:
-            reason = "not one of the cars on the list"
+            reason = why
         elif info.get("price") is None or info.get("km") is None or info["price"] < MIN_PRICE:
             reason = "price or km not readable"
         elif info["km"] < 500 or (dt.date.today().year - (info.get("year") or 0) >= 5 and info["km"] < 5000):
             reason = f"km not real ({info['km']} km on a {info.get('year')})"
         elif info["price"] > MAX_PRICE.get(COUNTRY["country"], 10 ** 7):
             reason = f"price not real ({info['price']})"
-        if not reason and any(re.search(rx, _norm(info.get("body_raw", ""))) for rx in key.get("none_body", [])):
-            reason = f"body not on the list ({info.get('body_raw')})"   # a hatchback Yaris, a coupe Civic
+        if not reason and why:
+            reason = why
         if not reason:
-            body = fix_body(key, body_of(info.get("body_raw", ""), slug + " " + info.get("title", "")),
-                            slug + " " + info.get("title", ""))
-            try:
-                fam, gen, name = classify(key, info["year"], body, f'{info.get("title", "")} {slug}')
-            except ValueError:                           # a 2012 335i sedan is an F30, not an E90
-                reason = f"body not on the list for that year ({body})"
-        if not reason:
+            fam, gen, name, body = ident
             trans = classify_trans(fam, info.get("trans_field", ""),     # the title counts too: '... 6-SPEED MANUAL'
                                    f'{info.get("title", "")} {slug.replace("-", " ")}. {info.get("desc", "")}')
             if trans == "a" and fam not in ALLOW_AUTO:

@@ -2,7 +2,7 @@ name: test-br
 on:
   push:
     branches: [carwatch-test]
-    paths: ["tests/br_test.py"]
+    paths: ["probes/br_test.py"]
 permissions:
   contents: write
 jobs:
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install requests openpyxl
-      - run: python tests/br_test.py
+      - run: python probes/br_test.py
       - run: |
           git config user.name "carwatch-bot"; git config user.email "carwatch-bot@users.noreply.github.com"
-          git add tests/br_results.json && git commit -qm "Brazil site test results" && git pull -q --rebase && git push -q
+          git add probes/br_results.json && git commit -qm "Brazil site test results" && git pull -q --rebase && git push -q

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:               # "Run workflow" button = update now
   push:
     branches: [carwatch-test]
-    paths: ["collector/**", "cars_config.json", "cars_config_br.json", "site/**", ".github/workflows/update.yml"]
+    paths: ["collector/**", "cars_config.json", "cars_config_br.json", "site/**", "tests/**", ".github/workflows/update.yml"]
 
 permissions:
   contents: write
@@ -18,8 +18,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The checks in tests/, offline: ad titles, the car lists, a rebuild of both countries, the page script and a
+  # run against a fake web. Nothing is collected or published when they fail.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install requests openpyxl pytest
+      - run: python -m pytest
+
   # Canada and Brazil run side by side, each with its own time budget; each saves only its own files.
   collect:
+    needs: test
     strategy:
       fail-fast: false                 # a problem with one country never stops the other
       matrix:
@@ -71,8 +88,9 @@ jobs:
           exit 1
 
   publish:
-    needs: collect
-    if: ${{ !cancelled() }}            # publish whatever was saved, even if one country failed
+    needs: [test, collect]
+    # publish whatever was saved, even if one country failed; never after failed tests
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
