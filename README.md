@@ -17,8 +17,8 @@ track the same cars, grouped by brand in the app (tap a brand, then a model):
 - **Toyota / Hyundai:** A70 / A80 Supra (Turbo apart), AW11 / SW20 / ZZW30 MR2 (SW20 Turbo apart), rear-drive AE86,
   JZX100 Chaser, ZN6 86 (and Scion FR-S), Yaris sedan, BK1 / BK2 Genesis Coupe.
 - **Brazil adds** its own classics and hot hatches (Gol GTI, Escort XR3, Kadett / Vectra / Corsa GSi, Opala, Uno and
-  Marea Turbo, Bravo and Punto T-Jet, Maverick, Puma GT and more) and the R56 / R57 MINI Cooper 1.6 (2011-2013,
-  naturally aspirated N16): see `cars_config_br.json`.
+  Marea Turbo, Bravo and Punto T-Jet, Maverick, Puma GT and more) and the 2011-2013 R56 / R57 MINI: Cooper 1.6
+  (naturally aspirated N16), Cooper S and John Cooper Works (N18 turbo, JCW on its own chip): see `cars_config_br.json`.
 
 - **Web app:** `https://gustavotm7.github.io/carwatch/` (add it to your phone's home screen).
 - **Update now:** Actions tab > **update** > **Run workflow** (or the menu in the app). A run takes about 85
@@ -60,7 +60,7 @@ English. The data stays in English inside (flag names, gearbox codes), and the a
 - **OLX and Webmotors** block automated reading, so each car has one-tap search links (`links` in the config),
   shown at the top of the Brazil list and in the menu.
 - Prices in R$. The score works the same way, against the other Brazilian cars of the same model.
-- Manual only, except the FA5 and FB Civic (not the Si), the Yaris sedan and the R56/R57 Mini Cooper 1.6 (`allow_auto` in the config): their automatics are
+- Manual only, except the FA5 and FB Civic (not the Si), the Yaris sedan and the R56/R57 Mini Cooper 1.6, Cooper S and John Cooper Works (`allow_auto` in the config): their automatics are
   shown with the Manual | Automatic toggle at the start of the car chips. The app always opens on Manual.
 - The FA5 and FB Civic Si are their own cars (`split` in the config): own chip and own fair price. Brazil only
   had the FB Si as a coupe, so Brazil's FB Civic Si list is coupes; Canada's is the Si sedan.
@@ -88,9 +88,7 @@ changes the collector, a car list, the site, the tests or the workflow. Its jobs
 `.github/workflows/watchdog.yml` runs every 6 hours and starts **update** (and tells the owner) when no update run
 has finished in 30 hours and none is waiting or running.
 
-Crawling: Autotrader searches are bounded to their cars' model years, a year either side (`fregfrom` / `fregto`;
-two models sharing a search get the span of both). A search that found nothing for 7 runs in a row rests: it is read
-once a week until it lists ads again (`data*/search_rest.json`). An empty search only counts toward rest when its site
+Crawling: a search that found nothing for 7 runs in a row rests: it is read once a week until it lists ads again (`data*/search_rest.json`). An empty search only counts toward rest when its site
 listed ads elsewhere that run, so a blocked site never sends its searches to rest.
 
 ## Health check and alarms
@@ -123,8 +121,7 @@ They run offline in about two minutes, before every collection:
   a known site;
 - an offline rebuild of both countries, `node --check` on the page script, and whole runs against a fake web
   (`tests/fake_web.py`) where every page is empty or answers 404: no ad may be marked sold;
-- each alarm of the health check, the sold-ad safety check, search rest and the Autotrader year bounds, and the
-  fair-price accuracy.
+- each alarm of the health check, the sold-ad safety check, search rest, and the fair-price accuracy.
 
 `probes/` holds one-off site probes (not run by pytest). Decisions and their reasons are in `docs/DECISIONS.md`;
 open items in `docs/BACKLOG.md`.
@@ -136,13 +133,15 @@ open items in `docs/BACKLOG.md`.
   `cw_alerts.py` (phone alerts, watch lists, health check) and `cw_excel.py` (the workbook); they share its state as
   `cc.<name>`, so copy all five files together.
 - `data/`, `data_br/` – daily snapshots (last 8 kept). Each listing carries its price history (`price_hist`) and the
-  date the ad went up on the site (`listed`); an ad sold or removed more than 14 days ago loses its text (its flags
-  stay). `comps_bat.csv` holds Bring a Trailer sales (last 3 years, in CAD at the Bank of Canada rate of the sale
+  date the ad went up on the site (`listed`), and up to 12 photos (`photo_id`, then `photo_more`, packed as the part
+  of each address that differs); an ad sold or removed more than 14 days ago loses its text and extra photos (its
+  flags stay). `comps_bat.csv` holds Bring a Trailer sales (last 3 years, in CAD at the Bank of Canada rate of the sale
   day, `fx_usdcad.csv`). `collector_log.txt` has one line per run, with every search's count. `search_rest.json`:
   the resting searches.
 - `site/` – the web app: `index.html`, `app.css`, `app.js`. `site/data/cars.json` (and `cars_br.json`, and the
   `_auto` files for automatics) is rebuilt every run; the ad texts are in `*_desc.json`, loaded when a car's details
-  open; `health_*.json` is the run's report. `site/data/guides.json` holds the "what to check" lists (edit it by hand).
+  open; every ad's other photos are in `*_photos.json`, loaded after the list shows (swipe a card's photo sideways;
+  "1/12" under it counts them); `health_*.json` is the run's report. `site/data/guides.json` holds the "what to check" lists (edit it by hand).
 - `data_br/fipe_cache.json` – FIPE reference prices (Brazil), kept between runs.
 
 Scores, fair prices and flags are guides, not appraisals: flags only catch what the seller wrote.

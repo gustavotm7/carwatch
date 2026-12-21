@@ -20,12 +20,20 @@ Open items, roughly by value. Questions for Gustavo first.
   2011-2013; a 2010 R56 has the older N12 engine. Drop `code` for this family, or set it only where it helps.
 - **"Wanted" ads (Canada).** The S2000's `none` list has no `wanted` / `wtb`; Kijiji "Wanted: Honda S2000" posts can
   get through. Add the usual words to the models that lack them.
-- **Mini automatic checklist.** The R56 checklist has no item on the 6-speed automatic; add one with a source.
-- **Ad reader (pasted ads).** `MODEL_RX` in `site/app.js` doesn't know the newer cars (Mini Cooper 1.6 and Cooper S,
-  Bravo T-Jet, Corsa GSi and others), so a pasted ad for them isn't recognized. Better: export the collector's
+- **Mini automatic checklist.** The Cooper 1.6 checklist has no item on the 6-speed automatic (the Cooper S and JCW
+  lists have one); add it.
+- **JCW on the sites.** The Cooper S and JCW are read from the Cooper searches; if NaPista or Mobiauto list the JCW as
+  a model of its own, add that search.
+- **Ad reader (pasted ads).** `MODEL_RX` in `site/app.js` now knows the R56 Minis, but not other newer cars (Cooper S
+  R53 in Canada, Bravo T-Jet, Corsa GSi and others), so a pasted ad for them isn't recognized. Better: export the collector's
   `match` / `none` rules and use them in the app.
 
 ## Collector
+
+- **Autotrader year filters.** Automatic `fregfrom` / `fregto` bounds emptied most searches (21 Dec) and were
+  removed. The searches that set them in the car list (Civic manual and automatic 2006-2015, Yaris automatic,
+  Integra 2023+) may be under-reading too: the Civic manual search lists only about 15 ads. Probe on GitHub (the
+  `test-br` workflow pattern) with and without the parameters before relying on them.
 
 - The health check's thresholds (20 unseen, 200 late, 10%, 5 refusals, 30%) are first guesses: revisit after a few
   weeks of reports.

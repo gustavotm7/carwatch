@@ -5830,6 +5830,151 @@
      "src": "https://mechanicbase.com/?p=65703"
     }
    ]
+  },
+  "R56_S": {
+   "intro_en": "The 2011-2013 Cooper S has the N18 turbo, much better than the earlier N14: check the timing chain, oil use, the turbo valves, leaks and the gearbox.",
+   "intro_pt": "O Cooper S 2011-2013 tem o turbo N18, bem melhor que o N14 anterior: confira corrente de comando, consumo de óleo, válvulas do turbo, vazamentos e câmbio.",
+   "items": [
+    {
+     "en": "Confirm it is a 2011-2013 car with the N18 engine (the 2007-2010 N14 is the troubled one); check the documents, not just the ad",
+     "pt": "Confirme que é 2011-2013 com motor N18 (o N14 de 2007-2010 é o problemático); confira no documento, não só no anúncio",
+     "why_en": "Guides agree the N18 Cooper S and JCW are clearly more reliable than the N14 cars.",
+     "why_pt": "Os guias concordam: Cooper S e JCW com N18 são bem mais confiáveis que os N14.",
+     "src": "https://www.motorbiscuit.com/used-2007-2013-r56-mini-cooper-s-reliable"
+    },
+    {
+     "en": "Start it cold and listen in the first seconds for a rattle or brushing sound from the timing chain",
+     "pt": "Dê a partida a frio e escute nos primeiros segundos chocalho ou ruído de raspagem da corrente de comando",
+     "why_en": "The chain tensioner and its plastic guide are the R56 turbo's best-known fault; 2011+ cars got a revised tensioner.",
+     "why_pt": "O tensor da corrente e a guia plástica são o defeito mais conhecido do R56 turbo; a partir de 2011 o tensor foi revisado.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/r56-mini-buyers-guide-most-common-problems-to-look-out-for/"
+    },
+    {
+     "en": "Check the oil level before the drive and ask how much it uses between changes",
+     "pt": "Confira o nível de óleo antes do test drive e pergunte quanto consome entre as trocas",
+     "why_en": "Oil consumption is common on these engines, often tied to a stuck PCV valve.",
+     "why_pt": "Consumo de óleo é comum nesses motores, muitas vezes ligado à válvula PCV travada.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/r56-mini-buyers-guide-most-common-problems-to-look-out-for/"
+    },
+    {
+     "en": "On the drive, look for hesitation, loss of boost or a warning light under full throttle",
+     "pt": "No test drive, observe engasgos, perda de pressão do turbo ou luz de injeção acesa em aceleração total",
+     "why_en": "The plastic turbo bypass valve and the high-pressure fuel pump can fail on both the N14 and the N18.",
+     "why_pt": "A válvula de alívio (bypass) plástica do turbo e a bomba de alta pressão podem falhar no N14 e no N18.",
+     "src": "https://www.motorbiscuit.com/used-2007-2013-r56-mini-cooper-s-reliable"
+    },
+    {
+     "en": "Look for oil leaks around the turbo and the valve cover, and coolant at the water pump and thermostat housing",
+     "pt": "Procure vazamento de óleo no turbo e na tampa de válvulas, e de líquido de arrefecimento na bomba d'água e na carcaça da válvula termostática",
+     "why_en": "The engine bay is tight and these leaks are frequent; a coolant leak left alone can overheat the engine.",
+     "why_pt": "O cofre é apertado e esses vazamentos são frequentes; vazamento de arrefecimento ignorado pode superaquecer o motor.",
+     "src": "https://www.getjerry.com/car-repair/common-problems-with-mini-cooper"
+    },
+    {
+     "en": "Turn the wheel lock to lock with the engine running: it should stay light and quiet",
+     "pt": "Gire o volante de batente a batente com o motor ligado: deve ficar leve e sem ruído",
+     "why_en": "The electric power-steering pump is a known R56 weak point.",
+     "why_pt": "A bomba elétrica da direção é um ponto fraco conhecido do R56.",
+     "src": "https://www.parkers.co.uk/mini/hatchback/hatchback-2006/used-review/"
+    },
+    {
+     "en": "Automatic: shifts should be smooth and quick; flare, slipping or a harsh 2-3 shift means trouble",
+     "pt": "Automático: as trocas devem ser suaves e rápidas; patinação, tranco ou demora na troca 2-3 indicam problema",
+     "why_en": "The Aisin 6-speed's usual fault is a worn valve body; ask whether the fluid was ever changed.",
+     "why_pt": "O defeito comum do Aisin de 6 marchas é o corpo de válvulas gasto; pergunte se o fluido já foi trocado.",
+     "src": "https://www.brrperformance.com/mini-cooper-r53-auto-tranny-issue"
+    },
+    {
+     "en": "Manual: check the clutch bite point and listen for rattle from the flywheel at idle",
+     "pt": "Manual: confira o ponto da embreagem e escute chocalho do volante do motor em marcha lenta",
+     "why_en": "Clutches wear fast on hard-driven Cooper S cars.",
+     "why_pt": "A embreagem gasta rápido em Cooper S dirigidos com força.",
+     "src": "https://www.pistonheads.com/news/ph-buying-guides/mini-cooper-s-r56--ph-used-buying-guide/37413"
+    },
+    {
+     "en": "Ask for the service history: oil changed every 10,000 km or yearly, not on the long-life interval",
+     "pt": "Peça o histórico de revisões: troca de óleo a cada 10.000 km ou anual, não no intervalo longo de fábrica",
+     "why_en": "Short oil intervals protect the chain, the turbo and the direct-injection engine.",
+     "why_pt": "Trocas curtas protegem a corrente, o turbo e o motor de injeção direta.",
+     "src": "https://www.autocar.co.uk/car-news/used-car-buying-guides/used-car-buying-guide-mini-cooper-s"
+    }
+   ]
+  },
+  "R56_JCW": {
+   "intro_en": "The 2011-2013 John Cooper Works shares the Cooper S's N18 (tuned to 211 cv): the same checks, plus signs of hard use.",
+   "intro_pt": "O John Cooper Works 2011-2013 usa o N18 do Cooper S (com 211 cv): as mesmas conferências, mais sinais de uso pesado.",
+   "items": [
+    {
+     "en": "Confirm it is a 2011-2013 car with the N18 engine (the 2007-2010 N14 is the troubled one); check the documents, not just the ad",
+     "pt": "Confirme que é 2011-2013 com motor N18 (o N14 de 2007-2010 é o problemático); confira no documento, não só no anúncio",
+     "why_en": "Guides agree the N18 Cooper S and JCW are clearly more reliable than the N14 cars.",
+     "why_pt": "Os guias concordam: Cooper S e JCW com N18 são bem mais confiáveis que os N14.",
+     "src": "https://www.motorbiscuit.com/used-2007-2013-r56-mini-cooper-s-reliable"
+    },
+    {
+     "en": "Start it cold and listen in the first seconds for a rattle or brushing sound from the timing chain",
+     "pt": "Dê a partida a frio e escute nos primeiros segundos chocalho ou ruído de raspagem da corrente de comando",
+     "why_en": "The chain tensioner and its plastic guide are the R56 turbo's best-known fault; 2011+ cars got a revised tensioner.",
+     "why_pt": "O tensor da corrente e a guia plástica são o defeito mais conhecido do R56 turbo; a partir de 2011 o tensor foi revisado.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/r56-mini-buyers-guide-most-common-problems-to-look-out-for/"
+    },
+    {
+     "en": "Check the oil level before the drive and ask how much it uses between changes",
+     "pt": "Confira o nível de óleo antes do test drive e pergunte quanto consome entre as trocas",
+     "why_en": "Oil consumption is common on these engines, often tied to a stuck PCV valve.",
+     "why_pt": "Consumo de óleo é comum nesses motores, muitas vezes ligado à válvula PCV travada.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/r56-mini-buyers-guide-most-common-problems-to-look-out-for/"
+    },
+    {
+     "en": "On the drive, look for hesitation, loss of boost or a warning light under full throttle",
+     "pt": "No test drive, observe engasgos, perda de pressão do turbo ou luz de injeção acesa em aceleração total",
+     "why_en": "The plastic turbo bypass valve and the high-pressure fuel pump can fail on both the N14 and the N18.",
+     "why_pt": "A válvula de alívio (bypass) plástica do turbo e a bomba de alta pressão podem falhar no N14 e no N18.",
+     "src": "https://www.motorbiscuit.com/used-2007-2013-r56-mini-cooper-s-reliable"
+    },
+    {
+     "en": "Look for oil leaks around the turbo and the valve cover, and coolant at the water pump and thermostat housing",
+     "pt": "Procure vazamento de óleo no turbo e na tampa de válvulas, e de líquido de arrefecimento na bomba d'água e na carcaça da válvula termostática",
+     "why_en": "The engine bay is tight and these leaks are frequent; a coolant leak left alone can overheat the engine.",
+     "why_pt": "O cofre é apertado e esses vazamentos são frequentes; vazamento de arrefecimento ignorado pode superaquecer o motor.",
+     "src": "https://www.getjerry.com/car-repair/common-problems-with-mini-cooper"
+    },
+    {
+     "en": "Turn the wheel lock to lock with the engine running: it should stay light and quiet",
+     "pt": "Gire o volante de batente a batente com o motor ligado: deve ficar leve e sem ruído",
+     "why_en": "The electric power-steering pump is a known R56 weak point.",
+     "why_pt": "A bomba elétrica da direção é um ponto fraco conhecido do R56.",
+     "src": "https://www.parkers.co.uk/mini/hatchback/hatchback-2006/used-review/"
+    },
+    {
+     "en": "Automatic: shifts should be smooth and quick; flare, slipping or a harsh 2-3 shift means trouble",
+     "pt": "Automático: as trocas devem ser suaves e rápidas; patinação, tranco ou demora na troca 2-3 indicam problema",
+     "why_en": "The Aisin 6-speed's usual fault is a worn valve body; ask whether the fluid was ever changed.",
+     "why_pt": "O defeito comum do Aisin de 6 marchas é o corpo de válvulas gasto; pergunte se o fluido já foi trocado.",
+     "src": "https://www.brrperformance.com/mini-cooper-r53-auto-tranny-issue"
+    },
+    {
+     "en": "Manual: check the clutch bite point and listen for rattle from the flywheel at idle",
+     "pt": "Manual: confira o ponto da embreagem e escute chocalho do volante do motor em marcha lenta",
+     "why_en": "Clutches wear fast on hard-driven Cooper S cars.",
+     "why_pt": "A embreagem gasta rápido em Cooper S dirigidos com força.",
+     "src": "https://www.pistonheads.com/news/ph-buying-guides/mini-cooper-s-r56--ph-used-buying-guide/37413"
+    },
+    {
+     "en": "Ask for the service history: oil changed every 10,000 km or yearly, not on the long-life interval",
+     "pt": "Peça o histórico de revisões: troca de óleo a cada 10.000 km ou anual, não no intervalo longo de fábrica",
+     "why_en": "Short oil intervals protect the chain, the turbo and the direct-injection engine.",
+     "why_pt": "Trocas curtas protegem a corrente, o turbo e o motor de injeção direta.",
+     "src": "https://www.autocar.co.uk/car-news/used-car-buying-guides/used-car-buying-guide-mini-cooper-s"
+    },
+    {
+     "en": "Check for track use and modifications (remaps, exhaust, intake); ask for the original parts",
+     "pt": "Verifique se o carro foi para pista ou foi modificado (remap, escape, admissão); peça as peças originais",
+     "why_en": "A JCW is often driven hard; modifications add stress to the turbo, clutch and gearbox.",
+     "why_pt": "Um JCW costuma ser dirigido com força; modificações sobrecarregam turbo, embreagem e câmbio.",
+     "src": "https://www.pistonheads.com/news/ph-buying-guides/mini-cooper-s-r56--ph-used-buying-guide/37413"
+    }
+   ]
   }
  }
 }

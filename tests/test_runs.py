@@ -56,6 +56,10 @@ def check_export(path, country):
     with open(os.path.join(os.path.dirname(str(path)), d["desc_file"]), encoding="utf-8") as f:
         descs = json.load(f)
     assert descs and set(descs) <= {c["id"] for c in d["cars"]}
+    # the card galleries' other photos too (empty until pages are read with the gallery code)
+    with open(os.path.join(os.path.dirname(str(path)), d["photos_file"]), encoding="utf-8") as f:
+        assert set(json.load(f)) <= {c["id"] for c in d["cars"]}
+    assert not any("_more" in c for c in d["cars"])
     if d.get("auto_file"):
         with open(os.path.join(os.path.dirname(str(path)), d["auto_file"]), encoding="utf-8") as f:
             a = json.load(f)

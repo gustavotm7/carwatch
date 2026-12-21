@@ -46,10 +46,19 @@ HAND = {
     "br": [
         ("MINI COOPER 1.6 16V 2P", 2012, "Hatch", ("R56_COOPER", "R56", "hatch")),
         ("Mini Cooper Cabrio 1.6", 2013, "Conversível", ("R56_COOPER", "R57", "conv")),
-        ("MINI COOPER S 1.6 TURBO", 2012, "Hatch", None),
         ("Mini Cooper Countryman", 2012, "", None),
-        ("MINI JOHN COOPER WORKS", 2013, "", None),
+        ("MINI JOHN COOPER WORKS", 2013, "", ("R56_JCW", "R56", "hatch")),
         ("Mini Cooper 1.6", 2014, "", None),
+        ("Mini Cooper SD", 2012, "", None),                                       # diesel: not the N16 Cooper
+        ("MINI COOPER S 1.6 TURBO", 2012, "Hatch", ("R56_S", "R56", "hatch")),
+        ("Mini Cooper S Cabrio 1.6 Aut.", 2013, "Conversível", ("R56_S", "R57", "conv")),
+        ("Mini Cooper S 1.6", 2009, "Hatch", None),                               # N14: not tracked
+        ("Mini Cooper S Countryman ALL4", 2012, "", None),
+        ("Mini Cooper S Coupe", 2012, "Cupê", None),
+        ("MINI COOPER John Works 1.6 Aut.", 2013, "", ("R56_JCW", "R56", "hatch")),   # FIPE's naming
+        ("Mini John Cooper Works 1.6 Turbo", 2012, "Hatch", ("R56_JCW", "R56", "hatch")),
+        ("Mini Cooper JCW Cabrio", 2012, "Conversível", ("R56_JCW", "R57", "conv")),
+        ("Mini Cooper S JCW GP", 2013, "", None),                                 # the GP is a collector car apart
         ("Honda Civic Si 2.0 16V", 2008, "Sedã", ("FA5_SI", "FA5", "sedan")),
         ("Honda Civic LXS 1.8", 2009, "Sedã", ("FA5", "FA5", "sedan")),
         ("Honda Civic EXR 2.0", 2015, "Sedã", ("FB", "FB", "sedan")),

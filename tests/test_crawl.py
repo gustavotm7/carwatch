@@ -1,22 +1,17 @@
-"""Less wasted crawling: Autotrader searches bounded to their cars' years, and searches that stay empty rest."""
+"""Less wasted crawling: searches that stay empty rest."""
 import datetime as dt
 import json
 
 from conftest import load
 
 
-def test_autotrader_years():
+def test_search_addresses_as_configured():
+    """Search addresses are read as the car list gives them. (Automatic Autotrader year bounds, fregfrom / fregto
+    at the cars' years, emptied most Canadian searches on 21 Dec 2026 and were taken out.)"""
     cc = load("ca")
-    url = dict((u, cc.page_url(s, u, 0)) for s, u in cc.SEARCHES if s == "autotrader")
-    assert url["https://www.autotrader.ca/cars/honda/s2000"].endswith("?fregfrom=1999&fregto=2010")
-    # shared by the 1M (2011-2012) and the 135i (2008-2013): one span
-    assert url["https://www.autotrader.ca/cars/bmw/1-series/tr_manual"].endswith("?fregfrom=2007&fregto=2014")
-    # a search that sets its own years keeps them
-    y = "https://www.autotrader.ca/cars/toyota/yaris/tr_automatic?fregfrom=2007&fregto=2019"
-    assert url[y] == y
-    assert cc.page_url("autotrader", "https://www.autotrader.ca/cars/honda/s2000", 2).endswith("&page=3")
-    kj = next(u for s, u in cc.SEARCHES if s == "kijiji")
-    assert "fregfrom" not in cc.page_url("kijiji", kj, 0)
+    for s, u in cc.SEARCHES:
+        assert cc.page_url(s, u, 0) == u
+    assert cc.page_url("autotrader", "https://www.autotrader.ca/cars/honda/s2000", 2).endswith("?page=3")
 
 
 class Resp:
