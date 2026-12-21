@@ -1,146 +1,62 @@
 {
- "https://www.autotrader.ca/cars/acura/nsx": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/acura/rsx/tr_manual": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/bmw/m2/tr_manual": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/bmw/z4/tr_manual": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/cadillac/cts-v": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/chevrolet/corvette/tr_manual": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/datsun/280zx": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/honda/prelude/tr_manual": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/infiniti/q60/tr_manual": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/lexus/is-300": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/lotus/elise": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/mazda/mazdaspeed3": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/mazda/rx-8/tr_manual": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/mini/cooper/tr_manual": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
  "https://www.autotrader.ca/cars/mitsubishi/3000-gt": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/mitsubishi/eclipse/tr_manual": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/nissan/240-sx": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/pontiac/gto": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/toyota/86/tr_manual": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/toyota/gr-corolla": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/toyota/gr86/tr_manual": {
-  "empty": 1,
-  "read": "2026-12-21"
- },
- "https://www.autotrader.ca/cars/toyota/supra": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/180sx/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/240sx-s14/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/280zx/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/300zx-twin-turbo/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/acura-nsx/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/civic-ep3/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/datsun-240z/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/datsun-280z/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/fairlady-z-z32/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/infiniti-g35-coupe-manual/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/infiniti-g37-coupe-manual/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/infiniti-g37s-manual/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/pontiac-g8-gxp/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/pontiac-gto/k0c174l0": {
-  "empty": 1,
+  "empty": 2,
   "read": "2026-12-21"
  }
 }

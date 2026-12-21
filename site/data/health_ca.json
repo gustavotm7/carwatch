@@ -1,122 +1,31 @@
 {
  "country": "CA",
- "updated": "2026-12-21T15:52:20Z",
- "ok": false,
- "problems": [
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~13 ads now empty: https://www.autotrader.ca/cars/acura/nsx",
-   "pt": "Busca que costuma ter ~13 anúncios agora vazia: https://www.autotrader.ca/cars/acura/nsx"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~8 ads now empty: https://www.autotrader.ca/cars/toyota/supra",
-   "pt": "Busca que costuma ter ~8 anúncios agora vazia: https://www.autotrader.ca/cars/toyota/supra"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~19 ads now empty: https://www.autotrader.ca/cars/mazda/rx-8/tr_manual",
-   "pt": "Busca que costuma ter ~19 anúncios agora vazia: https://www.autotrader.ca/cars/mazda/rx-8/tr_manual"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~37 ads now empty: https://www.autotrader.ca/cars/bmw/z4/tr_manual",
-   "pt": "Busca que costuma ter ~37 anúncios agora vazia: https://www.autotrader.ca/cars/bmw/z4/tr_manual"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~9 ads now empty: https://www.autotrader.ca/cars/acura/rsx/tr_manual",
-   "pt": "Busca que costuma ter ~9 anúncios agora vazia: https://www.autotrader.ca/cars/acura/rsx/tr_manual"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~19 ads now empty: https://www.autotrader.ca/cars/honda/prelude/tr_manual",
-   "pt": "Busca que costuma ter ~19 anúncios agora vazia: https://www.autotrader.ca/cars/honda/prelude/tr_manual"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~16 ads now empty: https://www.autotrader.ca/cars/toyota/86/tr_manual",
-   "pt": "Busca que costuma ter ~16 anúncios agora vazia: https://www.autotrader.ca/cars/toyota/86/tr_manual"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~39 ads now empty: https://www.autotrader.ca/cars/toyota/gr86/tr_manual",
-   "pt": "Busca que costuma ter ~39 anúncios agora vazia: https://www.autotrader.ca/cars/toyota/gr86/tr_manual"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~19 ads now empty: https://www.autotrader.ca/cars/infiniti/q60/tr_manual",
-   "pt": "Busca que costuma ter ~19 anúncios agora vazia: https://www.autotrader.ca/cars/infiniti/q60/tr_manual"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~60 ads now empty: https://www.autotrader.ca/cars/bmw/m2/tr_manual",
-   "pt": "Busca que costuma ter ~60 anúncios agora vazia: https://www.autotrader.ca/cars/bmw/m2/tr_manual"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~60 ads now empty: https://www.autotrader.ca/cars/chevrolet/corvette/tr_manual",
-   "pt": "Busca que costuma ter ~60 anúncios agora vazia: https://www.autotrader.ca/cars/chevrolet/corvette/tr_manual"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~13 ads now empty: https://www.autotrader.ca/cars/pontiac/gto",
-   "pt": "Busca que costuma ter ~13 anúncios agora vazia: https://www.autotrader.ca/cars/pontiac/gto"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~12 ads now empty: https://www.autotrader.ca/cars/mini/cooper/tr_manual",
-   "pt": "Busca que costuma ter ~12 anúncios agora vazia: https://www.autotrader.ca/cars/mini/cooper/tr_manual"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~60 ads now empty: https://www.autotrader.ca/cars/lexus/is-300",
-   "pt": "Busca que costuma ter ~60 anúncios agora vazia: https://www.autotrader.ca/cars/lexus/is-300"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~10 ads now empty: https://www.autotrader.ca/cars/cadillac/cts-v",
-   "pt": "Busca que costuma ter ~10 anúncios agora vazia: https://www.autotrader.ca/cars/cadillac/cts-v"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~60 ads now empty: https://www.autotrader.ca/cars/toyota/gr-corolla",
-   "pt": "Busca que costuma ter ~60 anúncios agora vazia: https://www.autotrader.ca/cars/toyota/gr-corolla"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~18 ads now empty: https://www.autotrader.ca/cars/mitsubishi/eclipse/tr_manual",
-   "pt": "Busca que costuma ter ~18 anúncios agora vazia: https://www.autotrader.ca/cars/mitsubishi/eclipse/tr_manual"
-  },
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~8 ads now empty: https://www.autotrader.ca/cars/lotus/elise",
-   "pt": "Busca que costuma ter ~8 anúncios agora vazia: https://www.autotrader.ca/cars/lotus/elise"
-  }
- ],
- "active": 1505,
- "active_before": 1485,
- "checked": 1130,
+ "updated": "2026-12-21T18:59:15Z",
+ "ok": true,
+ "problems": [],
+ "active": 1508,
+ "active_before": 1505,
+ "checked": 424,
  "unreadable": 2,
  "seen_in_search": 0,
- "listed": 498,
- "candidates": 155,
- "new": 21,
- "rejected": 112,
- "gone": 1,
- "back": 0,
- "price_changes": 5,
+ "listed": 1225,
+ "candidates": 89,
+ "new": 4,
+ "rejected": 56,
+ "gone": 3,
+ "back": 2,
+ "price_changes": 0,
  "late": 0,
  "minutes": [
-  14,
-  42,
-  15
+  16,
+  19,
+  4
  ],
  "refused": {},
  "safety": [],
  "fipe": null,
  "searches": 163,
- "searches_empty": 36,
+ "searches_empty": 15,
  "searches_resting": 0,
- "run": "50823722050"
+ "run": "50867429694"
 }
