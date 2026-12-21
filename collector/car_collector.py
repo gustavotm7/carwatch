@@ -122,8 +122,8 @@ MIN_PRICE = 1500                     # below this the ad is not showing a real p
 MAX_PRICE = {"CA": 1_000_000, "BR": 8_000_000}   # above this it's a typo ($1,699,000 for a 2004 STI)
 COLS = ["listing_id", "source", "family", "gen", "name", "year", "body", "price", "km", "trans",
         "place", "url", "photo_id", "note", "first_seen", "last_seen", "prev_price", "status", "verified",
-        "trim", "red_flags", "green_flags", "flags_read", "photo_alt", "desc", "listed", "price_hist", "page_read"]
-# listed: date the ad went up, as the site states it (Autotrader / Kijiji). price_hist: "date:price;date:price"
+        "trim", "red_flags", "green_flags", "flags_read", "photo_alt", "desc", "listed", "price_hist", "page_read", "photo_more"]
+# photo_more: the ad's other photos, packed (pack_photos). listed: date the ad went up, as the site states it (Autotrader / Kijiji). price_hist: "date:price;date:price"
 # with one entry per price change, starting with the first price CarWatch saw.
 
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
@@ -647,6 +647,8 @@ def parse_listing(html):
                         info.setdefault("desc", o["description"])
                     img = o.get("image")
                     if isinstance(img, list) and img:
+                        info.setdefault("images", [x.get("url") or x.get("contentUrl") if isinstance(x, dict) else x
+                                                   for x in img])
                         img = img[0]
                     if isinstance(img, dict):
                         img = img.get("url") or img.get("contentUrl")
@@ -674,6 +676,7 @@ def parse_listing(html):
             imgs = ld.get("images") or []
             if imgs and isinstance(imgs[0], str):
                 info["image"] = imgs[0]
+                info["images"] = imgs
             if re.match(r"\d{4}-\d{2}-\d{2}", str(ld.get("createdTimestampWithOffset") or "")):
                 info["listed"] = str(ld["createdTimestampWithOffset"])[:10]
     except Exception:
@@ -778,6 +781,7 @@ def br_ad(pp):
         ph = sorted(off.get("photos") or [], key=lambda x: x.get("order", 0))
         if ph and str(ph[0].get("url", "")).startswith("https://"):
             info["image"] = ph[0]["url"]
+            info["images"] = [x.get("url") for x in ph]
         info["body_raw"] = str(off.get("versionName") or "")
     elif isinstance(deal, dict) and deal.get("id"):
         info.update(title=" ".join(str(x) for x in (deal.get("modelYear"), deal.get("makeName"), deal.get("modelName"),
@@ -790,6 +794,7 @@ def br_ad(pp):
         imgs = pp.get("images") or []
         if imgs and str(imgs[0].get("imageSrc", "")).startswith("https://"):
             info["image"] = imgs[0]["imageSrc"]
+            info["images"] = [x.get("imageSrc") for x in imgs if isinstance(x, dict)]
     return {k: v for k, v in info.items() if v not in (None, "")}
 
 
@@ -814,7 +819,7 @@ def br_search_items(source, html):
                         "year": to_int(o.get("modelYear")), "gear": str(o.get("versionName") or ""),
                         "price": to_int(o.get("price")), "km": to_int(o.get("mileage")),
                         "place": _place(loc.get("city"), loc.get("uf")), "body_raw": str(o.get("versionName") or ""),
-                        "photo": ph[0].get("url", "") if ph else "",
+                        "photo": ph[0].get("url", "") if ph else "", "photos": [x.get("url", "") for x in ph],
                         "listed": str(o.get("createdDate") or "")[:10] if re.match(r"\d{4}-", str(o.get("createdDate") or "")) else ""})
     else:
         for o in (pp.get("deals") or {}).get("results") or []:
@@ -824,12 +829,14 @@ def br_search_items(source, html):
                                                 (tr.get("model") or {}).get("name"), tr.get("name"), body) if x)
             loc = (o.get("dealer") or {}).get("location") or o.get("location") or {}
             img = (o.get("images") or [{}])[0].get("imageId")
+            ids = [x.get("imageId") for x in o.get("images") or [] if isinstance(x, dict) and x.get("imageId")]
             out.append({"key": str(o.get("id")), "title": title,
                         "year": to_int((tr.get("model") or {}).get("year") or tr.get("productionYear")),
                         "gear": str((tr.get("transmission") or {}).get("name") or ""),
                         "price": to_int(o.get("price")), "km": to_int(o.get("km")),
                         "place": _place(loc.get("city"), loc.get("state") or loc.get("uf")), "body_raw": body,
-                        "photo": MOBI_IMG.format(img) if img else "", "listed": ""})
+                        "photo": MOBI_IMG.format(img) if img else "", "photos": [MOBI_IMG.format(i) for i in ids],
+                        "listed": ""})
     return out
 
 
@@ -858,14 +865,15 @@ def resync_families(rows):
     return n
 
 
-SOLD_TEXT_DAYS = 14                                # an ad gone this long loses its text (its flags stay)
+SOLD_TEXT_DAYS = 14                                # an ad gone this long loses its text and extra photos (its flags stay)
 
 
 def drop_sold_text(rows, today):
     n = 0
     for r in rows:
-        if r["status"] == "gone" and r.get("desc") and d(r["last_seen"]) and (today - d(r["last_seen"])).days > SOLD_TEXT_DAYS:
-            r["desc"] = ""
+        if (r["status"] == "gone" and (r.get("desc") or r.get("photo_more")) and d(r["last_seen"])
+                and (today - d(r["last_seen"])).days > SOLD_TEXT_DAYS):
+            r["desc"] = r["photo_more"] = ""
             n += 1
     return n
 
@@ -908,6 +916,59 @@ def photo_of(row, html, info):
         return ""
     img = info.get("image") or ""
     return img if img.startswith("https://") else ""
+
+
+MAX_PHOTOS = 12                                    # photos kept per ad (the first one included)
+IMG_URL = re.compile(r"\.(jpe?g|png|webp)\b|/images?/|/photos?/|rule=", re.I)
+
+
+def page_photos(row, html, info):
+    """Every photo of the ad on its page, in the site's order: Autotrader ids, other sites' image addresses."""
+    out = []
+    if row["source"] == "autotrader":
+        for m in PHOTO_RE.finditer(html):
+            if m.group(1) == row["listing_id"]:
+                ext = m.group(3).lower()
+                out.append(f"{m.group(1)}_{m.group(2)}" + ("" if ext in ("jpg", "jpeg") else "." + ext))
+    else:
+        out = [u for u in info.get("images") or [] if isinstance(u, str) and u.startswith("https://")
+               and IMG_URL.search(u) and u != row["url"]]
+    return list(dict.fromkeys(out))
+
+
+def pack_photos(photos):
+    """'<prefix>{}<suffix> tok tok ...': the extra photos (all but the first) as the part of their address that
+    differs, so a dozen addresses cost little more than one. '' when there is only one photo."""
+    photos = [p for p in dict.fromkeys(photos) if p and " " not in p and "{}" not in p][:MAX_PHOTOS]
+    if len(photos) < 2:
+        return ""
+    pre = os.path.commonprefix(photos)
+    suf = os.path.commonprefix([p[len(pre):][::-1] for p in photos])[::-1]
+    while pre and pre[-1].isalnum():                    # cut at a separator, so tokens are whole ids
+        pre = pre[:-1]
+    while suf and suf[0].isalnum():
+        suf = suf[1:]
+    toks = [p[len(pre):len(p) - len(suf)] for p in photos[1:]]
+    if not all(toks):
+        return ""
+    return f"{pre}{{}}{suf} " + " ".join(toks)
+
+
+def unpack_photos(packed):
+    """-> the extra photos' ids / addresses."""
+    if not packed or " " not in packed:
+        return []
+    tpl, *toks = packed.split(" ")
+    pre, _, suf = tpl.partition("{}")
+    return [pre + t + suf for t in toks if t]
+
+
+def set_photos(row, photos):
+    """The ad's other photos, after its first (photo_id). Keeps what it had when the page shows none."""
+    first = row.get("photo_id") or ""
+    rest = [p for p in photos if p != first]
+    if rest:
+        row["photo_more"] = pack_photos([first or rest[0]] + rest)
 
 
 GONE_TEXT = re.compile(r"no longer available|has been sold|listing (?:has )?(?:expired|been removed)|"
@@ -957,6 +1018,7 @@ def apply_page_details(row, info, today):
     pid = photo_of(row, info.get("_html", ""), info)
     if pid and pid != row["photo_id"]:
         row["photo_id"], row["photo_alt"] = pid, ""
+    set_photos(row, page_photos(row, info.get("_html", ""), info))
     ls = info.get("listed")
     if ls and "2000-01-01" <= ls <= today:
         row["listed"] = min(ls, row["listed"]) if row.get("listed") else ls
@@ -1044,6 +1106,8 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
         if seen and seen.get("price") and not (seen.get("km") and row["km"] and abs(int(seen["km"]) - int(row["km"])) > 2000):
             outcome, res = "ok", {"price": seen["price"], "km": seen["km"] if (seen.get("km") or 0) >= 500 else None,
                                   "_search": True}
+            if seen.get("photos") and not row.get("photo_more"):
+                set_photos(row, seen["photos"])
             stats["seen_in_search"] = stats.get("seen_in_search", 0) + 1
             seen_by[row["source"]] = seen_by.get(row["source"], 0) + 1
         elif (st == "active" and row["listing_id"] in SEARCH_LISTED and row.get("verified")
@@ -1324,6 +1388,7 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
         if it.get("listed") and "2000-01-01" <= it["listed"] <= today:
             row["listed"] = it["listed"]
         row["trim"] = trim_of(fam, it["title"]) or ""
+        set_photos(row, it.get("photos") or [])
         hist_add(row, today, row["price"])
         added.append(row)
         n_auto += 1
@@ -1730,18 +1795,24 @@ def score_rows(active):
                  "err_auto": _r3(_med([e for f, e in FIT_ERR["families"].items() if f.endswith("|auto")]))}
 
 
+def big_photo(p):
+    """A photo id or address -> the large address the web app shows."""
+    if p.startswith("http"):
+        return re.sub(r",w_\d+$", ",w_1080", p) if "mobiauto.com.br" in p else p     # Mobiauto: sharper size
+    stem, ext = (p.rsplit(".", 1) if "." in p else (p, "jpg"))
+    return f"{PHOTO_BASE}{stem}.{ext}/1280x960.webp"
+
+
 def photo_big(row):
     """Large photo address for the web app (first = main, second = fallback)."""
-    out = []
-    for p in (row.get("photo_id"), row.get("photo_alt")):
-        if not p:
-            continue
-        if p.startswith("http"):
-            out.append(re.sub(r",w_\d+$", ",w_1080", p) if "mobiauto.com.br" in p else p)   # Mobiauto: sharper size
-        else:
-            stem, ext = (p.rsplit(".", 1) if "." in p else (p, "jpg"))
-            out.append(f"{PHOTO_BASE}{stem}.{ext}/1280x960.webp")
-    return out
+    return [big_photo(p) for p in (row.get("photo_id"), row.get("photo_alt")) if p]
+
+
+def more_photos_big(row):
+    """The app's gallery after the first photo: packed large addresses, '' for a single photo."""
+    main = photo_big(row)
+    more = [b for b in (big_photo(p) for p in unpack_photos(row.get("photo_more"))) if b not in main]
+    return pack_photos(main[:1] + more) if main and more else ""
 
 
 GEO = {}                                           # "city|UF" (no accents, lower case) -> (lat, lon); Brazil only
@@ -1975,7 +2046,7 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
             "red": [f for f in (r.get("red_flags") or "").split("; ") if f],
             "green": [f for f in (r.get("green_flags") or "").split("; ") if f],
             "flags_read": bool(r.get("flags_read")), "note": r["note"], "desc": r.get("desc", ""),
-            "photos": photo_big(r),
+            "photos": photo_big(r), "_more": more_photos_big(r),
             "first_seen": r["first_seen"], "last_seen": r["last_seen"], "verified": r["verified"],
             "listed": r.get("listed") or None, "days": days, "days_src": days_src,
             **(lambda fp: {"fipe": fp[0], "fipe_k": fp[1]} if fp[0] else {})(fipe_of(r)),
@@ -1998,6 +2069,8 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         c["desc"] = c.get("desc", "")[:400]                # keeps the automatics' text light on a phone
     descs = split_desc(cars)
     desc_path = re.sub(r"\.json$", "", path) + "_desc.json"
+    more = split_more(cars)
+    more_path = re.sub(r"\.json$", "", path) + "_photos.json"
     data = {
         "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
         "country": COUNTRY["country"], "currency": COUNTRY["currency"], "links": COUNTRY["links"],
@@ -2014,6 +2087,7 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         "cars": cars,
         "auto_file": os.path.basename(auto_path) if autos else None, "auto_count": len(autos),
         "desc_file": os.path.basename(desc_path),       # ad texts: loaded when a car's details open
+        "photos_file": os.path.basename(more_path),     # every ad's other photos: loaded after the list shows
         "comps": comp_list,
         "sold_bands": sold_bands(comps, today) if comps else {},
         "sold_hist": sold_history(comps) if comps else {},
@@ -2029,17 +2103,33 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     with open(desc_path, "w", encoding="utf-8") as f:
         json.dump(descs, f, ensure_ascii=False, separators=(",", ":"))
+    with open(more_path, "w", encoding="utf-8") as f:
+        json.dump(more, f, ensure_ascii=False, separators=(",", ":"))
     if autos or os.path.exists(auto_path):
         adescs = split_desc(autos)
         adesc_path = re.sub(r"\.json$", "", auto_path) + "_desc.json"
+        amore = split_more(autos)
+        amore_path = re.sub(r"\.json$", "", auto_path) + "_photos.json"
         adata = {**data, "cars": autos, "auto_file": None, "auto_count": len(autos), "gone": [],
-                 "desc_file": os.path.basename(adesc_path),
+                 "desc_file": os.path.basename(adesc_path), "photos_file": os.path.basename(amore_path),
                  "families": [fams[f] for f in fams if any(c["family"] == f for c in autos)],
                  "names": [n for n in names.values() if any(c["name"] == n["name"] for c in autos)]}
         with open(auto_path, "w", encoding="utf-8") as f:
             json.dump(adata, f, ensure_ascii=False, separators=(",", ":"))
         with open(adesc_path, "w", encoding="utf-8") as f:
             json.dump(adescs, f, ensure_ascii=False, separators=(",", ":"))
+        with open(amore_path, "w", encoding="utf-8") as f:
+            json.dump(amore, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def split_more(cars):
+    """Takes the gallery out of the cars: {car id: packed photo addresses}, the app's photos file."""
+    out = {}
+    for c in cars:
+        t = c.pop("_more", "")
+        if t:
+            out[c["id"]] = t
+    return out
 
 
 def split_desc(cars):

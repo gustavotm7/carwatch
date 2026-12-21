@@ -48,6 +48,11 @@ What was decided and why, newest first. Change a rule here before changing the c
 - **Lighter data.** Ad texts are most of the list files' size and are needed only when a car's details open, so they
   live in `*_desc.json`. 8 snapshots are enough for the price history (it is carried in each row) and for a week of
   look-back. A sold ad's text has no use after the 7-day re-check window; 14 days leaves margin.
+- **Every photo, on the card (21 Dec, Gustavo's request).** The sites already send every photo with the ad (page or
+  search data); up to 12 are kept, packed as the differing part of each address so the snapshots grow little. The
+  gallery lives on the card itself, as a native sideways scroll-snap strip: the browser locks each gesture to one
+  direction, so scrolling the list never moves the photos. Its photos come in a separate file loaded after the list
+  shows, so the list loads as fast as before. Photos still load from the sites' own servers; nothing is stored.
 - **File split by duty, shared state as `cc.<name>`.** The four parts that are self-contained (FIPE, Bring a Trailer,
   alerts and health, Excel) moved out; the car rules, the daily steps and the export stayed together because they
   share most of the state. Star-imports keep every name reachable as before. Running the file as a script re-imports

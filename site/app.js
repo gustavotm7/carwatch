@@ -514,6 +514,55 @@ function guideOverview(cars) {                   // "All": where the good prices
     <button class="linkbtn" type="button" data-checklist="">${L("What to check before buying any used car", "O que verificar antes de comprar qualquer usado")}</button></section>`;
 }
 
+// Photo gallery on the card: the first photo comes with the list; the others from data/<list>_photos.json, loaded
+// once the list shows. Swipe sideways through them (a CSS scroll-snap strip: the browser picks one direction per
+// gesture, so scrolling the page down never moves the photos); a small "1/12" under the photo counts them.
+const MORE = {};                                 // photos file -> {car id: [addresses]}, filled when it loads
+const unpackPhotos = p => {                      // '<prefix>{}<suffix> tok tok' (the collector's pack_photos)
+  if (!p || !p.includes(" ")) return [];
+  const [tpl, ...toks] = p.split(" "), i = tpl.indexOf("{}");
+  return toks.filter(Boolean).map(t => tpl.slice(0, i) + t + tpl.slice(i + 2));
+};
+const morePhotos = c => (MORE[DATA?.photos_file] || {})[c.id] || [];
+function galHTML(c) {
+  const more = morePhotos(c);
+  return `<div class="gal">` +
+    `<img class="pic" src="${esc(c.photos[0])}" alt="" loading="lazy" decoding="async" data-alt="${esc(c.photos[1] || "")}">` +
+    more.map(u => `<img class="pic more" src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join("") + `</div>` +
+    (more.length ? `<button class="gnav prev" type="button" aria-label="${L("Previous photo", "Foto anterior")}" hidden>‹</button>` +
+      `<button class="gnav next" type="button" aria-label="${L("Next photo", "Próxima foto")}">›</button>` : "");
+}
+const countHTML = c => morePhotos(c).length ? `<span class="pcount">1/${morePhotos(c).length + 1}</span>` : "";
+function loadMorePhotos() {                      // after the list shows: fetch the gallery file, then add the photos in place
+  const file = DATA?.photos_file;
+  if (!file || MORE[file]) return;
+  MORE[file] = {};
+  fetch("data/" + file + "?" + String(DATA.updated || "").slice(0, 16), {cache: "no-cache"})
+    .then(r => r.ok ? r.json() : {}).catch(() => ({})).then(m => {
+      for (const id in m) MORE[file][id] = unpackPhotos(m[id]);
+      if (DATA?.photos_file !== file) return;
+      document.querySelectorAll("#list .card[data-id]").forEach(el => {
+        const c = carById(el.dataset.id), gal = el.querySelector(".gal");
+        if (!c || !gal || gal.children.length > 1 || !morePhotos(c).length) return;
+        const extra = document.createElement("div");
+        extra.innerHTML = galHTML(c);                 // the first photo stays as it is (already loaded or fallen back)
+        gal.append(...[...extra.querySelector(".gal").children].slice(1));
+        gal.after(...[...extra.children].filter(x => x.classList.contains("gnav")));
+        el.querySelector(".body").insertAdjacentHTML("afterbegin", `<span class="pcount">1/${gal.children.length}</span>`);
+      });
+    });
+}
+function galMoved(g) {                           // keep "n/total" and the arrows in step with the strip
+  const n = g.children.length, i = Math.min(n - 1, Math.round(g.scrollLeft / Math.max(1, g.clientWidth)));
+  const card = g.closest(".card");
+  const pc = card?.querySelector(".pcount");
+  if (pc) pc.textContent = `${i + 1}/${n}`;
+  const pv = card?.querySelector(".gnav.prev"), nx = card?.querySelector(".gnav.next");
+  if (pv) pv.hidden = i === 0;
+  if (nx) nx.hidden = i >= n - 1;
+}
+document.addEventListener("scroll", e => { if (e.target instanceof Element && e.target.classList.contains("gal")) galMoved(e.target); },
+  {capture: true, passive: true});
 function card(c) {
   const col = nameColor(c.name), site = SITES[c.source] || {label: c.source || L("Saved", "Salvo"), domain: ""};
   const g = GB()[c.trans] || GB().u;
@@ -525,7 +574,7 @@ function card(c) {
   const flags = c.red.map(f => `<span class="flag${HARD().includes(f) ? " hard" : ""}">${flagTxt(f)}</span>`).join("");
   return `<article class="card${c.mine || c.shared ? " ext" : ""}" tabindex="0" data-id="${esc(c.id)}" aria-label="${esc(c.year + " " + c.name + ", " + money(c.price))}">
     <div class="photo">
-      ${c.photos.length ? `<img class="pic" src="${esc(c.photos[0])}" alt="" loading="lazy" decoding="async" data-alt="${esc(c.photos[1] || "")}">` : ""}
+      ${c.photos.length ? galHTML(c) : ""}
       <span class="nophoto"${c.photos.length ? " hidden" : ""}>${L("No photo", "Sem foto")}</span>
       <span class="name" style="--c:${col}">${esc(c.name)}</span>
       ${gauge(scoreOf(c))}
@@ -538,6 +587,7 @@ function card(c) {
         <button class="info" data-info="${esc(c.id)}" aria-label="${L("Details", "Detalhes")}">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="7.2"/><path d="M9 8v5"/><circle cx="9" cy="5.3" r=".6" fill="currentColor"/></svg>
         </button></div>
+      ${countHTML(c)}
       ${flags ? `<div class="flags">${flags}</div>` : ""}
       <div class="facts">
         <span class="fact year" style="${yearShade(c.year)}">${c.year ?? ""}</span>
@@ -1619,7 +1669,7 @@ function setAuto(on) {
   $("#meta").textContent = L("Loading automatics…", "Carregando automáticos…");
   fetch("data/" + MAN_DATA.auto_file + "?" + Date.now(), {cache: "no-store"})
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { if (want !== COUNTRY) return; AUTO_DATA = d; AUTO = true; DATA = d; paintMode(); })
+    .then(d => { if (want !== COUNTRY) return; AUTO_DATA = d; AUTO = true; DATA = d; paintMode(); loadMorePhotos(); })
     .catch(err => { $("#meta").textContent = L(`Automatics could not be loaded (${err.message})`, `Não foi possível carregar os automáticos (${err.message})`); });
 }
 function paintMode() {
@@ -3030,6 +3080,12 @@ document.addEventListener("click", e => {
     if (!LOC.active && state.sort === "near") state.sort = "score";
     saveLoc(); window.scrollTo({top: 0}); return render();
   }
+  const nav = t.closest(".gnav");
+  if (nav) {                                     // mouse: step through the photos without opening the ad
+    const g = nav.parentElement.querySelector(".gal");
+    if (g) g.scrollBy({left: (nav.classList.contains("prev") ? -1 : 1) * g.clientWidth, behavior: "smooth"});
+    return;
+  }
   const cardEl = t.closest(".card");
   if (cardEl) { const c = carById(cardEl.dataset.id); if (c && c.url) window.open(c.url, "_blank", "noopener"); else if (c) detailSheet(c); }
 });
@@ -3041,6 +3097,7 @@ document.addEventListener("error", e => {          // photo fallback: second add
   const img = e.target;
   if (img instanceof HTMLImageElement && img.classList.contains("mph")) return img.remove();   // garage and picker photos
   if (!(img instanceof HTMLImageElement) || !img.classList.contains("pic")) return;
+  if (img.classList.contains("more")) { const g = img.parentElement; img.remove(); if (g) galMoved(g); return; }
   if (img.dataset.alt) { const a = img.dataset.alt; img.dataset.alt = ""; img.src = a; return; }
   img.remove(); const ph = document.querySelector(`[data-id="${CSS.escape(img.closest?.(".card")?.dataset.id || "")}"] .nophoto`);
   if (ph) ph.hidden = false;
@@ -3080,6 +3137,7 @@ function boot() {
       $("#meta").textContent = `${nf(d.cars.length)} ${L("cars", "carros")}, ${ago(d.updated)}`;
       SHARED_VER++;
       render();
+      loadMorePhotos();
       handleIncoming();
       loadFeed();
     })

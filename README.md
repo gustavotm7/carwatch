@@ -133,13 +133,15 @@ open items in `docs/BACKLOG.md`.
   `cw_alerts.py` (phone alerts, watch lists, health check) and `cw_excel.py` (the workbook); they share its state as
   `cc.<name>`, so copy all five files together.
 - `data/`, `data_br/` – daily snapshots (last 8 kept). Each listing carries its price history (`price_hist`) and the
-  date the ad went up on the site (`listed`); an ad sold or removed more than 14 days ago loses its text (its flags
-  stay). `comps_bat.csv` holds Bring a Trailer sales (last 3 years, in CAD at the Bank of Canada rate of the sale
+  date the ad went up on the site (`listed`), and up to 12 photos (`photo_id`, then `photo_more`, packed as the part
+  of each address that differs); an ad sold or removed more than 14 days ago loses its text and extra photos (its
+  flags stay). `comps_bat.csv` holds Bring a Trailer sales (last 3 years, in CAD at the Bank of Canada rate of the sale
   day, `fx_usdcad.csv`). `collector_log.txt` has one line per run, with every search's count. `search_rest.json`:
   the resting searches.
 - `site/` – the web app: `index.html`, `app.css`, `app.js`. `site/data/cars.json` (and `cars_br.json`, and the
   `_auto` files for automatics) is rebuilt every run; the ad texts are in `*_desc.json`, loaded when a car's details
-  open; `health_*.json` is the run's report. `site/data/guides.json` holds the "what to check" lists (edit it by hand).
+  open; every ad's other photos are in `*_photos.json`, loaded after the list shows (swipe a card's photo sideways;
+  "1/12" under it counts them); `health_*.json` is the run's report. `site/data/guides.json` holds the "what to check" lists (edit it by hand).
 - `data_br/fipe_cache.json` – FIPE reference prices (Brazil), kept between runs.
 
 Scores, fair prices and flags are guides, not appraisals: flags only catch what the seller wrote.

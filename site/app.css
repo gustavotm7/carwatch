@@ -273,6 +273,19 @@ main{max-width:1100px;margin:0 auto;padding:12px 10px 40px;display:grid;gap:14px
 .card:hover{border-color:#3a4452}
 .photo{position:relative;aspect-ratio:16/10;background:#0b0e12}
 .photo img.pic{width:100%;height:100%;object-fit:cover;display:block}
+/* the photo strip: native sideways scrolling with snap, so a vertical swipe stays the page's */
+.gal{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gal::-webkit-scrollbar{display:none}
+.gal img.pic{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.photo .name,.photo .gauge,.photo .src,.photo .tags,.photo .nophoto{pointer-events:none}   /* swipes reach the strip */
+.gnav{position:absolute;top:50%;z-index:3;width:30px;height:30px;margin-top:-15px;border-radius:50%;border:0;
+  background:rgba(12,15,20,.72);color:#eef1f4;font:600 20px/28px var(--sans);display:none;padding:0;cursor:pointer}
+.gnav.prev{left:8px}.gnav.next{right:8px}
+@media (hover:hover) and (pointer:fine){.card:hover .gnav:not([hidden]){display:block}}
+.body{position:relative}
+.pcount{position:absolute;top:2px;left:0;right:0;text-align:center;font:500 10px/1 var(--sans);color:var(--muted);
+  letter-spacing:.04em;pointer-events:none}
 .photo .nophoto{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:13px}
 .photo .nophoto[hidden]{display:none}
 .card.ext .photo{aspect-ratio:auto;height:112px}
