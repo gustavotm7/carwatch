@@ -63,7 +63,7 @@ def test_read_photos_fills_galleries_once(monkeypatch):
     html = f'<script id="__NEXT_DATA__" type="application/json">{page}</script>'
     rows = [{**{c: "" for c in cc.COLS}, "listing_id": f"napista:{i}", "source": "napista", "url": f"https://napista.com.br/anuncios/{i}",
              "status": "active", "family": "R56_S", "first_seen": f"2026-12-{10 + i:02d}", "photo_id": photos[0],
-             "page_read": "2026-12-01" if i < 3 else "2026-12-21"} for i in range(5)]
+             "page_read": "2026-12-21" if i < 3 else "2026-12-22"} for i in range(5)]
 
     class R:
         def __init__(self, url):
@@ -79,10 +79,10 @@ def test_read_photos_fills_galleries_once(monkeypatch):
     monkeypatch.setattr(cc.time, "sleep", lambda s: None)
     monkeypatch.setattr(cc, "DEADLINE", [0.0])
     monkeypatch.setattr(cc, "PHOTO_READS", 2)
-    assert cc.read_photos(S(), rows, "2026-12-22") == 2 and S.calls == 2
+    assert cc.read_photos(S(), rows, "2026-12-23") == 2 and S.calls == 2
     assert [r["listing_id"] for r in rows if r["photo_more"]] == ["napista:1", "napista:2"]     # newest first, budget 2
     assert cc.unpack_photos(rows[2]["photo_more"]) == photos[1:]
-    assert cc.read_photos(S(), rows, "2026-12-23") == 1          # the one left; read ones and new-day reads skipped
+    assert cc.read_photos(S(), rows, "2026-12-24") == 1          # the one left; read ones and new-day reads skipped
 
 
 def test_kijiji_photos_from_image_objects():
@@ -94,3 +94,20 @@ def test_kijiji_photos_from_image_objects():
     info = cc.parse_listing(f'<script type="application/ld+json">{json.dumps(ld)}</script>')
     row = {"source": "kijiji", "listing_id": "kijiji:1745475232", "url": ad}
     assert cc.page_photos(row, "", info) == [u + "?rule=kijijica-960-jpg" for u in imgs]
+
+
+def test_one_photo_known_or_not():
+    """An ad whose whole set was read and has one photo is marked, so the app shows 1/1; NaPista's search data
+    (first photo only) says nothing about the rest, so it leaves the ad unknown (no counter)."""
+    cc = load("br")
+    page_row = {**{c: "" for c in cc.COLS}, "source": "napista", "photo_id": "https://x/p/a_1"}
+    cc.set_photos(page_row, ["https://x/p/a_1"])                               # the ad's page: one photo
+    assert page_row["photo_more"] == cc.ONE_PHOTO and cc.more_photos_big(page_row) == cc.ONE_PHOTO
+    assert cc.unpack_photos(page_row["photo_more"]) == []
+    search_row = {**{c: "" for c in cc.COLS}, "source": "napista", "photo_id": "https://x/p/a_1"}
+    cc.set_photos(search_row, ["https://x/p/a_1"], complete=False)            # NaPista search data
+    assert search_row["photo_more"] == "" and cc.more_photos_big(search_row) == ""
+    # a known single-photo ad is not opened again for its photos
+    search_row.update(status="active", page_read="2026-12-23")
+    page_row.update(status="active", page_read="2026-12-01")
+    assert [r for r in [page_row] if r["source"] in cc.JSON_SEARCH and not r.get("photo_more")] == []

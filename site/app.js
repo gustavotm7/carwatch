@@ -524,6 +524,7 @@ const unpackPhotos = p => {                      // '<prefix>{}<suffix> tok tok'
   return toks.filter(Boolean).map(t => tpl.slice(0, i) + t + tpl.slice(i + 2));
 };
 const morePhotos = c => (MORE[DATA?.photos_file] || {})[c.id] || [];
+const photosKnown = c => !!(MORE[DATA?.photos_file] || {})[c.id];   // the collector has read the ad's whole set
 function galHTML(c) {
   const more = morePhotos(c);
   return `<div class="gal">` +
@@ -532,7 +533,8 @@ function galHTML(c) {
     (more.length ? `<button class="gnav prev" type="button" aria-label="${L("Previous photo", "Foto anterior")}" hidden>‹</button>` +
       `<button class="gnav next" type="button" aria-label="${L("Next photo", "Próxima foto")}">›</button>` : "");
 }
-const countHTML = c => morePhotos(c).length ? `<span class="pcount">1/${morePhotos(c).length + 1}</span>` : "";
+// "1/12", or "1/1" for an ad known to have one photo; nothing while the ad's photos have not been read yet
+const countHTML = c => c.photos.length && photosKnown(c) ? `<span class="pcount">1/${morePhotos(c).length + 1}</span>` : "";
 function loadMorePhotos() {                      // after the list shows: fetch the gallery file, then add the photos in place
   const file = DATA?.photos_file;
   if (!file || MORE[file]) return;
@@ -543,12 +545,12 @@ function loadMorePhotos() {                      // after the list shows: fetch 
       if (DATA?.photos_file !== file) return;
       document.querySelectorAll("#list .card[data-id]").forEach(el => {
         const c = carById(el.dataset.id), gal = el.querySelector(".gal");
-        if (!c || !gal || gal.children.length > 1 || !morePhotos(c).length) return;
+        if (!c || !gal || gal.children.length > 1 || !photosKnown(c) || el.querySelector(".pcount")) return;
         const extra = document.createElement("div");
         extra.innerHTML = galHTML(c);                 // the first photo stays as it is (already loaded or fallen back)
         gal.append(...[...extra.querySelector(".gal").children].slice(1));
         gal.after(...[...extra.children].filter(x => x.classList.contains("gnav")));
-        el.querySelector(".body").insertAdjacentHTML("afterbegin", `<span class="pcount">1/${gal.children.length}</span>`);
+        if (gal.children.length) el.querySelector(".body").insertAdjacentHTML("afterbegin", `<span class="pcount">1/${gal.children.length}</span>`);
       });
     });
 }

@@ -970,12 +970,19 @@ def unpack_photos(packed):
     return [pre + t + suf for t in toks if t]
 
 
-def set_photos(row, photos):
-    """The ad's other photos, after its first (photo_id). Keeps what it had when the page shows none."""
+ONE_PHOTO = "1"                                    # photo_more of an ad known to have a single photo
+
+
+def set_photos(row, photos, complete=True):
+    """The ad's other photos, after its first (photo_id). Keeps what it had when the page shows none. complete:
+    the list is the ad's whole set (its page, Mobiauto's search data), so one photo means the ad has only one;
+    NaPista's search data shows only the first, which says nothing."""
     first = row.get("photo_id") or ""
     rest = [p for p in photos if p != first]
     if rest:
         row["photo_more"] = pack_photos([first or rest[0]] + rest)
+    elif photos and complete:
+        row["photo_more"] = ONE_PHOTO
 
 
 GONE_TEXT = re.compile(r"no longer available|has been sold|listing (?:has )?(?:expired|been removed)|"
@@ -1114,7 +1121,7 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
             outcome, res = "ok", {"price": seen["price"], "km": seen["km"] if (seen.get("km") or 0) >= 500 else None,
                                   "_search": True}
             if seen.get("photos") and not row.get("photo_more"):
-                set_photos(row, seen["photos"])
+                set_photos(row, seen["photos"], complete=row["source"] != "napista")
             stats["seen_in_search"] = stats.get("seen_in_search", 0) + 1
             seen_by[row["source"]] = seen_by.get(row["source"], 0) + 1
         elif (st == "active" and row["listing_id"] in SEARCH_LISTED and row.get("verified")
@@ -1319,7 +1326,8 @@ def search_ids(sess, known, stats):
 
 
 PHOTO_READS = 200                                  # ad pages opened per run only for their photos (NaPista, Mobiauto)
-GALLERY_DAY = "2026-12-21"                         # pages read before this kept only the first photo
+GALLERY_DAY = "2026-12-22"                         # pages read before this kept only the first photo (the gallery
+                                                   # came in during 21 Dec: that day's earlier reads are redone)
 
 
 def read_photos(sess, rows, today):
@@ -1420,7 +1428,7 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
         if it.get("listed") and "2000-01-01" <= it["listed"] <= today:
             row["listed"] = it["listed"]
         row["trim"] = trim_of(fam, it["title"]) or ""
-        set_photos(row, it.get("photos") or [])
+        set_photos(row, it.get("photos") or [], complete=it["source"] != "napista")
         hist_add(row, today, row["price"])
         added.append(row)
         n_auto += 1
@@ -1842,8 +1850,11 @@ def photo_big(row):
 
 
 def more_photos_big(row):
-    """The app's gallery after the first photo: packed large addresses, '' for a single photo."""
+    """The app's gallery after the first photo: packed large addresses; ONE_PHOTO when the ad is known to have a
+    single photo (the app shows 1/1); '' when that is not known yet."""
     main = photo_big(row)
+    if row.get("photo_more") == ONE_PHOTO:
+        return ONE_PHOTO if main else ""
     more = [b for b in (big_photo(p) for p in unpack_photos(row.get("photo_more"))) if b not in main]
     return pack_photos(main[:1] + more) if main and more else ""
 
