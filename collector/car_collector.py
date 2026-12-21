@@ -555,6 +555,15 @@ def time_up():
     return bool(DEADLINE[0]) and time.time() > DEADLINE[0]
 
 
+REFUSED = {}                                       # site -> requests refused today (403 / 429 / 503): health check
+
+
+def count_refusal(url, r):
+    if getattr(r, "status_code", None) in (403, 429, 503):
+        host = re.sub(r"^www\.", "", url.split("/")[2]) if url.count("/") >= 2 else url
+        REFUSED[host] = REFUSED.get(host, 0) + 1
+
+
 def fetch(sess, url, delay=None):
     """GET with a pause between requests; returns a Response or None."""
     wait = (DELAY_S if delay is None else delay) - (time.time() - _last_request[0])
@@ -565,6 +574,7 @@ def fetch(sess, url, delay=None):
         try:
             r = sess.get(url, timeout=30, allow_redirects=True)
             _last_request[0] = time.time()
+            count_refusal(url, r)
             return r
         except Exception as e:  # network error
             _last_request[0] = time.time()
@@ -1700,6 +1710,7 @@ def listing_days(r, until):
 FIPE_BASES = ["https://fipe.parallelum.com.br/api/v2", "https://fipe.api.br/api/v2"]
 FIPE_CFG = {}          # family -> {"brand": "Honda", "match": regex on the FIPE model name, "versions": bool}
 FIPE = {}              # the cache
+FIPE_RUN = {}          # this run: {"tried": True, "answered": n answers} (health check: FIPE silent)
 
 
 def fipe_get(sess, path, st):
@@ -1714,7 +1725,9 @@ def fipe_get(sess, path, st):
             r = sess.get(b + path, timeout=30, headers={"User-Agent": "CarWatch/1.0 (personal used-car price tracker)"})
         except Exception:
             continue
+        count_refusal(b + path, r)
         if r.status_code == 200:
+            FIPE_RUN["answered"] = FIPE_RUN.get("answered", 0) + 1
             return r.json()
         if r.status_code in (402, 404):
             return None
@@ -1768,6 +1781,7 @@ def load_fipe(path):
 def update_fipe(sess, rows, path, budget=300):
     """Fetch what's missing for the versions and years on sale; at most `budget` requests a run."""
     load_fipe(path)
+    FIPE_RUN["tried"] = True
     st = {"left": budget}
     refs = fipe_get(sess, "/references", st)
     if not refs:
@@ -3158,6 +3172,117 @@ def selftest(sess, rows):
         print(f"  {n if n is not None else 'ERR':>4}  {base}")
 
 
+# --------------------------------------------------------------------------------------------
+# Health check: after each run, site/data/health_<ca|br>.json (the app shows it under "Last update"), and one
+# message to the owner's ntfy topic when something looks wrong
+# --------------------------------------------------------------------------------------------
+OWNER_TOPIC = "carwatch-owner-uhlmg46hnw"
+BUSY_MIN = 5                                       # a search with at least this many ads in most recent runs
+
+
+def search_history(n=7):
+    """The ad counts of each search in the last n runs that visited the sites, from collector_log.txt."""
+    import ast
+    runs = []
+    try:
+        with open(os.path.join(DATA_DIR, "collector_log.txt"), encoding="utf-8") as f:
+            for line in f:
+                i = line.find(" searches=[(")
+                if i < 0:
+                    continue
+                try:
+                    runs.append(ast.literal_eval(line[i + len(" searches="):].strip()))
+                except (ValueError, SyntaxError):
+                    continue
+    except OSError:
+        return {}
+    hist = {}
+    for run_ in runs[-n:]:
+        for src, base, cnt in run_:
+            hist.setdefault(base, []).append(cnt)
+    return hist
+
+
+def health_problems(stats, n_active, n_before, hist):
+    """-> [(code, English, Portuguese)] for what looks wrong in a run that visited the sites."""
+    out = []
+    late = stats.get("late", 0)
+    safety = stats.get("safety") or []
+    unread = stats.get("failed", 0) - sum(n for _, n, _ in safety)
+    if stats.get("new", 0) == 0 and stats.get("candidates", 0) >= 20:
+        out.append(("no_new", f"No ads added while {stats['candidates']} unseen ads waited",
+                    f"Nenhum anúncio adicionado com {stats['candidates']} novos esperando"))
+    if late > 200:
+        out.append(("late", f"{late} ads not re-checked (out of time)", f"{late} anúncios não conferidos (sem tempo)"))
+    if FIPE_RUN.get("tried") and not FIPE_RUN.get("answered"):
+        out.append(("fipe", "FIPE did not answer", "A FIPE não respondeu"))
+    for src, n, base in safety:
+        out.append(("safety", f"{src}: {n} ads looked sold out of {base}; none marked (blocked or changed?)",
+                    f"{src}: {n} anúncios pareciam vendidos de {base}; nenhum marcado (bloqueio ou mudança?)"))
+    if stats.get("checked", 0) >= 20 and unread > 0.1 * stats["checked"]:
+        out.append(("unreadable", f"{unread} of {stats['checked']} re-checked ads unreadable",
+                    f"{unread} de {stats['checked']} anúncios conferidos ilegíveis"))
+    for host, n in sorted(REFUSED.items()):
+        if n >= 5:
+            out.append(("refused", f"{host} refused {n} requests (403/429/503)", f"{host} recusou {n} pedidos (403/429/503)"))
+    for src, base, cnt in stats.get("searches", []):
+        past = [c for c in hist.get(base, []) if isinstance(c, int)]
+        if (cnt == 0 or isinstance(cnt, str)) and len(past) >= 3 and sorted(past)[len(past) // 2] >= BUSY_MIN:
+            out.append(("empty_search", f"Search usually with ~{sorted(past)[len(past) // 2]} ads now {cnt or 'empty'}: {base}",
+                        f"Busca que costuma ter ~{sorted(past)[len(past) // 2]} anúncios agora {cnt or 'vazia'}: {base}"))
+    if n_before >= 50 and n_active < 0.7 * n_before:
+        out.append(("drop", f"Live ads fell from {n_before} to {n_active}", f"Anúncios ativos caíram de {n_before} para {n_active}"))
+    return out
+
+
+def write_health(path, network, stats, n_active, n_before, problems):
+    """The run's health file. A rebuild that visited no site keeps the last visit's report and only notes when."""
+    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    prev = {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            prev = json.load(f)
+    except (OSError, ValueError):
+        pass
+    if not network:
+        h = prev or {"country": COUNTRY["country"], "updated": None, "ok": None, "problems": []}
+        h["rebuilt"] = now
+        h["active"] = n_active
+    else:
+        safety = stats.get("safety") or []
+        h = {"country": COUNTRY["country"], "updated": now, "ok": not problems,
+             "problems": [{"code": c, "en": en, "pt": pt} for c, en, pt in problems],
+             "active": n_active, "active_before": n_before,
+             "checked": stats.get("checked", 0), "unreadable": stats.get("failed", 0) - sum(n for _, n, _ in safety),
+             "seen_in_search": stats.get("seen_in_search", 0), "listed": stats.get("listed", 0),
+             "candidates": stats.get("candidates", 0), "new": stats.get("new", 0), "rejected": stats.get("skipped", 0),
+             "gone": stats.get("gone", 0), "back": stats.get("back", 0), "price_changes": stats.get("price_changes", 0),
+             "late": stats.get("late", 0), "minutes": list(stats.get("minutes", [])),
+             "refused": dict(sorted(REFUSED.items())), "safety": safety,
+             "fipe": ("silent" if not FIPE_RUN.get("answered") else "ok") if FIPE_RUN.get("tried") else None,
+             "searches": len(stats.get("searches", [])),
+             "searches_empty": sum(1 for _, _, n in stats.get("searches", []) if n == 0 or isinstance(n, str)),
+             "run": os.environ.get("GITHUB_RUN_ID", "")}
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(h, f, ensure_ascii=False, indent=1)
+    return h
+
+
+def owner_alarm(sess, problems):
+    """One message to the owner's topic listing what looks wrong (only when CARWATCH_ALERTS=1)."""
+    if not problems or sess is None or os.environ.get("CARWATCH_ALERTS") != "1":
+        return False
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    run_id = os.environ.get("GITHUB_RUN_ID", "")
+    lines = [f"- {en}" for _, en, _ in problems[:12]] + ([f"... and {len(problems) - 12} more"] if len(problems) > 12 else [])
+    if repo and run_id:
+        lines.append(f"https://github.com/{repo}/actions/runs/{run_id}")
+    n = len(problems)
+    return ntfy_send(sess, OWNER_TOPIC, "\n".join(lines),
+                     title=f"CarWatch {COUNTRY['country']}: {n} problem{'s' if n > 1 else ''} in today's run")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Daily used-car watcher and Excel builder")
     ap.add_argument("--no-network", action="store_true", help="rebuild the workbook from the latest snapshot only")
@@ -3216,6 +3341,10 @@ def run(args):
     today = dt.date.today()
     prev_path = latest_snapshot()
     rows = load_rows(prev_path)
+    n_before = sum(1 for r in rows if r["status"] == "active")
+    hist = search_history()
+    REFUSED.clear()
+    FIPE_RUN.clear()
     print(f"previous snapshot: {os.path.basename(prev_path) if prev_path else 'none'} ({len(rows)} rows)")
     for r in rows:
         if r["status"] == "active" and r["price"].isdigit() and int(r["price"]) < MIN_PRICE:
@@ -3285,6 +3414,7 @@ def run(args):
                 update_fipe(sess, rows + new_rows, fpath)
             except Exception as e:                       # never let the reference prices break the run
                 print(f"FIPE update failed: {e}")
+                FIPE_RUN["tried"] = True
         load_fipe(fpath)
     for r in rows + new_rows:
         snap.add(r)
@@ -3343,6 +3473,15 @@ def run(args):
             if today.weekday() == 6 and os.environ.get("GITHUB_EVENT_NAME", "schedule") == "schedule":   # Sunday run
                 msg += f", {weekly_summary(sess, all_rows, today.isoformat(), watches)} weekly summaries"
             run_info.append(msg)
+    problems = health_problems(stats, n_active, n_before, hist) if sess is not None else []
+    if args.export_json:
+        hp = os.path.join(os.path.dirname(os.path.abspath(args.export_json)), f"health_{COUNTRY['country'].lower()}.json")
+        write_health(hp, sess is not None, stats, n_active, n_before, problems)
+        print("health:", hp, "ok" if not problems else f"{len(problems)} problems")
+    for _, en, _ in problems:
+        run_info.append(f"!! {en}")
+    if problems:
+        run_info.append("Owner alarm: " + ("sent" if owner_alarm(sess, problems) else "not sent"))
     if args.keep_snapshots:
         prune_snapshots(args.keep_snapshots)
     print(f"snapshot: {os.path.basename(snap.path)} | active {n_active}, gone {n_gone}")

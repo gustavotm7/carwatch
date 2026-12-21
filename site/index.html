@@ -414,6 +414,8 @@ select.opt{background:var(--raised);color:var(--text);padding:8px 12px;font-size
   color:var(--text);text-decoration:none;font-size:16px;text-align:left}
 .menu small{display:block;color:var(--muted);font-size:13px}
 .gone a{color:var(--text)}
+.health p.ok{color:var(--text)}.health p.bad{color:var(--bad);font-weight:600}.health ul{margin:.3em 0 .5em 1.1em;padding:0}
+.health li{margin:.15em 0;overflow-wrap:anywhere}
 .chart{display:block;width:100%;height:auto;margin:2px 0 6px}
 .chart text{font:500 11px var(--sans);fill:var(--muted)}
 .chart .lab{font:700 13px var(--cond);fill:var(--text)}
@@ -2023,6 +2025,32 @@ function filterSheet() {
     closeSheet(); render(); window.scrollTo({top: 0});
   };
 }
+// The collector's report on its last visit to the sites (site/data/health_<ca|br>.json): when, what it read,
+// and anything that looked wrong (the owner gets the same list by phone).
+function healthInto(el) {
+  if (!el) return;
+  const cc = COUNTRY.toLowerCase();
+  fetch(`data/health_${cc}.json?${Date.now()}`, {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null).then(h => {
+    if (!el.isConnected) return;
+    if (!h || !h.updated) { el.innerHTML = `<p class="none">${L("No report yet: it comes with the next daily run.", "Ainda sem relatório: ele vem com a próxima atualização diária.")}</p>`; return; }
+    const probs = h.problems || [];
+    const m = h.minutes || [];
+    const rebuilt = h.rebuilt && h.rebuilt > h.updated
+      ? ` ${L(`Rebuilt from saved data ${ago(h.rebuilt).replace(/^updated /, "")}.`, `Refeito com os dados salvos (${ago(h.rebuilt).replace(/^atualizado /, "")}).`)}` : "";
+    el.innerHTML = `
+      <p class="${probs.length ? "bad" : "ok"}">${probs.length
+        ? L(`${probs.length} problem${probs.length > 1 ? "s" : ""} in the last visit to the sites, ${ago(h.updated).replace(/^updated /, "")}:`,
+            `${probs.length} problema${probs.length > 1 ? "s" : ""} na última visita aos sites (${ago(h.updated).replace(/^atualizado /, "")}):`)
+        : L(`All checks passed, ${ago(h.updated)}.`, `Tudo certo, ${ago(h.updated)}.`)}${rebuilt}</p>
+      ${probs.length ? `<ul>${probs.map(p => `<li>${esc(PT() ? p.pt : p.en)}</li>`).join("")}</ul>` : ""}
+      <p class="sub">${L(`Re-checked ${nf(h.checked)} ads (${nf(h.unreadable)} unreadable), ${nf((h.seen_in_search || 0) + (h.listed || 0))} confirmed on search pages;
+        ${nf(h.new)} added of ${nf(h.candidates)} unseen, ${nf(h.gone)} sold or removed, ${nf(h.price_changes)} price changes.`,
+        `Conferiu ${nf(h.checked)} anúncios (${nf(h.unreadable)} ilegíveis), ${nf((h.seen_in_search || 0) + (h.listed || 0))} confirmados nas buscas;
+        ${nf(h.new)} adicionados de ${nf(h.candidates)} novos, ${nf(h.gone)} vendidos ou removidos, ${nf(h.price_changes)} mudanças de preço.`)}
+        ${m.length === 3 ? L(` Minutes: searches ${m[0]}, re-checks ${m[1]}, new ads ${m[2]}.`, ` Minutos: buscas ${m[0]}, conferência ${m[1]}, novos ${m[2]}.`) : ""}
+        ${h.searches ? L(` ${nf(h.searches)} searches, ${nf(h.searches_empty)} empty.`, ` ${nf(h.searches)} buscas, ${nf(h.searches_empty)} vazias.`) : ""}</p>`;
+  });
+}
 function menuSheet() {
   const repo = DATA.repo;
   const gone = DATA.gone.slice(0, 15).map(g => `<li><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.year + " " + g.name)}</a>, ${money(+g.price)}, ${goneTxt(g)}</li>`).join("");
@@ -2045,7 +2073,9 @@ function menuSheet() {
       <button id="menuCountry"><span>${L(`Switch to ${COUNTRIES[CUR().next].name}<small>Or tap the flag next to the name</small>`,
                                           `Mudar para o Canadá<small>Ou toque na bandeira ao lado do nome</small>`)}</span></button>
     </nav>
+    <h3>${L("Last update", "Última atualização")}</h3><div id="health" class="health"><p class="none">…</p></div>
     ${gone ? `<h3>${L("Recently sold or removed", "Vendidos ou removidos recentemente")}</h3><ul class="gone">${gone}</ul>` : ""}`, "Menu");
+  healthInto($("#health"));
   if ($("#menuLinks")) $("#menuLinks").onclick = () => linksSheet();
   $("#menuEval").onclick = () => evalSheet();
   $("#menuGroup").onclick = () => groupSheet();

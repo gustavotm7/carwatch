@@ -106,3 +106,21 @@ def test_fake_web_every_page_404(country, tmp_path):
     log, out, before, lost = fake_run(country, tmp_path, "404")
     check_export(out, country)
     assert not lost, f"{len(lost)} of {len(before)} live ads marked sold by a web answering 404 everywhere"
+
+
+def test_health_report(country, tmp_path):
+    """The fake web of empty pages is a run that went wrong: the health file says so, and an offline rebuild
+    afterwards keeps that report and only notes the rebuild."""
+    log, out, before, lost = fake_run(country, tmp_path, "empty")
+    path = tmp_path / f"health_{country}.json"
+    with open(path, encoding="utf-8") as f:
+        h = json.load(f)
+    assert h["country"] == country.upper() and h["updated"] and h["ok"] is False
+    codes = {p["code"] for p in h["problems"]}
+    assert "unreadable" in codes
+    assert all(p["en"] and p["pt"] for p in h["problems"])
+    assert "Owner alarm: not sent" in log                          # CARWATCH_ALERTS is off in tests
+    run([sys.executable, SCRIPT, *collector_args(country, str(tmp_path / "data"), str(out)), "--no-network"], ROOT)
+    with open(path, encoding="utf-8") as f:
+        h2 = json.load(f)
+    assert h2["updated"] == h["updated"] and h2["problems"] == h["problems"] and h2["rebuilt"] >= h["updated"]
