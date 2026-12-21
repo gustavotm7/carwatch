@@ -88,9 +88,7 @@ changes the collector, a car list, the site, the tests or the workflow. Its jobs
 `.github/workflows/watchdog.yml` runs every 6 hours and starts **update** (and tells the owner) when no update run
 has finished in 30 hours and none is waiting or running.
 
-Crawling: Autotrader searches are bounded to their cars' model years, a year either side (`fregfrom` / `fregto`;
-two models sharing a search get the span of both). A search that found nothing for 7 runs in a row rests: it is read
-once a week until it lists ads again (`data*/search_rest.json`). An empty search only counts toward rest when its site
+Crawling: a search that found nothing for 7 runs in a row rests: it is read once a week until it lists ads again (`data*/search_rest.json`). An empty search only counts toward rest when its site
 listed ads elsewhere that run, so a blocked site never sends its searches to rest.
 
 ## Health check and alarms
@@ -123,8 +121,7 @@ They run offline in about two minutes, before every collection:
   a known site;
 - an offline rebuild of both countries, `node --check` on the page script, and whole runs against a fake web
   (`tests/fake_web.py`) where every page is empty or answers 404: no ad may be marked sold;
-- each alarm of the health check, the sold-ad safety check, search rest and the Autotrader year bounds, and the
-  fair-price accuracy.
+- each alarm of the health check, the sold-ad safety check, search rest, and the fair-price accuracy.
 
 `probes/` holds one-off site probes (not run by pytest). Decisions and their reasons are in `docs/DECISIONS.md`;
 open items in `docs/BACKLOG.md`.

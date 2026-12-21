@@ -39,8 +39,10 @@ What was decided and why, newest first. Change a rule here before changing the c
   the same km and year slopes: it measures what a buyer sees (how far a typical ad sits from its fair price), without
   letting a car vouch for itself. `score.err` is the median over manual models: pooling all cars would let Brazil's
   many, alike commuter automatics hide the spread of the enthusiast cars (pooled, Brazil reads 4%).
-- **Autotrader searches bounded by year.** `fregfrom` / `fregto` at the cars' years ±1 (the same margin the chassis-code
-  rule allows). The logged search address stays the configured one, so the search history carries on.
+- **Autotrader searches stay as configured (no automatic year bounds).** Adding `fregfrom` / `fregto` at each car's
+  years ±1 was tried in the 21 Dec run and emptied most Canadian searches (Autotrader ads seen fell from 2,269 to 364;
+  the M2 and Corvette searches from 60 to 0), so it was taken out the same day. The health check's busy-search
+  alarm caught it on the first run.
 - **Resting searches.** 7 empty runs in a row, then weekly. Only when the site listed ads on other searches that run:
   a broken site must show up as an alarm, not as a quiet list of resting searches.
 - **Lighter data.** Ad texts are most of the list files' size and are needed only when a car's details open, so they

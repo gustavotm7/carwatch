@@ -170,7 +170,6 @@ def id_key(row):
 # Car rules
 # --------------------------------------------------------------------------------------------
 MODELS = []            # enabled models from cars_config.json
-SEARCH_YEARS = {}      # (site, search address) -> (first, last) model year of the cars it is for
 FAMILY_STYLE = {}      # family -> (fill, text, short name, description)
 TRIMS = {}             # family -> ([(regex, label)], multi)
 NEEDS_TEXT_CONFIRM = set()   # families that also came with SMG/DCT: the data field alone is not enough
@@ -194,7 +193,6 @@ def load_config(path=None):
                            "links_auto": [{"site": s, "url": u} for s, u in m.get("links_auto", [])]}
                           for m in MODELS if m.get("links") or m.get("links_auto")])
     FAMILY_STYLE.clear(); TRIMS.clear(); NEEDS_TEXT_CONFIRM.clear(); COMPS.clear(); ALLOW_AUTO.clear(); SPLITS.clear(); GEN_BODY.clear()
-    SEARCH_YEARS.clear()
     searches = []
     for m in MODELS:
         gens = []
@@ -223,14 +221,10 @@ def load_config(path=None):
             if g.get("comps"):
                 c = COMPS.setdefault(g["family"], {**g["comps"], "years": list(g["years"])})
                 c["years"] = [min(c["years"][0], g["years"][0]), max(c["years"][1], g["years"][1])]
-        yrs = [y for g in gens for y in g["years"]]
         for src, urls in (m.get("searches") or {}).items():
             for u in urls:
                 if (src, u) not in searches:
                     searches.append((src, u))
-                if yrs:                                  # models sharing a search: the span of all their years
-                    y0, y1 = SEARCH_YEARS.get((src, u), (yrs[0], yrs[0]))
-                    SEARCH_YEARS[(src, u)] = (min([y0] + yrs), max([y1] + yrs))
     SEARCHES = searches + [s for s in EXTRA_SEARCHES if s not in searches]
     return cfg_path
 
@@ -1124,17 +1118,7 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
             stats["gone"] += 1
 
 
-def search_url(source, base):
-    """Autotrader: the search bounded to its cars' model years, a year either side (fregfrom / fregto), so its
-    pages hold the right cars and not ten years of others. A search that sets its own years keeps them."""
-    yrs = SEARCH_YEARS.get((source, base))
-    if source != "autotrader" or not yrs or "fregfrom=" in base or "fregto=" in base:
-        return base
-    return f"{base}{'&' if '?' in base else '?'}fregfrom={yrs[0] - 1}&fregto={yrs[1] + 1}"
-
-
 def page_url(source, base, i):
-    base = search_url(source, base)
     if i == 0:
         return base
     if source == "kijiji":
