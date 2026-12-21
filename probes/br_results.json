@@ -1,55 +1,62 @@
 {
- "422d7ac8-0aff-4bc4-81ab-18e74ad9cc4c": {
-  "saved_photo": {
-   "status": 404,
-   "type": "application/xml; charset=UTF-8",
-   "bytes": 129,
-   "head": "3c3f786d6c2076657273696f",
-   "cache": null
-  },
-  "ad_page": {
-   "status": 410,
-   "photos": 0,
-   "first_now": null,
-   "saved_is_first": false,
-   "saved_in_list": false
-  }
+ "https://napista.com.br/busca/toyota/yaris/2019": {
+  "sold_ads_listed": [],
+  "offer_keys": [
+   "activeProductTags",
+   "badges",
+   "campaignGroupId",
+   "compMakeModelName",
+   "compVersionName",
+   "createdDate",
+   "equipments",
+   "features",
+   "id",
+   "isNotFinanciable",
+   "location",
+   "makeName",
+   "manufacturedYear",
+   "mileage",
+   "modelName",
+   "modelYear",
+   "newVehicle",
+   "photos",
+   "price",
+   "seller",
+   "sellerCommercialPartnerCode",
+   "sellerId",
+   "vehicleImplements",
+   "versionName"
+  ],
+  "status_like_fields": {}
  },
- "1eb05f62-4fed-45fa-a677-020f8f9f240f": {
-  "saved_photo": {
-   "status": 404,
-   "type": "application/xml; charset=UTF-8",
-   "bytes": 129,
-   "head": "3c3f786d6c2076657273696f",
-   "cache": null
-  },
-  "ad_page": {
-   "status": 410,
-   "photos": 0,
-   "first_now": null,
-   "saved_is_first": false,
-   "saved_in_list": false
-  }
- },
- "1ac0ab8c-8723-4fce-bbea-3e705caa07ee": {
-  "saved_photo": {
-   "status": 200,
-   "type": "image/jpeg",
-   "bytes": 87527,
-   "head": "ffd8ffe000104a4649460001",
-   "cache": null
-  },
-  "ad_page": {
-   "status": 200,
-   "photos": 12,
-   "first_now": "https://storage.napista.com.br/static/photos/1ac0ab8c-8723-4fce-bbea-3e705caa07ee_ffcec045-dcac-4a5a-8609-b8fb4f1198e5",
-   "saved_is_first": true,
-   "saved_in_list": true
-  },
-  "first_now_answer": {
-   "status": 200,
-   "type": "image/jpeg",
-   "bytes": 87527
-  }
+ "https://napista.com.br/busca/toyota/yaris/2021": {
+  "sold_ads_listed": [],
+  "offer_keys": [
+   "activeProductTags",
+   "badges",
+   "campaignGroupId",
+   "compMakeModelName",
+   "compVersionName",
+   "createdDate",
+   "equipments",
+   "features",
+   "id",
+   "isNotFinanciable",
+   "location",
+   "makeName",
+   "manufacturedYear",
+   "mileage",
+   "modelName",
+   "modelYear",
+   "newVehicle",
+   "photos",
+   "price",
+   "seller",
+   "sellerCommercialPartnerCode",
+   "sellerId",
+   "vehicleImplements",
+   "versionName"
+  ],
+  "status_like_fields": {}
  }
 }
