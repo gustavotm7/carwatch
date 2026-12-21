@@ -11,8 +11,12 @@ What was decided and why, newest first. Change a rule here before changing the c
 - **No manufacturer logos.** The app groups models by brand name, in text.
 - **Metric units, power in cv.** Generations are named by chassis code (AP1, E46, R56).
 - **Brazil is manual-only**, with these exceptions behind the app's Manual/Automatic button (`allow_auto`): the FA5
-  and FB Civic (not the Si, which stays manual), the Yaris sedan, and the R56 / R57 Mini Cooper 1.6 (added
-  21 Dec 2026: most Brazilian Coopers are automatic). Automatics are priced only against automatics.
+  and FB Civic (not the Si, which stays manual), the Yaris sedan, and the R56 / R57 Mini Cooper 1.6, Cooper S and
+  John Cooper Works (added 21 Dec 2026: most Brazilian Minis are automatic; FIPE lists the 2011-2013 Cooper S as
+  automatic only). Automatics are priced only against automatics.
+- **Mini turbo: N18 only.** The Cooper S and JCW are tracked for 2011-2013 (N18), not 2007-2010 (N14, the engine with
+  the timing-chain and fuel-pump reputation). The JCW is a generation of its own (own chip, fair price and FIPE rule),
+  picked by the words JCW / John / Works, which also catch FIPE's "COOPER John Works" naming.
 
 ## 21 December 2026 (redo of the 7 December review fixes)
 

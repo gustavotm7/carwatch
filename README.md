@@ -17,8 +17,8 @@ track the same cars, grouped by brand in the app (tap a brand, then a model):
 - **Toyota / Hyundai:** A70 / A80 Supra (Turbo apart), AW11 / SW20 / ZZW30 MR2 (SW20 Turbo apart), rear-drive AE86,
   JZX100 Chaser, ZN6 86 (and Scion FR-S), Yaris sedan, BK1 / BK2 Genesis Coupe.
 - **Brazil adds** its own classics and hot hatches (Gol GTI, Escort XR3, Kadett / Vectra / Corsa GSi, Opala, Uno and
-  Marea Turbo, Bravo and Punto T-Jet, Maverick, Puma GT and more) and the R56 / R57 MINI Cooper 1.6 (2011-2013,
-  naturally aspirated N16): see `cars_config_br.json`.
+  Marea Turbo, Bravo and Punto T-Jet, Maverick, Puma GT and more) and the 2011-2013 R56 / R57 MINI: Cooper 1.6
+  (naturally aspirated N16), Cooper S and John Cooper Works (N18 turbo, JCW on its own chip): see `cars_config_br.json`.
 
 - **Web app:** `https://gustavotm7.github.io/carwatch/` (add it to your phone's home screen).
 - **Update now:** Actions tab > **update** > **Run workflow** (or the menu in the app). A run takes about 85
@@ -60,7 +60,7 @@ English. The data stays in English inside (flag names, gearbox codes), and the a
 - **OLX and Webmotors** block automated reading, so each car has one-tap search links (`links` in the config),
   shown at the top of the Brazil list and in the menu.
 - Prices in R$. The score works the same way, against the other Brazilian cars of the same model.
-- Manual only, except the FA5 and FB Civic (not the Si), the Yaris sedan and the R56/R57 Mini Cooper 1.6 (`allow_auto` in the config): their automatics are
+- Manual only, except the FA5 and FB Civic (not the Si), the Yaris sedan and the R56/R57 Mini Cooper 1.6, Cooper S and John Cooper Works (`allow_auto` in the config): their automatics are
   shown with the Manual | Automatic toggle at the start of the car chips. The app always opens on Manual.
 - The FA5 and FB Civic Si are their own cars (`split` in the config): own chip and own fair price. Brazil only
   had the FB Si as a coupe, so Brazil's FB Civic Si list is coupes; Canada's is the Si sedan.

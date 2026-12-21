@@ -1175,7 +1175,7 @@ const PICK_MORE4 = {                             // batch 4
   track: ["GRC", "DE_INT", "DE_INTS", "CL9", "CU2", "ELISE_S2"], revs: ["CL9", "CU2", "ELISE_S2"], easy: ["CL9", "CU2", "DE_INT"],
   classic: ["ELISE_S2", "D32A", "MAVERICK", "DART_BR", "SP2", "CORSA_GSI"], sleeper: ["B6_S4", "B7_S4", "B8_S4"],
   tuner: ["GRC", "D32A", "B5_S4", "B8_S4", "BRAVO_TJET"], v8: ["LC_CHAL", "B6_S4", "B7_S4", "MAVERICK", "DART_BR"],
-  awd: ["GRC", "D32A", "B5_S4", "B6_S4", "B7_S4", "B8_S4"], hothatch: ["GRC", "DE_INTS", "CORSA_GSI", "BRAVO_TJET"],
+  awd: ["GRC", "D32A", "B5_S4", "B6_S4", "B7_S4", "B8_S4"], hothatch: ["GRC", "DE_INTS", "CORSA_GSI", "BRAVO_TJET", "R56_S", "R56_JCW"],
   brclassic: ["MAVERICK", "DART_BR", "SP2", "MONZA", "CORSA_GSI"], brturbo: ["BRAVO_TJET"],
 };
 const PICK_MORE = {                              // the new cars in the categories they belong to
@@ -1603,9 +1603,9 @@ function linksSheet(auto = AUTO) {
   openSheet(`
     <h2>${L("Search other sites", "Pesquisar em outros sites")}</h2>
     <p class="sub">${L(`OLX, Webmotors and Mercado Livre block automated reading, so their ads aren't scored here. These open each site's
-      search for the car${hasAuto ? `, filtered to ${auto ? "automatic" : "manual"} gearboxes` : ""}.${auto ? " Automatics: FA5 and FB Civic, Yaris Sedan and Mini Cooper 1.6 only." : ""}`,
+      search for the car${hasAuto ? `, filtered to ${auto ? "automatic" : "manual"} gearboxes` : ""}.${auto ? " Automatics: FA5 and FB Civic, Yaris Sedan, and the R56 Mini Cooper, Cooper S and JCW only." : ""}`,
       `OLX, Webmotors e Mercado Livre bloqueiam a leitura automática, então os anúncios deles não recebem nota aqui. Estes botões abrem a
-      busca de cada site para o carro${hasAuto ? `, filtrada para câmbio ${auto ? "automático" : "manual"}` : ""}.${auto ? " Automáticos: só Civic FA5 e FB, Yaris Sedan e Mini Cooper 1.6." : ""}`)}</p>
+      busca de cada site para o carro${hasAuto ? `, filtrada para câmbio ${auto ? "automático" : "manual"}` : ""}.${auto ? " Automáticos: só Civic FA5 e FB, Yaris Sedan e Mini R56 Cooper, Cooper S e JCW." : ""}`)}</p>
     ${toggle}
     <div class="linkset">${groups.map(g => `<div><h3>${esc(g.model)}</h3><div class="btns">${(auto ? g.links_auto : g.links).map(l =>
       `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.site)}</a>`).join("")}</div></div>`).join("")}</div>`, L("Search other sites", "Pesquisar em outros sites"));
@@ -2463,6 +2463,8 @@ const SITE_OF = [[/(^|\.)olx\.com\.br$/, "olx"], [/(^|\.)mercadoli[vb]re\.com(\.
 const MODEL_RX = [["FK8", /\bcivic\b.*(type.?r\b|\bfk8\b)|\bfk8\b/], ["EP3", /\bcivic\b.*\b(si.?r|ep3)\b|\bep3\b/],
   ["FA5_SI", /\bcivic\b.*\bsi\b|\bsi\b.*\bcivic\b/], ["FB_SI", /\bcivic\b.*\bsi\b|\bsi\b.*\bcivic\b/],
   ["FA5", /\bcivic\b/], ["FB", /\bcivic\b/], ["YARIS_S", /\byaris\b/],
+  ["R56_JCW", /\bmini\b.*\b(jcw|john|works)\b/], ["R56_S", /\bmini\b.*\bcooper s\b/],
+  ["R56_COOPER", /\bmini\b.*\bcooper\b(?!.*\b(s|sd|d|jcw|works|countryman|clubman|paceman|roadster|coupe)\b)/],
   ["S2K_AP1", /\bs ?2000\b/], ["S2K_AP2", /\bs ?2000\b/], ["GC_BK1", /\bgenesis\b.*\bcoup|\bcoup.*\bgenesis\b/], ["GC_BK2", /\bgenesis\b.*\bcoup|\bcoup.*\bgenesis\b/],
   ["NSX_NA1", /\bnsx\b/], ["NSX_NA2", /\bnsx\b/], ["NSX_NA2F", /\bnsx\b/],
   ["A80_TT", /\bsupra\b.*(twin.?turbo|\btt\b|2jz.?gte|\bturbo\b|\brz\b|\bgz\b)|(twin.?turbo|2jz.?gte|\bturbo\b).*\bsupra\b/], ["A80", /\bsupra\b/],
