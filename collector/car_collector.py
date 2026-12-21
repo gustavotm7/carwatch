@@ -616,7 +616,7 @@ def html_text(html):
 
 def parse_listing(html):
     """Best-effort read of one listing page. Returns a dict (maybe with few keys); never raises."""
-    info = {}
+    info, ld_imgs = {}, []
     try:
         for m in re.finditer(r'(?is)<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', html):
             try:
@@ -624,6 +624,9 @@ def parse_listing(html):
             except ValueError:
                 continue
             for o in _walk(data):
+                cu = o.get("contentUrl")                  # Kijiji: one ImageObject per photo ('url' is the ad's own)
+                if isinstance(cu, str) and cu.startswith("https://") and cu not in ld_imgs:
+                    ld_imgs.append(cu)
                 if "price" in o and ("priceCurrency" in o or "Offer" in str(o.get("@type"))):
                     info.setdefault("price", to_int(o["price"]))
                 if "mileageFromOdometer" in o:
@@ -647,7 +650,7 @@ def parse_listing(html):
                         info.setdefault("desc", o["description"])
                     img = o.get("image")
                     if isinstance(img, list) and img:
-                        info.setdefault("images", [x.get("url") or x.get("contentUrl") if isinstance(x, dict) else x
+                        info.setdefault("images", [x.get("contentUrl") or x.get("url") if isinstance(x, dict) else x
                                                    for x in img])
                         img = img[0]
                     if isinstance(img, dict):
@@ -656,6 +659,8 @@ def parse_listing(html):
                         info.setdefault("image", img)
     except Exception:
         pass
+    if ld_imgs and not info.get("images"):
+        info["images"] = ld_imgs
 
     try:                                                # Autotrader: full ad data in the Next.js data block
         m = re.search(r'(?is)<script[^>]+id=["\']__NEXT_DATA__["\'][^>]*>(.*?)</script>', html)
@@ -933,6 +938,8 @@ def page_photos(row, html, info):
     else:
         out = [u for u in info.get("images") or [] if isinstance(u, str) and u.startswith("https://")
                and IMG_URL.search(u) and u != row["url"]]
+        if row["source"] == "kijiji":                   # one size for all, as the first photo is stored
+            out = [u.split("?")[0] + "?rule=kijijica-960-jpg" if "media.kijiji.ca" in u else u for u in out]
     return list(dict.fromkeys(out))
 
 
@@ -1311,6 +1318,31 @@ def search_ids(sess, known, stats):
     return found
 
 
+PHOTO_READS = 200                                  # ad pages opened per run only for their photos (NaPista, Mobiauto)
+GALLERY_DAY = "2026-12-21"                         # pages read before this kept only the first photo
+
+
+def read_photos(sess, rows, today):
+    """Galleries for ads confirmed from search data and not opened since the gallery came in: their pages, a few
+    hundred a run, newest first, within the time budget. A page read once is not read again for this."""
+    todo = [r for r in rows if r["status"] == "active" and r["source"] in JSON_SEARCH and not r.get("photo_more")
+            and (r.get("page_read") or "") < GALLERY_DAY]
+    todo.sort(key=lambda r: r["first_seen"], reverse=True)
+    n = 0
+    for row in todo[:PHOTO_READS]:
+        if time_up():
+            break
+        r = fetch(sess, row["url"])
+        if r is None or r.status_code != 200:
+            continue                                     # a sold ad: the re-checks deal with it
+        info = parse_listing(r.text)
+        info["_html"] = r.text
+        apply_page_details(row, info, today)             # photos, and a fresh read of the text and flags
+        row["page_read"] = today
+        n += 1
+    return n
+
+
 def discover_new(sess, rows, today, stats, max_new, found=None):
     known = {r["listing_id"] for r in rows}
     if found is None:
@@ -1414,6 +1446,7 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
             row["trans"] = t2                               # the page says manual after all
         n_read += 1
     stats["details_read"] = n_read
+    stats["photos_read"] = read_photos(sess, rows + added, today)
     stats["new"] = len(added)
     stats["skipped"] = len(skipped)
     return added + skipped
@@ -2345,7 +2378,8 @@ def run(args):
         if stats.get("new_auto") or stats.get("details_read") or stats.get("seen_in_search"):
             run_info.append(f"Brazil: {stats.get('seen_in_search', 0)} ads confirmed from search pages (not opened), "
                             f"{stats.get('new_auto', 0)} automatics added from search data, "
-                            f"{stats.get('details_read', 0)} ads read for their description")
+                            f"{stats.get('details_read', 0)} ads read for their description, "
+                            f"{stats.get('photos_read', 0)} for their photos")
         if "comps_total" in stats:
             run_info.append(f"Sold prices: {stats['comps_new']} new Bring a Trailer results "
                             f"({stats['comps_pages']} pages read), {stats['comps_total']} stored")

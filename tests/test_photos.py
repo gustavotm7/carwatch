@@ -51,3 +51,46 @@ def test_old_sold_ads_lose_their_photos():
     cc = load("ca")
     rows = [{"status": "gone", "desc": "", "photo_more": "a{} b c", "last_seen": "2026-12-01"}]
     assert cc.drop_sold_text(rows, dt.date(2026, 12, 21)) == 1 and rows[0]["photo_more"] == ""
+
+
+def test_read_photos_fills_galleries_once(monkeypatch):
+    """Ads confirmed from NaPista / Mobiauto search data, never opened since the gallery came in, are opened once
+    for their photos, within the per-run budget; one read on or after the gallery day is not read again."""
+    cc = load("br")
+    photos = [f"https://storage.napista.com.br/static/photos/a_{i}" for i in range(1, 5)]
+    page = json.dumps({"props": {"pageProps": {"offer": {"id": 1, "modelYear": 2012, "versionName": "Cooper S",
+                       "price": 70000, "mileage": 90000, "photos": [{"url": u, "order": i} for i, u in enumerate(photos)]}}}})
+    html = f'<script id="__NEXT_DATA__" type="application/json">{page}</script>'
+    rows = [{**{c: "" for c in cc.COLS}, "listing_id": f"napista:{i}", "source": "napista", "url": f"https://napista.com.br/anuncios/{i}",
+             "status": "active", "family": "R56_S", "first_seen": f"2026-12-{10 + i:02d}", "photo_id": photos[0],
+             "page_read": "2026-12-01" if i < 3 else "2026-12-21"} for i in range(5)]
+
+    class R:
+        def __init__(self, url):
+            self.url, self.status_code, self.text = url, 200, html
+
+    class S:
+        calls = 0
+
+        def get(self, url, **kw):
+            S.calls += 1
+            return R(url)
+
+    monkeypatch.setattr(cc.time, "sleep", lambda s: None)
+    monkeypatch.setattr(cc, "DEADLINE", [0.0])
+    monkeypatch.setattr(cc, "PHOTO_READS", 2)
+    assert cc.read_photos(S(), rows, "2026-12-22") == 2 and S.calls == 2
+    assert [r["listing_id"] for r in rows if r["photo_more"]] == ["napista:1", "napista:2"]     # newest first, budget 2
+    assert cc.unpack_photos(rows[2]["photo_more"]) == photos[1:]
+    assert cc.read_photos(S(), rows, "2026-12-23") == 1          # the one left; read ones and new-day reads skipped
+
+
+def test_kijiji_photos_from_image_objects():
+    """Kijiji pages list each photo as a JSON-LD ImageObject: 'contentUrl' is the photo, 'url' the ad itself."""
+    cc = load("ca")
+    ad = "https://www.kijiji.ca/v-cars-trucks/calgary/2007-bmw-328xi-touring/1745475232"
+    imgs = [f"https://media.kijiji.ca/api/v1/ca-prod-fsbo-ads/images/{h}/{h}0f054b-8e8a-49af-8156-ced542cf2c5e" for h in ("f7", "a1", "b2")]
+    ld = {"@type": "Car", "name": "2007 BMW 328xi Touring", "image": [{"@type": "ImageObject", "url": ad, "contentUrl": u} for u in imgs]}
+    info = cc.parse_listing(f'<script type="application/ld+json">{json.dumps(ld)}</script>')
+    row = {"source": "kijiji", "listing_id": "kijiji:1745475232", "url": ad}
+    assert cc.page_photos(row, "", info) == [u + "?rule=kijijica-960-jpg" for u in imgs]

@@ -278,7 +278,7 @@ def write_health(path, network, stats, n_active, n_before, problems):
              "checked": stats.get("checked", 0), "unreadable": stats.get("failed", 0) - sum(n for _, n, _ in safety),
              "seen_in_search": stats.get("seen_in_search", 0), "listed": stats.get("listed", 0),
              "candidates": stats.get("candidates", 0), "new": stats.get("new", 0), "rejected": stats.get("skipped", 0),
-             "gone": stats.get("gone", 0), "back": stats.get("back", 0), "price_changes": stats.get("price_changes", 0),
+             "gone": stats.get("gone", 0), "back": stats.get("back", 0), "price_changes": stats.get("price_changes", 0), "photos_read": stats.get("photos_read", 0),
              "late": stats.get("late", 0), "minutes": list(stats.get("minutes", [])),
              "refused": dict(sorted(cc.REFUSED.items())), "safety": safety,
              "fipe": ("silent" if not cc.FIPE_RUN.get("answered") else "ok") if cc.FIPE_RUN.get("tried") else None,
