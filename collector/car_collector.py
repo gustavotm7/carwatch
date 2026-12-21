@@ -1392,10 +1392,15 @@ def _ols(X, y, ridge=1e-6):
     return _solve(A, b)
 
 
+FIT_ERR = {}           # the last fit's leave-one-out accuracy: {"families": {model key: median miss}}
+
+
 def fit_fair_price(active, adj=None):
     """Returns ({family: (a, b_km, b_year, n)}, b_conv, resid_sd). km in units of 10,000 km, year-2000.
     adj: {state: log price level}; prices are divided by their state's level before fitting (Brazil)."""
     adj = adj or {}
+    FIT_ERR.clear()
+    FIT_ERR.update(families={})
 
     def ly(r):
         return math.log(float(r["price"])) - adj.get(area_of(r), 0.0) - VADJ.get((mkey(r), version_of(r)), 0.0)
@@ -1441,7 +1446,23 @@ def fit_fair_price(active, adj=None):
         m = len(lv)
         a = lv[m // 2] if m % 2 else (lv[m // 2 - 1] + lv[m // 2]) / 2
         model[f] = (a, bk, by, m)
+        # accuracy, leave one out: each car's price against the median of the OTHER cars of its family (same
+        # slopes), as the relative miss |price / fair - 1|. A family needs 3 cars for this.
+        if m >= 3:
+            miss = [abs(math.exp(v - _med_without(lv, i)) - 1) for i, v in enumerate(lv)]
+            FIT_ERR["families"][f] = _med(miss)
     return model, b_conv, sd
+
+
+def _r3(x):
+    return None if x is None else round(x, 3)
+
+
+def _med_without(s, k):
+    """Median of the sorted list s without its k-th value."""
+    n = len(s) - 1
+    at = lambda p: s[p] if p < k else s[p + 1]
+    return at(n // 2) if n % 2 else (at(n // 2 - 1) + at(n // 2)) / 2
 
 
 GEARBOX_LABEL = {"m": "\u2714 Manual", "c": "\u26A0 Conflict", "u": "? Unconfirmed", "a": "Automatic"}
@@ -1647,7 +1668,11 @@ def score_rows(active):
         o["sr"] = round(pts, 3)                          # before the 0-10 limits: the app moves it for a local price
         out[r["listing_id"]] = o
     return out, {"sd": round(sd, 3), "pct_per_point": ppp, "deal": deal, "versions": VERSIONS,
-                 "families": {f: {"n": v[3]} for f, v in model.items()}}
+                 "families": {f: {"n": v[3], **({"err": round(FIT_ERR["families"][f], 3)} if f in FIT_ERR["families"] else {})}
+                              for f, v in model.items()},
+                 # the typical model's miss: median over manual models (automatics apart, as the app shows them)
+                 "err": _r3(_med([e for f, e in FIT_ERR["families"].items() if not f.endswith("|auto")])),
+                 "err_auto": _r3(_med([e for f, e in FIT_ERR["families"].items() if f.endswith("|auto")]))}
 
 
 def photo_big(row):

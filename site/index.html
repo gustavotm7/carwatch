@@ -827,6 +827,17 @@ function dealOf(vs) {                            // vs: fraction under the fair 
 }
 const dealName = k => L(...DEAL_TXT[k]);
 const mkOfCar = c => c.family + (c.trans === "a" ? "|auto" : "");
+// How far the fair price typically misses: each car of the model priced from the median of the others (the
+// collector measures it every run, leave one out). The whole list's figure for comparison.
+function accuracyRow(c) {
+  const e = DATA.score?.families?.[mkOfCar(c)]?.err, all = c.trans === "a" ? DATA.score?.err_auto : DATA.score?.err;
+  if (e == null && all == null) return "";
+  const pc = v => Math.round(v * 100) + "%";
+  return `<dt>${L("Fair-price accuracy", "Precisão do preço justo")}</dt><dd>${e != null
+    ? L(`Typically off by ${pc(e)} for this model`, `Costuma errar ${pc(e)} neste modelo`)
+    : L("Too few cars of this model to measure", "Poucos carros deste modelo para medir")}${all != null
+    ? L(` (${pc(all)} across all models)`, ` (${pc(all)} na média dos modelos)`) : ""}</dd>`;
+}
 const verOf = c => (c.trim || "").trim().toUpperCase() || null;
 const verAdj = (mk, v) => ((DATA.score.versions || {})[mk] || {})[v]?.[0] || 0;
 const stepOf = () => COUNTRY === "BR" ? 500 : 250;
@@ -1939,6 +1950,7 @@ function detailSheet(c) {
       <dt>${L("Score", "Nota")}</dt><dd><b style="color:${scoreColor(shown)}">${scoreTxt(shown)}</b> ${L("of", "de")} 10${loc ? L(" (local price)", " (preço local)") : ""}:
         ${L("price", "preço")} ${pts(valuePts)}, ${c.trans === "a" ? L("gearbox: automatic, no deduction", "câmbio: automático, sem desconto") : `${L("gearbox", "câmbio")} ${pts(gearPts)}`}, ${L("flags", "alertas e pontos positivos")} ${pts(redPts + greenPts)}</dd>
       <dt>${L("Confidence", "Confiança")}</dt><dd>${c.conf != null ? Math.round(c.conf * 100) + L("% (fewer cars of this model = less weight on price)", "% (menos carros deste modelo = menos peso no preço)") : L("n/a", "n/d")}</dd>
+      ${accuracyRow(c)}
     </dl>
     ${fairBreakdown(c)}
     ${ext ? "" : historySection(c)}
