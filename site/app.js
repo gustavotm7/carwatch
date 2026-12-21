@@ -550,6 +550,7 @@ function loadMorePhotos() {                      // after the list shows: fetch 
         extra.innerHTML = galHTML(c);                 // the first photo stays as it is (already loaded or fallen back)
         gal.append(...[...extra.querySelector(".gal").children].slice(1));
         gal.after(...[...extra.children].filter(x => x.classList.contains("gnav")));
+        if (gal.children.length) el.querySelector(".nophoto")?.setAttribute("hidden", "");   // first photo had failed
         if (gal.children.length) el.querySelector(".body").insertAdjacentHTML("afterbegin", `<span class="pcount">1/${gal.children.length}</span>`);
       });
     });
@@ -3101,8 +3102,13 @@ document.addEventListener("error", e => {          // photo fallback: second add
   if (!(img instanceof HTMLImageElement) || !img.classList.contains("pic")) return;
   if (img.classList.contains("more")) { const g = img.parentElement; img.remove(); if (g) galMoved(g); return; }
   if (img.dataset.alt) { const a = img.dataset.alt; img.dataset.alt = ""; img.src = a; return; }
-  img.remove(); const ph = document.querySelector(`[data-id="${CSS.escape(img.closest?.(".card")?.dataset.id || "")}"] .nophoto`);
+  const card = img.closest(".card");              // before the photo leaves the card: afterwards it has no card
+  const g = img.parentElement;
+  img.remove();
+  if (g?.classList.contains("gal") && g.querySelector("img")) { galMoved(g); return; }   // the gallery's next photo leads
+  const ph = card?.querySelector(".nophoto");
   if (ph) ph.hidden = false;
+  card?.querySelector(".pcount")?.remove();
 }, true);
 $("#sortScore").onclick = () => { if (state.sort !== "score") { state.sort = "score"; state.dir = "desc"; } render(); };
 $("#sortPrice").onclick = () => { if (state.sort !== "price") { state.sort = "price"; state.dir = "asc"; } render(); };
