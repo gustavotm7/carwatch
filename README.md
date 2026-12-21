@@ -55,7 +55,7 @@ English. The data stays in English inside (flag names, gearbox codes), and the a
 - **OLX and Webmotors** block automated reading, so each car has one-tap search links (`links` in the config),
   shown at the top of the Brazil list and in the menu.
 - Prices in R$. The score works the same way, against the other Brazilian cars of the same model.
-- Manual only, except the FB Civic and the Yaris sedan (`allow_auto` in the config): their automatics are
+- Manual only, except the FA5 and FB Civic (not the Si), the Yaris sedan and the R56/R57 Mini Cooper 1.6 (`allow_auto` in the config): their automatics are
   shown with the Manual | Automatic toggle at the start of the car chips. The app always opens on Manual.
 - The FA5 and FB Civic Si are their own cars (`split` in the config): own chip and own fair price. Brazil only
   had the FB Si as a coupe, so Brazil's FB Civic Si list is coupes; Canada's is the Si sedan.

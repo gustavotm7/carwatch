@@ -2100,9 +2100,9 @@ function linksSheet(auto = AUTO) {
   openSheet(`
     <h2>${L("Search other sites", "Pesquisar em outros sites")}</h2>
     <p class="sub">${L(`OLX, Webmotors and Mercado Livre block automated reading, so their ads aren't scored here. These open each site's
-      search for the car${hasAuto ? `, filtered to ${auto ? "automatic" : "manual"} gearboxes` : ""}.${auto ? " Automatics: FB Civic and Yaris Sedan only." : ""}`,
+      search for the car${hasAuto ? `, filtered to ${auto ? "automatic" : "manual"} gearboxes` : ""}.${auto ? " Automatics: FA5 and FB Civic, Yaris Sedan and Mini Cooper 1.6 only." : ""}`,
       `OLX, Webmotors e Mercado Livre bloqueiam a leitura automática, então os anúncios deles não recebem nota aqui. Estes botões abrem a
-      busca de cada site para o carro${hasAuto ? `, filtrada para câmbio ${auto ? "automático" : "manual"}` : ""}.${auto ? " Automáticos: só FB Civic e Yaris Sedan." : ""}`)}</p>
+      busca de cada site para o carro${hasAuto ? `, filtrada para câmbio ${auto ? "automático" : "manual"}` : ""}.${auto ? " Automáticos: só Civic FA5 e FB, Yaris Sedan e Mini Cooper 1.6." : ""}`)}</p>
     ${toggle}
     <div class="linkset">${groups.map(g => `<div><h3>${esc(g.model)}</h3><div class="btns">${(auto ? g.links_auto : g.links).map(l =>
       `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.site)}</a>`).join("")}</div></div>`).join("")}</div>`, L("Search other sites", "Pesquisar em outros sites"));
