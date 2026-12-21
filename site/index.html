@@ -2060,7 +2060,8 @@ function healthInto(el) {
         `Conferiu ${nf(h.checked)} anúncios (${nf(h.unreadable)} ilegíveis), ${nf((h.seen_in_search || 0) + (h.listed || 0))} confirmados nas buscas;
         ${nf(h.new)} adicionados de ${nf(h.candidates)} novos, ${nf(h.gone)} vendidos ou removidos, ${nf(h.price_changes)} mudanças de preço.`)}
         ${m.length === 3 ? L(` Minutes: searches ${m[0]}, re-checks ${m[1]}, new ads ${m[2]}.`, ` Minutos: buscas ${m[0]}, conferência ${m[1]}, novos ${m[2]}.`) : ""}
-        ${h.searches ? L(` ${nf(h.searches)} searches, ${nf(h.searches_empty)} empty.`, ` ${nf(h.searches)} buscas, ${nf(h.searches_empty)} vazias.`) : ""}</p>`;
+        ${h.searches ? L(` ${nf(h.searches)} searches, ${nf(h.searches_empty)} empty`, ` ${nf(h.searches)} buscas, ${nf(h.searches_empty)} vazias`) : ""}${h.searches_resting
+          ? L(`, ${nf(h.searches_resting)} resting (no ads for a week of runs: read weekly)`, `, ${nf(h.searches_resting)} em descanso (sem anúncios há 7 execuções: lidas 1 vez por semana)`) : ""}${h.searches ? "." : ""}</p>`;
   });
 }
 function menuSheet() {

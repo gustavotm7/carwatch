@@ -171,6 +171,7 @@ def id_key(row):
 # Car rules
 # --------------------------------------------------------------------------------------------
 MODELS = []            # enabled models from cars_config.json
+SEARCH_YEARS = {}      # (site, search address) -> (first, last) model year of the cars it is for
 FAMILY_STYLE = {}      # family -> (fill, text, short name, description)
 TRIMS = {}             # family -> ([(regex, label)], multi)
 NEEDS_TEXT_CONFIRM = set()   # families that also came with SMG/DCT: the data field alone is not enough
@@ -194,6 +195,7 @@ def load_config(path=None):
                            "links_auto": [{"site": s, "url": u} for s, u in m.get("links_auto", [])]}
                           for m in MODELS if m.get("links") or m.get("links_auto")])
     FAMILY_STYLE.clear(); TRIMS.clear(); NEEDS_TEXT_CONFIRM.clear(); COMPS.clear(); ALLOW_AUTO.clear(); SPLITS.clear(); GEN_BODY.clear()
+    SEARCH_YEARS.clear()
     searches = []
     for m in MODELS:
         gens = []
@@ -222,10 +224,14 @@ def load_config(path=None):
             if g.get("comps"):
                 c = COMPS.setdefault(g["family"], {**g["comps"], "years": list(g["years"])})
                 c["years"] = [min(c["years"][0], g["years"][0]), max(c["years"][1], g["years"][1])]
+        yrs = [y for g in gens for y in g["years"]]
         for src, urls in (m.get("searches") or {}).items():
             for u in urls:
                 if (src, u) not in searches:
                     searches.append((src, u))
+                if yrs:                                  # models sharing a search: the span of all their years
+                    y0, y1 = SEARCH_YEARS.get((src, u), (yrs[0], yrs[0]))
+                    SEARCH_YEARS[(src, u)] = (min([y0] + yrs), max([y1] + yrs))
     SEARCHES = searches + [s for s in EXTRA_SEARCHES if s not in searches]
     return cfg_path
 
@@ -1107,7 +1113,17 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
             stats["gone"] += 1
 
 
+def search_url(source, base):
+    """Autotrader: the search bounded to its cars' model years, a year either side (fregfrom / fregto), so its
+    pages hold the right cars and not ten years of others. A search that sets its own years keeps them."""
+    yrs = SEARCH_YEARS.get((source, base))
+    if source != "autotrader" or not yrs or "fregfrom=" in base or "fregto=" in base:
+        return base
+    return f"{base}{'&' if '?' in base else '?'}fregfrom={yrs[0] - 1}&fregto={yrs[1] + 1}"
+
+
 def page_url(source, base, i):
+    base = search_url(source, base)
     if i == 0:
         return base
     if source == "kijiji":
@@ -1129,14 +1145,42 @@ def kijiji_slug_may_match(url):
     return not m or detect_key(slug, "", int(m.group(1)), ignore_make=True) is not None
 
 
+REST_AFTER = 7                                     # runs in a row with no ads before a search rests
+REST_DAYS = 7                                      # a resting search is read once in this many days
+REST_FILE = "search_rest.json"                     # in --data-dir: {search address: {"empty": runs, "read": day}}
+
+
+def load_rest():
+    try:
+        with open(os.path.join(DATA_DIR, REST_FILE), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_rest(rest):
+    with open(os.path.join(DATA_DIR, REST_FILE), "w", encoding="utf-8") as f:
+        json.dump(dict(sorted(rest.items())), f, ensure_ascii=False, indent=1)
+
+
+def resting(rest, base, today):
+    """A search with no ads for REST_AFTER runs in a row is read again only REST_DAYS after its last read."""
+    st = rest.get(base) or {}
+    return st.get("empty", 0) >= REST_AFTER and bool(st.get("read")) and (today - d(st["read"])).days < REST_DAYS
+
+
 def search_ids(sess, known, stats):
     found = {}
     SEARCH_SEEN.clear()
     AUTO_FOUND.clear()
     SEARCH_LISTED.clear()
+    rest, today, emptied = load_rest(), dt.date.today(), []
     for source, base in SEARCHES:
+        if resting(rest, base, today):
+            stats["searches"].append((source, base, "resting"))
+            continue
         rx = LINK_RE[source]
-        seen_here, status = set(), None
+        seen_here, status, read = set(), None, False
         for i in range(PAGES_JSON if source in JSON_SEARCH else PAGES_PER_SEARCH):
             if time_up():
                 break
@@ -1149,6 +1193,7 @@ def search_ids(sess, known, stats):
                 if i == 0:
                     status = f"HTTP {getattr(r, 'status_code', 'none')}"
                 break
+            read = True
             page_ids = {}
             for m in rx.finditer(r.text):
                 page_ids[make_id(source, m.group(2))] = HOSTS[source] + m.group(1)
@@ -1188,7 +1233,22 @@ def search_ids(sess, known, stats):
                     stats["prefiltered"] = stats.get("prefiltered", 0) + 1     # 2023 X1 under 'bmw-1m': not opened
                     continue
                 found.setdefault(lid, (source, page_ids[lid], len(stats["searches"])))
-        stats["searches"].append((source, base, status or len(seen_here)))
+        n = status or len(seen_here)
+        stats["searches"].append((source, base, n))
+        if isinstance(n, int) and n:
+            rest.pop(base, None)
+        elif n == 0 and read:                            # read, and nothing for sale (an error proves nothing)
+            emptied.append((source, base))
+    # an empty search counts toward rest only when its site gave ads elsewhere today: a broken or blocking site
+    # must not send all its searches to rest
+    working = {src for src, _, n in stats["searches"] if isinstance(n, int) and n > 0}
+    for source, base in emptied:
+        if source in working:
+            st = rest.setdefault(base, {"empty": 0})
+            st["empty"], st["read"] = st.get("empty", 0) + 1, today.isoformat()
+    listed = {b for _, b in SEARCHES}
+    rest = {b: v for b, v in rest.items() if b in listed}                          # searches taken off the list
+    save_rest(rest)
     return found
 
 
@@ -3252,7 +3312,7 @@ def health_problems(stats, n_active, n_before, hist):
             out.append(("refused", f"{host} refused {n} requests (403/429/503)", f"{host} recusou {n} pedidos (403/429/503)"))
     for src, base, cnt in stats.get("searches", []):
         past = [c for c in hist.get(base, []) if isinstance(c, int)]
-        if (cnt == 0 or isinstance(cnt, str)) and len(past) >= 3 and sorted(past)[len(past) // 2] >= BUSY_MIN:
+        if (cnt == 0 or (isinstance(cnt, str) and cnt != "resting")) and len(past) >= 3 and sorted(past)[len(past) // 2] >= BUSY_MIN:
             out.append(("empty_search", f"Search usually with ~{sorted(past)[len(past) // 2]} ads now {cnt or 'empty'}: {base}",
                         f"Busca que costuma ter ~{sorted(past)[len(past) // 2]} anúncios agora {cnt or 'vazia'}: {base}"))
     if n_before >= 50 and n_active < 0.7 * n_before:
@@ -3286,7 +3346,8 @@ def write_health(path, network, stats, n_active, n_before, problems):
              "refused": dict(sorted(REFUSED.items())), "safety": safety,
              "fipe": ("silent" if not FIPE_RUN.get("answered") else "ok") if FIPE_RUN.get("tried") else None,
              "searches": len(stats.get("searches", [])),
-             "searches_empty": sum(1 for _, _, n in stats.get("searches", []) if n == 0 or isinstance(n, str)),
+             "searches_empty": sum(1 for _, _, n in stats.get("searches", []) if n == 0 or (isinstance(n, str) and n != "resting")),
+             "searches_resting": sum(1 for _, _, n in stats.get("searches", []) if n == "resting"),
              "run": os.environ.get("GITHUB_RUN_ID", "")}
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -3472,7 +3533,12 @@ def run(args):
         if "comps_total" in stats:
             run_info.append(f"Sold prices: {stats['comps_new']} new Bring a Trailer results "
                             f"({stats['comps_pages']} pages read), {stats['comps_total']} stored")
+        n_rest = sum(1 for _, _, n in stats["searches"] if n == "resting")
+        if n_rest:
+            run_info.append(f"{n_rest} searches resting: no ads for {REST_AFTER} runs in a row, read once a week")
         for source, base, n in stats["searches"]:
+            if n == "resting":
+                continue
             if n == 0 and source in JSON_SEARCH:          # NaPista/Mobiauto pages that exist: simply none for sale today
                 run_info.append(f"   {n!s:>8} ads  {base}  (none for sale today)")
                 continue
