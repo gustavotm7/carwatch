@@ -74,6 +74,16 @@ def test_offline_rebuild(country, tmp_path):
     assert n_active >= 0.9 * sum(1 for r in rows if r["status"] == "active")      # a rebuild loses no live ads
 
 
+def test_page_files():
+    """index.html loads its styles and script from app.css and app.js, with the ?v= the publish step stamps."""
+    with open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8") as f:
+        html = f.read()
+    for name in ("app.css", "app.js"):
+        assert re.search(re.escape(name) + r"\?v=[A-Za-z0-9]+", html), name
+        assert os.path.getsize(os.path.join(ROOT, "site", name)) > 1000
+    assert "<style>" not in html and "<script>" not in html
+
+
 def test_page_script(tmp_path):
     node = shutil.which("node")
     if not node:
