@@ -44,6 +44,13 @@ import sys
 import time
 from html import unescape
 
+if __name__ == "__main__":
+    # Run as a script: run the module copy instead, so this file and cw_fipe / cw_comps / cw_alerts / cw_excel
+    # (which reach its state as cc.<name>) share one copy of every setting and table.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import car_collector
+    sys.exit(car_collector.main())
+
 print("CarWatch collector started", dt.datetime.now().strftime("%Y-%m-%d %H:%M"), flush=True)
 
 
@@ -71,14 +78,6 @@ try:
 except ImportError:  # without Pillow: no embedded photos, IMAGE() formulas only
     PILImage = None
 
-from openpyxl import Workbook
-from openpyxl.chart import Reference, ScatterChart, Series
-from openpyxl.formatting.rule import CellIsRule, ColorScaleRule, DataBarRule, FormulaRule
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
-from openpyxl.workbook.properties import CalcProperties
-from openpyxl.worksheet.formula import ArrayFormula
-from openpyxl.worksheet.properties import PageSetupProperties
 
 # --------------------------------------------------------------------------------------------
 # Settings
@@ -171,6 +170,7 @@ def id_key(row):
 # Car rules
 # --------------------------------------------------------------------------------------------
 MODELS = []            # enabled models from cars_config.json
+SEARCH_YEARS = {}      # (site, search address) -> (first, last) model year of the cars it is for
 FAMILY_STYLE = {}      # family -> (fill, text, short name, description)
 TRIMS = {}             # family -> ([(regex, label)], multi)
 NEEDS_TEXT_CONFIRM = set()   # families that also came with SMG/DCT: the data field alone is not enough
@@ -194,6 +194,7 @@ def load_config(path=None):
                            "links_auto": [{"site": s, "url": u} for s, u in m.get("links_auto", [])]}
                           for m in MODELS if m.get("links") or m.get("links_auto")])
     FAMILY_STYLE.clear(); TRIMS.clear(); NEEDS_TEXT_CONFIRM.clear(); COMPS.clear(); ALLOW_AUTO.clear(); SPLITS.clear(); GEN_BODY.clear()
+    SEARCH_YEARS.clear()
     searches = []
     for m in MODELS:
         gens = []
@@ -222,10 +223,14 @@ def load_config(path=None):
             if g.get("comps"):
                 c = COMPS.setdefault(g["family"], {**g["comps"], "years": list(g["years"])})
                 c["years"] = [min(c["years"][0], g["years"][0]), max(c["years"][1], g["years"][1])]
+        yrs = [y for g in gens for y in g["years"]]
         for src, urls in (m.get("searches") or {}).items():
             for u in urls:
                 if (src, u) not in searches:
                     searches.append((src, u))
+                if yrs:                                  # models sharing a search: the span of all their years
+                    y0, y1 = SEARCH_YEARS.get((src, u), (yrs[0], yrs[0]))
+                    SEARCH_YEARS[(src, u)] = (min([y0] + yrs), max([y1] + yrs))
     SEARCHES = searches + [s for s in EXTRA_SEARCHES if s not in searches]
     return cfg_path
 
@@ -249,6 +254,25 @@ def detect_key(title: str, slug: str, year, ignore_make=False):
         if gen_for(m, year, t):
             return m
     return None
+
+
+def identify(title, slug, year, body_raw=""):
+    """What an ad is, from its title, address slug, year and the site's body text, the one step the collector
+    and the tests share. -> (model, (family, gen, name, body), "") for a car on the list; (model, None, reason)
+    when the model is on the list but the body is not (for that year); (None, None, reason) otherwise."""
+    title, slug = title or "", slug or ""
+    key = detect_key(title, slug, year)
+    if not key:
+        return None, None, "not one of the cars on the list"
+    if any(re.search(rx, _norm(body_raw)) for rx in key.get("none_body", [])):
+        return key, None, f"body not on the list ({body_raw})"          # a hatchback Yaris, a coupe Civic
+    text = slug + " " + title
+    body = fix_body(key, body_of(body_raw or "", text), text)
+    try:
+        fam, gen, name = classify(key, year, body, f"{title} {slug}")
+    except ValueError:                                   # a 2012 335i sedan is an F30, not an E90
+        return key, None, f"body not on the list for that year ({body})"
+    return key, (fam, gen, name, body), ""
 
 
 def fix_body(model, body, text=""):
@@ -536,6 +560,15 @@ def time_up():
     return bool(DEADLINE[0]) and time.time() > DEADLINE[0]
 
 
+REFUSED = {}                                       # site -> requests refused today (403 / 429 / 503): health check
+
+
+def count_refusal(url, r):
+    if getattr(r, "status_code", None) in (403, 429, 503):
+        host = re.sub(r"^www\.", "", url.split("/")[2]) if url.count("/") >= 2 else url
+        REFUSED[host] = REFUSED.get(host, 0) + 1
+
+
 def fetch(sess, url, delay=None):
     """GET with a pause between requests; returns a Response or None."""
     wait = (DELAY_S if delay is None else delay) - (time.time() - _last_request[0])
@@ -546,6 +579,7 @@ def fetch(sess, url, delay=None):
         try:
             r = sess.get(url, timeout=30, allow_redirects=True)
             _last_request[0] = time.time()
+            count_refusal(url, r)
             return r
         except Exception as e:  # network error
             _last_request[0] = time.time()
@@ -830,6 +864,18 @@ def resync_families(rows):
     return n
 
 
+SOLD_TEXT_DAYS = 14                                # an ad gone this long loses its text (its flags stay)
+
+
+def drop_sold_text(rows, today):
+    n = 0
+    for r in rows:
+        if r["status"] == "gone" and r.get("desc") and d(r["last_seen"]) and (today - d(r["last_seen"])).days > SOLD_TEXT_DAYS:
+            r["desc"] = ""
+            n += 1
+    return n
+
+
 def drop_by_desc(rows):
     """A dealer title can name the wrong version ('Corsa GSi' over a 1.0 Corsa Wind). A model's none_desc
     patterns, found in the ad's own description, take the ad off the list."""
@@ -985,6 +1031,7 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
     then); one missing from them is opened every run, oldest check first. While new ads wait to be opened,
     re-checks stop at REFRESH_SHARE of the time left, and the rest carry over to the next run."""
     cand_gone = []
+    seen_by = {}                                         # per site: ads opened, seen on search pages or still listed
     stop_at = 0.0
     if DEADLINE[0] and new_waiting:
         stop_at = time.time() + REFRESH_SHARE * max(0.0, DEADLINE[0] - time.time())
@@ -1004,10 +1051,12 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
             outcome, res = "ok", {"price": seen["price"], "km": seen["km"] if (seen.get("km") or 0) >= 500 else None,
                                   "_search": True}
             stats["seen_in_search"] = stats.get("seen_in_search", 0) + 1
+            seen_by[row["source"]] = seen_by.get(row["source"], 0) + 1
         elif (st == "active" and row["listing_id"] in SEARCH_LISTED and row.get("verified")
               and (d(today) - d(row["verified"])).days < 2):
             row["last_seen"] = today                     # still listed; its page is read again tomorrow
             stats["listed"] = stats.get("listed", 0) + 1
+            seen_by[row["source"]] = seen_by.get(row["source"], 0) + 1
             continue
         else:
             if time_up() or (stop_at and time.time() > stop_at):   # this ad keeps its status until the next run
@@ -1016,6 +1065,7 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
                 continue
             outcome, res = check_listing(sess, row)
             stats["checked"] += 1
+            seen_by[row["source"]] = seen_by.get(row["source"], 0) + 1
         if outcome == "ok":
             hidden = res["price"] < MIN_PRICE
             if hidden:                                  # keep the last real price; flag it below
@@ -1046,36 +1096,45 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
         else:
             stats["failed"] += 1
             print("   not read:", row["listing_id"][:20], row["name"], "-", res)
-    # Safety valve: a block page or a site redesign must not wipe the whole list.
-    # A 404/410 is the site saying the ad is gone, never a block page: those always count. The rest are judged
-    # against every ad confirmed today, including the ones seen on Brazilian search pages without opening them
-    # (those are all still for sale, so the ads left to open are mostly the sold ones).
-    sure = [x for x in cand_gone if str(x[1]).startswith(("HTTP 404", "HTTP 410"))]
-    cand_gone = [x for x in cand_gone if x not in sure]
-    for row, reason in sure:
-        row["status"] = "gone"
-        row["note"] = (row["note"] + f"; gone {today}: {reason}").strip("; ")
-        stats["gone"] += 1
-    base = stats["checked"] + stats.get("seen_in_search", 0) + stats.get("listed", 0)
-    limit = max(5, int(0.35 * max(1, base)))
-    if len(cand_gone) > limit:
-        print(f"!! {len(cand_gone)} listings look gone out of {stats['checked']} checked - more than "
-              f"expected, so none were marked gone. The site may be blocking or has changed.")
-        why = {}
-        for row, reason in cand_gone:
-            k = f'{row["source"]}: {re.sub(r"[0-9]+", "N", str(reason))}'
-            why[k] = why.get(k, 0) + 1
-        for k, n in sorted(why.items(), key=lambda x: -x[1])[:6]:
-            print(f"     {n:4d}  {k}")
-        stats["failed"] += len(cand_gone)
-        return
+    # Safety valve: a block page, a site redesign or a site answering 404 for every address must not wipe the
+    # list. Each site's ads that look gone, 404s included, are judged against every ad of that site confirmed
+    # today: opened, seen on its search pages without opening them (those are all still for sale, so the ads
+    # left to open are mostly the sold ones) or still listed. Past the limit, none of that site's are marked.
+    by_src = {}
     for row, reason in cand_gone:
-        row["status"] = "gone"
-        row["note"] = (row["note"] + f"; gone {today}: {reason}").strip("; ")
-        stats["gone"] += 1
+        by_src.setdefault(row["source"], []).append((row, reason))
+    for src, cands in sorted(by_src.items()):
+        base = seen_by.get(src, 0)
+        limit = max(5, int(0.35 * max(1, base)))
+        if len(cands) > limit:
+            print(f"!! {src}: {len(cands)} listings look gone out of {base} confirmed or checked today - more than "
+                  f"expected, so none were marked gone. The site may be blocking or has changed.")
+            why = {}
+            for row, reason in cands:
+                k = f'{src}: {re.sub(r"[0-9]+", "N", str(reason))}'
+                why[k] = why.get(k, 0) + 1
+            for k, n in sorted(why.items(), key=lambda x: -x[1])[:6]:
+                print(f"     {n:4d}  {k}")
+            stats["failed"] += len(cands)
+            stats.setdefault("safety", []).append([src, len(cands), base])
+            continue
+        for row, reason in cands:
+            row["status"] = "gone"
+            row["note"] = (row["note"] + f"; gone {today}: {reason}").strip("; ")
+            stats["gone"] += 1
+
+
+def search_url(source, base):
+    """Autotrader: the search bounded to its cars' model years, a year either side (fregfrom / fregto), so its
+    pages hold the right cars and not ten years of others. A search that sets its own years keeps them."""
+    yrs = SEARCH_YEARS.get((source, base))
+    if source != "autotrader" or not yrs or "fregfrom=" in base or "fregto=" in base:
+        return base
+    return f"{base}{'&' if '?' in base else '?'}fregfrom={yrs[0] - 1}&fregto={yrs[1] + 1}"
 
 
 def page_url(source, base, i):
+    base = search_url(source, base)
     if i == 0:
         return base
     if source == "kijiji":
@@ -1097,14 +1156,42 @@ def kijiji_slug_may_match(url):
     return not m or detect_key(slug, "", int(m.group(1)), ignore_make=True) is not None
 
 
+REST_AFTER = 7                                     # runs in a row with no ads before a search rests
+REST_DAYS = 7                                      # a resting search is read once in this many days
+REST_FILE = "search_rest.json"                     # in --data-dir: {search address: {"empty": runs, "read": day}}
+
+
+def load_rest():
+    try:
+        with open(os.path.join(DATA_DIR, REST_FILE), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_rest(rest):
+    with open(os.path.join(DATA_DIR, REST_FILE), "w", encoding="utf-8") as f:
+        json.dump(dict(sorted(rest.items())), f, ensure_ascii=False, indent=1)
+
+
+def resting(rest, base, today):
+    """A search with no ads for REST_AFTER runs in a row is read again only REST_DAYS after its last read."""
+    st = rest.get(base) or {}
+    return st.get("empty", 0) >= REST_AFTER and bool(st.get("read")) and (today - d(st["read"])).days < REST_DAYS
+
+
 def search_ids(sess, known, stats):
     found = {}
     SEARCH_SEEN.clear()
     AUTO_FOUND.clear()
     SEARCH_LISTED.clear()
+    rest, today, emptied = load_rest(), dt.date.today(), []
     for source, base in SEARCHES:
+        if resting(rest, base, today):
+            stats["searches"].append((source, base, "resting"))
+            continue
         rx = LINK_RE[source]
-        seen_here, status = set(), None
+        seen_here, status, read = set(), None, False
         for i in range(PAGES_JSON if source in JSON_SEARCH else PAGES_PER_SEARCH):
             if time_up():
                 break
@@ -1117,6 +1204,7 @@ def search_ids(sess, known, stats):
                 if i == 0:
                     status = f"HTTP {getattr(r, 'status_code', 'none')}"
                 break
+            read = True
             page_ids = {}
             for m in rx.finditer(r.text):
                 page_ids[make_id(source, m.group(2))] = HOSTS[source] + m.group(1)
@@ -1156,7 +1244,22 @@ def search_ids(sess, known, stats):
                     stats["prefiltered"] = stats.get("prefiltered", 0) + 1     # 2023 X1 under 'bmw-1m': not opened
                     continue
                 found.setdefault(lid, (source, page_ids[lid], len(stats["searches"])))
-        stats["searches"].append((source, base, status or len(seen_here)))
+        n = status or len(seen_here)
+        stats["searches"].append((source, base, n))
+        if isinstance(n, int) and n:
+            rest.pop(base, None)
+        elif n == 0 and read:                            # read, and nothing for sale (an error proves nothing)
+            emptied.append((source, base))
+    # an empty search counts toward rest only when its site gave ads elsewhere today: a broken or blocking site
+    # must not send all its searches to rest
+    working = {src for src, _, n in stats["searches"] if isinstance(n, int) and n > 0}
+    for source, base in emptied:
+        if source in working:
+            st = rest.setdefault(base, {"empty": 0})
+            st["empty"], st["read"] = st.get("empty", 0) + 1, today.isoformat()
+    listed = {b for _, b in SEARCHES}
+    rest = {b: v for b, v in rest.items() if b in listed}                          # searches taken off the list
+    save_rest(rest)
     return found
 
 
@@ -1182,26 +1285,20 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
             continue
         info = parse_listing(r.text)
         slug = url.rsplit("/", 1)[-1] if source != "kijiji" else url.rsplit("/", 2)[-2]
-        key = detect_key(info.get("title", ""), slug, info.get("year"))
+        key, ident, why = identify(info.get("title", ""), slug, info.get("year"), info.get("body_raw", ""))
         reason = ""
         if not key:
-            reason = "not one of the cars on the list"
+            reason = why
         elif info.get("price") is None or info.get("km") is None or info["price"] < MIN_PRICE:
             reason = "price or km not readable"
         elif info["km"] < 500 or (dt.date.today().year - (info.get("year") or 0) >= 5 and info["km"] < 5000):
             reason = f"km not real ({info['km']} km on a {info.get('year')})"
         elif info["price"] > MAX_PRICE.get(COUNTRY["country"], 10 ** 7):
             reason = f"price not real ({info['price']})"
-        if not reason and any(re.search(rx, _norm(info.get("body_raw", ""))) for rx in key.get("none_body", [])):
-            reason = f"body not on the list ({info.get('body_raw')})"   # a hatchback Yaris, a coupe Civic
+        if not reason and why:
+            reason = why
         if not reason:
-            body = fix_body(key, body_of(info.get("body_raw", ""), slug + " " + info.get("title", "")),
-                            slug + " " + info.get("title", ""))
-            try:
-                fam, gen, name = classify(key, info["year"], body, f'{info.get("title", "")} {slug}')
-            except ValueError:                           # a 2012 335i sedan is an F30, not an E90
-                reason = f"body not on the list for that year ({body})"
-        if not reason:
+            fam, gen, name, body = ident
             trans = classify_trans(fam, info.get("trans_field", ""),     # the title counts too: '... 6-SPEED MANUAL'
                                    f'{info.get("title", "")} {slug.replace("-", " ")}. {info.get("desc", "")}')
             if trans == "a" and fam not in ALLOW_AUTO:
@@ -1366,10 +1463,15 @@ def _ols(X, y, ridge=1e-6):
     return _solve(A, b)
 
 
+FIT_ERR = {}           # the last fit's leave-one-out accuracy: {"families": {model key: median miss}}
+
+
 def fit_fair_price(active, adj=None):
     """Returns ({family: (a, b_km, b_year, n)}, b_conv, resid_sd). km in units of 10,000 km, year-2000.
     adj: {state: log price level}; prices are divided by their state's level before fitting (Brazil)."""
     adj = adj or {}
+    FIT_ERR.clear()
+    FIT_ERR.update(families={})
 
     def ly(r):
         return math.log(float(r["price"])) - adj.get(area_of(r), 0.0) - VADJ.get((mkey(r), version_of(r)), 0.0)
@@ -1415,7 +1517,23 @@ def fit_fair_price(active, adj=None):
         m = len(lv)
         a = lv[m // 2] if m % 2 else (lv[m // 2 - 1] + lv[m // 2]) / 2
         model[f] = (a, bk, by, m)
+        # accuracy, leave one out: each car's price against the median of the OTHER cars of its family (same
+        # slopes), as the relative miss |price / fair - 1|. A family needs 3 cars for this.
+        if m >= 3:
+            miss = [abs(math.exp(v - _med_without(lv, i)) - 1) for i, v in enumerate(lv)]
+            FIT_ERR["families"][f] = _med(miss)
     return model, b_conv, sd
+
+
+def _r3(x):
+    return None if x is None else round(x, 3)
+
+
+def _med_without(s, k):
+    """Median of the sorted list s without its k-th value."""
+    n = len(s) - 1
+    at = lambda p: s[p] if p < k else s[p + 1]
+    return at(n // 2) if n % 2 else (at(n // 2 - 1) + at(n // 2)) / 2
 
 
 GEARBOX_LABEL = {"m": "\u2714 Manual", "c": "\u26A0 Conflict", "u": "? Unconfirmed", "a": "Automatic"}
@@ -1621,7 +1739,11 @@ def score_rows(active):
         o["sr"] = round(pts, 3)                          # before the 0-10 limits: the app moves it for a local price
         out[r["listing_id"]] = o
     return out, {"sd": round(sd, 3), "pct_per_point": ppp, "deal": deal, "versions": VERSIONS,
-                 "families": {f: {"n": v[3]} for f, v in model.items()}}
+                 "families": {f: {"n": v[3], **({"err": round(FIT_ERR["families"][f], 3)} if f in FIT_ERR["families"] else {})}
+                              for f, v in model.items()},
+                 # the typical model's miss: median over manual models (automatics apart, as the app shows them)
+                 "err": _r3(_med([e for f, e in FIT_ERR["families"].items() if not f.endswith("|auto")])),
+                 "err_auto": _r3(_med([e for f, e in FIT_ERR["families"].items() if f.endswith("|auto")]))}
 
 
 def photo_big(row):
@@ -1676,177 +1798,10 @@ def listing_days(r, until):
     return max(0, (until - start).days), ("site" if r.get("listed") else "tracked")
 
 
-# --------------------------------------------------------------------------------------------
-# FIPE (Brazil): the national reference price of each version and model year, from the public FIPE API
-# (fipe.parallelum.com.br, its own copy of the FIPE table; free: 500 requests a day, 3 months of history).
-# Cached in data_br/fipe_cache.json, so a month costs only the new prices.
-# --------------------------------------------------------------------------------------------
-FIPE_BASES = ["https://fipe.parallelum.com.br/api/v2", "https://fipe.api.br/api/v2"]
+# FIPE (Brazil) state, shared with cw_fipe.py: the matching rules from the config, the price cache, this run's answers
 FIPE_CFG = {}          # family -> {"brand": "Honda", "match": regex on the FIPE model name, "versions": bool}
 FIPE = {}              # the cache
-
-
-def fipe_get(sess, path, st):
-    # Not tied to the run's time budget: a run that used its time on the ad sites (most Brazilian runs) still
-    # updates FIPE, within its own request budget (a few minutes at most).
-    if st["left"] <= 0:
-        return None
-    st["left"] -= 1
-    time.sleep(0.2)
-    for b in FIPE_BASES:
-        try:
-            r = sess.get(b + path, timeout=30, headers={"User-Agent": "CarWatch/1.0 (personal used-car price tracker)"})
-        except Exception:
-            continue
-        if r.status_code == 200:
-            return r.json()
-        if r.status_code in (402, 404):
-            return None
-    return None
-
-
-def fipe_price(s):
-    """'R$ 71.094,00' -> 71094"""
-    s = re.sub(r"[^\d,]", "", s or "")
-    return int(float(s.replace(",", "."))) if s else None
-
-
-def fipe_key(family, version, auto, year, body=""):
-    return f"{family}|{version or ''}|{'a' if auto else 'm'}|{year}" + ("|conv" if body == "conv" else "")
-
-
-def fipe_candidates(cfg, models, version, auto, body=""):
-    """FIPE models for a family, version, gearbox and body. Best first: the same body, then the shortest name
-    (the base version: 'XL Sedan' before 'XL Live Sedan'). A convertible's FIPE entry never prices a closed car."""
-    rx = re.compile(cfg["match"], re.I)
-    arx = re.compile(cfg["auto"], re.I) if cfg.get("auto") else None     # brands that mark automatics their own way (330iA)
-    out = []
-    for m in models:
-        n = m["name"]
-        if not rx.search(n):
-            continue
-        if cfg.get("versions", True) and not re.search(r"(?<![A-Za-z])" + re.escape(version) + r"(?![A-Za-z])", n, re.I):
-            continue
-        aut = re.search(r"\bAut\b|\bCVT\b", n, re.I) or (arx and arx.search(n))
-        mec = re.search(r"\bMec\b", n, re.I)
-        if (auto and mec and not aut) or (not auto and aut and not mec):
-            continue
-        cab = re.search(r"Cabrio|Conv|Roadster", n, re.I)
-        if cab and body != "conv":
-            continue
-        pen = (0 if cab else 1) if body == "conv" else \
-              2 if (body == "sedan" and re.search(r"Coup|\b2p\b", n, re.I)) or (body == "coupe" and re.search(r"Sedan|Sed\.|\b4p\b", n, re.I)) else 0
-        out.append((pen, len(n), m))
-    return [m for _, _, m in sorted(out, key=lambda x: (x[0], x[1]))]
-
-
-def load_fipe(path):
-    global FIPE
-    try:
-        with open(path, encoding="utf-8") as f:
-            FIPE = json.load(f)
-    except (OSError, ValueError):
-        FIPE = {}
-
-
-def update_fipe(sess, rows, path, budget=300):
-    """Fetch what's missing for the versions and years on sale; at most `budget` requests a run."""
-    load_fipe(path)
-    st = {"left": budget}
-    refs = fipe_get(sess, "/references", st)
-    if not refs:
-        print("FIPE: no answer")
-        return
-    cur, month = str(refs[0]["code"]), refs[0]["month"]
-    if FIPE.get("ref") != cur:                          # a new month: refresh the lists too
-        FIPE.update(ref=cur, month=month, models={}, years={})
-    for k in ("prices", "map", "models", "years"):
-        FIPE.setdefault(k, {})
-    targets = set()
-    for r in rows:
-        cfg = FIPE_CFG.get(r["family"])
-        if not cfg or r["status"] != "active" or not r["year"]:
-            continue
-        v = version_of(r) if cfg.get("versions", True) else None
-        if cfg.get("versions", True) and not v:
-            continue
-        targets.add((r["family"], v, r.get("trans") == "a", int(float(r["year"])), r.get("body") or ""))
-    if not FIPE.get("brands"):                          # an empty answer is asked again next run
-        FIPE["brands"] = {b["name"].split()[0].upper(): b["code"] for b in (fipe_get(sess, "/cars/brands", st) or [])}
-    done = 0
-    for fam, v, auto, year, body in sorted(targets, key=lambda x: (x[0], x[1] or "", x[2], x[3], x[4])):
-        cfg = FIPE_CFG[fam]
-        bcode = FIPE["brands"].get(cfg["brand"].upper())
-        if not bcode:
-            continue
-        if cfg["brand"] not in FIPE["models"]:
-            ms = fipe_get(sess, f"/cars/brands/{bcode}/models", st)
-            if ms is None:
-                break
-            FIPE["models"][cfg["brand"]] = ms
-        key = fipe_key(fam, v, auto, year, body)
-        for m in fipe_candidates(cfg, FIPE["models"][cfg["brand"]], v or "", auto, body):
-            if m["code"] not in FIPE["years"]:
-                ys = fipe_get(sess, f"/cars/brands/{bcode}/models/{m['code']}/years", st)
-                if ys is None:
-                    break
-                FIPE["years"][m["code"]] = ys
-            yc = next((y["code"] for y in FIPE["years"][m["code"]] if str(y["code"]).startswith(f"{year}-")), None)
-            if not yc:
-                continue
-            pk = f"{m['code']}|{yc}"
-            pr = FIPE["prices"].setdefault(pk, {"name": m["name"], "hist": {}})
-            if pr.get("ref") != cur:
-                if not pr.get("codeFipe"):
-                    one = fipe_get(sess, f"/cars/brands/{bcode}/models/{m['code']}/years/{yc}", st)
-                    if not one:
-                        break
-                    pr["codeFipe"] = one.get("codeFipe")
-                    pr["hist"][cur] = [month, fipe_price(one.get("price"))]
-                h = fipe_get(sess, f"/cars/{pr['codeFipe']}/years/{yc}/history", st) if pr.get("codeFipe") else None
-                for x in (h or {}).get("priceHistory", []):
-                    if fipe_price(x.get("price")):
-                        pr["hist"][str(x["reference"])] = [x["month"], fipe_price(x["price"])]
-                if pr["hist"].get(cur):
-                    pr["ref"] = cur
-                    done += 1
-            if pr["hist"]:
-                FIPE["map"][key] = pk
-            break
-        if st["left"] <= 0:
-            break
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(FIPE, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"FIPE {month}: {done} prices updated, {len(FIPE['map'])} versions matched, {budget - st['left']} requests")
-
-
-def fipe_export(active):
-    """For the app: the month, and each version/year on sale with its FIPE history [[month, price], ...] (oldest first)."""
-    series = {}
-    for r in active:
-        _, key = fipe_of(r)
-        if key and key not in series:
-            pr = FIPE["prices"][FIPE["map"][key]]
-            series[key] = {"name": pr["name"], "hist": [pr["hist"][k] for k in sorted(pr["hist"], key=int)]}
-    return {"month": FIPE.get("month"), "series": series}
-
-
-def fipe_of(r):
-    """(latest FIPE price, map key) for a listing, or (None, None)."""
-    cfg = FIPE_CFG.get(r.get("family"))
-    if not cfg or not FIPE.get("map") or not r.get("year"):
-        return None, None
-    v = version_of(r) if cfg.get("versions", True) else None
-    key = fipe_key(r["family"], v, r.get("trans") == "a", int(float(r["year"])), r.get("body") or "")
-    pk = FIPE["map"].get(key)
-    pr = FIPE.get("prices", {}).get(pk) if pk else None
-    if not pr or not pr.get("hist"):
-        return None, None
-    last = pr["hist"][max(pr["hist"], key=int)]
-    return last[1], key
-
-
+FIPE_RUN = {}          # this run: {"tried": True, "answered": n answers} (health check: FIPE silent)
 def _med(v):
     v = sorted(x for x in v if x is not None)
     if not v:
@@ -2055,6 +2010,10 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
     autos = [c for c in cars if c["trans"] == "a"]
     cars = [c for c in cars if c["trans"] != "a"]
     auto_path = re.sub(r"\.json$", "", path) + "_auto.json"
+    for c in autos:
+        c["desc"] = c.get("desc", "")[:400]                # keeps the automatics' text light on a phone
+    descs = split_desc(cars)
+    desc_path = re.sub(r"\.json$", "", path) + "_desc.json"
     data = {
         "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
         "country": COUNTRY["country"], "currency": COUNTRY["currency"], "links": COUNTRY["links"],
@@ -2070,6 +2029,7 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         "searches": [{"source": s, "url": u, "ads": n} for s, u, n in (stats or {}).get("searches", [])],
         "cars": cars,
         "auto_file": os.path.basename(auto_path) if autos else None, "auto_count": len(autos),
+        "desc_file": os.path.basename(desc_path),       # ad texts: loaded when a car's details open
         "comps": comp_list,
         "sold_bands": sold_bands(comps, today) if comps else {},
         "sold_hist": sold_history(comps) if comps else {},
@@ -2083,14 +2043,29 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    with open(desc_path, "w", encoding="utf-8") as f:
+        json.dump(descs, f, ensure_ascii=False, separators=(",", ":"))
     if autos or os.path.exists(auto_path):
-        for c in autos:
-            c["desc"] = c["desc"][:400]                  # keeps the automatics file light on a phone
+        adescs = split_desc(autos)
+        adesc_path = re.sub(r"\.json$", "", auto_path) + "_desc.json"
         adata = {**data, "cars": autos, "auto_file": None, "auto_count": len(autos), "gone": [],
+                 "desc_file": os.path.basename(adesc_path),
                  "families": [fams[f] for f in fams if any(c["family"] == f for c in autos)],
                  "names": [n for n in names.values() if any(c["name"] == n["name"] for c in autos)]}
         with open(auto_path, "w", encoding="utf-8") as f:
             json.dump(adata, f, ensure_ascii=False, separators=(",", ":"))
+        with open(adesc_path, "w", encoding="utf-8") as f:
+            json.dump(adescs, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def split_desc(cars):
+    """Takes the ad texts out of the cars: {car id: text}, the app's separate file."""
+    out = {}
+    for c in cars:
+        t = c.pop("desc", "")
+        if t:
+            out[c["id"]] = t
+    return out
 
 
 def prune_snapshots(keep):
@@ -2101,1020 +2076,11 @@ def prune_snapshots(keep):
                 os.remove(p)
 
 
-# --------------------------------------------------------------------------------------------
-# Sold prices: Bring a Trailer auction results (US), in CAD at the Bank of Canada rate of the sale day
-# --------------------------------------------------------------------------------------------
-BAT_API = ("https://bringatrailer.com/wp-json/bringatrailer/1.0/data/listings-filter"
-           "?page={page}&per_page=60&get_items=1&get_stats=0&sort=td&state=sold&base_filter[keyword_pages][]={pid}")
-FX_API = "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?start_date={start}"
-BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
-COMPS_FILE = "comps_bat.csv"          # in --data-dir; kept between runs, newest results added every day
-COMPS_STATE = "comps_state.json"      # newest result already read, per results page
-FX_FILE = "fx_usdcad.csv"
-COMPS_KEEP_YEARS = 3                  # results older than this are dropped
-COMPS_MAX_PAGES = 25                  # per results page and run (60 results each)
-COMP_COLS = ["id", "family", "title", "year", "body", "km", "trans", "price", "cur", "cad", "sold", "url"]
-COMP_SKIP = re.compile(r"\b(race|track|rally|drift|project|parts|shell|widebody|wide-body|replica|tribute|"
-                       r"conversion|supercharged|turbocharged|twin-turbo|rebuilt|salvage|engine|wheels|seats)\b|"
-                       r"-(powered|swapped)\b|\bswap", re.I)
-COMP_AUTO = re.compile(r"\bSMG\b|dual-clutch|\bDCT\b|\b(?:four|five|six|seven|4|5|6|7)-speed (?:automatic|auto\b|steptronic)|"
-                       r"automatic (?:transmission|transaxle|gearbox)|steptronic|sequential manual|paddle-shift", re.I)
-COMPS_VERSION = 2                     # bump when the reading rules change: the stored results are read again
-COMP_MANUAL = re.compile(r"\b(four|five|six|4|5|6)-speed manual|manual (transmission|gearbox)", re.I)
-
-
-def load_csv_rows(path, cols):
-    if not os.path.exists(path):
-        return []
-    with open(path, newline="", encoding="utf-8") as f:
-        return [{c: r.get(c, "") or "" for c in cols} for r in csv.DictReader(f)]
-
-
-def save_csv_rows(path, cols, rows):
-    tmp = path + ".tmp"
-    with open(tmp, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
-        w.writeheader()
-        w.writerows(rows)
-    os.replace(tmp, path)
-
-
-def update_fx(sess, start):
-    """USD->CAD daily rates since `start` (Bank of Canada), cached in fx_usdcad.csv. Returns [(date, rate)]."""
-    path = os.path.join(DATA_DIR, FX_FILE)
-    have = {r["date"]: float(r["rate"]) for r in load_csv_rows(path, ["date", "rate"]) if r["rate"]}
-    since = max(have) if have else start
-    if sess is not None and since < (dt.date.today() - dt.timedelta(days=1)).isoformat():
-        r = fetch(sess, FX_API.format(start=since), delay=0.5)
-        try:
-            for o in r.json()["observations"]:
-                if o.get("FXUSDCAD", {}).get("v"):
-                    have[o["d"]] = float(o["FXUSDCAD"]["v"])
-        except Exception as e:
-            print("   exchange rate not updated:", getattr(r, "status_code", "no response"), str(e)[:80])
-        save_csv_rows(path, ["date", "rate"], [{"date": k, "rate": v} for k, v in sorted(have.items())])
-    return sorted(have.items())
-
-
-def fx_on(series, day):
-    """Rate of the last business day on or before `day` (or the nearest one)."""
-    if not series:
-        return None
-    lo, hi = 0, len(series) - 1
-    if day < series[0][0]:
-        return series[0][1]
-    while lo < hi:
-        mid = (lo + hi + 1) // 2
-        if series[mid][0] <= day:
-            lo = mid
-        else:
-            hi = mid - 1
-    return series[lo][1]
-
-
-def comp_km(title, text):
-    """Odometer in km from a Bring a Trailer title ('40k-Mile ...') or summary ('... now shows 62k miles')."""
-    if re.search(r"\bTMU\b|true mileage (is )?unknown", title + " " + text, re.I):
-        return None
-    m = re.search(r"\b(\d{1,3}(?:,\d{3})*|\d+(?:\.\d)?)(k)?-(Mile|Kilometer|km)\b", title, re.I)
-    if not m:
-        m = re.search(r"\b(?:shows|showing|indicates|reads|displays|registers|reflects|has|with)\s+(?:just\s+|only\s+|"
-                      r"approximately\s+|roughly\s+|about\s+|under\s+|fewer than\s+|less than\s+|over\s+|nearly\s+)?"
-                      r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d)?)(k)?\s*(miles|kilometers|km)\b", text, re.I)
-    if not m:
-        return None
-    v = float(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1)
-    if m.group(3).lower().startswith("mile"):
-        v *= 1.609
-    return int(round(v, -2)) if 100 <= v <= 900000 else None
-
-
-def comp_from_item(it, family, cfg, fx):
-    """One auction result -> comps row, or None when it is not a comparable car."""
-    title = unescape(re.sub(r"<[^>]+>", " ", str(it.get("title") or ""))).strip()
-    text = unescape(re.sub(r"<[^>]+>", " ", str(it.get("excerpt") or "")))
-    ym = re.search(r"\b(19[5-9]\d|20[0-3]\d)\b", title)
-    if not ym or not re.search(cfg["match"], title, re.I):
-        return None
-    year = int(ym.group(1))
-    y0, y1 = cfg["years"]
-    if not (y0 <= year <= y1) or COMP_SKIP.search(title):
-        return None
-    sold_text = str(it.get("sold_text") or "")
-    if not sold_text.lower().startswith("sold for"):
-        return None                                     # "Bid to": reserve not met, no sale
-    price = to_int(it.get("current_bid"))
-    cur = str(it.get("currency") or "").upper() or \
-        (re.search(r"\b(USD|CAD|EUR|GBP|AUD|CHF|JPY)\b", sold_text) or [None, "USD"])[1]
-    ts = it.get("sold_text_timestamp") or it.get("timestamp_end")
-    if not price or not ts or cur not in ("USD", "CAD"):
-        return None
-    sold = dt.datetime.fromtimestamp(int(ts), dt.timezone.utc).date().isoformat()
-    rate = 1.0 if cur == "CAD" else fx_on(fx, sold)
-    if rate is None:
-        return None
-    if re.search(r"\b[456]-Speed\b", title) or cfg.get("all_manual"):
-        trans = "m"
-    elif COMP_AUTO.search(title + " " + text[:400]):
-        trans = "a"
-    elif COMP_MANUAL.search(text[:400]) or cfg.get("all_manual"):
-        trans = "m"
-    else:
-        trans = "u"
-    tl = title.lower()
-    body = ("conv" if re.search(r"convertible|cabrio|roadster", tl) else "wagon" if re.search(r"wagon|touring", tl)
-            else "sedan" if "sedan" in tl else "coupe" if "coupe" in tl else "")
-    if not body:
-        body = next((b for rx, b in cfg.get("body_by_title", []) if re.search(rx, title, re.I)), cfg.get("body", ""))
-    return {"id": str(it.get("id") or it.get("url")), "family": family, "title": title[:110], "year": year, "body": body,
-            "km": comp_km(title, text) or "", "trans": trans, "price": price, "cur": cur,
-            "cad": int(round(price * rate, -2)), "sold": sold, "url": str(it.get("url") or "")}
-
-
-def update_comps(sess, stats):
-    """Read new Bring a Trailer results for every car with 'comps' in the config. Returns all stored comps."""
-    path = os.path.join(DATA_DIR, COMPS_FILE)
-    comps = {r["id"]: r for r in load_csv_rows(path, COMP_COLS)}
-    state_path = os.path.join(DATA_DIR, COMPS_STATE)
-    try:
-        with open(state_path, encoding="utf-8") as f:
-            state = json.load(f)
-    except (OSError, ValueError):
-        state = {}
-    if state.get("_version") != COMPS_VERSION:          # new reading rules: read every result again
-        state, comps = {"_version": COMPS_VERSION}, {}
-    km_samples = []
-    cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=365 * COMPS_KEEP_YEARS)
-    fx = update_fx(sess, (cutoff.date() - dt.timedelta(days=10)).isoformat())
-    stats.setdefault("comps_new", 0)
-    stats.setdefault("comps_pages", 0)
-    if sess is not None and COMPS:
-        hdr = {"User-Agent": BROWSER_UA, "Accept": "application/json"}
-        for family, cfg in COMPS.items():
-            for pid in cfg.get("bat", []):
-                key = f"{family}:{pid}"
-                newest = float(state.get(key, 0))
-                stop_ts = max(cutoff.timestamp(), newest - 3 * 86400)   # small overlap: late results get updated
-                top = newest
-                for page in range(1, COMPS_MAX_PAGES + 1):
-                    url = BAT_API.format(page=page, pid=pid)
-                    wait = 1.5 - (time.time() - _last_request[0])
-                    if wait > 0:
-                        time.sleep(wait)
-                    try:
-                        r = sess.get(url, headers=hdr, timeout=30)
-                        _last_request[0] = time.time()
-                        items = r.json().get("items") or []
-                    except Exception as e:
-                        print(f"   sold prices: {family} page {page} not read ({str(e)[:60]})")
-                        break
-                    stats["comps_pages"] += 1
-                    if not items:
-                        break
-                    oldest = None
-                    for it in items:
-                        ts = float(it.get("timestamp_end") or 0)
-                        oldest = ts if oldest is None else min(oldest, ts)
-                        top = max(top, ts)
-                        if ts < stop_ts:
-                            continue
-                        row = comp_from_item(it, family, cfg, fx)
-                        if row and not row["km"] and len(km_samples) < 15:
-                            km_samples.append(f'{row["title"][:60]} | {unescape(str(it.get("excerpt") or ""))[:260]}')
-                        if row:
-                            if row["id"] not in comps:
-                                stats["comps_new"] += 1
-                            comps[row["id"]] = row
-                    if oldest is not None and oldest < stop_ts:
-                        break
-                state[key] = top
-        with open(state_path, "w", encoding="utf-8") as f:
-            json.dump(state, f, indent=1)
-        for s in km_samples:
-            print("   km not found:", s)
-    keep_from = cutoff.date().isoformat()
-    rows = sorted((r for r in comps.values() if r["sold"] >= keep_from and r["family"] in COMPS),
-                  key=lambda r: (r["family"], r["sold"]), reverse=True)
-    save_csv_rows(path, COMP_COLS, rows)
-    stats["comps_total"] = len(rows)
-    return rows
-
-
-def _i(v):
-    return int(float(v))
-
-
-def _median(v):
-    v = sorted(v)
-    n = len(v)
-    return None if not n else v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
-
-
-def _quantile(v, q):
-    v = sorted(v)
-    if not v:
-        return None
-    i = (len(v) - 1) * q
-    lo = int(i)
-    return v[lo] + (v[min(lo + 1, len(v) - 1)] - v[lo]) * (i - lo)
-
-
-def match_comps(car, comps, model, b_conv, today):
-    """Closest manual sales of the same car; each one moved to this car's km and year with the fair-price slopes.
-    -> (estimate or None, [(comp, adjusted CAD)])"""
-    fam_m = model.get(car["family"])
-    bk, by = (fam_m[1], fam_m[2]) if fam_m else (0.0, 0.0)
-    try:
-        year, km = int(car["year"]), int(car["km"] or 0)
-    except ValueError:
-        return None, []
-    conv = car["body"] == "conv"
-    pool = [c for c in comps if c["family"] == car["family"] and c["trans"] == "m" and (c["body"] == "conv") == conv
-            and abs(_i(c["year"]) - year) <= 3]
-    if not conv and sum(1 for c in pool if c["body"] == car["body"]) >= 3:
-        pool = [c for c in pool if c["body"] == car["body"]]
-    recent = [c for c in pool if (today - d(c["sold"])).days <= 730]
-    if len(recent) >= 4:
-        pool = recent
-
-    def dist(c):
-        months = (today - d(c["sold"])).days / 30.4
-        dk = abs(_i(c["km"]) - km) / 40000 if c["km"] and km else 1.5
-        return abs(_i(c["year"]) - year) + dk + months / 24
-
-    best = sorted(pool, key=dist)[:6]
-    out = []
-    for c in best:
-        shift = (by * (year - _i(c["year"])) + (bk * (km - _i(c["km"])) / 1e4 if c["km"] and km else 0.0)
-                 + b_conv * (conv - (c["body"] == "conv")))
-        adj = _i(c["cad"]) * math.exp(max(-0.4, min(0.4, shift)))      # at most -33% / +50%: no wild extrapolation
-        out.append((c, int(round(adj, -2))))
-    est = _median([a for _, a in out]) if len(out) >= 3 else None
-    return (int(round(est, -2)) if est else None), out
-
-
-def sold_bands(comps, today):
-    """Middle half of manual sales in the last 2 years, per family and convertible / not."""
-    groups = {}
-    for c in comps:
-        if c["trans"] == "m" and (today - d(c["sold"])).days <= 730:
-            groups.setdefault(f'{c["family"]}|{"conv" if c["body"] == "conv" else "fixed"}', []).append(_i(c["cad"]))
-    return {k: {"n": len(v), "p25": int(round(_quantile(v, .25), -2)), "med": int(round(_median(v), -2)),
-                "p75": int(round(_quantile(v, .75), -2))} for k, v in groups.items() if len(v) >= 3}
-
-
-def sold_history(comps):
-    """Sold prices over time per generation (Bring a Trailer, in CAD): [half-year, median, p25, p75, sales, manual share]
-    for halves with at least 3 sales, oldest first."""
-    groups = {}
-    for c in comps:
-        sd = d(c["sold"])
-        if not sd or not _i(c["cad"]):
-            continue
-        groups.setdefault(c["family"], {}).setdefault(f"{sd.year}-H{1 if sd.month <= 6 else 2}", []).append(c)
-    out = {}
-    for fam, halves in groups.items():
-        rows = []
-        for h in sorted(halves):
-            v = [_i(c["cad"]) for c in halves[h]]
-            if len(v) >= 3:
-                rows.append([h, int(round(_median(v), -2)), int(round(_quantile(v, .25), -2)), int(round(_quantile(v, .75), -2)),
-                             len(v), round(sum(c["trans"] == "m" for c in halves[h]) / len(v), 2)])
-        if len(rows) >= 2:
-            out[fam] = rows
-    return out
-
-
-# --------------------------------------------------------------------------------------------
-# Phone alerts (ntfy.sh): one topic per model, so a phone subscribes only to the cars it starred
-# --------------------------------------------------------------------------------------------
-NTFY = "https://ntfy.sh/"
-
-
-def alert_topic(brand, model, daily=False):
-    """carwatch-ca-nissan-350z; the app builds the same name for its Subscribe link."""
-    s = unicodedata.normalize("NFKD", f"{brand} {model}".lower())
-    s = re.sub(r"[^a-z0-9]+", "-", "".join(ch for ch in s if not unicodedata.combining(ch))).strip("-")
-    return f'carwatch-{COUNTRY["country"].lower()}-{s}' + ("-daily" if daily else "")
-
-
-def topic_of_family():
-    where = {}
-    for m in MODELS:
-        brand = m.get("brand") or m["model"]
-        for g in m["generations"]:
-            where[g["family"]] = alert_topic(brand, m["model"], bool(g.get("daily")))
-            for sp in g.get("split", []):
-                where[sp["family"]] = alert_topic(brand, m["model"], bool(sp.get("daily", g.get("daily"))))
-    return where
-
-
-def _money_fmt():
-    br = COUNTRY["country"] == "BR"
-    sym = "R$ " if br else "$"
-    return br, sym, (lambda v: sym + (f"{int(v):,}".replace(",", "." if br else ",")))
-
-
-def alert_events(rows, today):
-    """[(model topic, row, line)] for today's new ads and price cuts; the same car on two sites counts once."""
-    where = topic_of_family()
-    cap = MAX_PRICE.get(COUNTRY["country"], 10 ** 7)
-    br, sym, money = _money_fmt()
-    out, seen = [], set()
-    for r in rows:
-        if r["status"] != "active" or not r["price"] or int(r["price"]) > cap or r["family"] not in where:
-            continue
-        dup = (r["family"], r["year"], r["km"], r["price"])      # the same car on two sites: one line
-        if dup in seen:
-            continue
-        pts = hist_points(r.get("price_hist"))
-        car = f'{r["year"]} {r["name"]}' + (f', {money(r["km"])[len(sym):]} km' if r["km"] else "") \
-              + (" (aut.)" if r["trans"] == "a" else "")
-        if r["first_seen"] == today:
-            line = f'{"Novo" if br else "New"}: {car}, {money(r["price"])}' + (f', {r["place"]}' if r["place"] else "")
-        elif len(pts) > 1 and pts[-1][0] == today and pts[-1][1] < pts[-2][1]:
-            line = f'\u25bc {money(pts[-2][1] - pts[-1][1])}: {car}, {"agora" if br else "now"} {money(pts[-1][1])}'
-        else:
-            continue
-        seen.add(dup)
-        out.append((where[r["family"]], r, line))
-    return out
-
-
-def ntfy_send(sess, topic, body, title="CarWatch"):
-    repo = os.environ.get("GITHUB_REPOSITORY", "")
-    app = f'https://{repo.split("/")[0]}.github.io/{repo.split("/")[1]}/' if "/" in repo else ""
-    head = {"Title": title, "Tags": "car"} | ({"Click": app} if app else {})
-    for attempt in range(3):
-        try:
-            r = sess.post(NTFY + topic, data=body.encode("utf-8"), headers=head, timeout=20)
-            if r.status_code == 429 and attempt < 2:     # ntfy.sh allows bursts of 60, then one every few seconds
-                time.sleep(int(r.headers.get("Retry-After", "0") or 0) or 12)
-                continue
-            ok = r.status_code == 200
-        except Exception as e:
-            print("   alert failed:", topic, e)
-            ok = False
-        time.sleep(1.5)
-        return ok
-    return False
-
-
-def phone_alerts(sess, rows, today):
-    """Today's new ads and price cuts, one message per model topic (at most 6 cars listed)."""
-    br = COUNTRY["country"] == "BR"
-    events = {}
-    for topic, _, line in alert_events(rows, today):
-        events.setdefault(topic, []).append(line)
-    sent = 0
-    for topic, lines in sorted(events.items()):
-        if len(lines) > 25:                              # a model's first day of tracking: no flood
-            lines = [f'{len(lines)} {"anúncios novos (primeiro dia acompanhando este carro)" if br else "new ads (first day tracking this car)"}']
-        body = "\n".join(lines[:6]) + (f'\n+{len(lines) - 6} {"mais" if br else "more"}' if len(lines) > 6 else "")
-        sent += ntfy_send(sess, topic, body)
-    return sent, len(events)
-
-
-# Personal alerts: the app writes watches/<country>-<id>-<time>.json (through GitHub's new-file page) with its own
-# topic, the garage's models and optional limits; the newest file per id counts.
-#   {"id": "k3f9x2", "country": "ca", "topic": "carwatch-ca-me-k3f9x2...", "weekly": true,
-#    "models": [{"topic": "carwatch-ca-honda-s2000", "label": "Honda S2000", "max_price": 40000, "max_km": 100000,
-#                "min_year": 2004, "auto": false}]}
-def load_watches(folder):
-    newest = {}
-    for path in sorted(glob.glob(os.path.join(folder, "*.json"))):
-        try:
-            w = json.load(open(path, encoding="utf-8"))
-        except (OSError, ValueError) as e:
-            print("   watch file not read:", os.path.basename(path), e)
-            continue
-        if str(w.get("country", "")).upper() != COUNTRY["country"] or not re.fullmatch(r"carwatch-[a-z0-9-]{8,80}", str(w.get("topic", ""))):
-            continue
-        k = w.get("id") or w["topic"]
-        if k not in newest or os.path.basename(path) > newest[k][0]:
-            newest[k] = (os.path.basename(path), w)
-    return [w for _, w in newest.values()]
-
-
-def _fits(rule, r):
-    def num(k):
-        try:
-            return float(rule[k]) if rule.get(k) not in (None, "") else None
-        except (TypeError, ValueError):
-            return None
-    price, km, year = int(r["price"]), int(r["km"]) if str(r["km"]).isdigit() else None, int(float(r["year"] or 0))
-    if num("max_price") and price > num("max_price"):
-        return False
-    if num("max_km") and (km is None or km > num("max_km")):
-        return False
-    if num("min_year") and year < num("min_year"):
-        return False
-    if num("max_year") and year > num("max_year"):
-        return False
-    return r["trans"] != "a" or bool(rule.get("auto"))
-
-
-def watch_alerts(sess, rows, today, watches):
-    """One message per personal topic: today's new ads and price cuts within that garage's limits."""
-    br = COUNTRY["country"] == "BR"
-    ev = alert_events(rows, today)
-    sent = 0
-    for w in watches:
-        rules = {m["topic"]: m for m in w.get("models", []) if m.get("topic")}
-        lines = [line for topic, r, line in ev if topic in rules and _fits(rules[topic], r)]
-        if not lines:
-            continue
-        body = "\n".join(lines[:8]) + (f'\n+{len(lines) - 8} {"mais" if br else "more"}' if len(lines) > 8 else "")
-        sent += ntfy_send(sess, w["topic"], body, "CarWatch: " + ("seus limites" if br else "your limits"))
-    return sent
-
-
-def weekly_summary(sess, rows, today, watches):
-    """Sundays: per watched model, ads now and their median ask against the snapshot a week ago, new and sold."""
-    br, sym, money = _money_fmt()
-    where = topic_of_family()
-    week_ago = (d(today) - dt.timedelta(days=7)).isoformat()
-    old_path = os.path.join(DATA_DIR, SNAPSHOT_FMT.format(d(week_ago)))
-    old = load_rows(old_path) if os.path.exists(old_path) else []
-    cap = MAX_PRICE.get(COUNTRY["country"], 10 ** 7)
-
-    def med(xs):
-        xs = sorted(xs)
-        return xs[len(xs) // 2] if xs else None
-    sent = 0
-    for w in watches:
-        if not w.get("weekly"):
-            continue
-        out = []
-        for m in w.get("models", []):
-            mine = lambda rs, st: [r for r in rs if where.get(r["family"]) == m.get("topic") and r["status"] == st
-                                   and r["price"] and int(r["price"]) <= cap and _fits(m, r)]
-            now, then = mine(rows, "active"), mine(old, "active")
-            new = sum(1 for r in now if r["first_seen"] > week_ago)
-            sold = sum(1 for r in mine(rows, "gone") if r["last_seen"] >= week_ago)
-            a, b = med([int(r["price"]) for r in now]), med([int(r["price"]) for r in then])
-            if not now and not sold:
-                continue
-            sign = "+" if a and b and a >= b else "\u2212"
-            ch = f" ({sign}{abs(round(100 * (a / b - 1)))}%)" if a and b and abs(a / b - 1) >= .01 else ""
-            out.append(f'{m.get("label") or m["topic"]}: {len(now)} {"à venda" if br else "for sale"}, '
-                       + (f'{"mediana" if br else "median"} {money(a)}{ch}, ' if a else "")
-                       + f'{new} {"novos" if br else "new"}, {sold} {"vendidos" if br else "sold"}')
-        if out:
-            sent += ntfy_send(sess, w["topic"], "\n".join(out[:12]), "CarWatch: " + ("sua semana" if br else "your week"))
-    return sent
-
-
-# --------------------------------------------------------------------------------------------
-# Excel
-# --------------------------------------------------------------------------------------------
-FONT = "Arial"
-BODY_STYLE = {   # body -> (label, fill, text)
-    "sedan": ("\u25AC Sedan", "E1E5EA", "2B3440"), "coupe": ("\u25D7 Coupe", "DDD8F2", "2F2A5C"),
-    "conv": ("\u2600 Convertible", "FCE9C8", "6B4A00"), "wagon": ("\u25AD Wagon", "E8DCC8", "5A4326"),
-    "hatch": ("\u25E3 Hatchback", "D9EFE7", "1F5A45"),
-    "unk": ("? Not stated", "EDEDED", "666666"),
-}
-TRANS_STYLE = {   # trans -> (label, fill, text)
-    "m": ("\u2714 Manual", "CDEFD9", "0B5E2A"), "c": ("\u26A0 Conflict", "FDE7B0", "7A4B00"),
-    "u": ("? Unconfirmed", "E4E4E4", "555555"),
-}
-TIERS = [("under $15k", "7ED6B6", "0B3B2E"), ("$15k - 25k", "3FBF94", "0B3B2E"), ("$25k - 35k", "1D9E75", "FFFFFF"),
-         ("$35k - 50k", "0F7A60", "FFFFFF"), ("$50k and up", "0B5E49", "FFFFFF")]
-HEADERS = ["Photo", "Car", "Trim", "Score", "Year", "Body", "Gearbox", "Price (CAD)", "Fair price",
-           "vs fair", "Km", "Location", "Red flags", "Good signs", "Ad detail", "Prev price", "Price change",
-           "First seen", "New?", "Last seen", "Verified", "Source", "Link", "Family key", "Rank key", "URL"]
-COL = {h: i + 1 for i, h in enumerate(HEADERS)}
-L = {h: get_column_letter(i + 1) for i, h in enumerate(HEADERS)}
-SRC_LABEL = {"autotrader": "Autotrader", "kijiji": "Kijiji", "carpages": "CarPages", "cargurus": "CarGurus"}
-NOT_READ = "not read yet"
-PX = 9525                                              # EMU per pixel
-
-
-def _f(bold=False, color="000000", size=10, italic=False, underline=None):
-    return Font(name=FONT, bold=bold, color=color, size=size, italic=italic, underline=underline)
-
-
-def _fill(hexc):
-    return PatternFill("solid", start_color=hexc, end_color=hexc)
-
-
 def d(s):
     try:
         return dt.date.fromisoformat(str(s)[:10])
     except (TypeError, ValueError):
         return None
-
-
-def embed_photo(ws, path, row_idx):
-    """Picture inside cell A<row>, set to move and size with the cell (so filters hide it with the row)."""
-    from openpyxl.drawing.image import Image as XLImage
-    from openpyxl.drawing.spreadsheet_drawing import AnchorMarker, TwoCellAnchor
-    img = XLImage(path)
-    w, h = img.width, img.height
-    scale = min(124 / w, 92 / h)
-    w, h = int(w * scale), int(h * scale)
-    img.width, img.height = w, h
-    x0, y0 = (136 - w) // 2, (101 - h) // 2
-    img.anchor = TwoCellAnchor(editAs="twoCell",
-                               _from=AnchorMarker(col=0, colOff=x0 * PX, row=row_idx - 1, rowOff=y0 * PX),
-                               to=AnchorMarker(col=0, colOff=(x0 + w) * PX, row=row_idx - 1, rowOff=(y0 + h) * PX))
-    ws.add_image(img)
-
-
-def build_xlsx(rows, path, today, run_info=None):
-    active = sorted((r for r in rows if r["status"] == "active" and r["price"]), key=lambda r: int(r["price"]))
-    gone = sorted((r for r in rows if r["status"] == "gone"), key=lambda r: r["last_seen"], reverse=True)
-    firsts = [d(r["first_seen"]) for r in rows if d(r["first_seen"]) and r["status"] != "skip"]
-    baseline = min(firsts) if firsts else today
-    model, b_conv, sd = fit_fair_price(active)
-    fams = [f for f in FAMILY_STYLE if any(r["family"] == f for r in active)]
-    pct_per_point = max(0.03, round(2 * sd / 5, 2))
-
-    wb = Workbook()
-    wb.calculation = CalcProperties(fullCalcOnLoad=True)
-    ws = wb.active
-    ws.title = "Cars"
-    sm = wb.create_sheet("Summary")
-    thin = Side(style="thin", color="D9D9D9")
-    first, last = 5, 4 + max(1, len(active))
-    rng = lambda col: f"{L[col]}{first}:{L[col]}{last}"
-    absr = lambda col: f"Cars!${L[col]}${first}:${L[col]}${last}"
-
-    # ================= Summary layout (built first: the Cars formulas point at these cells) =================
-    sm.sheet_view.showGridLines = False
-    for col, w in zip("ABCDEFGHIJKLMNO", [20, 11, 10, 11, 11, 11, 16, 11, 3, 12, 11, 12, 12, 6, 11]):
-        sm.column_dimensions[col].width = w
-    sm["A1"] = "Summary"
-    sm["A1"].font = _f(True, "1F2937", 14)
-    sm["A2"] = (f"As of {today:%Y-%m-%d}. The tables follow the Cars tab; the fair-price model (grey, right) and the "
-                f"score settings (blue) are refreshed by car_collector.py on every run.")
-    sm["A2"].font = _f(italic=True, color="666666", size=9)
-
-    def header(row, col0, names, fill="1F2937", size=10):
-        for i, h in enumerate(names):
-            c = sm.cell(row=row, column=col0 + i, value=h)
-            c.font, c.fill = _f(True, "FFFFFF", size), _fill(fill)
-            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-
-    header(4, 1, ["Model", "Listings", "Manual \u2714", "Lowest", "Median", "Highest", "Median km", "Best score"])
-    header(4, 10, ["Family key", "Level (ln $)", "per 10,000 km", "per model year", "n", "Confidence"], "6B7280", 9)
-    sm.row_dimensions[4].height = 26
-    m0 = 5
-    m1 = m0 + max(1, len(fams)) - 1
-    tot = m1 + 1
-    for k, f in enumerate(fams):
-        x = m0 + k
-        fill, txt, short, _ = FAMILY_STYLE[f]
-        key = f"$J{x}"
-        vals = [short, f"=COUNTIF({absr('Family key')},{key})",
-                f'=COUNTIFS({absr("Family key")},{key},{absr("Gearbox")},"\u2714 Manual")',
-                f"=_xlfn.MINIFS({absr('Price (CAD)')},{absr('Family key')},{key})", None,
-                f"=_xlfn.MAXIFS({absr('Price (CAD)')},{absr('Family key')},{key})", None,
-                f"=_xlfn.MAXIFS({absr('Score')},{absr('Family key')},{key})"]
-        for col, val in enumerate(vals, 1):
-            c = sm.cell(row=x, column=col, value=val)
-            c.font, c.border = _f(), Border(bottom=thin)
-            c.alignment = Alignment(horizontal="center")
-        sm[f"E{x}"] = ArrayFormula(f"E{x}", f"=MEDIAN(IF({absr('Family key')}={key},{absr('Price (CAD)')}))")
-        sm[f"G{x}"] = ArrayFormula(f"G{x}", f"=MEDIAN(IF({absr('Family key')}={key},{absr('Km')}))")
-        c = sm.cell(row=x, column=1)
-        c.font, c.fill = _f(True, txt), _fill(fill)
-        for col, fmt in ((4, "$#,##0"), (5, "$#,##0"), (6, "$#,##0"), (7, "#,##0"), (8, "0.0")):
-            sm.cell(row=x, column=col).number_format = fmt
-        a, bk, by, n = model.get(f, (math.log(20000), 0.0, 0.0, 0))
-        for col, val in zip(range(10, 15), (f, round(a, 5), round(bk, 5), round(by, 5), n)):
-            sm.cell(row=x, column=col, value=val).font = _f(color="0000FF", size=9)
-        c = sm.cell(row=x, column=15, value=f"=N{x}/(N{x}+5)")
-        c.font, c.number_format = _f(size=9), "0%"
-    vals = ["All", f"=SUM(B{m0}:B{m1})", f"=SUM(C{m0}:C{m1})", f"=MIN({absr('Price (CAD)')})",
-            f"=MEDIAN({absr('Price (CAD)')})", f"=MAX({absr('Price (CAD)')})", f"=MEDIAN({absr('Km')})",
-            f"=MAX({absr('Score')})"]
-    for col, val in enumerate(vals, 1):
-        c = sm.cell(row=tot, column=col, value=val)
-        c.font, c.alignment = _f(True), Alignment(horizontal="center")
-    for col, fmt in ((4, "$#,##0"), (5, "$#,##0"), (6, "$#,##0"), (7, "#,##0"), (8, "0.0")):
-        sm.cell(row=tot, column=col).number_format = fmt
-    sm.cell(row=tot, column=10, value="Convertible").font = _f(size=9)
-    sm.cell(row=tot, column=11, value=round(b_conv, 5)).font = _f(color="0000FF", size=9)
-    CONV = f"Summary!$K${tot}"
-    c = sm.cell(row=tot + 1, column=10, value=f"Fitted {today:%Y-%m-%d} from these listings; typical error \u00b1{sd * 100:.0f}%. How it works: Legend tab.")
-    c.font = _f(italic=True, color="666666", size=8)
-
-    # -- top 10 by score (A:H, under the model table)
-    T0 = tot + 3
-    sm.cell(row=T0, column=1, value="Top 10 by score").font = _f(True, "1F2937", 12)
-    header(T0 + 1, 1, ["#", "Car", "Year", "Price", "Score", "vs fair", "Location", "Link"])
-    for k in range(min(10, len(active))):
-        x = T0 + 2 + k
-        idx = f"MATCH(LARGE({absr('Rank key')},{k + 1}),{absr('Rank key')},0)"
-        vals = [k + 1, f"=INDEX({absr('Car')},{idx})", f"=INDEX({absr('Year')},{idx})",
-                f"=INDEX({absr('Price (CAD)')},{idx})", f"=INDEX({absr('Score')},{idx})",
-                f"=INDEX({absr('vs fair')},{idx})", f"=INDEX({absr('Location')},{idx})",
-                f'=HYPERLINK(INDEX({absr("URL")},{idx}),"Open ad \u2197")']
-        for col, val in enumerate(vals, 1):
-            c = sm.cell(row=x, column=col, value=val)
-            c.font = _f(color="0563C1", underline="single") if col == 8 else _f(bold=(col == 5))
-            c.alignment = Alignment(horizontal="center", vertical="center")
-            c.border = Border(bottom=thin)
-        sm.cell(row=x, column=4).number_format = "$#,##0"
-        sm.cell(row=x, column=5).number_format = "0.0"
-        sm.cell(row=x, column=6).number_format = '+0%;-0%;0%'
-    sm.conditional_formatting.add(f"F{T0 + 2}:F{T0 + 11}", FormulaRule(
-        formula=[f"AND(ISNUMBER(F{T0 + 2}),F{T0 + 2}>0)"], font=Font(name=FONT, color="0B7A3E")))
-    sm.conditional_formatting.add(f"F{T0 + 2}:F{T0 + 11}", FormulaRule(
-        formula=[f"AND(ISNUMBER(F{T0 + 2}),F{T0 + 2}<0)"], font=Font(name=FONT, color="C00000")))
-    sm.conditional_formatting.add(f"E{T0 + 2}:E{T0 + 11}", ColorScaleRule(
-        start_type="num", start_value=0, start_color="F8696B", mid_type="num", mid_value=5, mid_color="FFEB84",
-        end_type="num", end_value=10, end_color="63BE7B"))
-
-    # -- score settings (A:B, under the top 10)
-    S0 = T0 + 14
-    sm.cell(row=S0, column=1, value="Score settings").font = _f(True, "1F2937", 12)
-    sm.cell(row=S0 + 1, column=1, value=(
-        "Score = base + (% under fair \u00f7 % per point) x model confidence + gearbox + red flags + good signs (capped), 0-10. "
-        "Edits here last until the next daily run; change SCORE in car_collector.py to keep them.")).font = _f(italic=True, color="666666", size=8)
-    settings = [("Score at fair price", SCORE["base"], "0.0"),
-                ("% under fair per point", pct_per_point, "0%"),
-                ("Good-signs cap", SCORE["green_cap"], "0.0")]
-    for i, (k, val, fmt) in enumerate(settings):
-        sm.cell(row=S0 + 2 + i, column=1, value=k).font = _f()
-        c = sm.cell(row=S0 + 2 + i, column=2, value=val)
-        c.font, c.number_format = _f(color="0000FF"), fmt
-    sm.cell(row=S0 + 3, column=3, value=f"\u00b1{2 * sd * 100:.0f}% from fair \u2248 \u00b15 points").font = _f(italic=True, color="666666", size=8)
-    BASE, PPP, CAP = f"Summary!$B${S0 + 2}", f"Summary!$B${S0 + 3}", f"Summary!$B${S0 + 4}"
-    rowp = S0 + 6
-    ranges = {}
-    for title, items in (("Gearbox", SCORE["gearbox"]), ("Red flag", SCORE["red"]), ("Good sign", SCORE["green"])):
-        header(rowp, 1, [title, "Points"], "6B7280", 9)
-        for i, (k, val) in enumerate(items.items()):
-            sm.cell(row=rowp + 1 + i, column=1, value=k).font = _f(size=9)
-            c = sm.cell(row=rowp + 1 + i, column=2, value=val)
-            c.font, c.number_format = _f(color="0000FF", size=9), "+0.0;-0.0;0"
-        ranges[title] = (f"Summary!$A${rowp + 1}:$A${rowp + len(items)}", f"Summary!$B${rowp + 1}:$B${rowp + len(items)}")
-        rowp += len(items) + 2
-    GB_N, GB_P = ranges["Gearbox"]
-    RED_N, RED_P = ranges["Red flag"]
-    GRN_N, GRN_P = ranges["Good sign"]
-    LR = rowp + 1                                      # "Last run" block goes here
-
-    # ================= Cars =================
-    ws.sheet_view.showGridLines = False
-    ws.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
-    ws["A1"] = "Used cars in Canada \u2013 manual BMW M / E46 / E91 and Nissan Z, sorted by price"
-    ws["A1"].font = _f(True, "1F2937", 14)
-    ws["A2"], ws["B2"], ws["C2"], ws["D2"] = "As of", today, "Baseline", baseline
-    for c in ("A2", "C2"):
-        ws[c].font = _f(True, "555555")
-    for c in ("B2", "D2"):
-        ws[c].number_format = "yyyy-mm-dd"
-        ws[c].font = _f(color="0000FF")
-        ws[c].alignment = Alignment(horizontal="left")
-    ws["F2"] = f'="Showing "&SUBTOTAL(103,B{first}:B{last})&" of "&COUNTA(B{first}:B{last})&" verified listings"'
-    ws["F2"].font = _f(True, "1F2937")
-    ws["A3"] = ("Sorted by price; sort by Score with the filter arrow. Score 0-10: price vs fair price for that model, "
-                "km and year, plus gearbox and flags (Summary tab). Colours and symbols: Legend tab.")
-    ws["A3"].font = _f(italic=True, color="666666", size=9)
-
-    for i, h in enumerate(HEADERS, 1):
-        c = ws.cell(row=4, column=i, value=h)
-        c.font = _f(True, "FFFFFF", 10)
-        c.fill = _fill("1F2937")
-        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-    ws.row_dimensions[4].height = 30
-
-    n_embedded = n_formula = 0
-    for n, r in enumerate(active):
-        x = first + n
-        ws.row_dimensions[x].height = 76
-        fam_fill, fam_txt = FAMILY_STYLE.get(r["family"], ("666666", "FFFFFF", "", ""))[:2]
-        body_lab, bf, bt = BODY_STYLE.get(r["body"], BODY_STYLE["unk"])
-        tr_lab, tf, tt = TRANS_STYLE.get(r["trans"], TRANS_STYLE["u"])
-        read = bool(r.get("flags_read"))
-        v = {
-            "Car": r["name"], "Trim": r.get("trim", ""), "Year": int(r["year"]) if r["year"] else None,
-            "Body": body_lab, "Gearbox": tr_lab, "Price (CAD)": int(r["price"]),
-            "Km": int(r["km"]) if r["km"] else None, "Location": r["place"],
-            "Red flags": (r.get("red_flags") or "") if read else NOT_READ,
-            "Good signs": (r.get("green_flags") or "") if read else NOT_READ,
-            "Ad detail": r["note"], "Prev price": int(r["prev_price"]) if r["prev_price"] else None,
-            "First seen": d(r["first_seen"]), "Last seen": d(r["last_seen"]), "Verified": d(r["verified"]),
-            "Source": SRC_LABEL.get(r["source"], r["source"]), "Link": "Open ad \u2197",
-            "Family key": r["family"], "URL": r["url"],
-        }
-        X = lambda h: f"{L[h]}{x}"
-        mrow = f"MATCH({X('Family key')},Summary!$J${m0}:$J${m1},0)"
-        v["Fair price"] = (f"=IFERROR(ROUND(EXP(INDEX(Summary!$K${m0}:$K${m1},{mrow})"
-                           f"+INDEX(Summary!$L${m0}:$L${m1},{mrow})*{X('Km')}/10000"
-                           f"+INDEX(Summary!$M${m0}:$M${m1},{mrow})*({X('Year')}-2000)"
-                           f"+{CONV}*ISNUMBER(SEARCH(\"Convertible\",{X('Body')}))),-2),\"\")")
-        v["vs fair"] = f'=IF({X("Fair price")}="","",1-{X("Price (CAD)")}/{X("Fair price")})'
-        v["Score"] = (f"=ROUND(MAX(0,MIN(10,{BASE}+IF({X('vs fair')}=\"\",0,{X('vs fair')}/{PPP}"
-                      f"*INDEX(Summary!$O${m0}:$O${m1},{mrow}))"
-                      f"+IFERROR(INDEX({GB_P},MATCH({X('Gearbox')},{GB_N},0)),0)"
-                      f"+SUMPRODUCT(ISNUMBER(SEARCH({RED_N},{X('Red flags')}))*{RED_P})"
-                      f"+MIN({CAP},SUMPRODUCT(ISNUMBER(SEARCH({GRN_N},{X('Good signs')}))*{GRN_P})))),1)")
-        v["Price change"] = f'=IF({X("Prev price")}="","",{X("Price (CAD)")}-{X("Prev price")})'
-        v["New?"] = f'=IF(AND({X("First seen")}>$D$2,{X("First seen")}>=$B$2-2),"NEW","")'
-        v["Rank key"] = f"={X('Score')}+(100000-ROW())/1000000"
-        pic = local_photo(r)
-        if pic and PILImage is not None:
-            try:
-                embed_photo(ws, pic, x)
-                n_embedded += 1
-            except Exception:
-                pic = None
-        if not pic:
-            pf = photo_formula(r)
-            if pf:
-                v["Photo"] = pf
-                n_formula += 1
-        for h, val in v.items():
-            c = ws.cell(row=x, column=COL[h], value=val)
-            c.font = _f()
-            c.alignment = Alignment(vertical="center", horizontal="center",
-                                    wrap_text=h in ("Location", "Ad detail", "Red flags", "Good signs", "Trim"))
-        for col in range(1, len(HEADERS) + 1):
-            ws.cell(row=x, column=col).border = Border(bottom=thin)
-        c = ws.cell(row=x, column=COL["Car"])
-        c.fill, c.font = _fill(fam_fill), _f(True, fam_txt, 11)
-        c = ws.cell(row=x, column=COL["Trim"])
-        c.font = _f(size=9, color="333333")
-        c = ws.cell(row=x, column=COL["Body"])
-        c.fill, c.font = _fill(bf), _f(True, bt, 9)
-        c = ws.cell(row=x, column=COL["Gearbox"])
-        c.fill, c.font = _fill(tf), _f(True, tt, 9)
-        ws.cell(row=x, column=COL["Year"]).font = _f(True)
-        c = ws.cell(row=x, column=COL["Score"])
-        c.number_format, c.font = "0.0", _f(True, size=13)
-        c = ws.cell(row=x, column=COL["Price (CAD)"])
-        c.number_format, c.font = "$#,##0", _f(True, size=11)
-        ws.cell(row=x, column=COL["Fair price"]).number_format = "$#,##0"
-        ws.cell(row=x, column=COL["Fair price"]).font = _f(color="555555")
-        c = ws.cell(row=x, column=COL["vs fair"])
-        c.number_format, c.font = '+0%" under";-0%" over";"at fair"', _f(True)
-        c = ws.cell(row=x, column=COL["Km"])
-        c.number_format, c.alignment = "#,##0", Alignment(vertical="center", horizontal="right")
-        for h, colr, fill in (("Red flags", "9C0006", "FFE1E1"), ("Good signs", "0B5E2A", "E3F4E8")):
-            c = ws.cell(row=x, column=COL[h])
-            if c.value == NOT_READ:
-                c.font = _f(italic=True, color="999999", size=8)
-            elif c.value:
-                c.font, c.fill = _f(True, colr, 9), _fill(fill)
-        ws.cell(row=x, column=COL["Prev price"]).number_format = "$#,##0"
-        ws.cell(row=x, column=COL["Price change"]).number_format = '\u25B2 $#,##0;\u25BC $#,##0;"-"'
-        for h in ("First seen", "Last seen", "Verified"):
-            ws.cell(row=x, column=COL[h]).number_format = "yyyy-mm-dd"
-        c = ws.cell(row=x, column=COL["Ad detail"])
-        c.font, c.alignment = _f(color="666666", size=9), Alignment(vertical="center", wrap_text=True)
-        ws.cell(row=x, column=COL["New?"]).font = _f(True, "0B7A3E")
-        c = ws.cell(row=x, column=COL["Link"])
-        c.hyperlink, c.font = r["url"], _f(color="0563C1", underline="single")
-
-    ws.conditional_formatting.add(rng("Year"), ColorScaleRule(start_type="min", start_color="F2F2F2",
-                                                              end_type="max", end_color="A6A6A6"))
-    ws.conditional_formatting.add(rng("Km"), DataBarRule(start_type="num", start_value=0, end_type="num",
-                                                         end_value=250000, color="E8A33D", showValue=True))
-    ws.conditional_formatting.add(rng("Score"), ColorScaleRule(start_type="num", start_value=0, start_color="F8696B",
-                                                               mid_type="num", mid_value=5, mid_color="FFEB84",
-                                                               end_type="num", end_value=10, end_color="63BE7B"))
-    bounds = [("lessThan", ["15000"]), ("between", ["15000", "24999"]), ("between", ["25000", "34999"]),
-              ("between", ["35000", "49999"]), ("greaterThanOrEqual", ["50000"])]
-    for (op, fm), (_, fill, txt) in zip(bounds, TIERS):
-        ws.conditional_formatting.add(rng("Price (CAD)"), CellIsRule(operator=op, formula=fm, fill=_fill(fill),
-                                                                     font=Font(name=FONT, bold=True, color=txt, size=11)))
-    GREEN_F, RED_F = Font(name=FONT, bold=True, color="0B7A3E"), Font(name=FONT, bold=True, color="C00000")
-    for h, sign in (("vs fair", 1), ("Price change", -1)):
-        c0 = f"{L[h]}{first}"
-        ws.conditional_formatting.add(rng(h), FormulaRule(formula=[f"AND(ISNUMBER({c0}),{c0}*{sign}>0)"], font=GREEN_F))
-        ws.conditional_formatting.add(rng(h), FormulaRule(formula=[f"AND(ISNUMBER({c0}),{c0}*{sign}<0)"], font=RED_F))
-    ws.conditional_formatting.add(rng("Verified"), FormulaRule(formula=[f"${L['Verified']}{first}<$B$2-3"],
-                                                               font=Font(name=FONT, color="C00000", italic=True)))
-    widths = {"Photo": 18.5, "Car": 12, "Trim": 12, "Score": 10.5, "Year": 7, "Body": 14, "Gearbox": 14,
-              "Price (CAD)": 12, "Fair price": 11, "vs fair": 11, "Km": 15, "Location": 18, "Red flags": 17,
-              "Good signs": 19, "Ad detail": 34, "Prev price": 10, "Price change": 11, "First seen": 11,
-              "New?": 6, "Last seen": 11, "Verified": 11, "Source": 11, "Link": 10, "Family key": 10,
-              "Rank key": 10, "URL": 30}
-    for h, w in widths.items():
-        ws.column_dimensions[L[h]].width = w
-    for h in ("Family key", "Rank key", "URL"):
-        ws.column_dimensions[L[h]].hidden = True
-    ws.freeze_panes = "C5"
-    ws.page_setup.orientation = "landscape"
-    ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
-    ws.print_title_rows = "4:4"
-    if active:
-        ws.auto_filter.ref = f"A4:{get_column_letter(len(HEADERS))}{last}"
-
-    # chart data on a hidden sheet: one km/price column pair per family (values, rewritten every run)
-    cd = wb.create_sheet("ChartData")
-    pts = {f: [(int(r["km"]), int(r["price"])) for r in active if r["family"] == f and r["km"]] for f in fams}
-    for i, f in enumerate(fams):
-        cd.cell(row=1, column=2 * i + 1, value=f"{FAMILY_STYLE[f][2]} km")
-        cd.cell(row=1, column=2 * i + 2, value=FAMILY_STYLE[f][2])
-        for n, (km, pr) in enumerate(pts[f]):
-            cd.cell(row=2 + n, column=2 * i + 1, value=km)
-            cd.cell(row=2 + n, column=2 * i + 2, value=pr)
-    cd.sheet_state = "hidden"
-    if active:
-        ch = ScatterChart()
-        prices = sorted(int(r["price"]) for r in active)
-        cap = 120000
-        above = sum(1 for p in prices if p > cap)
-        if above > 3:
-            cap, above = int(prices[-1] * 1.05), 0
-        ch.title = "Price vs km" + (f" ({above} car{'s' if above > 1 else ''} above ${cap // 1000}k not shown)" if above else "")
-        ch.style = 13
-        ch.x_axis.title = "Km"
-        ch.y_axis.title = "Price (CAD)"
-        ch.y_axis.scaling.min = 0
-        ch.y_axis.scaling.max = cap
-        ch.y_axis.majorUnit = 20000 if cap <= 160000 else 50000
-        ch.x_axis.scaling.min = 0
-        ch.y_axis.number_format = "$#,##0"
-        ch.x_axis.number_format = "#,##0"
-        for i, f in enumerate(fams):
-            xs = Reference(cd, min_col=2 * i + 1, min_row=2, max_row=1 + max(1, len(pts[f])))
-            ys = Reference(cd, min_col=2 * i + 2, min_row=1, max_row=1 + max(1, len(pts[f])))
-            s = Series(ys, xs, title_from_data=True)
-            s.marker.symbol = "circle"
-            s.marker.size = 7
-            s.marker.graphicalProperties.solidFill = FAMILY_STYLE[f][0]
-            s.marker.graphicalProperties.line.solidFill = FAMILY_STYLE[f][0]
-            s.graphicalProperties.line.noFill = True
-            ch.series.append(s)
-        ch.roundedCorners = False
-        ch.legend.position = "r"
-        ch.legend.overlay = False
-        ch.title.overlay = False
-        ch.x_axis.title.overlay = False
-        ch.y_axis.title.overlay = False
-        ch.x_axis.delete = False
-        ch.y_axis.delete = False
-        ch.width, ch.height = 19, 11
-        sm.add_chart(ch, f"J{T0}")
-
-    # last run
-    lr = LR
-    sm.cell(row=lr, column=1, value="Last run").font = _f(True, "1F2937", 12)
-    lines = [f"Workbook built {dt.datetime.now():%Y-%m-%d %H:%M}"]
-    if run_info:
-        lines += run_info
-    lines.append(f"Photos: {n_embedded} embedded, {n_formula} as IMAGE() formulas (need internet + Microsoft 365)")
-    for i, txt in enumerate(lines):
-        c = sm.cell(row=lr + 1 + i, column=1, value=txt)
-        c.font = _f(size=9)
-
-    # ================= Legend =================
-    lg = wb.create_sheet("Legend")
-    lg.sheet_view.showGridLines = False
-    lg.column_dimensions["A"].width = 24
-    lg.column_dimensions["B"].width = 90
-    r = 1
-    lg.cell(row=r, column=1, value="How to read the Cars tab").font = _f(True, "1F2937", 14)
-    r += 2
-
-    def head(txt):
-        nonlocal r
-        lg.cell(row=r, column=1, value=txt).font = _f(True, "1F2937", 11)
-        r += 1
-
-    def swatch(label, fill, txt, note):
-        nonlocal r
-        c = lg.cell(row=r, column=1, value=label)
-        if fill:
-            c.fill = _fill(fill)
-        c.font = _f(True, txt, 10)
-        c.alignment = Alignment(horizontal="center")
-        lg.cell(row=r, column=2, value=note).font = _f(size=10)
-        lg.cell(row=r, column=2).alignment = Alignment(wrap_text=True, vertical="center")
-        r += 1
-
-    head("Score (0-10)")
-    swatch("8.0", "63BE7B", "000000", "Priced well under the fair price for that model, km and year, with no red flags")
-    swatch("5.0", "FFEB84", "000000", "About the fair price, nothing special either way")
-    swatch("2.0", "F8696B", "000000", "Over-priced and/or red flags (rebuilt title, needs work, gearbox doubt)")
-    swatch("Fair price", "", "555555", "What the model expects for that car (family, km, year, convertible or not). "
-           "Estimated from these listings only, so it is a guide to compare cars, not a valuation")
-    swatch("vs fair", "", "0B7A3E", "+12% under = listed 12% below the fair price; -8% over = 8% above")
-    swatch("Confidence", "", "555555", "How much the price part of the score counts: n/(n+5) for a family of n cars "
-           "(3 cars = 38%, 26 cars = 84%). Few cars = rough fair price, so it moves the score less")
-    swatch("How it is fitted", "", "555555", "ln(price) = family level + km slope + year slope + convertible effect. "
-           "Slopes are shared across families (own slopes for families with 12+ cars); the family level is the "
-           "median, so one collector-grade car does not drag the rest. Rebuilt/salvage titles are left out")
-    r += 1
-    head("Flags (read from the ad text)")
-    swatch("Red flags", "FFE1E1", "9C0006", "Rebuilt / salvage title, accident mentioned, sold as-is (not safetied), needs work, modified")
-    swatch("Good signs", "E3F4E8", "0B5E2A", "Rod bearings, subframe, VANOS/timing or clutch done, service records, no accidents stated, one owner, winter stored")
-    swatch(NOT_READ, "", "999999", "The ad text has not been read yet; the next daily run fills it in. Counts as no flags in the score")
-    swatch("(blank)", "", "000000", "Ad was read and none of the phrases were found. Flags only catch what the seller wrote - always ask")
-    r += 1
-    head("Car (generation + model, one colour per family)")
-    for fam, (fill, txt, short, desc) in FAMILY_STYLE.items():
-        swatch(short, fill, txt, desc)
-    r += 1
-    head("Body")
-    for k in ("sedan", "coupe", "conv", "wagon", "hatch"):
-        lab, fill, txt = BODY_STYLE[k]
-        swatch(lab, fill, txt, "")
-    r += 1
-    head("Gearbox")
-    swatch(TRANS_STYLE["m"][0], TRANS_STYLE["m"][1], TRANS_STYLE["m"][2], "Manual confirmed by the listing's data and its text")
-    swatch(TRANS_STYLE["c"][0], TRANS_STYLE["c"][1], TRANS_STYLE["c"][2],
-           "The data field and the seller's text disagree (SMG/auto vs manual). Ask the seller before you drive out")
-    swatch(TRANS_STYLE["u"][0], TRANS_STYLE["u"][1], TRANS_STYLE["u"][2],
-           "Field says manual but the text never confirms it (common on E46/E60/E9X M cars that also came with SMG/DCT)")
-    r += 1
-    head("Price tiers (colour of the price cell)")
-    for lab, fill, txt in TIERS:
-        swatch(lab, fill, txt, "")
-    r += 1
-    head("Other cues")
-    for k, v in (("Year", "Grey ramp: lighter = older, darker = newer"),
-                 ("Km", "Orange bar: full width = 250,000 km"),
-                 ("Price change", "Green \u25BC = price dropped since the previous check, red \u25B2 = went up"),
-                 ("New?", "NEW = first seen in the last 3 days (not shown for the baseline day)"),
-                 ("Verified", "Last day the ad's own page was opened and matched. Red italics = older than 3 days"),
-                 ("Photo", "Embedded picture once the daily script has downloaded it; before that an IMAGE() formula "
-                           "(Microsoft 365, needs internet)")):
-        lg.cell(row=r, column=1, value=k).font = _f(True)
-        lg.cell(row=r, column=2, value=v).font = _f()
-        r += 1
-
-    # ================= Gone =================
-    gs = wb.create_sheet("Gone")
-    gs.sheet_view.showGridLines = False
-    gh = ["Car", "Year", "Last price", "Km", "Location", "First seen", "Last seen", "Days listed", "Link"]
-    for i, h in enumerate(gh, 1):
-        c = gs.cell(row=1, column=i, value=h)
-        c.font, c.fill = _f(True, "FFFFFF"), _fill("1F2937")
-        c.alignment = Alignment(horizontal="center")
-    for n, rr in enumerate(gone):
-        x = 2 + n
-        vals = [rr["name"], int(rr["year"]) if rr["year"] else None, int(rr["price"]) if rr["price"] else None,
-                int(rr["km"]) if rr["km"] else None, rr["place"], d(rr["first_seen"]), d(rr["last_seen"]),
-                f"=G{x}-F{x}+1", "Open ad \u2197"]
-        for i, val in enumerate(vals, 1):
-            gs.cell(row=x, column=i, value=val).font = _f()
-        gs.cell(row=x, column=3).number_format = "$#,##0"
-        gs.cell(row=x, column=4).number_format = "#,##0"
-        gs.cell(row=x, column=6).number_format = gs.cell(row=x, column=7).number_format = "yyyy-mm-dd"
-        gs.cell(row=x, column=9).hyperlink = rr["url"]
-        gs.cell(row=x, column=9).font = _f(color="0563C1", underline="single")
-    if not gone:
-        gs.cell(row=3, column=1, value="Nothing yet. Listings the daily run finds sold or removed are moved here.").font = _f(italic=True, color="666666")
-    for i, w in enumerate([14, 7, 11, 10, 22, 11, 11, 11, 10], 1):
-        gs.column_dimensions[get_column_letter(i)].width = w
-
-    # ================= README =================
-    rd = wb.create_sheet("README")
-    rd.sheet_view.showGridLines = False
-    rd.column_dimensions["A"].width = 110
-    lines = [
-        ("How this workbook stays up to date", True),
-        ("Click 'Update now' at the top of the Cars tab. It runs car_collector.py in the background (5-15 min, a minimised window shows progress) and reloads the tabs when it finishes. You can keep working meanwhile.", False),
-        ("'Test sites' opens a window that shows what the script can read from each site (the old --selftest).", False),
-        ("If a scheduled daily run has produced newer data, CarWatch.xlsm loads it automatically when you open it.", False),
-        ("The script writes cars_data.xlsx and a dated CSV snapshot (car_listings_YYYYMMDD.csv) in the same folder; CarWatch.xlsm copies the tabs from cars_data.xlsx.", False),
-        ("Missing Python packages (requests, openpyxl, pillow) are installed automatically on the first run.", False),
-        ("Photos: downloaded into the photos folder and embedded, so they show in any Excel or phone preview. Cars without a downloaded photo use IMAGE() (Microsoft 365 + internet).", False),
-        ("", False),
-        ("Optional: daily run without opening Excel (Command Prompt)", True),
-        ("schtasks /Create /SC DAILY /ST 07:30 /TN CarWatch /TR \"python C:\\CarWatch\\car_collector.py\"", False),
-        ("", False),
-        ("Rules the daily run follows", True),
-        ("Searches Autotrader, Kijiji and CarPages (list at the top of the script). A listing is added only if its own page opened and showed a matching car with a manual (or conflicting) gearbox.", False),
-        ("Ads it rejects (automatic, other models) are remembered so the daily budget goes to ads it has not seen.", False),
-        ("A listing is marked gone only on a clear signal (404/410, redirect to another listing, different odometer, 'no longer available'). A page it cannot read is kept as it was.", False),
-        ("If more than about a third of the checks look gone at once, nothing is marked gone (likely a block page or a site change).", False),
-        ("Flags and trim are re-read from each ad every day. The score settings live in SCORE at the top of the script.", False),
-        ("", False),
-        ("Known limits", True),
-        ("The live-page parsing has not been tested against autotrader.ca, Kijiji or CarPages from where this was built. Run --selftest first; the Summary tab's 'Last run' lists how many ads each search returned.", False),
-        ("Flags come from the seller's own words, so a missing red flag is not a clean history. Get a Carfax and an inspection.", False),
-        ("The fair price is a statistical estimate from these listings, not an appraisal; families with fewer than 5 cars are rough.", False),
-        ("Check each site's terms of use before automating requests. The script waits 2 seconds between page requests.", False),
-        ("Prices are as listed (before tax). Km and CAD throughout.", False),
-    ]
-    for i, (txt, bold) in enumerate(lines, 1):
-        c = rd.cell(row=i, column=1, value=txt)
-        c.font = _f(bold, "1F2937" if bold else "000000", 12 if bold else 10)
-        c.alignment = Alignment(wrap_text=True, vertical="top")
-
-    wb.save(path)
-    return len(active), len(gone), n_embedded, n_formula
-
-
-def write_workbook(rows, today, run_info=None):
-    path = os.path.join(DATA_DIR, XLSX_NAME)
-    try:
-        return path, build_xlsx(rows, path, today, run_info)
-    except PermissionError:
-        alt = os.path.join(DATA_DIR, f"cars_data_{today:%Y%m%d}.xlsx")
-        print(f"!! {XLSX_NAME} is open in Excel - wrote {os.path.basename(alt)} instead")
-        return alt, build_xlsx(rows, alt, today, run_info)
-
-
 # --------------------------------------------------------------------------------------------
 # Main
 # --------------------------------------------------------------------------------------------
@@ -3200,6 +2166,10 @@ def run(args):
     today = dt.date.today()
     prev_path = latest_snapshot()
     rows = load_rows(prev_path)
+    n_before = sum(1 for r in rows if r["status"] == "active")
+    hist = search_history()
+    REFUSED.clear()
+    FIPE_RUN.clear()
     print(f"previous snapshot: {os.path.basename(prev_path) if prev_path else 'none'} ({len(rows)} rows)")
     for r in rows:
         if r["status"] == "active" and r["price"].isdigit() and int(r["price"]) < MIN_PRICE:
@@ -3269,7 +2239,11 @@ def run(args):
                 update_fipe(sess, rows + new_rows, fpath)
             except Exception as e:                       # never let the reference prices break the run
                 print(f"FIPE update failed: {e}")
+                FIPE_RUN["tried"] = True
         load_fipe(fpath)
+    n_drop = drop_sold_text(rows + new_rows, today)
+    if n_drop:
+        print(f"ad text dropped from {n_drop} ads sold or removed more than {SOLD_TEXT_DAYS} days ago")
     for r in rows + new_rows:
         snap.add(r)
     snap.finish()
@@ -3301,7 +2275,12 @@ def run(args):
         if "comps_total" in stats:
             run_info.append(f"Sold prices: {stats['comps_new']} new Bring a Trailer results "
                             f"({stats['comps_pages']} pages read), {stats['comps_total']} stored")
+        n_rest = sum(1 for _, _, n in stats["searches"] if n == "resting")
+        if n_rest:
+            run_info.append(f"{n_rest} searches resting: no ads for {REST_AFTER} runs in a row, read once a week")
         for source, base, n in stats["searches"]:
+            if n == "resting":
+                continue
             if n == 0 and source in JSON_SEARCH:          # NaPista/Mobiauto pages that exist: simply none for sale today
                 run_info.append(f"   {n!s:>8} ads  {base}  (none for sale today)")
                 continue
@@ -3327,6 +2306,15 @@ def run(args):
             if today.weekday() == 6 and os.environ.get("GITHUB_EVENT_NAME", "schedule") == "schedule":   # Sunday run
                 msg += f", {weekly_summary(sess, all_rows, today.isoformat(), watches)} weekly summaries"
             run_info.append(msg)
+    problems = health_problems(stats, n_active, n_before, hist) if sess is not None else []
+    if args.export_json:
+        hp = os.path.join(os.path.dirname(os.path.abspath(args.export_json)), f"health_{COUNTRY['country'].lower()}.json")
+        write_health(hp, sess is not None, stats, n_active, n_before, problems)
+        print("health:", hp, "ok" if not problems else f"{len(problems)} problems")
+    for _, en, _ in problems:
+        run_info.append(f"!! {en}")
+    if problems:
+        run_info.append("Owner alarm: " + ("sent" if owner_alarm(sess, problems) else "not sent"))
     if args.keep_snapshots:
         prune_snapshots(args.keep_snapshots)
     print(f"snapshot: {os.path.basename(snap.path)} | active {n_active}, gone {n_gone}")
@@ -3341,10 +2329,14 @@ def run(args):
             f"{stats['price_changes']} price changes")
 
 
+# The rest of the collector, in files of its own. They reach this module's state as cc.<name>; their names
+# (update_fipe, update_comps, phone_alerts, write_workbook...) are available here as if defined in this file.
+from cw_fipe import *      # noqa: E402,F401,F403  FIPE reference prices (Brazil)
+from cw_comps import *     # noqa: E402,F401,F403  Bring a Trailer sold prices
+from cw_alerts import *    # noqa: E402,F401,F403  phone alerts, watch lists, health check, owner alarm
+from cw_excel import *     # noqa: E402,F401,F403  the Excel workbook
+
 try:
     load_config()
 except FileNotFoundError:
     pass
-
-if __name__ == "__main__":
-    main()

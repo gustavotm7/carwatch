@@ -6,7 +6,7 @@ on:
   workflow_dispatch:               # "Run workflow" button = update now
   push:
     branches: [carwatch-test]
-    paths: ["collector/**", "cars_config.json", "cars_config_br.json", "site/**", ".github/workflows/update.yml"]
+    paths: ["collector/**", "cars_config.json", "cars_config_br.json", "site/**", "tests/**", ".github/workflows/update.yml"]
 
 permissions:
   contents: write
@@ -18,16 +18,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The checks in tests/, offline: ad titles, the car lists, a rebuild of both countries, the page script and a
+  # run against a fake web. Nothing is collected or published when they fail.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install requests openpyxl pytest
+      - run: python -m pytest
+
   # Canada and Brazil run side by side, each with its own time budget; each saves only its own files.
   collect:
+    needs: test
     strategy:
       fail-fast: false                 # a problem with one country never stops the other
       matrix:
         include:
           - {cc: ca, config: cars_config.json, dir: data, json: site/data/cars.json, budget: 85,
-             extra: "--skip-sources carpages", files: "data site/data/cars.json site/data/cars_auto.json"}
+             extra: "--skip-sources carpages", files: "data site/data/cars.json site/data/cars_auto.json site/data/cars_desc.json site/data/cars_auto_desc.json site/data/health_ca.json"}
           - {cc: br, config: cars_config_br.json, dir: data_br, json: site/data/cars_br.json, budget: 85,
-             extra: "--no-comps", files: "data_br site/data/cars_br.json site/data/cars_br_auto.json site/data/geo_br.json"}
+             extra: "--no-comps", files: "data_br site/data/cars_br.json site/data/cars_br_auto.json site/data/cars_br_desc.json site/data/cars_br_auto_desc.json site/data/geo_br.json site/data/health_br.json"}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -54,7 +71,7 @@ jobs:
         timeout-minutes: 100             # hard stop if a site hangs; the budget below normally ends it first
         run: |
           python -u collector/car_collector.py --config ${{ matrix.config }} --data-dir ${{ matrix.dir }} \
-            --export-json ${{ matrix.json }} --no-xlsx --no-photos --keep-snapshots 14 \
+            --export-json ${{ matrix.json }} --no-xlsx --no-photos --keep-snapshots 8 \
             --max-new 400 --max-minutes ${{ matrix.budget }} ${{ matrix.extra }} $ARGS
       - name: Save data
         run: |
@@ -71,8 +88,9 @@ jobs:
           exit 1
 
   publish:
-    needs: collect
-    if: ${{ !cancelled() }}            # publish whatever was saved, even if one country failed
+    needs: [test, collect]
+    # publish whatever was saved, even if one country failed; never after failed tests
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -81,9 +99,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}    # the branch as both countries left it
+      - name: Stamp the page's script and styles with the commit, so phones load the new ones
+        run: |
+          v=$(git rev-parse --short HEAD)
+          sed -i -E "s/(app\.(css|js))\?v=[A-Za-z0-9]+/\1?v=$v/g" site/index.html
+          grep -E "app\.(css|js)\?v=" site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # A job that failed (tests, a country's collection, publishing) sends one message to the owner's topic.
+  alarm:
+    needs: [test, collect, publish]
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tell the owner
+        run: |
+          curl -s -o /dev/null -w "ntfy %{http_code}\n" \
+            -H "Title: CarWatch: the update run failed" -H "Tags: warning" \
+            -H "Click: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            -d "Jobs: test ${{ needs.test.result }}, collect ${{ needs.collect.result }}, publish ${{ needs.publish.result }}. Open the run for the log." \
+            https://ntfy.sh/carwatch-owner-uhlmg46hnw
