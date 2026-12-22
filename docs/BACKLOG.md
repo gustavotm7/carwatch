@@ -30,10 +30,9 @@ Open items, roughly by value. Questions for Gustavo first.
 
 ## Collector
 
-- **Autotrader year filters.** Automatic `fregfrom` / `fregto` bounds emptied most searches (21 Dec) and were
-  removed. The searches that set them in the car list (Civic manual and automatic 2006-2015, Yaris automatic,
-  Integra 2023+) may be under-reading too: the Civic manual search lists only about 15 ads. Probe on GitHub (the
-  `test-br` workflow pattern) with and without the parameters before relying on them.
+- **Big Autotrader searches.** With the broken year filters gone (22 Dec), the Civic searches list hundreds of ads
+  (785 manual, 6,328 automatic) of which a run reads the newest 60. Most are newer Civics the list doesn't track. If
+  older ones are missed, read more pages for those searches, or find a working year filter.
 
 - The health check's thresholds (20 unseen, 200 late, 10%, 5 refusals, 30%) are first guesses: revisit after a few
   weeks of reports.

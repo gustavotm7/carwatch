@@ -18,6 +18,43 @@ What was decided and why, newest first. Change a rule here before changing the c
   the timing-chain and fuel-pump reputation). The JCW is a generation of its own (own chip, fair price and FIPE rule),
   picked by the words JCW / John / Works, which also catch FIPE's "COOPER John Works" naming.
 
+## What Gustavo wants the app to be
+
+- **Purpose.** Track used, preferably manual, enthusiast cars in Canada and Brazil, as a buying guide for people who
+  know little about cars: a verdict, a fair price and what to check.
+- **Look.** Clean, dark and minimal. Big photos, two or three ads per phone screen. Chassis-code names (E46 M3,
+  AP1 / AP2 S2000). A big colour-coded score, red flags first. Sorted by score by default, with a toggle to price.
+- **Car picker.** Brands grouped by country with real flags; countries collapsible and closed by default. A star pins
+  a car to the garage. No colour coding for cars or brands.
+- **Garage.** Starred cars with photo tiles, a generation timeline per model, sorted by newest or best deals.
+- **Daily picks tab.** The top 5 per category, with categories from enthusiast and forum opinion. "Daily drivers"
+  (name kept) holds the FB Civic, the non-Si FA5 Civic and the Yaris sedan.
+- **Gearbox.** The app always opens on Manual, with a one-button Manual/Automatic toggle at the top (not in Filters).
+  In Canada the FB Civic and the Yaris may include automatics; FA5 automatics are allowed in both countries
+  (30 Nov). The FA5 Si has its own chip and its own price comparison. Tapping the flag asks before switching country.
+- **Data and copy.** Look facts up online and cite them; for S2000 research, S2Ki and Reddit first.
+- **Sites.** On a Kijiji 403, report it and stop. Cars & Bids sold prices are out: its pages carry no price, which
+  only comes through signed API requests. CarPages is skipped (`--skip-sources carpages`: it blocks GitHub's servers).
+- **Wished for, not built yet.** Adding cars in the app by typing free text ("e36 m3", "997 911").
+
+## How the sites behave (learned the hard way)
+
+- **NaPista:** an unknown model address quietly returns the whole brand's results. Its search results carry one photo
+  per ad (21 Dec probe); its ad pages carry them all. A taken-down ad's page answers 410 and its photos 404 at once.
+- **Mobiauto:** an unknown model address redirects to /brasil; the collector logs both cases as "ignored by site"
+  (the Chevette search was removed for it, and the 500 Abarth uses NaPista's `fiat/500`). Addresses can combine year
+  and gearbox: `/ano-2012/s/cambio-manual`. Its search results carry every photo.
+- **Autotrader:** the `/tr_manual` and `/tr_automatic` path parts work. The `fregfrom` / `fregto` year pair does not:
+  it hides nearly every ad (22 Dec probe: Civic manual 785 ads on the site, 7 with 2006-2015; Civic automatic 6,328
+  and 14; Yaris automatic 178 and 1), and `fregfrom` alone is ignored. So no search uses them, in the car list or
+  added by the collector. A search reads 3 pages (60 ads), the newest first.
+- **Kijiji:** each ad page lists its photos as JSON-LD ImageObjects (`contentUrl`; `url` is the ad itself).
+- **Brazilian empty searches** are usually genuine: no cars for sale.
+- **Brazil's sold ads:** ads seen on search pages are confirmed without being opened, so the ads that do get opened
+  are mostly the sold ones. The safety check counts every ad confirmed that day, or it would block real removals.
+- **GitHub's schedule:** the cron is 09:17 UTC, but GitHub often starts it hours late (it skipped 1 Dec entirely);
+  hence the watchdog. Sites this workspace can't reach are probed on GitHub with `probes/br_test.py` (`test-br.yml`).
+
 ## 21 December 2026 (redo of the 7 December review fixes)
 
 - **One `identify()` step.** `identify(title, slug, year, body_raw)` decides model, generation and body for a new ad;
@@ -58,3 +95,17 @@ What was decided and why, newest first. Change a rule here before changing the c
   share most of the state. Star-imports keep every name reachable as before. Running the file as a script re-imports
   it as a module, so there is one copy of its state. The split was checked by comparing every output before and
   after on the same data.
+
+## Earlier decisions (from the old chat; the first DECISIONS.md was lost on 7 Dec)
+
+- **7 Dec.** Features frozen until a target purchase (car, budget, date) is named. Tests gate every run; health
+  alarm and watchdog; 404s stay under the sold-ad safety check; empty searches read weekly; ad texts in their own
+  file; the fair price's miss shown per model. (All lost before they were pushed; redone on 21 Dec, above.)
+- **30 Nov.** The two countries collect in parallel, 85 minutes each. FA5 automatics in both countries (the FA5 Si
+  stays manual). Personal alert limits saved as files through GitHub's new-file page. Cars & Bids dropped.
+- **26 Nov.** The same car on two sites shown once; one dealer's reposts in several cities shown once. Canadian FB
+  Civic and Yaris automatics. The non-Si FA5 counts as a daily driver. Canada's re-checks share time with new ads;
+  ads on today's search pages are opened every other day.
+- **23 Nov.** Brazilian FB Civic and Yaris sedan automatics, behind the toggle.
+- **22 Nov.** Brazil from NaPista and Mobiauto; FIPE from the free FIPE API; Bring a Trailer sold prices for Canada.
+- **18 Nov.** Everything on free services (GitHub Actions, Pages, ntfy); a feasibility probe first.
