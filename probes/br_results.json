@@ -1,74 +1,83 @@
 {
- "civic manual": {
-  "without years": {
-   "status": 200,
-   "ads_on_3_pages": 60,
-   "site_total": 785,
-   "years": {
-    "?": 60
-   }
-  },
-  "with years": {
-   "status": 200,
-   "ads_on_3_pages": 14,
-   "site_total": 7,
-   "years": {
-    "?": 14
-   }
-  }
+ "first photo / no referer": {
+  "status": 200,
+  "type": "image/webp",
+  "bytes": 83948,
+  "final": "",
+  "cors": null,
+  "server": "cloudflare",
+  "body": ""
  },
- "civic automatic": {
-  "without years": {
-   "status": 200,
-   "ads_on_3_pages": 60,
-   "site_total": 6328,
-   "years": {
-    "?": 60
-   }
-  },
-  "with years": {
-   "status": 200,
-   "ads_on_3_pages": 17,
-   "site_total": 14,
-   "years": {
-    "?": 17
-   }
-  }
+ "first photo / from CarWatch": {
+  "status": 200,
+  "type": "image/webp",
+  "bytes": 83948,
+  "final": "",
+  "cors": null,
+  "server": "cloudflare",
+  "body": ""
  },
- "yaris automatic": {
-  "without years": {
-   "status": 200,
-   "ads_on_3_pages": 60,
-   "site_total": 178,
-   "years": {
-    "?": 60
-   }
-  },
-  "with years": {
-   "status": 200,
-   "ads_on_3_pages": 2,
-   "site_total": 1,
-   "years": {
-    "?": 2
-   }
-  }
+ "first photo / from mobiauto": {
+  "status": 200,
+  "type": "image/webp",
+  "bytes": 83948,
+  "final": "",
+  "cors": null,
+  "server": "cloudflare",
+  "body": ""
  },
- "integra manual": {
-  "without years": {
-   "status": 200,
-   "ads_on_3_pages": 35,
-   "site_total": 31,
-   "years": {
-    "?": 35
-   }
-  },
-  "with years": {
-   "status": 200,
-   "ads_on_3_pages": 35,
-   "site_total": 31,
-   "years": {
-    "?": 35
-   }
-  }
+ "extra photo / no referer": {
+  "status": 200,
+  "type": "image/webp",
+  "bytes": 97972,
+  "final": "",
+  "cors": null,
+  "server": "cloudflare",
+  "body": ""
+ },
+ "extra photo / from CarWatch": {
+  "status": 200,
+  "type": "image/webp",
+  "bytes": 97972,
+  "final": "",
+  "cors": null,
+  "server": "cloudflare",
+  "body": ""
+ },
+ "extra photo / from mobiauto": {
+  "status": 200,
+  "type": "image/webp",
+  "bytes": 97972,
+  "final": "",
+  "cors": null,
+  "server": "cloudflare",
+  "body": ""
+ },
+ "same, 600 wide / no referer": {
+  "status": 200,
+  "type": "image/webp",
+  "bytes": 30608,
+  "final": "",
+  "cors": null,
+  "server": "cloudflare",
+  "body": ""
+ },
+ "same, 600 wide / from CarWatch": {
+  "status": 200,
+  "type": "image/webp",
+  "bytes": 30608,
+  "final": "",
+  "cors": null,
+  "server": "cloudflare",
+  "body": ""
+ },
+ "same, 600 wide / from mobiauto": {
+  "status": 200,
+  "type": "image/webp",
+  "bytes": 30608,
+  "final": "",
+  "cors": null,
+  "server": "cloudflare",
+  "body": ""
  }
 }
