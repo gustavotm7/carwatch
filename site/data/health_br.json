@@ -1,26 +1,26 @@
 {
  "country": "BR",
- "updated": "2026-12-22T06:33:56Z",
+ "updated": "2026-12-22T16:03:18Z",
  "ok": true,
  "problems": [],
- "active": 4074,
- "active_before": 4152,
- "checked": 1177,
+ "active": 4083,
+ "active_before": 4074,
+ "checked": 1115,
  "unreadable": 0,
- "seen_in_search": 3856,
+ "seen_in_search": 3923,
  "listed": 0,
- "candidates": 80,
- "new": 5,
- "rejected": 54,
- "gone": 83,
- "back": 0,
- "price_changes": 3,
- "photos_read": 200,
+ "candidates": 82,
+ "new": 13,
+ "rejected": 56,
+ "gone": 32,
+ "back": 28,
+ "price_changes": 7,
+ "photos_read": 164,
  "late": 0,
  "minutes": [
-  26,
-  35,
-  21
+  28,
+  34,
+  23
  ],
  "refused": {},
  "safety": [],
@@ -28,5 +28,5 @@
  "searches": 206,
  "searches_empty": 47,
  "searches_resting": 0,
- "run": "50978079895"
+ "run": "51083846242"
 }
