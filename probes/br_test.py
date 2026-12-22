@@ -1,4 +1,4 @@
-"""One-off probe, run on GitHub by test-br.yml: screenshots from GitHub's server of (1) a Mobiauto card in the live
+"""One-off probe (2nd run), run on GitHub by test-br.yml: screenshots from GitHub's server of (1) a Mobiauto card in the live
 CarWatch app, first and second photo, and (2) mobiauto.com.br itself, in a phone-sized Chromium. The images go into
 probes/br_results.json as base64 (the workflow commits only that file)."""
 import base64, json, os, subprocess, sys
