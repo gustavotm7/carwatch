@@ -3098,6 +3098,14 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !$("#layer").hidden) closeSheet();
   if (e.key === "Enter" && e.target.classList?.contains("card")) e.target.click();
 });
+// Mobiauto refuses visitors from some countries (Canada, 22 Dec 2026), its photos included. While no Mobiauto photo
+// has loaded on this phone, a Mobiauto card with no photo says why, instead of just "No photo".
+let MOBI_SEEN = false;
+const MOBI_BLOCKED = () => L("Mobiauto blocks access from some countries (Canada among them): use a VPN to see its photos",
+  "A Mobiauto bloqueia o acesso de alguns países (como o Canadá): use VPN para ver as fotos");
+document.addEventListener("load", e => {
+  if (!MOBI_SEEN && e.target instanceof HTMLImageElement && e.target.naturalWidth && /mobiauto\.com\.br/.test(e.target.src)) MOBI_SEEN = true;
+}, true);
 document.addEventListener("error", e => {          // photo fallback: second address, then "No photo"
   const img = e.target;
   if (img instanceof HTMLImageElement && img.classList.contains("mph")) return img.remove();   // garage and picker photos
@@ -3108,6 +3116,7 @@ document.addEventListener("error", e => {          // photo fallback: second add
   img.remove();
   if (g?.classList.contains("gal") && g.querySelector("img")) { galMoved(g); return; }   // the gallery's next photo leads
   const ph = card?.querySelector(".nophoto");    // no photo left at all: say so, without a counter or arrows
+  if (ph && /^mobiauto:/.test(card.dataset.id || "") && !MOBI_SEEN) ph.textContent = MOBI_BLOCKED();
   if (ph) ph.hidden = false;
   card?.querySelector(".pcount")?.remove();
   card?.querySelectorAll(".gnav").forEach(b => b.remove());
