@@ -514,7 +514,8 @@ function guideOverview(cars) {                   // "All": where the good prices
     <button class="linkbtn" type="button" data-checklist="">${L("What to check before buying any used car", "O que verificar antes de comprar qualquer usado")}</button></section>`;
 }
 
-// Photo gallery on the card: the first photo comes with the list; the others from data/<list>_photos.json, loaded
+// Photo gallery on the card (photos asked for without a Referer: some image hosts refuse other sites' pages): the
+// first photo comes with the list; the others from data/<list>_photos.json, loaded
 // once the list shows. Swipe sideways through them (a CSS scroll-snap strip: the browser picks one direction per
 // gesture, so scrolling the page down never moves the photos); a small "1/12" under the photo counts them.
 const MORE = {};                                 // photos file -> {car id: [addresses]}, filled when it loads
@@ -528,8 +529,8 @@ const photosKnown = c => !!(MORE[DATA?.photos_file] || {})[c.id];   // the colle
 function galHTML(c) {
   const more = morePhotos(c);
   return `<div class="gal">` +
-    `<img class="pic" src="${esc(c.photos[0])}" alt="" loading="lazy" decoding="async" data-alt="${esc(c.photos[1] || "")}">` +
-    more.map(u => `<img class="pic more" src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join("") + `</div>` +
+    `<img class="pic" src="${esc(c.photos[0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-alt="${esc(c.photos[1] || "")}">` +
+    more.map(u => `<img class="pic more" src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`).join("") + `</div>` +
     (more.length ? `<button class="gnav prev" type="button" aria-label="${L("Previous photo", "Foto anterior")}" hidden>‹</button>` +
       `<button class="gnav next" type="button" aria-label="${L("Next photo", "Próxima foto")}">›</button>` : "");
 }
@@ -556,6 +557,7 @@ function loadMorePhotos() {                      // after the list shows: fetch 
     });
 }
 function galMoved(g) {                           // keep "n/total" and the arrows in step with the strip
+  if (!g.children.length) return;
   const n = g.children.length, i = Math.min(n - 1, Math.round(g.scrollLeft / Math.max(1, g.clientWidth)));
   const card = g.closest(".card");
   const pc = card?.querySelector(".pcount");
@@ -3100,15 +3102,15 @@ document.addEventListener("error", e => {          // photo fallback: second add
   const img = e.target;
   if (img instanceof HTMLImageElement && img.classList.contains("mph")) return img.remove();   // garage and picker photos
   if (!(img instanceof HTMLImageElement) || !img.classList.contains("pic")) return;
-  if (img.classList.contains("more")) { const g = img.parentElement; img.remove(); if (g) galMoved(g); return; }
   if (img.dataset.alt) { const a = img.dataset.alt; img.dataset.alt = ""; img.src = a; return; }
   const card = img.closest(".card");              // before the photo leaves the card: afterwards it has no card
   const g = img.parentElement;
   img.remove();
   if (g?.classList.contains("gal") && g.querySelector("img")) { galMoved(g); return; }   // the gallery's next photo leads
-  const ph = card?.querySelector(".nophoto");
+  const ph = card?.querySelector(".nophoto");    // no photo left at all: say so, without a counter or arrows
   if (ph) ph.hidden = false;
   card?.querySelector(".pcount")?.remove();
+  card?.querySelectorAll(".gnav").forEach(b => b.remove());
 }, true);
 $("#sortScore").onclick = () => { if (state.sort !== "score") { state.sort = "score"; state.dir = "desc"; } render(); };
 $("#sortPrice").onclick = () => { if (state.sort !== "price") { state.sort = "price"; state.dir = "asc"; } render(); };
