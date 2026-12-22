@@ -41,6 +41,11 @@ What was decided and why, newest first. Change a rule here before changing the c
 
 - **NaPista:** an unknown model address quietly returns the whole brand's results. Its search results carry one photo
   per ad (21 Dec probe); its ad pages carry them all. A taken-down ad's page answers 410 and its photos 404 at once.
+- **Mobiauto blocks some countries.** From Canada its site is blank and its photos fail (22 Dec, screenshots from
+  GitHub's servers: a US server sees the photos, a Canadian one doesn't). The app's Mobiauto cards then say so
+  ("use a VPN"). Its photos are not copied to a server that can reach them: that would work around the block,
+  republish the sellers' photos on a public site, and add about 1 GB that changes daily. A Brazil collection that
+  lands on a Canadian GitHub server would find Mobiauto's searches empty; the health check flags it.
 - **Mobiauto:** an unknown model address redirects to /brasil; the collector logs both cases as "ignored by site"
   (the Chevette search was removed for it, and the 500 Abarth uses NaPista's `fiat/500`). Addresses can combine year
   and gearbox: `/ano-2012/s/cambio-manual`. Its search results carry every photo.
