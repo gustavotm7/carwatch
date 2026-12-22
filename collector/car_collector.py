@@ -1332,7 +1332,8 @@ GALLERY_DAY = "2026-12-22"                         # pages read before this kept
 
 def read_photos(sess, rows, today):
     """Galleries for ads confirmed from search data and not opened since the gallery came in: their pages, a few
-    hundred a run, newest first, within the time budget. A page read once is not read again for this."""
+    hundred a run, newest first, with the time left once re-checks and new ads are done. A page read once is not
+    read again for this."""
     todo = [r for r in rows if r["status"] == "active" and r["source"] in JSON_SEARCH and not r.get("photo_more")
             and (r.get("page_read") or "") < GALLERY_DAY]
     todo.sort(key=lambda r: r["first_seen"], reverse=True)
@@ -1454,7 +1455,6 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
             row["trans"] = t2                               # the page says manual after all
         n_read += 1
     stats["details_read"] = n_read
-    stats["photos_read"] = read_photos(sess, rows + added, today)
     stats["new"] = len(added)
     stats["skipped"] = len(skipped)
     return added + skipped
@@ -2337,6 +2337,8 @@ def run(args):
             stats["late"] = 0
             refresh_existing(sess, [r for r in rows if r["listing_id"] in late], today.isoformat(), stats)
             stats.pop("late_ids", None)
+        # photos last: a gallery waits a day, a re-check or a new ad should not
+        stats["photos_read"] = read_photos(sess, rows + new_rows, today.isoformat())
         stats["minutes"] = (round((t1 - t0) / 60), round((t2 - t1) / 60), round((time.time() - t2) / 60))
         for r in rows + new_rows:
             apply_split(r)
