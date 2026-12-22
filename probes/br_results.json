@@ -1,62 +1,74 @@
 {
- "https://napista.com.br/busca/toyota/yaris/2019": {
-  "sold_ads_listed": [],
-  "offer_keys": [
-   "activeProductTags",
-   "badges",
-   "campaignGroupId",
-   "compMakeModelName",
-   "compVersionName",
-   "createdDate",
-   "equipments",
-   "features",
-   "id",
-   "isNotFinanciable",
-   "location",
-   "makeName",
-   "manufacturedYear",
-   "mileage",
-   "modelName",
-   "modelYear",
-   "newVehicle",
-   "photos",
-   "price",
-   "seller",
-   "sellerCommercialPartnerCode",
-   "sellerId",
-   "vehicleImplements",
-   "versionName"
-  ],
-  "status_like_fields": {}
+ "civic manual": {
+  "without years": {
+   "status": 200,
+   "ads_on_3_pages": 60,
+   "site_total": 785,
+   "years": {
+    "?": 60
+   }
+  },
+  "with years": {
+   "status": 200,
+   "ads_on_3_pages": 14,
+   "site_total": 7,
+   "years": {
+    "?": 14
+   }
+  }
  },
- "https://napista.com.br/busca/toyota/yaris/2021": {
-  "sold_ads_listed": [],
-  "offer_keys": [
-   "activeProductTags",
-   "badges",
-   "campaignGroupId",
-   "compMakeModelName",
-   "compVersionName",
-   "createdDate",
-   "equipments",
-   "features",
-   "id",
-   "isNotFinanciable",
-   "location",
-   "makeName",
-   "manufacturedYear",
-   "mileage",
-   "modelName",
-   "modelYear",
-   "newVehicle",
-   "photos",
-   "price",
-   "seller",
-   "sellerCommercialPartnerCode",
-   "sellerId",
-   "vehicleImplements",
-   "versionName"
-  ],
-  "status_like_fields": {}
+ "civic automatic": {
+  "without years": {
+   "status": 200,
+   "ads_on_3_pages": 60,
+   "site_total": 6328,
+   "years": {
+    "?": 60
+   }
+  },
+  "with years": {
+   "status": 200,
+   "ads_on_3_pages": 17,
+   "site_total": 14,
+   "years": {
+    "?": 17
+   }
+  }
+ },
+ "yaris automatic": {
+  "without years": {
+   "status": 200,
+   "ads_on_3_pages": 60,
+   "site_total": 178,
+   "years": {
+    "?": 60
+   }
+  },
+  "with years": {
+   "status": 200,
+   "ads_on_3_pages": 2,
+   "site_total": 1,
+   "years": {
+    "?": 2
+   }
+  }
+ },
+ "integra manual": {
+  "without years": {
+   "status": 200,
+   "ads_on_3_pages": 35,
+   "site_total": 31,
+   "years": {
+    "?": 35
+   }
+  },
+  "with years": {
+   "status": 200,
+   "ads_on_3_pages": 35,
+   "site_total": 31,
+   "years": {
+    "?": 35
+   }
+  }
  }
 }
