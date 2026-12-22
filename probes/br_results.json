@@ -1,566 +1,100 @@
 {
- "responses": [
-  {
-   "url": "https://www.google.com/s2/favicons?domain=napista.com.br&sz=64",
-   "status": 301,
-   "type": "text/html; charset=UTF-8",
-   "server": "sffe",
-   "cf": null,
-   "referer_sent": "https://gustavotm7.github.io/"
-  },
-  {
-   "url": "https://www.google.com/s2/favicons?domain=mobiauto.com.br&sz=64",
-   "status": 301,
-   "type": "text/html; charset=UTF-8",
-   "server": "sffe",
-   "cf": null,
-   "referer_sent": "https://gustavotm7.github.io/"
-  },
-  {
-   "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://napista.com.br&size=64",
-   "status": 200,
-   "type": "image/png",
-   "server": "sffe",
-   "cf": null,
-   "referer_sent": "https://gustavotm7.github.io/"
-  },
-  {
-   "url": "https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://mobiauto.com.br&size=64",
-   "status": 200,
-   "type": "image/png",
-   "server": "sffe",
-   "cf": null,
-   "referer_sent": "https://gustavotm7.github.io/"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/40bf8009-b0a0-4794-8f85-c230c1473a8e_462aa41b-9ea5-4825-bb49-2d46c1573697",
-   "status": 200,
-   "type": "image/jpeg",
-   "server": "UploadServer",
-   "cf": null,
-   "referer_sent": "https://gustavotm7.github.io/"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/b30b309f-4f88-4487-8bc7-b9787682a3f7_e2e41122-ed95-4834-8f85-0e7f51d0c1f6",
-   "status": 200,
-   "type": "image/jpeg",
-   "server": "UploadServer",
-   "cf": null,
-   "referer_sent": "https://gustavotm7.github.io/"
-  },
-  {
-   "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/322694228/transform/fl_progressive,f_webp,q_70,w_1080",
-   "status": 200,
-   "type": "image/webp",
-   "server": "cloudflare",
-   "cf": null,
-   "referer_sent": "https://gustavotm7.github.io/"
-  },
-  {
-   "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/751940759/transform/fl_progressive,f_webp,q_70,w_1080",
-   "status": 200,
-   "type": "image/webp",
-   "server": "cloudflare",
-   "cf": null,
-   "referer_sent": "https://gustavotm7.github.io/"
-  },
-  {
-   "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/fl_progressive,f_webp,q_70,w_1080",
-   "status": 200,
-   "type": "image/webp",
-   "server": "cloudflare",
-   "cf": null,
-   "referer_sent": "https://gustavotm7.github.io/"
-  },
-  {
-   "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/145791385/transform/fl_progressive,f_webp,q_70,w_1080",
-   "status": 200,
-   "type": "image/webp",
-   "server": "cloudflare",
-   "cf": null,
-   "referer_sent": "https://gustavotm7.github.io/"
-  },
-  {
-   "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/383626144/transform/fl_progressive,f_webp,q_70,w_1080",
-   "status": 200,
-   "type": "image/webp",
-   "server": "cloudflare",
-   "cf": null,
-   "referer_sent": "https://gustavotm7.github.io/"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/4cb27aff-e087-4df6-b18c-7ecd16924574_4026ea78-cb1f-44ea-b8c7-d9cc5245845d",
-   "status": 200,
-   "type": "image/jpeg",
-   "server": "UploadServer",
-   "cf": null,
-   "referer_sent": "https://gustavotm7.github.io/"
-  }
- ],
- "failed": [
-  {
-   "url": "https://storage.napista.com.br/static/photos/3c3eb5b3-1495-47a6-8539-18ff328dd2ea_b29bf0bd-e4f2-4dff-8fd2-20a0445ecd17",
-   "error": "net::ERR_BLOCKED_BY_ORB"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/3c3eb5b3-1495-47a6-8539-18ff328dd2ea_890ce3a0-cdad-4ec7-94d1-fc89997a8bbd",
-   "error": "net::ERR_BLOCKED_BY_ORB"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/3c3eb5b3-1495-47a6-8539-18ff328dd2ea_4c6853f2-30ce-400e-b721-53e33c342413",
-   "error": "net::ERR_BLOCKED_BY_ORB"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/3c3eb5b3-1495-47a6-8539-18ff328dd2ea_4c2a09b6-3779-4f6e-931c-d25f89666b6d",
-   "error": "net::ERR_BLOCKED_BY_ORB"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/3c3eb5b3-1495-47a6-8539-18ff328dd2ea_f2c295dc-beaa-443f-a758-4167e98cf557",
-   "error": "net::ERR_BLOCKED_BY_ORB"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/3c3eb5b3-1495-47a6-8539-18ff328dd2ea_c2af00b2-9714-4c94-8145-98c12c70e6e3",
-   "error": "net::ERR_BLOCKED_BY_ORB"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/3c3eb5b3-1495-47a6-8539-18ff328dd2ea_de81295f-8146-48e7-88e5-f5566f75e6a5",
-   "error": "net::ERR_BLOCKED_BY_ORB"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/3c3eb5b3-1495-47a6-8539-18ff328dd2ea_2c928d58-85ea-4047-a086-343256be02af",
-   "error": "net::ERR_BLOCKED_BY_ORB"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/3c3eb5b3-1495-47a6-8539-18ff328dd2ea_5541d9b1-0fdb-454c-9172-9d5f95f1eb51",
-   "error": "net::ERR_BLOCKED_BY_ORB"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/3c3eb5b3-1495-47a6-8539-18ff328dd2ea_93684376-2282-44ee-ba5b-04912f1e113d",
-   "error": "net::ERR_BLOCKED_BY_ORB"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/3c3eb5b3-1495-47a6-8539-18ff328dd2ea_6fd606cd-957c-4015-b059-fe212f745cb9",
-   "error": "net::ERR_BLOCKED_BY_ORB"
-  },
-  {
-   "url": "https://storage.napista.com.br/static/photos/3c3eb5b3-1495-47a6-8539-18ff328dd2ea_1835119f-6ad2-4d5e-b4d4-02799541e69c",
-   "error": "net::ERR_BLOCKED_BY_ORB"
-  }
- ],
- "cards": [
-  {
-   "id": "mobiauto:34215796",
-   "imgs": [
-    {
-     "w": 800,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/fl_progressive,f"
-    },
-    {
-     "w": 800,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508547/transform/fl_progressive,f"
-    },
-    {
-     "w": 800,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508540/transform/fl_progressive,f"
-    },
-    {
-     "w": 800,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508544/transform/fl_progressive,f"
-    },
-    {
-     "w": 800,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508542/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508546/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508550/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508556/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508557/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508560/transform/fl_progressive,f"
-    }
-   ],
-   "noPhoto": false,
-   "count": "1/10"
-  },
-  {
-   "id": "mobiauto:33953554",
-   "imgs": [
-    {
-     "w": 800,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/751940759/transform/fl_progressive,f"
-    },
-    {
-     "w": 800,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/751940760/transform/fl_progressive,f"
-    },
-    {
-     "w": 800,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/751940757/transform/fl_progressive,f"
-    },
-    {
-     "w": 800,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/751940758/transform/fl_progressive,f"
-    },
-    {
-     "w": 800,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/751940761/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/751940768/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/751940766/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/751940767/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/751940772/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/751940769/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/751940777/transform/fl_progressive,f"
-    }
-   ],
-   "noPhoto": false,
-   "count": "1/11"
-  },
-  {
-   "id": "mobiauto:13404624",
-   "imgs": [
-    {
-     "w": 800,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/383626144/transform/fl_progressive,f"
-    }
-   ],
-   "noPhoto": false,
-   "count": ""
-  },
-  {
-   "id": "mobiauto:5594317",
-   "imgs": [
-    {
-     "w": 1024,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/145791385/transform/fl_progressive,f"
-    },
-    {
-     "w": 1024,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/145791396/transform/fl_progressive,f"
-    },
-    {
-     "w": 1024,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/145791393/transform/fl_progressive,f"
-    },
-    {
-     "w": 1024,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/145791381/transform/fl_progressive,f"
-    },
-    {
-     "w": 1024,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/145791370/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/145791389/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/145791367/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/145791382/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/145791375/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/145791399/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/145791391/transform/fl_progressive,f"
-    }
-   ],
-   "noPhoto": false,
-   "count": "1/11"
-  },
-  {
-   "id": "mobiauto:10891332",
-   "imgs": [
-    {
-     "w": 538,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/322694228/transform/fl_progressive,f"
-    },
-    {
-     "w": 538,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/322694229/transform/fl_progressive,f"
-    },
-    {
-     "w": 538,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/322694230/transform/fl_progressive,f"
-    },
-    {
-     "w": 538,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/322694231/transform/fl_progressive,f"
-    },
-    {
-     "w": 538,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/322694232/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/322694233/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/322694234/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/322694235/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/322694236/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/322694237/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/322694238/transform/fl_progressive,f"
-    }
-   ],
-   "noPhoto": false,
-   "count": "1/11"
-  },
-  {
-   "id": "mobiauto:33874807",
-   "imgs": [
-    {
-     "w": 1080,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/749958286/transform/fl_progressive,f"
-    },
-    {
-     "w": 1080,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/749958287/transform/fl_progressive,f"
-    },
-    {
-     "w": 1080,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/749958293/transform/fl_progressive,f"
-    },
-    {
-     "w": 1080,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/749958299/transform/fl_progressive,f"
-    },
-    {
-     "w": 1080,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/749958312/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/749958316/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/749958326/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/749958333/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/749958337/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/749958342/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/749958345/transform/fl_progressive,f"
-    }
-   ],
-   "noPhoto": false,
-   "count": "1/11"
-  },
-  {
-   "id": "mobiauto:34249878",
-   "imgs": [
-    {
-     "w": 1080,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/759687091/transform/fl_progressive,f"
-    },
-    {
-     "w": 1080,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/759687083/transform/fl_progressive,f"
-    },
-    {
-     "w": 1080,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/759687094/transform/fl_progressive,f"
-    },
-    {
-     "w": 1080,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/759687097/transform/fl_progressive,f"
-    },
-    {
-     "w": 1080,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/759687102/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/759687073/transform/fl_progressive,f"
-    }
-   ],
-   "noPhoto": false,
-   "count": "1/6"
-  },
-  {
-   "id": "mobiauto:9344137",
-   "imgs": [
-    {
-     "w": 640,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/299295917/transform/fl_progressive,f"
-    },
-    {
-     "w": 640,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/299295879/transform/fl_progressive,f"
-    },
-    {
-     "w": 640,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/299295914/transform/fl_progressive,f"
-    },
-    {
-     "w": 640,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/299295912/transform/fl_progressive,f"
-    },
-    {
-     "w": 640,
-     "done": true,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/299295910/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/299295887/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/299295892/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/299295901/transform/fl_progressive,f"
-    },
-    {
-     "w": 0,
-     "done": false,
-     "src": "https://image1.mobiauto.com.br/images/api/images/v1.0/299295906/transform/fl_progressive,f"
-    }
-   ],
-   "noPhoto": false,
-   "count": "1/9"
-  }
- ],
- "console": [],
- "referrer_policy": " | none",
- "summary": {
-  "napista 301": 1,
-  "mobiauto 301": 1,
-  "napista 200": 31,
-  "mobiauto 200": 62
+ "webp (now) | accept image/avif": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/fl_progressive,f_webp,q_70,w_1080",
+  "status": 200,
+  "type": "image/webp",
+  "bytes": 84032,
+  "magic": "524946463848010057454250"
+ },
+ "webp (now) | accept image/jpeg": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/fl_progressive,f_webp,q_70,w_1080",
+  "status": 200,
+  "type": "image/webp",
+  "bytes": 84032,
+  "magic": "524946463848010057454250"
+ },
+ "jpg | accept image/avif": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/fl_progressive,f_jpg,q_70,w_1080",
+  "status": 200,
+  "type": "image/jpg",
+  "bytes": 132645,
+  "magic": "ffd8ffe100bc457869660000"
+ },
+ "jpg | accept image/jpeg": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/fl_progressive,f_jpg,q_70,w_1080",
+  "status": 200,
+  "type": "image/jpg",
+  "bytes": 132645,
+  "magic": "ffd8ffe100bc457869660000"
+ },
+ "jpeg | accept image/avif": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/fl_progressive,f_jpeg,q_70,w_1080",
+  "status": 200,
+  "type": "image/jpeg",
+  "bytes": 839750,
+  "magic": "89504e470d0a1a0a0000000d"
+ },
+ "jpeg | accept image/jpeg": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/fl_progressive,f_jpeg,q_70,w_1080",
+  "status": 200,
+  "type": "image/jpeg",
+  "bytes": 839750,
+  "magic": "89504e470d0a1a0a0000000d"
+ },
+ "jpg plain | accept image/avif": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/f_jpg,q_70,w_1080",
+  "status": 200,
+  "type": "image/jpg",
+  "bytes": 132645,
+  "magic": "ffd8ffe100bc457869660000"
+ },
+ "jpg plain | accept image/jpeg": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/f_jpg,q_70,w_1080",
+  "status": 200,
+  "type": "image/jpg",
+  "bytes": 132645,
+  "magic": "ffd8ffe100bc457869660000"
+ },
+ "auto | accept image/avif": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/f_auto,q_70,w_1080",
+  "status": 200,
+  "type": "image/auto",
+  "bytes": 839750,
+  "magic": "89504e470d0a1a0a0000000d"
+ },
+ "auto | accept image/jpeg": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/f_auto,q_70,w_1080",
+  "status": 200,
+  "type": "image/auto",
+  "bytes": 839750,
+  "magic": "89504e470d0a1a0a0000000d"
+ },
+ "no format | accept image/avif": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/q_70,w_1080",
+  "status": 200,
+  "type": "image/jpeg",
+  "bytes": 839750,
+  "magic": "89504e470d0a1a0a0000000d"
+ },
+ "no format | accept image/jpeg": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541/transform/q_70,w_1080",
+  "status": 200,
+  "type": "image/jpeg",
+  "bytes": 839750,
+  "magic": "89504e470d0a1a0a0000000d"
+ },
+ "original | accept image/avif": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541",
+  "status": 200,
+  "type": "image/jpeg",
+  "bytes": 497723,
+  "magic": "ffd8ffe000104a4649460001"
+ },
+ "original | accept image/jpeg": {
+  "url": "https://image1.mobiauto.com.br/images/api/images/v1.0/758508541",
+  "status": 200,
+  "type": "image/jpeg",
+  "bytes": 497723,
+  "magic": "ffd8ffe000104a4649460001"
  }
 }
