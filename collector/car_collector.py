@@ -1881,8 +1881,11 @@ def geo_of(place):
     return GEO.get(geo_key(city, uf)) or GEO.get(geo_key(re.sub(r"\s+(de|do|da|dos|das)\s+\S+$", "", city.strip()), uf))
 
 
-def listing_days(r, until):
-    """(days on the market, 'site' or 'tracked'): from the site's own listing date when known."""
+def listing_days(r, until, same=None):
+    """(days on the market, 'site' or 'tracked'): from the site's own listing date when known, and from the
+    car's first ad when it was posted again (same: from same_cars)."""
+    if same and r["listing_id"] in same:
+        r = car_start(r, same)
     start = d(r.get("listed")) or d(r["first_seen"])
     if not start or not until:
         return None, None
@@ -1901,12 +1904,13 @@ def _med(v):
     return v[m // 2] if m % 2 else (v[m // 2 - 1] + v[m // 2]) / 2
 
 
-def market_stats(rows, model, b_conv, today):
+def market_stats(rows, model, b_conv, today, same):
     """Per fair-price group (model, + '|auto' for automatics), for the app's Prices tab:
     model: [level, km slope, year slope, cars] of the national fair-price fit (log price);
     weeks: [day, ads on sale, median price / fair price, new that week, gone that week] from the first tracked day;
     gone: ads that left in the last 90 days (often sold): count, median days listed, median last price / fair,
-          share that had cut their price, median total cut."""
+          share that had cut their price, median total cut.
+    A car taken down and posted again (same: from same_cars) is neither new nor gone."""
     live = [r for r in rows if r["status"] in ("active", "gone") and r["price"] and d(r["first_seen"])]
     if not live:
         return {}
@@ -1930,22 +1934,23 @@ def market_stats(rows, model, b_conv, today):
     out = {}
     for key in sorted({mkey(r) for r in live}):
         rs = [r for r in live if mkey(r) == key]
+        left_all = [r for r in rs if r["status"] == "gone" and d(r["last_seen"]) and not still_for_sale(r, same)]
         weeks, prev = [], None
         for day in days:
             on = [r for r in rs if d(r["first_seen"]) <= day and (r["status"] == "active" or d(r["last_seen"]) >= day)]
             ix = [idx(r, price_on(r, day)) for r in on]
-            new = sum(1 for r in rs if prev and prev < d(r["first_seen"]) <= day)
-            gone = sum(1 for r in rs if r["status"] == "gone" and prev and prev < d(r["last_seen"]) <= day)
+            new = sum(1 for r in rs if prev and prev < d(r["first_seen"]) <= day and not older_ads(r, same))
+            gone = sum(1 for r in left_all if prev and prev < d(r["last_seen"]) <= day)
             m = _med(ix)
             weeks.append([day.isoformat(), len(on), round(m, 4) if m else None, new, gone])
             prev = day
-        left = [r for r in rs if r["status"] == "gone" and d(r["last_seen"]) and (today - d(r["last_seen"])).days <= 90]
+        left = [r for r in left_all if (today - d(r["last_seen"])).days <= 90]
         cuts = []
         for r in left:
-            pts = [p for _, p in hist_points(r.get("price_hist"))]
+            pts = [p for _, p in car_hist(r, same)]
             cuts.append(pts[-1] / pts[0] - 1 if len(pts) > 1 and min(pts[1:]) < pts[0] else None)
         m = model.get(key)
-        gi, gd = _med([idx(r, int(r["price"])) for r in left]), _med([listing_days(r, d(r["last_seen"]))[0] for r in left])
+        gi, gd = _med([idx(r, int(r["price"])) for r in left]), _med([listing_days(r, d(r["last_seen"]), same)[0] for r in left])
         gc = _med([c for c in cuts if c is not None])
         out[key] = {"model": [round(m[0], 5), round(m[1], 5), round(m[2], 5), m[3]] if m else None, "weeks": weeks,
                     "gone": {"n": len(left), "days": gd, "idx": round(gi, 4) if gi else None,
@@ -2015,6 +2020,11 @@ def merge_same_car(cars):
         if i in lead:
             o = cars[lead[i]]
             c["also"] = [{"id": o["id"], "source": o["source"], "url": o["url"], "price": o["price"]}]
+            if o.get("since") and o["since"] < min(c.get("since") or "9999", c["listed"] or "9999", c["first_seen"]):
+                c.update({k: o[k] for k in ("since", "since_on", "days", "days_src")},
+                         first_seen=min(c["first_seen"], o["first_seen"]))
+            if c.get("was") or o.get("was"):
+                c["was"] = list(dict.fromkeys(c.get("was", []) + o.get("was", [])))
             if not c["photos"] and o["photos"]:
                 c["photos"] = o["photos"]
             if not c.get("desc") and o.get("desc"):
@@ -2031,6 +2041,7 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
     active = [r for r in rows if r["status"] == "active" and r["price"] and int(r["price"]) <= cap]
     scores, model_info = score_rows(active)
     model, b_conv, _ = fit_with_areas(active)
+    same = same_cars(rows)                              # cars taken down and posted again
     comps = comps or []
     comp_idx, comp_list = {}, []
 
@@ -2066,11 +2077,23 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
                                               "color": sg.get("color", "#888888"), "years": list(sg["years"]),
                                               "bodies": [sg["body"]] if sg.get("body") else list(bodies), "brand": brand,
                                               "model": m["model"], **({"daily": True} if sg.get("daily") else {})})
+    day_one = min((r["first_seen"] for r in rows if r["first_seen"] and r["status"] != "skip"), default="")
     cars = []
     for r in active:
         sc = scores.get(r["listing_id"], {})
-        days, days_src = listing_days(r, today)
-        hist = hist_points(r.get("price_hist"))
+        days, days_src = listing_days(r, today, same)
+        hist = car_hist(r, same)
+        older = older_ads(r, same)
+        relist = {}
+        if older:
+            first = car_start(r, same)                     # the car's first ad: its day, and the site it was on
+            relist = {"first_seen": min(o["first_seen"] for o in older + [r]),
+                      "was": [o["listing_id"] for o in older if o["status"] == "gone"][-3:]}   # saved and shared ads find it
+            if ad_start(first) < ad_start(r):
+                relist.update(since=ad_start(first), since_on=first["source"])
+                up = ad_start(r)                           # known, unless tracking simply began with the ad already up
+                if (r.get("listed") or up > day_one) and any(o["status"] == "gone" and (d(o["last_seen"]) - d(up)).days <= 3 for o in older):
+                    relist["again"] = up
         est, near = match_comps(r, comps, model, b_conv, today) if comps else (None, [])
         sold = {"est": est, "vs": round(1 - int(r["price"]) / est, 4) if est else None,
                 "refs": [[comp_ref(c), adj] for c, adj in near[:5]]} if near else None
@@ -2087,7 +2110,7 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
             "listed": r.get("listed") or None, "days": days, "days_src": days_src,
             **(lambda fp: {"fipe": fp[0], "fipe_k": fp[1]} if fp[0] else {})(fipe_of(r)),
             "geo": geo_of(r["place"]),
-            "hist": [[dd, pp] for dd, pp in hist] if len(hist) > 1 else None, "sold": sold, **sc})
+            "hist": [[dd, pp] for dd, pp in hist] if len(hist) > 1 or older else None, "sold": sold, **sc, **relist})
     firsts = sorted(r["first_seen"] for r in rows if r["first_seen"] and r["status"] != "skip")
     n_rep = len(cars)
     cars = drop_reposts(cars)
@@ -2117,7 +2140,7 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         "names_all": list(names.values()),            # every tracked model, with or without ads: the ad reader needs them
         "score": {**SCORE, **model_info}, "run": run_info or [],
         "areas": AREAS or None,
-        "market": market_stats(rows, model, b_conv, today), "b_conv": round(b_conv, 5),
+        "market": market_stats(rows, model, b_conv, today, same), "b_conv": round(b_conv, 5),
         "fipe": fipe_export(active) if FIPE.get("map") else None,
         "searches": [{"source": s, "url": u, "ads": n} for s, u, n in (stats or {}).get("searches", [])],
         "cars": cars,
@@ -2129,9 +2152,9 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         "sold_hist": sold_history(comps) if comps else {},
         "gone": [{"id": r["listing_id"], "name": r["name"], "family": r["family"], "year": r["year"], "km": r["km"],
                   "body": r["body"], "trans": r["trans"], "price": r["price"], "url": r["url"],
-                  "last_seen": r["last_seen"], "days": listing_days(r, d(r["last_seen"]))[0]}
+                  "last_seen": r["last_seen"], "days": listing_days(r, d(r["last_seen"]), same)[0]}
                  for r in sorted((r for r in rows if r["status"] == "gone" and d(r["last_seen"])
-                                  and (today - d(r["last_seen"])).days <= 90),
+                                  and (today - d(r["last_seen"])).days <= 90 and not still_for_sale(r, same)),
                                  key=lambda r: r["last_seen"], reverse=True)[:150]],
     }
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
@@ -2446,6 +2469,7 @@ def run(args):
 # (update_fipe, update_comps, phone_alerts, write_workbook...) are available here as if defined in this file.
 from cw_fipe import *      # noqa: E402,F401,F403  FIPE reference prices (Brazil)
 from cw_comps import *     # noqa: E402,F401,F403  Bring a Trailer sold prices
+from cw_relist import *    # noqa: E402,F401,F403  cars taken down and posted again
 from cw_alerts import *    # noqa: E402,F401,F403  phone alerts, watch lists, health check, owner alarm
 from cw_excel import *     # noqa: E402,F401,F403  the Excel workbook
 

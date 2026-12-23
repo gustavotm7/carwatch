@@ -32,8 +32,6 @@ The order of work is in `docs/MVP_PLAN.md`; this is everything else.
 
 ## Collector
 
-- **Relisted cars** (MVP milestone 2). The same car taken down and posted again counts as new. Match model, year, km and
-  town against ads that left in the last weeks, and carry over the first date and price history.
 - **The Windows workbook** (`cw_excel.py`, photo downloads, `--done-file`: about 700 lines) only serves CarWatch.xlsm,
   which is not in the repository. If nobody uses it any more, delete it.
 

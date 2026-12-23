@@ -118,6 +118,22 @@ const tests = {
     assert.match(await sheetText(p), /Preço justo/);
     await p.done();
   },
+  async "a car posted again keeps its real time on sale, and a saved ad follows it to the new one"() {
+    let c;
+    const p = await phone({country: "BR", store: {"cw-saved-BR": JSON.stringify([{id: "napista-old", name: "x", year: 2010, price: 70000, km: 1, trans: "m", url: ""}])},
+      json: {"cars_br.json": d => { c = d.cars[0]; Object.assign(c, {price: 68000, since: "2026-10-09", since_on: "napista", again: "2026-12-21", listed: "2026-12-21", first_seen: "2026-11-23",
+        days: 73, days_src: "site", was: ["napista-old"], hist: [["2026-11-23", 70000], ["2026-12-21", 68000]]}); }}});
+    await p.click("#tabSaved");
+    assert.equal(await p.locator(".gonead").count(), 0);
+    assert.match(await p.locator("#list .card").innerText(), /73 dias[^]*▼ R\$\s2\.000 desde que você salvou/);
+    assert.equal(await p.locator("#list .card [data-save]").getAttribute("aria-pressed"), "true");
+    await p.locator("#list .card .price").click(); await settle(p);
+    assert.match(await sheetText(p), /À venda desde 9 de out\. de 2026: 73 dias[^]*Saiu do ar e foi anunciado de novo: este anúncio é de 21 de dez/);
+    await p.click("#sheet .dbar [data-save]");       // unsaving works on the new ad
+    await p.goBack(); await settle(p);
+    assert.match(await p.locator("#list").innerText(), /Nenhum anúncio salvo/);
+    await p.done();
+  },
   async "a shared link opens that ad in its country, automatic or not, and says when it is gone"() {
     const c = data("cars_br_auto.json").cars[3];
     let p = await phone({country: "CA", url: `?c=BR&car=${encodeURIComponent(c.id)}`});

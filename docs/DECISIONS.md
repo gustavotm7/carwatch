@@ -114,6 +114,13 @@ What was decided and why, newest first. Change a rule here before changing the c
   gallery lives on the card itself, as a native sideways scroll-snap strip: the browser locks each gesture to one
   direction, so scrolling the list never moves the photos. Its photos come in a separate file loaded after the list
   shows, so the list loads as fast as before. Photos still load from the sites' own servers; nothing is stored.
+- **Relisted cars (23 Dec).** The same car is the same model, year, gearbox, trim, town and exact km, at most 45 days
+  off the market. The price may differ by 20% with an exact km (47,658) but 2% with a round one (110,000), which other
+  cars share. Measured on Brazil's 22 Dec list against cars a little apart in km: about 4 of 690 matches would be
+  chance. On those lists 549 of Brazil's 3,377 cars had been for sale longer than their ad said, and the ads that
+  "left" fell from 3,928 to 2,165: the rest had been posted again or had a second ad. Another site's older ad gives
+  the car its date but not its price, because dealers ask different prices per site. Nothing is stored: the match is
+  worked out on each run, so the rule can change without repairing data.
 - **File split by duty, shared state as `cc.<name>`.** The four parts that are self-contained (FIPE, Bring a Trailer,
   alerts and health, Excel) moved out; the car rules, the daily steps and the export stayed together because they
   share most of the state. Star-imports keep every name reachable as before. Running the file as a script re-imports

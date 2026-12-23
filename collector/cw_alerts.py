@@ -45,21 +45,22 @@ def _money_fmt():
 
 
 def alert_events(rows, today):
-    """[(model topic, row, line)] for today's new ads and price cuts; the same car on two sites counts once."""
+    """[(model topic, row, line)] for today's new ads and price cuts; the same car on two sites counts once, and one
+    taken down and posted again is news only if it got cheaper."""
     where = topic_of_family()
     cap = cc.MAX_PRICE.get(cc.COUNTRY["country"], 10 ** 7)
     br, sym, money = _money_fmt()
-    out, seen = [], set()
+    out, seen, same = [], set(), cc.same_cars(rows)
     for r in rows:
         if r["status"] != "active" or not r["price"] or int(r["price"]) > cap or r["family"] not in where:
             continue
         dup = (r["family"], r["year"], r["km"], r["price"])      # the same car on two sites: one line
         if dup in seen:
             continue
-        pts = cc.hist_points(r.get("price_hist"))
+        pts = cc.car_hist(r, same)
         car = f'{r["year"]} {r["name"]}' + (f', {money(r["km"])[len(sym):]} km' if r["km"] else "") \
               + (" (aut.)" if r["trans"] == "a" else "")
-        if r["first_seen"] == today:
+        if r["first_seen"] == today and not cc.older_ads(r, same):
             line = f'{"Novo" if br else "New"}: {car}, {money(r["price"])}' + (f', {r["place"]}' if r["place"] else "")
         elif len(pts) > 1 and pts[-1][0] == today and pts[-1][1] < pts[-2][1]:
             line = f'\u25bc {money(pts[-2][1] - pts[-1][1])}: {car}, {"agora" if br else "now"} {money(pts[-1][1])}'
@@ -166,6 +167,7 @@ def weekly_summary(sess, rows, today, watches):
     old_path = os.path.join(cc.DATA_DIR, cc.SNAPSHOT_FMT.format(cc.d(week_ago)))
     old = cc.load_rows(old_path) if os.path.exists(old_path) else []
     cap = cc.MAX_PRICE.get(cc.COUNTRY["country"], 10 ** 7)
+    same = cc.same_cars(rows)
 
     def med(xs):
         xs = sorted(xs)
@@ -179,8 +181,8 @@ def weekly_summary(sess, rows, today, watches):
             mine = lambda rs, st: [r for r in rs if where.get(r["family"]) == m.get("topic") and r["status"] == st
                                    and r["price"] and int(r["price"]) <= cap and _fits(m, r)]
             now, then = mine(rows, "active"), mine(old, "active")
-            new = sum(1 for r in now if r["first_seen"] > week_ago)
-            sold = sum(1 for r in mine(rows, "gone") if r["last_seen"] >= week_ago)
+            new = sum(1 for r in now if r["first_seen"] > week_ago and not cc.older_ads(r, same))
+            sold = sum(1 for r in mine(rows, "gone") if r["last_seen"] >= week_ago and not cc.still_for_sale(r, same))
             a, b = med([int(r["price"]) for r in now]), med([int(r["price"]) for r in then])
             if not now and not sold:
                 continue
