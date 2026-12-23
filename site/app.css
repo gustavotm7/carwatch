@@ -538,3 +538,15 @@ ul.facts-list{margin:2px 0 0;padding-left:18px;display:grid;gap:7px;font-size:14
 .how{list-style:none;margin:18px 0 4px;padding:0;display:grid;gap:12px;color:var(--muted)}
 .how b{color:var(--text)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* the public list's two kinds of car */
+.split{grid-column:1/-1}
+.split button{flex:1 1 auto;padding:0 8px;white-space:nowrap}
+.split .n{font-weight:500;opacity:.7}
+/* plain pages (privacy.html) */
+.doc main{display:block;max-width:680px;margin:0 auto;padding:18px 18px 60px;line-height:1.55}
+.doc h1{font-size:30px;margin:26px 0 4px}
+.doc h2{font-size:20px;margin:22px 0 4px}
+.doc ul{padding-left:20px;margin:6px 0}
+.doc li{margin:4px 0}
+.doc a{color:#9ccaf5}
+.doc section+section{border-top:1px solid var(--line);margin-top:34px}

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:               # "Run workflow" button = update now
   push:
     branches: [carwatch-test]
-    paths: ["collector/**", "cars_config.json", "cars_config_br.json", "site/**", "tests/**", ".github/workflows/update.yml"]
+    paths: ["collector/**", "cars_config.json", "cars_config_br.json", "site/**", "tests/**", "tools/**", ".github/workflows/update.yml"]
 
 permissions:
   contents: write
@@ -119,6 +119,15 @@ jobs:
           v=$(git rev-parse --short HEAD)
           sed -i -E "s/\?v=[A-Za-z0-9]+/?v=$v/g" site/index.html
           grep -c "?v=$v" site/index.html
+          sed -i -E "s/\?v=[A-Za-z0-9]+/?v=$v/g" site/privacy.html
+      # The version for other people, at .../app/: only with the sites that gave written permission; until one does,
+      # nothing is published there (tools/build_public.py). If it can't be built, the owner's version still goes live and the last step fails the job, which sends the alarm.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: public
+        continue-on-error: true
+        run: pip install -q requests openpyxl && python tools/build_public.py site/app
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -138,6 +147,8 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-retry
+      - if: ${{ steps.public.outcome == 'failure' }}
+        run: echo "The public version could not be built; only the owner's version is live" && exit 1
 
   # A job that failed (tests, a country's collection, publishing) sends one message to the owner's topic.
   alarm:

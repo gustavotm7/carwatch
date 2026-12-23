@@ -15,13 +15,15 @@ let browser, base;
 
 // A phone. country: a returning user's store ("" = first visit); json: {file: fn(data)} changes a data file on its way;
 // photo(url): false makes that photo fail
-async function phone({country = "CA", json = {}, photo = () => true, sw = "block", url = "", store = {}, ...ctxOpts} = {}) {
+async function phone({country = "CA", json = {}, photo = () => true, sw = "block", url = "", store = {}, pub = false, ...ctxOpts} = {}) {
   const ctx = await browser.newContext({...devices["Pixel 7"], serviceWorkers: sw, timezoneId: "America/Toronto", locale: "en-CA", ...ctxOpts});
   await ctx.addInitScript(([c, s]) => {
     if (c && !localStorage.getItem("cw-country")) localStorage.setItem("cw-country", c);
     for (const k in s) if (!localStorage.getItem(k)) localStorage.setItem(k, s[k]);
     window.opened = []; window.open = u => { window.opened.push(u); };
   }, [country, store]);
+  if (pub) await ctx.route(u => u.origin === base && u.pathname === "/",    // the page as tools/build_public.py marks it
+    r => r.fulfill({contentType: "text/html", body: fs.readFileSync(path.join(SITE, "index.html"), "utf8").replace("<html", '<html data-app="public"')}));
   const p = await ctx.newPage();
   p.errors = [];
   p.setDefaultTimeout(8000);
@@ -206,6 +208,30 @@ const tests = {
       assert.equal(await p.locator("#health").count(), there ? 1 : 0);
       await p.done();
     }
+  },
+  async "the public version starts in Brazil with the enthusiast cars, commuters one tap away, and has no test tools"() {
+    const p = await phone({pub: true, country: "CA", url: "?owner=1", store: {"cw-owner": "1"}});   // the owner's own things don't leak in
+    await settle(p);
+    assert.match(await sheetText(p), /Onde você está procurando/);
+    await p.click("#sheet .primary"); await settle(p);
+    const kinds = () => p.evaluate(() => [...new Set(LIST.map(c => isDaily(c)))]);
+    assert.deepEqual(await kinds(), [false]);
+    const n = await p.evaluate("LIST.length");
+    await p.click("[data-daily='1']"); assert.deepEqual(await kinds(), [true]);
+    assert.equal(n + await p.evaluate("LIST.length"), await p.evaluate("DATA.cars.length"));
+    await p.evaluate("state.names = [DATA.names.find(n => n.daily).name]; state.daily = false; render()");
+    assert.deepEqual(await kinds(), [true], "a commuter picked by name shows");
+    await p.evaluate("state.names = []; togglePin([...modelsHere().keys()][0]); render()");
+    assert.equal(await p.locator("[data-alerts]").count(), 0);
+    await p.click("#menuBtn"); await settle(p);
+    assert.doesNotMatch(await sheetText(p), /Atualizar agora|Grupo/);
+    await p.click("#menuAbout"); await settle(p);
+    assert.equal(await p.locator("#sheet a[href='privacy.html']").count(), 1);
+    assert.equal(await p.evaluate("localStorage.getItem('cw-country') + localStorage.getItem('pub-cw-country')"), 'CA"BR"'.replace(/"/g, ""));
+    await p.done();
+    const own = await phone({country: "BR"});
+    assert.equal(await own.locator("[data-daily]").count(), 0);
+    await own.done();
   },
   async "offline, the last list still opens; a list that can't load offers another try"() {
     const p = await phone({sw: "allow"});

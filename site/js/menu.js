@@ -273,7 +273,7 @@ function paintStatic() {                       // fixed page text, in the store'
 function switchCountry() {
   save();
   COUNTRY = CUR().next;
-  try { localStorage.setItem("cw-country", COUNTRY); } catch (e) {}
+  lsPut("cw-country", COUNTRY);
   state = load();
   LOC = loadLoc();
   paintFlag();

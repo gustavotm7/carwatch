@@ -423,7 +423,7 @@ function groupSheet(msg = "") {
     navigator.clipboard?.writeText(link).then(() => groupSheet(L("Invite link copied: send it to whoever you want in the group.", "Link do convite copiado: mande para quem você quiser no grupo.")),
       () => groupSheet(link));
   };
-  if ($("#gLeave")) $("#gLeave").onclick = () => { localStorage.removeItem("cw-group"); SHARED_VER++; render(); groupSheet(L("You left the group on this phone.", "Você saiu do grupo neste aparelho.")); };
+  if ($("#gLeave")) $("#gLeave").onclick = () => { lsPut("cw-group", null); SHARED_VER++; render(); groupSheet(L("You left the group on this phone.", "Você saiu do grupo neste aparelho.")); };
   $("#gSave").onclick = () => {
     const url = $("#gUrl").value.trim(), code = $("#gCode").value.trim().toUpperCase();
     if (!/^https:\/\/script\.google(usercontent)?\.com\/\S+$/.test(url)) return void ($("#gMsg").textContent = L("The address should look like https://script.google.com/macros/s/…/exec", "O endereço deve ser como https://script.google.com/macros/s/…/exec"));
@@ -440,7 +440,7 @@ function joinGroup(g, done) {                    // checks the address and the c
     done(L("You're in the group. Shared ads show in the list with a Group tag.", "Você está no grupo. Os anúncios compartilhados aparecem na lista com a etiqueta Grupo."));
   }).catch(e => {
     if (e.message === "code" || e.name === "SyntaxError") {               // wrong code, or an address that isn't a CarWatch group
-      localStorage.removeItem("cw-group");
+      lsPut("cw-group", null);
       return done(e.name === "SyntaxError" ? L("That address didn't answer like a CarWatch group: check it.", "Esse endereço não respondeu como um grupo do CarWatch: confira.") : groupErr("code"));
     }
     SHARED_VER++;
