@@ -2,7 +2,7 @@
  "id": "./",
  "name": "CarWatch",
  "short_name": "CarWatch",
- "description": "Used manual-car prices: scores, fair prices and buying advice.",
+ "description": "Used enthusiast cars in Canada and Brazil: a score, a fair price and what to check before buying.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -42,5 +42,33 @@
    "text": "text",
    "url": "url"
   }
- }
+ },
+ "categories": [
+  "shopping",
+  "auto"
+ ],
+ "shortcuts": [
+  {
+   "name": "Saved ads",
+   "short_name": "Saved",
+   "url": "./?tab=saved",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Today's picks",
+   "short_name": "Picks",
+   "url": "./?tab=picks",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
 }

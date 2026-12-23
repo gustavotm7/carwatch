@@ -78,31 +78,26 @@ def test_offline_rebuild(country, tmp_path):
     assert n_active >= 0.9 * sum(1 for r in rows if r["status"] == "active")      # a rebuild loses no live ads
 
 
-def test_page_files():
-    """index.html loads its styles and script from app.css and app.js, with the ?v= the publish step stamps."""
+def page_files():
     with open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8") as f:
         html = f.read()
-    for name in ("app.css", "app.js"):
-        assert re.search(re.escape(name) + r"\?v=[A-Za-z0-9]+", html), name
-        assert os.path.getsize(os.path.join(ROOT, "site", name)) > 1000
+    return html, re.findall(r'(?:src|href)="([\w/]+\.(?:js|css))\?v=[A-Za-z0-9]+"', html)
+
+
+def test_page_files():
+    """index.html loads its styles and every script in site/js once, all with the ?v= the publish step stamps."""
+    html, files = page_files()
+    on_disk = {f"js/{f}" for f in os.listdir(os.path.join(ROOT, "site", "js"))} | {"app.css"}
+    assert sorted(files) == sorted(on_disk) and files[-1] == "js/main.js"
     assert "<style>" not in html and "<script>" not in html
 
 
-def test_page_script(tmp_path):
+def test_page_script():
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    with open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8") as f:
-        html = f.read()
-    scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
-    files = [os.path.join(ROOT, "site", f) for f in ("app.js", "sw.js") if os.path.exists(os.path.join(ROOT, "site", f))]
-    for i, s in enumerate(scripts):
-        p = tmp_path / f"inline{i}.js"
-        p.write_text(s, encoding="utf-8")
-        files.append(str(p))
-    assert files
-    for f in files:
-        p = subprocess.run([node, "--check", f], capture_output=True, text=True)
+    for f in [f for f in page_files()[1] if f.endswith(".js")] + ["sw.js"]:
+        p = subprocess.run([node, "--check", os.path.join(ROOT, "site", f)], capture_output=True, text=True)
         assert p.returncode == 0, f"{f}: {p.stderr}"
 
 

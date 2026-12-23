@@ -21,10 +21,12 @@ track the same cars, grouped by brand in the app (tap a brand, then a model):
   (naturally aspirated N16), Cooper S and John Cooper Works (N18 turbo, JCW on its own chip): see `cars_config_br.json`.
 
 - **Web app:** `https://gustavotm7.github.io/carwatch/` (add it to your phone's home screen).
-- **Update now:** Actions tab > **update** > **Run workflow** (or the menu in the app). A run takes about 85
-  minutes (each country has an 85-minute budget; Brazil's searches alone take about 30).
+- **Update now:** Actions tab > **update** > **Run workflow** (or the app's menu, for the owner). A run takes 40
+  to 110 minutes (budgets: Canada 85, Brazil 110; Brazil's searches alone take about 30).
 - **Daily run:** automatic, early every morning (09:17 UTC). Nothing runs on your PC.
-- **Last update:** the app's menu shows when the sites were last read, what the run found and anything wrong.
+- **Owner's tools:** open the app once with `?owner=1` and the menu also shows Update now, the last run's report
+  (what it found and anything wrong) and groups. `?owner=0` hides them again.
+- **Where this is going:** `docs/MVP_PLAN.md`.
 
 ## Add a car
 
@@ -54,11 +56,11 @@ Edit `cars_config.json` and push (the GitHub web editor works). Copy a block und
 Tap the flag next to the name to switch between Canada and Brazil (the app remembers the choice and keeps
 filters per country). The Brazil store is in Brazilian Portuguese, numbers and dates included; the Canada store is in
 English. The data stays in English inside (flag names, gearbox codes), and the app translates it on screen
-(`L(en, pt)` and `FLAG_PT` in `site/app.js`). In Brazil the serious flag is "Leilão ou sinistro". The Brazil list comes from `cars_config_br.json`, same format as `cars_config.json`:
+(`L(en, pt)` and `FLAG_PT` in `site/js/core.js`). In Brazil the serious flag is "Leilão ou sinistro". The Brazil list comes from `cars_config_br.json`, same format as `cars_config.json`:
 
 - Read every day: **NaPista** and **Mobiauto** (data in `data_br/`, app data in `site/data/cars_br.json`).
 - **OLX and Webmotors** block automated reading, so each car has one-tap search links (`links` in the config),
-  shown at the top of the Brazil list and in the menu.
+  shown after the first cars of the Brazil list and in the menu.
 - Prices in R$. The score works the same way, against the other Brazilian cars of the same model.
 - Manual only, except the FA5 and FB Civic (not the Si), the Yaris sedan and the R56/R57 Mini Cooper 1.6, Cooper S and John Cooper Works (`allow_auto` in the config): their automatics are
   shown with the Manual | Automatic toggle at the start of the car chips. The app always opens on Manual.
@@ -76,17 +78,18 @@ English. The data stays in English inside (flag names, gearbox codes), and the a
 `.github/workflows/update.yml` runs every morning, on **Run workflow**, and on a push to `carwatch-test` that
 changes the collector, a car list, the site, the tests or the workflow. Its jobs:
 
-1. **test**: `python -m pytest`, offline (see Tests below). If it fails, nothing is collected or published.
+1. **test**: `python -m pytest`, offline (see Tests below). If it fails, nothing is collected or published. On a push,
+   **ui** also runs the app's own tests in a phone-sized browser; if they fail, nothing is published.
 2. **collect**, Canada and Brazil side by side: `collector/car_collector.py` reads the search pages, re-checks
    saved ads, opens new ones, writes the day's snapshot and `site/data/*.json`, and commits that country's files.
    A push that changes only the site (or a commit marked `[site-only]`) rebuilds from saved data without visiting
    any site (`--no-network`).
-3. **publish**: puts `site/` on GitHub Pages, with `app.css` and `app.js` stamped `?v=<commit>` so phones load the
+3. **publish** (tries twice): puts `site/` on GitHub Pages, with `app.css` and every `js/*.js` stamped `?v=<commit>` so phones load the
    new ones. It publishes whatever was saved, even if one country failed, but never after failed tests.
 4. **alarm**: when any job fails, one ntfy message to the owner topic.
 
-`.github/workflows/watchdog.yml` runs every 6 hours and starts **update** (and tells the owner) when no update run
-has finished in 30 hours and none is waiting or running.
+`.github/workflows/watchdog.yml` runs every 6 hours. When the newest **update** run failed, it runs the failed jobs
+again, once. When none has finished in 30 hours and none is waiting or running, it starts one and tells the owner.
 
 Crawling: a search that found nothing for 7 runs in a row rests: it is read once a week until it lists ads again (`data*/search_rest.json`). An empty search only counts toward rest when its site
 listed ads elsewhere that run, so a blocked site never sends its searches to rest.
@@ -94,7 +97,7 @@ listed ads elsewhere that run, so a blocked site never sends its searches to res
 ## Health check and alarms
 
 After each run the collector writes `site/data/health_ca.json` / `health_br.json`: what it re-checked, added and
-dropped, refusals by site, minutes per step, and a list of problems. The app shows it in the menu under **Last
+dropped, refusals by site, minutes per step, and a list of problems. The app shows it in the owner's menu under **Last
 update**. When the list is not empty, the run sends **one** ntfy message to the owner topic
 `carwatch-owner-uhlmg46hnw` (subscribe to it in the ntfy app). A rebuild that visits no site keeps the last report.
 
@@ -123,7 +126,10 @@ They run offline in about two minutes, before every collection:
   (`tests/fake_web.py`) where every page is empty or answers 404: no ad may be marked sold;
 - each alarm of the health check, the sold-ad safety check, search rest, and the fair-price accuracy.
 
-`probes/` holds one-off site probes (not run by pytest). Decisions and their reasons are in `docs/DECISIONS.md`;
+- the app (`node tests/ui/app.test.js`, needs the `playwright` package): first visit, details, saved ads, shared
+  links, photo swipes, failed photos, sorting and filters, every screen in both countries, offline.
+
+`probes/site_probe.py` asks a site a question from GitHub's servers (the **probe** workflow). Decisions and their reasons are in `docs/DECISIONS.md`;
 open items in `docs/BACKLOG.md`.
 
 ## Files
@@ -138,7 +144,7 @@ open items in `docs/BACKLOG.md`.
   flags stay). `comps_bat.csv` holds Bring a Trailer sales (last 3 years, in CAD at the Bank of Canada rate of the sale
   day, `fx_usdcad.csv`). `collector_log.txt` has one line per run, with every search's count. `search_rest.json`:
   the resting searches.
-- `site/` – the web app: `index.html`, `app.css`, `app.js`. `site/data/cars.json` (and `cars_br.json`, and the
+- `site/` – the web app: `index.html`, `app.css`, and one script per feature in `js/` (plain scripts, no build step; they share one scope and load in the order `index.html` lists). `site/data/cars.json` (and `cars_br.json`, and the
   `_auto` files for automatics) is rebuilt every run; the ad texts are in `*_desc.json`, loaded when a car's details
   open; every ad's other photos are in `*_photos.json`, loaded after the list shows (swipe a card's photo sideways;
   "1/12" under it counts them); `health_*.json` is the run's report. `site/data/guides.json` holds the "what to check" lists (edit it by hand).
@@ -149,7 +155,7 @@ Sold prices are US auction results (hammer price, before the 5% buyer's fee and 
 next to each car but do not change the score.
 CarPages blocks GitHub's servers, so the cloud run reads Autotrader and Kijiji only. Kijiji's keyword searches
 return many other cars, so an address that carries a year but names none of the tracked cars is skipped without
-opening it. Each run has a time budget (`--max-minutes`, 85 for each country): when it runs out, the remaining
+opening it. Each run has a time budget (`--max-minutes`: Canada 85, Brazil 110): when it runs out, the remaining
 ads keep their status until the next morning.
 
 ### Location filter (Brazil)
@@ -177,7 +183,7 @@ these flags existed are checked again from their stored text on every run.
 
 ### Prices tab
 
-The second tab under the title analyses the market for the model chosen in the chips (All: a table of every model
+The Prices tab analyses the market for the model chosen in the chips (All: a table of every model
 and, in Brazil, the price level by state). Per model: headline numbers, price against km with the fair-price line,
 what moves the price (km, year, convertible, from the fair-price fit), price by year, time on sale (ads with a site
 listing date only), price changes, the weekly market (shown after 3 weeks of data), ads that left, by state (Brazil)
@@ -220,7 +226,7 @@ months in the cache, and FIPE, fair and asking prices for the most common years 
 ### Ads from other sites, and the group
 
 OLX, Mercado Livre, Webmotors and Facebook Marketplace block automated reading, so CarWatch doesn't collect them.
-Instead, **Check an ad** (the list's banner, or the menu) takes any ad's link or text: on Android, once CarWatch is
+Instead, **Check an ad** (the note after the first cars, or the menu) takes any ad's link or text: on Android, once CarWatch is
 installed, share an ad from those apps and pick CarWatch (`share_target` in `site/manifest.webmanifest`). It reads the
 site, model, year, km, price, version, gearbox and town it can find, you fix the rest, and it shows the same verdict,
 fair price and score as any other car, priced where the car is. **Save to my list** keeps it on that phone; **Send to

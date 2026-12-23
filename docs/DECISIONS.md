@@ -58,7 +58,26 @@ What was decided and why, newest first. Change a rule here before changing the c
 - **Brazil's sold ads:** ads seen on search pages are confirmed without being opened, so the ads that do get opened
   are mostly the sold ones. The safety check counts every ad confirmed that day, or it would block real removals.
 - **GitHub's schedule:** the cron is 09:17 UTC, but GitHub often starts it hours late (it skipped 1 Dec entirely);
-  hence the watchdog. Sites this workspace can't reach are probed on GitHub with `probes/br_test.py` (`test-br.yml`).
+  hence the watchdog. Sites this workspace can't reach are probed on GitHub with `probes/site_probe.py` (the probe workflow).
+
+## 23 December 2026 (towards an MVP: docs/MVP_PLAN.md)
+
+- **The 7 Dec freeze is lifted for the MVP.** The target is now a closed Play Store test with real people; features
+  that don't serve it still wait.
+- **A tap opens the car in the app, not the ad.** The verdict is what CarWatch adds; the ad is one more tap, in a bar
+  that stays in view. Save and Share sit next to it.
+- **Bottom navigation** (Cars, Picks, Saved, Prices), and nothing above the first car but one row of controls. The
+  Manual/Automatic button stays at the top, and Score/Price stays one tap, as before; tapping the pressed one reverses
+  the order. Notes about other sites come after the third car.
+- **Owner's tools are hidden** until the app is opened once with `?owner=1` (Update now, the run report, groups,
+  limits saved through GitHub). Not a secret, only out of the way: they hold nothing private.
+- **One script per feature, no build step.** `site/js/*.js` are plain scripts sharing one scope, so the site is still
+  just files. The split moved every line unchanged and was checked on 77 screens.
+- **The app has its own tests** (`tests/ui`, a phone-sized browser on the current data). They gate publishing when
+  something is pushed, not on the daily run: a browser hiccup must not hold back the day's data.
+- **Publishing retries, and the watchdog re-runs a failed run once.** On 22 Dec GitHub lost the publish step's files and
+  the app stayed a run behind.
+- **Web app in an Android shell, not a rewrite.** Same code for the web and the store, and fixes reach testers at once.
 
 ## 21 December 2026 (redo of the 7 December review fixes)
 

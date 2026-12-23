@@ -1,0 +1,228 @@
+// The app in a phone-sized browser, on the site's current data: node tests/ui/app.test.js
+// Photos and other outside addresses are answered here, so the tests need no internet.
+const {chromium, devices} = require("playwright");
+const assert = require("node:assert/strict"), fs = require("node:fs"), http = require("node:http"), path = require("node:path");
+const SITE = path.join(__dirname, "../../site");
+const TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png"};
+const GIF = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
+const data = f => JSON.parse(fs.readFileSync(path.join(SITE, "data", f), "utf8"));
+const srv = http.createServer((q, r) => {
+  let p = path.join(SITE, decodeURIComponent(q.url.split("?")[0]));
+  if (p.endsWith(path.sep)) p += "index.html";
+  fs.readFile(p, (e, b) => { r.writeHead(e ? 404 : 200, {"Content-Type": TYPES[path.extname(p)] || "text/plain"}); r.end(e ? "" : b); });
+});
+let browser, base;
+
+// A phone. country: a returning user's store ("" = first visit); json: {file: fn(data)} changes a data file on its way;
+// photo(url): false makes that photo fail
+async function phone({country = "CA", json = {}, photo = () => true, sw = "block", url = "", store = {}, ...ctxOpts} = {}) {
+  const ctx = await browser.newContext({...devices["Pixel 7"], serviceWorkers: sw, timezoneId: "America/Toronto", locale: "en-CA", ...ctxOpts});
+  await ctx.addInitScript(([c, s]) => {
+    if (c && !localStorage.getItem("cw-country")) localStorage.setItem("cw-country", c);
+    for (const k in s) if (!localStorage.getItem(k)) localStorage.setItem(k, s[k]);
+    window.opened = []; window.open = u => { window.opened.push(u); };
+  }, [country, store]);
+  const p = await ctx.newPage();
+  p.errors = [];
+  p.setDefaultTimeout(8000);
+  p.on("pageerror", e => p.errors.push(e.message));
+  await ctx.route(u => u.origin !== base, r => r.request().resourceType() !== "image" ? r.abort()
+    : photo(r.request().url()) ? r.fulfill({contentType: "image/gif", body: GIF}) : r.fulfill({status: 404, contentType: "application/xml", body: "<Error/>"}));
+  for (const f in json) await ctx.route(u => u.pathname === "/data/" + f, r => { const d = data(f); r.fulfill({json: json[f](d) || d}); });
+  await p.goto(base + "/" + url);
+  await p.waitForSelector("#list .card, #list .empty");
+  p.done = async () => { assert.deepEqual(p.errors, [], "page errors"); await ctx.close(); };
+  return p;
+}
+const sheetText = p => p.locator("#sheet").innerText();
+const settle = p => p.waitForTimeout(350);        // a sheet's slide in or out
+async function drag(p, sel, dx, dy) {              // one finger, from the middle of an element
+  const cdp = p.cdp ??= await p.context().newCDPSession(p), b = await p.locator(sel).first().boundingBox();
+  const x = b.x + b.width / 2, y = b.y + b.height / 2, touch = (type, pts) => cdp.send("Input.dispatchTouchEvent", {type, touchPoints: pts});
+  await touch("touchStart", [{x, y}]);
+  for (let i = 1; i <= 10; i++) { await touch("touchMove", [{x: x + dx * i / 10, y: y + dy * i / 10}]); await p.waitForTimeout(16); }
+  await touch("touchEnd", []);
+  await p.waitForTimeout(700);
+}
+const galleryCar = f => { const m = data(f + "_photos.json"); return data(f + ".json").cars.find(c => (m[c.id] || "").split(" ").length > 3); };
+
+const tests = {
+  async "first visit: the country is guessed, asked once, and the app is explained"() {
+    const p = await phone({country: "", timezoneId: "America/Fortaleza", locale: "pt-BR"});
+    await settle(p);
+    assert.match(await sheetText(p), /Onde você está procurando/);
+    await p.click("[data-where=CA]");
+    await p.waitForFunction("COUNTRY === 'CA' && DATA");
+    assert.match(await sheetText(p), /Where are you looking/);
+    await p.click("#sheet .primary"); await settle(p);
+    await p.reload(); await p.waitForSelector("#list .card"); await settle(p);
+    assert.equal(await p.locator("#layer").isHidden(), true, "asked again on the second visit");
+    assert.equal(await p.evaluate("COUNTRY"), "CA");
+    await p.done();
+  },
+  async "a returning user keeps the country, filters and towns, and is not asked anything"() {
+    const p = await phone({country: "BR", store: {"cw-state-BR": JSON.stringify({maxPrice: 60000, ext: true, tab: "list"})}});
+    await settle(p);
+    assert.equal(await p.locator("#layer").isHidden(), true);
+    assert.equal(await p.locator("#fCount").innerText(), "1");
+    assert.match(await p.locator(".locrow").innerText(), /São Paulo/);
+    await p.done();
+  },
+  async "the first car is on the first screen, and what you tap is big enough"() {
+    for (const country of ["CA", "BR"]) {
+      const p = await phone({country});
+      const top = (await p.locator("#list .card").first().boundingBox()).y;
+      assert.ok(top < 290, `${country}: first card at ${top}px`);
+      const small = await p.evaluate(() => [...document.querySelectorAll(".top button,.tabs button,#list button")].filter(e => e.offsetParent && !e.matches(".gnav"))
+        .map(e => [e.id || e.className || e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.height < 36 || r.width < 40).map(([n]) => n));
+      assert.deepEqual(small, []);
+      await p.done();
+    }
+  },
+  async "tapping a car opens its details in the app; the ad is one more tap; Back closes them"() {
+    const p = await phone();
+    await p.locator("#list .card .name").first().waitFor();
+    await p.locator("#list .card .price").first().click(); await settle(p);
+    assert.match(await sheetText(p), /fair price/i);
+    assert.deepEqual(await p.evaluate("opened"), []);
+    assert.match(await p.locator("#sheet .dbar .primary").getAttribute("href"), /^https:\/\//);
+    await p.goBack(); await settle(p);
+    assert.equal(await p.locator("#layer").isHidden(), true);
+    assert.equal(new URL(p.url()).pathname, "/");
+    await p.done();
+  },
+  async "a saved ad stays after closing the app, shows its price cut, and says when it is gone"() {
+    const [a, b] = data("cars.json").cars.filter(c => c.score > 8).slice(0, 2);
+    const mk = c => ({id: c.id, at: "2026-12-01", name: c.name, year: c.year, price: c.price + 1500, km: c.km, trans: c.trans, photo: "", url: c.url});
+    const p = await phone({json: {"cars.json": d => { d.cars = d.cars.filter(c => c.id !== b.id); }}, store: {"cw-saved-CA": JSON.stringify([mk(a), mk(b)])}});
+    await p.click("#tabSaved");
+    assert.match(await p.locator("#list .card").innerText(), /▼ \$1,500 since you saved it/);
+    assert.match(await p.locator(".gonead").innerText(), /No longer listed/);
+    await p.click(".gonead [data-save]");
+    assert.equal(await p.locator(".gonead").count(), 0);
+    await p.click("#list .card [data-save]");
+    assert.match(await p.locator("#list").innerText(), /No saved ads yet/);
+    await p.click("#list [data-tab=list]");
+    const id = await p.locator("#list .card").first().getAttribute("data-id");
+    await p.locator("#list .card .save").first().click();
+    assert.match(await p.locator("#toast").innerText(), /Saved/);
+    await p.reload(); await p.waitForSelector("#list .card"); await p.click("#tabSaved");
+    assert.equal(await p.locator("#list .card").getAttribute("data-id"), id);
+    await p.done();
+  },
+  async "a saved automatic shows and opens from the manual list"() {
+    const c = data("cars_br_auto.json").cars[5];
+    const p = await phone({country: "BR", store: {"cw-saved-BR": JSON.stringify([{id: c.id, name: c.name, year: c.year, price: c.price, km: c.km, trans: "a", url: c.url}])}});
+    await p.click("#tabSaved"); await p.waitForSelector("#list .card");
+    await p.locator("#list .card .price").click(); await settle(p);
+    assert.match(await sheetText(p), /Preço justo/);
+    await p.done();
+  },
+  async "a shared link opens that ad in its country, automatic or not, and says when it is gone"() {
+    const c = data("cars_br_auto.json").cars[3];
+    let p = await phone({country: "CA", url: `?c=BR&car=${encodeURIComponent(c.id)}`});
+    await p.waitForSelector("#sheet .dbar"); await settle(p);
+    assert.equal(await p.evaluate("COUNTRY + AUTO"), "BRtrue");
+    assert.equal(await p.locator("#sheet .share").getAttribute("data-share"), c.id);
+    await p.done();
+    p = await phone({url: "?c=CA&car=gone-1"});
+    await p.waitForSelector("#toast.on");
+    assert.match(await p.locator("#toast").innerText(), /no longer listed/);
+    await p.done();
+  },
+  async "photos: a sideways swipe turns them, a vertical one scrolls the page"() {
+    const c = galleryCar("cars");
+    const p = await phone({json: {"cars.json": d => { d.cars = [c, ...d.cars.filter(x => x.name !== c.name)]; }}, store: {"cw-state": JSON.stringify({names: [c.name]})}});
+    await p.waitForSelector(".pcount");
+    const count = () => p.locator("#list .pcount").first().innerText(), n = (await count()).split("/")[1];
+    assert.equal(await count(), `1/${n}`);
+    await drag(p, "#list .gal", -220, 6);
+    assert.equal(await count(), `2/${n}`);
+    const p2 = await phone(), s = "#list .gal";
+    await drag(p2, s, 20, -120);
+    assert.ok(await p2.evaluate("scrollY") > 60, "the page did not scroll");
+    assert.equal(await p2.locator(s).first().evaluate(g => g.scrollLeft), 0);
+    await p.done(); await p2.done();
+  },
+  async "photos that fail say so, without a black box or 0/0"() {
+    const p = await phone({country: "BR", photo: u => /google/.test(u)});
+    await p.waitForFunction(() => [...document.querySelectorAll("#list .card")].slice(0, 4).every(c => !c.querySelector(".gal img")));
+    const c = await p.evaluate(() => [...document.querySelectorAll("#list .card")].slice(0, 4).map(c => [c.dataset.id, c.querySelector(".nophoto").hidden, c.querySelector(".nophoto").textContent, !!c.querySelector(".pcount")]));
+    for (const [id, hidden, txt, count] of c) { assert.equal(hidden, false); assert.equal(count, false); assert.match(txt, id.startsWith("mobiauto") ? /bloqueia/ : /Sem foto/); }
+    await p.done();
+  },
+  async "sort, filters and the gearbox button change the list"() {
+    const p = await phone(), prices = () => p.evaluate(() => LIST.slice(0, 20).map(c => c.price));
+    await p.click("[data-sort=price]");
+    let v = await prices(); assert.deepEqual(v, [...v].sort((a, b) => a - b));
+    await p.click("[data-sort=price]");
+    v = await prices(); assert.deepEqual(v, [...v].sort((a, b) => b - a));
+    await p.click("#filtersBtn"); await settle(p);
+    await p.click("[data-g=body][data-v=conv]"); await p.click("#fApply"); await settle(p);
+    assert.ok(await p.evaluate("LIST.length && LIST.every(c => c.body === 'conv')"));
+    await p.click("#chips [data-pick]"); await settle(p);
+    assert.match(await sheetText(p), /Choose cars/);
+    await p.keyboard.press("Escape"); await settle(p);
+    await p.click("#chips [data-gm]"); await p.waitForFunction("AUTO");
+    assert.ok(await p.evaluate("DATA.cars.every(c => c.trans === 'a')"));
+    await p.done();
+  },
+  async "every screen opens in both countries"() {
+    for (const country of ["CA", "BR"]) {
+      const p = await phone({country});
+      const fits = async what => assert.ok(await p.evaluate("document.documentElement.scrollWidth <= innerWidth && innerWidth <= screen.width"), `${country} ${what} is wider than the phone`);
+      await p.evaluate("for (const m of [...modelsHere().values()].slice(0, 6)) togglePin(m.key); state.names = LIST.slice(0, 30).map(c => c.name); render();");
+      await fits("list");
+      for (const t of ["tabPicks", "tabPrices", "tabSaved", "tabList"]) { await p.click("#" + t); assert.ok((await p.locator("#list").innerText()).length > 60, t); await fits(t); }
+      for (const fn of ["menuSheet()", "pickerSheet()", "evalSheet()", "alertsSheet()", "locSheet()", "linksSheet()", "aboutSheet()", "groupSheet()", "filterSheet()"])
+        if (fn !== "linksSheet()" || country === "BR") { await p.evaluate(fn); assert.ok((await sheetText(p)).length > 40, fn); }
+      const wide = await p.evaluate(`DATA.names.filter(n => { state.tab = 'prices'; state.ana = n.name; state.brand = brandOf(n.name); render();
+        return document.documentElement.scrollWidth > innerWidth; }).map(n => n.name)`);
+      assert.deepEqual(wide, [], "market pages wider than the phone");
+      await p.done();
+    }
+  },
+  async "the owner's tools are not in everyone's menu"() {
+    for (const [url, there] of [["", false], ["?owner=1", true]]) {
+      const p = await phone({url});
+      await p.click("#menuBtn"); await settle(p);
+      assert.equal(/Update now/.test(await sheetText(p)), there);
+      assert.equal(await p.locator("#health").count(), there ? 1 : 0);
+      await p.done();
+    }
+  },
+  async "offline, the last list still opens; a list that can't load offers another try"() {
+    const p = await phone({sw: "allow"});
+    await p.evaluate("navigator.serviceWorker.ready"); await p.reload(); await p.waitForSelector("#list .card"); await p.waitForTimeout(500);
+    await p.context().setOffline(true);
+    await p.reload(); await p.waitForSelector("#list .card");
+    await p.context().close();
+    let fail = true;
+    const q = await phone({json: {}, store: {}}).catch(() => null);
+    await q.context().route(u => u.pathname === "/data/cars.json", r => fail ? r.fulfill({status: 500}) : r.fallback());
+    await q.reload(); await q.waitForSelector("[data-retry]");
+    fail = false; await q.click("[data-retry]"); await q.waitForSelector("#list .card");
+    await q.done();
+  },
+};
+
+(async () => {
+  await new Promise(r => srv.listen(0, "127.0.0.1", r));
+  base = `http://127.0.0.1:${srv.address().port}`;
+  browser = await chromium.launch();
+  const queue = Object.entries(tests).filter(([n]) => !process.argv[2] || n.includes(process.argv[2]));
+  let failed = 0;
+  await Promise.all(Array.from({length: 4}, async () => {
+    for (let t; (t = queue.shift());) {
+      const at = Date.now();
+      try { await t[1](); console.log(`ok    ${t[0]} (${((Date.now() - at) / 1000).toFixed(1)} s)`); }
+      catch (e) {
+        if (!t.again) { t.again = true; console.log(`again ${t[0]}: ${String(e.message || e).split("\n")[0]}`); queue.push(t); continue; }
+        failed++; console.log(`FAIL  ${t[0]}\n      ${String(e.stack || e).split("\n").slice(0, 7).join("\n      ")}`);
+      }
+    }
+  }));
+  await browser.close(); srv.close();
+  console.log(failed ? `${failed} failed` : "all passed");
+  process.exit(failed ? 1 : 0);
+})();

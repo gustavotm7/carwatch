@@ -31,8 +31,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: pip install requests openpyxl pytest
-      - run: python -m pytest
+      - run: pip install requests openpyxl pytest pytest-xdist
+      - run: python -m pytest -n auto --dist worksteal
+
+  # The app itself, in a phone-sized browser on the current data (tests/ui). Only when something was pushed: on the
+  # daily run the code is yesterday's, and a browser hiccup must not hold back the day's data.
+  ui:
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: node tests/ui/app.test.js
 
   # Canada and Brazil run side by side, each with its own time budget; each saves only its own files.
   collect:
@@ -43,10 +58,10 @@ jobs:
         include:
           - {cc: ca, config: cars_config.json, dir: data, json: site/data/cars.json, budget: 85,
              extra: "--skip-sources carpages", files: "data site/data/cars.json site/data/cars_auto.json site/data/cars_desc.json site/data/cars_auto_desc.json site/data/cars_photos.json site/data/cars_auto_photos.json site/data/health_ca.json"}
-          - {cc: br, config: cars_config_br.json, dir: data_br, json: site/data/cars_br.json, budget: 85,
+          - {cc: br, config: cars_config_br.json, dir: data_br, json: site/data/cars_br.json, budget: 110,
              extra: "--no-comps", files: "data_br site/data/cars_br.json site/data/cars_br_auto.json site/data/cars_br_desc.json site/data/cars_br_auto_desc.json site/data/cars_br_photos.json site/data/cars_br_auto_photos.json site/data/geo_br.json site/data/health_br.json"}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 145
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,7 +83,7 @@ jobs:
           git log --oneline -1
       - name: Collect
         env: {CARWATCH_ALERTS: "1"}
-        timeout-minutes: 100             # hard stop if a site hangs; the budget below normally ends it first
+        timeout-minutes: 125             # hard stop if a site hangs; the budget below normally ends it first
         run: |
           python -u collector/car_collector.py --config ${{ matrix.config }} --data-dir ${{ matrix.dir }} \
             --export-json ${{ matrix.json }} --no-xlsx --no-photos --keep-snapshots 8 \
@@ -88,9 +103,9 @@ jobs:
           exit 1
 
   publish:
-    needs: [test, collect]
+    needs: [test, ui, collect]
     # publish whatever was saved, even if one country failed; never after failed tests
-    if: ${{ !cancelled() && needs.test.result == 'success' }}
+    if: ${{ !cancelled() && needs.test.result == 'success' && needs.ui.result != 'failure' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -102,18 +117,31 @@ jobs:
       - name: Stamp the page's script and styles with the commit, so phones load the new ones
         run: |
           v=$(git rev-parse --short HEAD)
-          sed -i -E "s/(app\.(css|js))\?v=[A-Za-z0-9]+/\1?v=$v/g" site/index.html
-          grep -E "app\.(css|js)\?v=" site/index.html
+          sed -i -E "s/\?v=[A-Za-z0-9]+/?v=$v/g" site/index.html
+          grep -c "?v=$v" site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub sometimes loses the artifact or times out (22 Dec 2026): wait, upload it under a new name, deploy again
+      - if: ${{ steps.deployment.outcome == 'failure' }}
+        run: sleep 60
+      - if: ${{ steps.deployment.outcome == 'failure' }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+          name: github-pages-retry
+      - if: ${{ steps.deployment.outcome == 'failure' }}
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-retry
 
   # A job that failed (tests, a country's collection, publishing) sends one message to the owner's topic.
   alarm:
-    needs: [test, collect, publish]
+    needs: [test, ui, collect, publish]
     if: ${{ failure() }}
     runs-on: ubuntu-latest
     steps:
@@ -122,5 +150,5 @@ jobs:
           curl -s -o /dev/null -w "ntfy %{http_code}\n" \
             -H "Title: CarWatch: the update run failed" -H "Tags: warning" \
             -H "Click: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            -d "Jobs: test ${{ needs.test.result }}, collect ${{ needs.collect.result }}, publish ${{ needs.publish.result }}. Open the run for the log." \
+            -d "Jobs: test ${{ needs.test.result }}, app ${{ needs.ui.result }}, collect ${{ needs.collect.result }}, publish ${{ needs.publish.result }}. Open the run for the log." \
             https://ntfy.sh/carwatch-owner-uhlmg46hnw

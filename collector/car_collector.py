@@ -127,7 +127,6 @@ COLS = ["listing_id", "source", "family", "gen", "name", "year", "body", "price"
 # with one entry per price change, starting with the first price CarWatch saw.
 
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
-UUID_RE = re.compile(UUID)
 PHOTO_RE = re.compile(r"listing-images/(" + UUID + r")_(" + UUID + r")\.(jpg|jpeg|png|webp)", re.I)
 PROV = r"(?:AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)"
 PHOTO_BASE = "https://prod.pictures.autoscout24.net/listing-images/"
@@ -145,13 +144,6 @@ HOSTS = {"autotrader": "https://www.autotrader.ca", "kijiji": "https://www.kijij
          "mobiauto": "https://www.mobiauto.com.br"}
 JSON_SEARCH = {"napista", "mobiauto"}     # search pages carry the ads as data: unwanted ones are skipped unopened
 COUNTRY = {"country": "CA", "currency": "CAD", "links": []}   # from the config file (Brazil: BR / BRL / OLX links)
-
-
-def source_of(url):
-    for s in HOSTS:
-        if s in url:
-            return s
-    return "other"
 
 
 def make_id(source, key):

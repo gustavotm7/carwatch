@@ -2,6 +2,8 @@
 
 Open items, roughly by value. Questions for Gustavo first.
 
+The order of work is in `docs/MVP_PLAN.md`; this is everything else.
+
 ## Waiting on Gustavo
 
 - **The target purchase** the tool should serve: car, budget, date. It decides which alarms and views matter most.
@@ -24,11 +26,16 @@ Open items, roughly by value. Questions for Gustavo first.
   lists have one); add it.
 - **JCW on the sites.** The Cooper S and JCW are read from the Cooper searches; if NaPista or Mobiauto list the JCW as
   a model of its own, add that search.
-- **Ad reader (pasted ads).** `MODEL_RX` in `site/app.js` now knows the R56 Minis, but not other newer cars (Cooper S
+- **Ad reader (pasted ads).** `MODEL_RX` in `site/js/evaluate.js` now knows the R56 Minis, but not other newer cars (Cooper S
   R53 in Canada, Bravo T-Jet, Corsa GSi and others), so a pasted ad for them isn't recognized. Better: export the collector's
   `match` / `none` rules and use them in the app.
 
 ## Collector
+
+- **Relisted cars** (MVP milestone 2). The same car taken down and posted again counts as new. Match model, year, km and
+  town against ads that left in the last weeks, and carry over the first date and price history.
+- **The Windows workbook** (`cw_excel.py`, photo downloads, `--done-file`: about 700 lines) only serves CarWatch.xlsm,
+  which is not in the repository. If nobody uses it any more, delete it.
 
 - **Big Autotrader searches.** With the broken year filters gone (22 Dec), the Civic searches list hundreds of ads
   (785 manual, 6,328 automatic) of which a run reads the newest 60. Most are newer Civics the list doesn't track. If
