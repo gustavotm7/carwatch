@@ -31,8 +31,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: pip install requests openpyxl pytest
-      - run: python -m pytest
+      - run: pip install requests openpyxl pytest pytest-xdist
+      - run: python -m pytest -n auto --dist worksteal
+
+  # The app itself, in a phone-sized browser on the current data (tests/ui). Only when something was pushed: on the
+  # daily run the code is yesterday's, and a browser hiccup must not hold back the day's data.
+  ui:
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: node tests/ui/app.test.js
 
   # Canada and Brazil run side by side, each with its own time budget; each saves only its own files.
   collect:
@@ -88,9 +103,9 @@ jobs:
           exit 1
 
   publish:
-    needs: [test, collect]
+    needs: [test, ui, collect]
     # publish whatever was saved, even if one country failed; never after failed tests
-    if: ${{ !cancelled() && needs.test.result == 'success' }}
+    if: ${{ !cancelled() && needs.test.result == 'success' && needs.ui.result != 'failure' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -126,7 +141,7 @@ jobs:
 
   # A job that failed (tests, a country's collection, publishing) sends one message to the owner's topic.
   alarm:
-    needs: [test, collect, publish]
+    needs: [test, ui, collect, publish]
     if: ${{ failure() }}
     runs-on: ubuntu-latest
     steps:
@@ -135,5 +150,5 @@ jobs:
           curl -s -o /dev/null -w "ntfy %{http_code}\n" \
             -H "Title: CarWatch: the update run failed" -H "Tags: warning" \
             -H "Click: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            -d "Jobs: test ${{ needs.test.result }}, collect ${{ needs.collect.result }}, publish ${{ needs.publish.result }}. Open the run for the log." \
+            -d "Jobs: test ${{ needs.test.result }}, app ${{ needs.ui.result }}, collect ${{ needs.collect.result }}, publish ${{ needs.publish.result }}. Open the run for the log." \
             https://ntfy.sh/carwatch-owner-uhlmg46hnw

@@ -8,20 +8,18 @@ function filterSheet() {
   const opt = (group, val, label, on) => `<button class="opt" data-g="${group}" data-v="${val}" aria-pressed="${on}">${label}</button>`;
   openSheet(`
     <h2>${L("Filters", "Filtros")}</h2>
-    ${AUTO ? "" : `<h3>${L("Gearbox", "Câmbio")}</h3><div class="opt-group">
-      ${["m", "c", "u"].map(k => opt("gear", k, GB()[k].label, t.gear.includes(k))).join("")}</div>`}
     <h3>${L("Body", "Carroceria")}</h3><div class="opt-group">
       ${["coupe", "conv", "sedan", "wagon", "hatch"].map(b => opt("body", b, BD()[b], t.bodies.includes(b))).join("")}</div>
     <h3>${L("Highest price", "Preço máximo")}</h3><div class="range"><input type="range" id="fPrice" min="5000" max="${pMax}" step="1000" value="${t.maxPrice || pMax}"><output id="oPrice"></output></div>
     <h3>${L("Most km", "Km máximo")}</h3><div class="range"><input type="range" id="fKm" min="10000" max="${kMax}" step="5000" value="${t.maxKm || kMax}"><output id="oKm"></output></div>
     <h3>${L("Year", "Ano")}</h3><div class="range"><select id="fY1" class="opt">${yOpts(t.yearFrom)}</select><span>${L("to", "até")}</span><select id="fY2" class="opt">${yOpts(t.yearTo)}</select></div>
+    ${AUTO ? "" : `<h3>${L("Is it really manual?", "É manual mesmo?")}</h3><div class="opt-group">
+      ${[["m", L("Confirmed", "Confirmado")], ["u", L("Ad data only", "Só nos dados do anúncio")], ["c", L("Ad contradicts itself", "Anúncio se contradiz")]].map(([k, l]) => opt("gear", k, l, t.gear.includes(k))).join("")}</div>`}
     <h3>${L("Hide", "Ocultar")}</h3><div class="opt-group">
       ${opt("hide", "hard", L("Rebuilt or salvage titles", "Leilão ou sinistro"), t.hideHard)}${opt("hide", "red", L("Any red flag", "Qualquer alerta"), t.hideRed)}
       ${opt("hide", "high", L("High prices", "Preço alto ou caro"), t.hideHigh)}${opt("hide", "sus", L("Too good to be true", "Bom demais (desconfie)"), t.hideSus)}</div>
-    <h3>${L("More ways to sort", "Mais formas de ordenar")}</h3><div class="opt-group">
-      ${[["score", L("Score", "Nota")], ["price", L("Price", "Preço")], ["deal", L("% under fair", "% abaixo do justo")],
-         ...((DATA.comps || []).length ? [["sold", "% under sold"]] : []), ["days", L("Longest listed", "Mais tempo anunciado")],
-         ["km", "Km"], ["year", L("Year", "Ano")], ["new", L("Newest ads", "Anúncios mais novos")], ...(LOC.active ? [["near", L("Distance", "Distância")]] : [])]
+    <h3>${L("Sort by", "Ordenar por")}</h3><div class="opt-group">
+      ${["score", "price", "deal", ...((DATA.comps || []).length ? ["sold"] : []), "days", "km", "year", "new", ...(LOC.active ? ["near"] : [])].map(k => [k, SORTS()[k]])
         .map(([v, l]) => opt("sort", v, l, t.sort === v)).join("")}</div>
     <div class="sheet-actions"><button id="fReset">${L("Reset", "Limpar")}</button><button class="go" id="fApply">${L("Show cars", "Mostrar carros")}</button></div>`, L("Filters", "Filtros"));
   const sh = $("#sheet");
@@ -97,27 +95,29 @@ function menuSheet() {
     <h2>CarWatch</h2>
     <p class="sub">${nf(DATA.cars.length)} ${AUTO ? L("automatic cars", "carros automáticos") : L("cars", "carros")}, ${ago(DATA.updated)}. ${L("The list refreshes every morning.", "A lista é atualizada toda manhã.")}</p>
     <nav class="menu">
-      ${repo ? `<a href="https://github.com/${esc(repo)}/actions/workflows/update.yml" target="_blank" rel="noopener">
-        <span>${L(`Update now<small>Opens GitHub: press "Run workflow". New data shows here in about an hour.</small>`,
-                  `Atualizar agora<small>Abre o GitHub: toque em "Run workflow". Os dados novos aparecem aqui em cerca de 1 hora.</small>`)}</span></a>` : ""}
       <button id="howScore"><span>${L("How the score works<small>Price against similar cars, gearbox certainty and flags</small>",
                                       "Como a nota funciona<small>Preço comparado a carros parecidos, certeza do câmbio, alertas e pontos positivos</small>")}</span></button>
       ${(DATA.links || []).length ? `<button id="menuLinks"><span>${L("Search OLX, Webmotors, Mercado Livre<small>Sites CarWatch can't read: one-tap searches per car, manual or automatic</small>",
                                       "Pesquisar na OLX, Webmotors e Mercado Livre<small>Sites que o CarWatch não consegue ler: buscas com um toque por carro, manual ou automático</small>")}</span></button>` : ""}
       <button id="menuEval"><span>${L("Check an ad from another site<small>Paste or share any ad (OLX, Marketplace...) to see its fair price and what to offer</small>",
                                        "Avaliar anúncio de outro site<small>Cole ou compartilhe qualquer anúncio (OLX, Marketplace...) para ver o preço justo e quanto oferecer</small>")}</span></button>
-      <button id="menuGroup"><span>${groupCfg().url ? L("Group<small>Connected: invite people, or leave</small>", "Grupo<small>Conectado: convide pessoas ou saia</small>")
-        : L("Group<small>Share ads with friends: everyone sees them in the list</small>", "Grupo<small>Divida anúncios com amigos: todos veem na lista</small>")}</span></button>
+      ${groupCfg().url || isOwner() ? `<button id="menuGroup"><span>${groupCfg().url ? L("Group<small>Connected: invite people, or leave</small>", "Grupo<small>Conectado: convide pessoas ou saia</small>")
+        : L("Group<small>Share ads with friends: everyone sees them in the list</small>", "Grupo<small>Divida anúncios com amigos: todos veem na lista</small>")}</span></button>` : ""}
       ${INSTALL ? `<button id="menuInstall"><span>${L("Install CarWatch<small>It then shows in Android's Share menu</small>", "Instalar o CarWatch<small>Assim ele aparece no menu Compartilhar do Android</small>")}</span></button>` : ""}
       <button id="menuCountry"><span>${L(`Switch to ${COUNTRIES[CUR().next].name}<small>Or tap the flag next to the name</small>`,
                                           `Mudar para o Canadá<small>Ou toque na bandeira ao lado do nome</small>`)}</span></button>
+      <button id="menuAbout"><span>${L("About<small>Where the ads come from, and what the numbers mean</small>", "Sobre<small>De onde vêm os anúncios e o que os números significam</small>")}</span></button>
+      ${repo && isOwner() ? `<a href="https://github.com/${esc(repo)}/actions/workflows/update.yml" target="_blank" rel="noopener">
+        <span>${L(`Update now<small>Opens GitHub: press "Run workflow". New data shows here in about an hour.</small>`,
+                  `Atualizar agora<small>Abre o GitHub: toque em "Run workflow". Os dados novos aparecem aqui em cerca de 1 hora.</small>`)}</span></a>` : ""}
     </nav>
-    <h3>${L("Last update", "Última atualização")}</h3><div id="health" class="health"><p class="none">…</p></div>
+    ${isOwner() ? `<h3>${L("Last update", "Última atualização")}</h3><div id="health" class="health"><p class="none">…</p></div>` : ""}
     ${gone ? `<h3>${L("Recently sold or removed", "Vendidos ou removidos recentemente")}</h3><ul class="gone">${gone}</ul>` : ""}`, "Menu");
   healthInto($("#health"));
   if ($("#menuLinks")) $("#menuLinks").onclick = () => linksSheet();
   $("#menuEval").onclick = () => evalSheet();
-  $("#menuGroup").onclick = () => groupSheet();
+  $("#menuAbout").onclick = () => aboutSheet();
+  if ($("#menuGroup")) $("#menuGroup").onclick = () => groupSheet();
   if ($("#menuInstall")) $("#menuInstall").onclick = () => { const p = INSTALL; INSTALL = null; closeSheet(); p.prompt(); };
   $("#menuCountry").onclick = () => confirmCountry();
   $("#howScore").onclick = () => openSheet(PT() ? `
@@ -177,20 +177,24 @@ function linksSheet(auto = AUTO) {
       `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.site)}</a>`).join("")}</div></div>`).join("")}</div>`, L("Search other sites", "Pesquisar em outros sites"));
   if ($("#linkGear")) $("#linkGear").onclick = () => linksSheet(!LINK_AUTO);
 }
+let AUTO_REQ = null;
+function loadAuto() {                          // the automatics' file, fetched once per country when first needed
+  if (AUTO_DATA || !MAN_DATA?.auto_file) return Promise.resolve(AUTO_DATA);
+  const want = COUNTRY;
+  return AUTO_REQ ??= fetch("data/" + MAN_DATA.auto_file, {cache: "no-cache"})
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => want === COUNTRY ? (AUTO_DATA = d) : null).finally(() => { AUTO_REQ = null; });
+}
 function setAuto(on) {
   if (on === AUTO || !MAN_DATA) return;
   if (!on) { AUTO = false; DATA = MAN_DATA; return paintMode(); }
-  if (AUTO_DATA) { AUTO = true; DATA = AUTO_DATA; return paintMode(); }
-  const want = COUNTRY;
-  $("#meta").textContent = L("Loading automatics…", "Carregando automáticos…");
-  fetch("data/" + MAN_DATA.auto_file + "?" + Date.now(), {cache: "no-store"})
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { if (want !== COUNTRY) return; AUTO_DATA = d; AUTO = true; DATA = d; paintMode(); loadMorePhotos(); })
+  if (!AUTO_DATA) $("#meta").textContent = L("Loading automatics…", "Carregando automáticos…");
+  loadAuto().then(d => { if (!d) return; AUTO = true; DATA = d; paintMode(); loadMorePhotos(); })
     .catch(err => { $("#meta").textContent = L(`Automatics could not be loaded (${err.message})`, `Não foi possível carregar os automáticos (${err.message})`); });
 }
 function paintMode() {
   document.querySelector(".top").classList.toggle("auto-on", AUTO);
-  $("#meta").textContent = `${nf(DATA.cars.length)} ${AUTO ? L("automatic cars", "carros automáticos") : L("cars", "carros")}, ${ago(DATA.updated)}`;
+  $("#meta").textContent = ago(DATA.updated);
   window.scrollTo({top: 0});
   render();
 }
@@ -257,14 +261,11 @@ function paintFlag() {
 }
 function paintStatic() {                       // fixed page text, in the store's language
   document.documentElement.lang = L("en", "pt-BR");
-  $("#sortScore").textContent = L("Score", "Nota");
-  $("#sortPrice").textContent = L("Price", "Preço");
   $("#fLabel").textContent = L("Filters", "Filtros");
   $("#menuBtn").setAttribute("aria-label", "Menu");
-  $("#dirBtn").setAttribute("aria-label", L("Sort direction", "Direção da ordem"));
-  document.querySelector(".seg").setAttribute("aria-label", L("Sort by", "Ordenar por"));
   $("#chips").setAttribute("aria-label", L("Car", "Carro"));
-  $("#tabList span").textContent = L("Listings", "Anúncios");
+  $("#tabList span").textContent = L("Cars", "Carros");
+  $("#tabSaved span").textContent = L("Saved", "Salvos");
   $("#tabPrices span").textContent = L("Prices", "Preços");
   $("#tabPicks span").textContent = L("Picks", "Escolhas");
   document.querySelector(".tabs").setAttribute("aria-label", L("View", "Visão"));

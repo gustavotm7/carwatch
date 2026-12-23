@@ -111,8 +111,9 @@ function detailSheet(c) {
   const valuePts = shown == null ? 0 : shown - sc.base - gearPts - redPts - greenPts;
   const pts = v => (v > 0 ? "+" : "") + dec(v);
   openSheet(`
-    <h2><span class="pill" style="--c:${nameColor(c.name)}">${esc(c.name)}</span>${c.year ?? ""}</h2>
-    <p class="sub">${esc([c.trim, BD()[c.body], money(c.price)].filter(Boolean).join(", "))}</p>
+    ${c.photos.length ? `<div class="photo dphoto" data-id="${esc(c.id)}">${galHTML(c)}<span class="nophoto" hidden>${L("No photo", "Sem foto")}</span>${countHTML(c)}</div>` : ""}
+    <h2 class="dh">${c.year ?? ""} ${esc(brandOf(c.name))} <span class="pill">${esc(c.name)}</span></h2>
+    <p class="sub"><b class="dp">${money(c.price)}</b> ${esc([c.km != null ? kmFull(c.km) : "", c.trim, BD()[c.body], g.label, placeTxt(c.place)].filter(Boolean).join(" · "))}</p>
     ${verdictHTML(c)}
     ${compareStrip(c)}
     ${ext ? `<p class="extnote">${c.shared ? L(`Shared with the group on ${fmtDate(c.first_seen)}.`, `Compartilhado no grupo em ${fmtDate(c.first_seen)}.`)
@@ -149,17 +150,18 @@ function detailSheet(c) {
       <dt>${L("Gearbox", "Câmbio")}</dt><dd>${esc(g.long)}</dd>
       <dt>Km</dt><dd>${c.km != null ? kmFull(c.km) : L("n/a", "n/d")}</dd>
       <dt>${L("Body", "Carroceria")}</dt><dd>${BD()[c.body] || L("n/a", "n/d")}</dd>
-      <dt>${L("Location", "Localização")}</dt><dd>${esc(c.place || L("n/a", "n/d"))}</dd>
+      <dt>${L("Location", "Localização")}</dt><dd>${esc(placeTxt(c.place) || L("n/a", "n/d"))}</dd>
       <dt>${L("Listed on", "Site")}</dt><dd>${esc(site.label)}${c.listed ? `, ${fmtDate(c.listed)}` : ""}${(c.also || []).map(a =>
         `<br>${L("Also on", "Também no")} ${esc((SITES[a.source] || {label: a.source}).label)}: ${money(a.price)}${a.price === c.price ? "" : a.price > c.price
           ? L(` (${money(a.price - c.price)} more)`, ` (${money(a.price - c.price)} a mais)`) : ""}`).join("")}</dd>
       ${ext ? `<dt>${c.shared ? L("Shared", "Compartilhado em") : L("Saved", "Salvo em")}</dt><dd>${fmtDate(c.first_seen)}</dd>` : `
-      <dt>${L("First seen", "Visto pela 1ª vez")}</dt><dd>${PT() ? fmtDate(c.first_seen) : esc(c.first_seen)}</dd>
-      <dt>${L("Last checked", "Última verificação")}</dt><dd>${PT() ? fmtDate(c.verified || c.last_seen) : esc(c.verified || c.last_seen)}</dd>`}
+      <dt>${L("First seen", "Visto pela 1ª vez")}</dt><dd>${fmtDate(c.first_seen)}</dd>
+      <dt>${L("Last checked", "Última verificação")}</dt><dd>${fmtDate(c.verified || c.last_seen)}</dd>`}
     </dl>
-    ${c.url ? `<a class="primary" href="${esc(c.url)}" target="_blank" rel="noopener">${site.label ? L(`Open ad on ${esc(site.label)}`, `Abrir anúncio (${esc(site.label)})`) : L("Open the ad", "Abrir o anúncio")}</a>` : ""}
     ${(c.also || []).map(a => `<a class="secondary" href="${esc(a.url)}" target="_blank" rel="noopener">${L(`Same car on ${esc((SITES[a.source] || {label: a.source}).label)}`, `Mesmo carro no ${esc((SITES[a.source] || {label: a.source}).label)}`)}</a>`).join("")}
-    ${ext ? extActions(c) : ""}`, L("Car details", "Detalhes do carro"));
+    ${ext ? extActions(c) : ""}
+    <div class="dbar">${saveBtn(c)}${ext ? "" : `<button class="save share" type="button" data-share="${esc(c.id)}" aria-label="${L("Share", "Compartilhar")}">${ICON.share}</button>`}
+      ${c.url ? `<a class="primary" href="${esc(c.url)}" target="_blank" rel="noopener">${site.label ? L(`See the ad on ${esc(site.label)}`, `Ver anúncio: ${esc(site.label)}`) : L("See the ad", "Ver o anúncio")}</a>` : ""}</div>`, L("Car details", "Detalhes do carro"), "details");
   if (ext) bindExt(c);
   else descInto(c);
 }

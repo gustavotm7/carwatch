@@ -730,10 +730,6 @@ function scatTap(e) {
     <button type="button" data-car="${esc(c.id)}">${L("Details", "Detalhes")}</button>`;
 }
 function paintTabs() {
-  const pr = state.tab === "prices", pk = state.tab === "picks";
-  $("#tabList").setAttribute("aria-selected", !pr && !pk);
-  $("#tabPrices").setAttribute("aria-selected", pr);
-  $("#tabPicks").setAttribute("aria-selected", pk);
-  document.querySelector(".top").classList.toggle("prices", pr);
-  document.querySelector(".top").classList.toggle("picks", pk);
+  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b.dataset.tab === state.tab);
+  document.querySelector(".top").dataset.view = state.tab;
 }

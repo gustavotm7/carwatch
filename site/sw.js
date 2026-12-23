@@ -1,16 +1,35 @@
-// CarWatch service worker. Network first, so the list is always fresh when online; the last copy of each page and
-// data file answers when offline. It also lets Chrome offer to install the app, which puts CarWatch in Android's
-// Share menu (see share_target in manifest.webmanifest).
-const CACHE = "carwatch-v1";
+// CarWatch service worker. The page and the data come from the network first, so the list is fresh when online, and
+// from the last copy when offline. Scripts and styles carry the version in their address (?v=<commit>): once stored,
+// they are served from the phone, and storing a new version drops the old one. Also lets Chrome install the app, which
+// puts CarWatch in Android's Share menu (share_target in manifest.webmanifest).
+const CACHE = "carwatch-v2";
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
-const keyOf = req => { const u = new URL(req.url); u.search = ""; return u.href; };     // data?123 and data are one file
-self.addEventListener("fetch", e => {
-  const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;   // photos, Google, the group: untouched
-  e.respondWith(fetch(req).then(res => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(keyOf(req), copy)).catch(() => {}); }
+self.addEventListener("activate", e => e.waitUntil(caches.keys()
+  .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+const bare = u => u.origin + u.pathname;
+async function versioned(req, url) {
+  const c = await caches.open(CACHE), hit = await c.match(req.url);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) {
+    for (const k of await c.keys()) if (bare(new URL(k.url)) === bare(url)) await c.delete(k);
+    await c.put(req.url, res.clone());
+  }
+  return res;
+}
+async function fresh(req, url) {
+  const c = await caches.open(CACHE);
+  try {
+    const res = await fetch(req);
+    if (res.ok) c.put(bare(url), res.clone()).catch(() => {});
     return res;
-  }).catch(() => caches.match(keyOf(req)).then(r => r || (req.mode === "navigate" ? caches.match(new URL("./", self.location).href) : undefined))
-    .then(r => r || Response.error())));
+  } catch (e) {
+    return await c.match(bare(url)) || (req.mode === "navigate" && await c.match(new URL("./", self.location).href)) || Response.error();
+  }
+}
+self.addEventListener("fetch", e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== self.location.origin) return;   // photos, Google, the group: untouched
+  const v = url.searchParams.get("v");
+  e.respondWith(v && v !== "dev" ? versioned(e.request, url) : fresh(e.request, url));
 });

@@ -8,6 +8,7 @@ function openSheet(html, label, cls = "") {
   $("#sheet").setAttribute("aria-label", label);
   $("#layer").hidden = false;
   SHEET_OPEN = true;
+  $("#toast").classList.remove("on");
   if (!SHEET_HIST) { try { history.pushState({cwSheet: 1}, ""); SHEET_HIST = 1; } catch (e) {} }   // the phone's Back closes it
   requestAnimationFrame(() => requestAnimationFrame(() => $("#layer").classList.add("open")));
   $("#sheet").querySelector("[data-close]").focus({preventScroll: true});

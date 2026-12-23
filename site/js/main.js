@@ -11,8 +11,17 @@ document.addEventListener("submit", e => {
 document.addEventListener("click", e => {
   const t = e.target;
   if (t.closest("[data-close]") || t.id === "scrim") return closeSheet();
-  const info = t.closest("[data-info]");
-  if (info) { e.stopPropagation(); return detailSheet(carById(info.dataset.info)); }
+  const sv = t.closest("[data-save]");
+  if (sv) return toggleSave(sv.dataset.save);
+  const sh = t.closest("[data-share]");
+  if (sh) { const c = carById(sh.dataset.share); return c && shareCar(c); }
+  const tb = t.closest("[data-tab]");
+  if (tb) return goTab(tb.dataset.tab);
+  const so = t.closest("[data-sort]");
+  if (so) return sortBy(so.dataset.sort);
+  const wh = t.closest("[data-where]");
+  if (wh) { if (wh.dataset.where !== COUNTRY) switchCountry(); return welcomeSheet(); }
+  if (t.closest("[data-retry]")) return boot();
   const gmb = t.closest("[data-gm]");
   if (gmb) return setAuto(gmb.dataset.gm === "a");
   if (t.closest("#scat")) return scatTap(e);
@@ -87,7 +96,6 @@ document.addEventListener("click", e => {
   if (t.id === "clearAll") { Object.assign(state, DEFAULT_STATE); return render(); }
   if (t.closest("#othersBtn")) return linksSheet();
   if (t.closest("#evalBtn")) return evalSheet();
-  if (t.closest("#extBtn")) { state.ext = !state.ext; window.scrollTo({top: 0}); return render(); }
   if (t.closest("#locEdit") || t.closest("#locEdit2") || t.closest("#locPin")) return locSheet();
   const lb = t.closest("[data-loc]");
   if (lb) {
@@ -104,7 +112,7 @@ document.addEventListener("click", e => {
     return;
   }
   const cardEl = t.closest(".card");
-  if (cardEl) { const c = carById(cardEl.dataset.id); if (c && c.url) window.open(c.url, "_blank", "noopener"); else if (c) detailSheet(c); }
+  if (cardEl) openCar(cardEl.dataset.id);
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !$("#layer").hidden) closeSheet();
@@ -116,14 +124,14 @@ let MOBI_SEEN = false;
 const MOBI_BLOCKED = () => L("Mobiauto blocks access from some countries (Canada among them): use a VPN to see its photos",
   "A Mobiauto bloqueia o acesso de alguns países (como o Canadá): use VPN para ver as fotos");
 document.addEventListener("load", e => {
-  if (!MOBI_SEEN && e.target instanceof HTMLImageElement && e.target.naturalWidth && /mobiauto\.com\.br/.test(e.target.src)) MOBI_SEEN = true;
+  if (!MOBI_SEEN && e.target instanceof HTMLImageElement && e.target.naturalWidth && /^https:\/\/[\w.-]*mobiauto\.com\.br\//.test(e.target.src)) MOBI_SEEN = true;
 }, true);
 document.addEventListener("error", e => {          // photo fallback: second address, then "No photo"
   const img = e.target;
   if (img instanceof HTMLImageElement && img.classList.contains("mph")) return img.remove();   // garage and picker photos
   if (!(img instanceof HTMLImageElement) || !img.classList.contains("pic")) return;
   if (img.dataset.alt) { const a = img.dataset.alt; img.dataset.alt = ""; img.src = a; return; }
-  const card = img.closest(".card");              // before the photo leaves the card: afterwards it has no card
+  const card = img.closest("[data-id]");              // before the photo leaves the card: afterwards it has no card
   const g = img.parentElement;
   img.remove();
   if (g?.classList.contains("gal") && g.querySelector("img")) { galMoved(g); return; }   // the gallery's next photo leads
@@ -133,23 +141,19 @@ document.addEventListener("error", e => {          // photo fallback: second add
   card?.querySelector(".pcount")?.remove();
   card?.querySelectorAll(".gnav").forEach(b => b.remove());
 }, true);
-$("#sortScore").onclick = () => { if (state.sort !== "score") { state.sort = "score"; state.dir = "desc"; } render(); };
-$("#sortPrice").onclick = () => { if (state.sort !== "price") { state.sort = "price"; state.dir = "asc"; } render(); };
-$("#dirBtn").onclick = () => { state.dir = state.dir === "asc" ? "desc" : "asc"; render(); };
 $("#filtersBtn").onclick = () => filterSheet();
 $("#menuBtn").onclick = () => menuSheet();
 $("#flagBtn").onclick = () => confirmCountry();
-$("#tabList").onclick = () => { if (state.tab !== "list") { state.tab = "list"; window.scrollTo({top: 0}); render(); } };
-$("#tabPicks").onclick = () => { if (state.tab !== "picks") { state.tab = "picks"; window.scrollTo({top: 0}); render(); } };
-$("#tabPrices").onclick = () => {
-  if (state.tab === "prices") return;
-  state.tab = "prices";
-  const one = effNames();
-  const bs = selBrands();
-  if (one.length === 1 && !bs.length) state.ana = one[0];      // coming from the list with one model picked: open that model
-  else if (!one.length && bs.length === 1) { state.ana = ""; state.brand = bs[0]; }   // one brand picked: its overview
+function goTab(tab) {
+  if (state.tab === tab) return window.scrollTo({top: 0, behavior: "smooth"});      // tapped again: back to the top
+  if (tab === "prices") {
+    const one = effNames(), bs = selBrands();
+    if (one.length === 1 && !bs.length) state.ana = one[0];      // coming from the list with one model picked: open that model
+    else if (!one.length && bs.length === 1) { state.ana = ""; state.brand = bs[0]; }   // one brand picked: its overview
+  }
+  state.tab = tab;
   window.scrollTo({top: 0}); render();
-};
+}
 
 function boot() {
   const want = COUNTRY;
@@ -158,17 +162,20 @@ function boot() {
   document.querySelector(".top").classList.remove("auto-on");
   $("#meta").textContent = L("Loading…", "Carregando…");
   $("#chips").innerHTML = "";
-  $("#list").innerHTML = "";
-  fetch(CUR().file + "?" + Date.now(), {cache: "no-store"})
+  $("#list").innerHTML = `<div class="skel"></div>`.repeat(3);
+  fetch(CUR().file, {cache: "no-cache"})         // asks the server whether it changed; downloads it only then
     .then(r => { if (!r.ok) throw new Error(r.status === 404 ? "not built yet" : r.status); return r.json(); })
     .then(d => {
       if (want !== COUNTRY) return;                  // switched again while loading
       DATA = MAN_DATA = d;
       state.names = state.names.filter(n => d.names.some(x => x.name === n));
-      $("#meta").textContent = `${nf(d.cars.length)} ${L("cars", "carros")}, ${ago(d.updated)}`;
+      if (!["list", "picks", "saved", "prices"].includes(state.tab)) state.tab = "list";
+      $("#meta").textContent = ago(d.updated);
+      if (INCOMING.tab) { state.tab = INCOMING.tab; INCOMING.tab = null; }
       SHARED_VER++;
       render();
       loadMorePhotos();
+      if (lsGet("cw-new", 0) && !INCOMING.car && !INCOMING.share && !INCOMING.invite) { lsSet("cw-new", 0); welcomeSheet(); }
       handleIncoming();
       loadFeed();
     })
@@ -178,8 +185,8 @@ function boot() {
       $("#list").innerHTML = err.message === "not built yet"
         ? `<div class="empty">${L(`The ${esc(CUR().name)} list appears after the next daily update. Tap the flag to go back.`,
                                    "A lista do Brasil aparece depois da próxima atualização diária. Toque na bandeira para voltar.")}</div>`
-        : `<div class="empty">${L(`The car list could not be loaded (${esc(err.message)}). Check your connection and pull down to refresh.`,
-                                  `Não foi possível carregar a lista de carros (${esc(err.message)}). Confira sua conexão e puxe para baixo para recarregar.`)}</div>`;
+        : `<div class="empty">${L(`The car list could not be loaded (${esc(err.message)}). Check your connection.`,
+                                  `Não foi possível carregar a lista de carros (${esc(err.message)}). Confira sua conexão.`)}<br><button data-retry type="button">${L("Try again", "Tentar de novo")}</button></div>`;
     });
 }
 paintFlag();

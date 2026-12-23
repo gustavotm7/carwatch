@@ -123,8 +123,9 @@ function garageHTML() {                         // your starred models as cards:
         <span class="gc-g">${garageGens(m).map(g => `<i${g.s ? "" : ` class="off"`}>${esc(genLabel(g, m))}</i>`).join("")}</span>
         <span class="gc-s">${nf(st(m).n)} ${L(st(m).n === 1 ? "ad" : "ads", st(m).n === 1 ? "anúncio" : "anúncios")}${st(m).f ? `, ${nf(st(m).f)} ${L("new", st(m).f === 1 ? "novo" : "novos")}` : ""}</span>
         ${st(m).b != null ? `<span class="gc-d">${bestTxt(st(m).b)}</span>` : ""}</span></button>`;
+  if (!cards.length) return "";
   return `<div class="garage" role="group" aria-label="${L("Your garage", "Sua garagem")}">${cards.map(card).join("")}
-    <button class="gc add" type="button" data-pick>${ICON.star}<span>${cards.length ? L("Add cars", "Adicionar") : L("Star cars to keep them here", "Marque carros com a estrela para deixá-los aqui")}</span></button>
+    <button class="gc add" type="button" data-pick>${ICON.star}<span>${L("Add cars", "Adicionar")}</span></button>
     ${cards.length && !prices ? `<button class="gc add" type="button" data-alerts>${ICON.bell}<span>${L("Phone alerts", "Alertas no celular")}</span></button>` : ""}</div>`;
 }
 // Phone alerts: the collector posts each model's new ads and price cuts to its own ntfy.sh topic once a day
@@ -145,7 +146,7 @@ function alertsSheet() {
       : `<p class="none">${L("Star a car first: its alerts appear here.", "Marque um carro primeiro: os alertas dele aparecem aqui.")}</p>`}
     <p class="fine">${L("Each alert covers the whole model, every generation. Anyone with a topic name can read it, and it only carries public ad details.",
       "Cada alerta cobre o modelo inteiro, todas as gerações. Quem souber o nome do tópico pode lê-lo, e ele só traz dados públicos dos anúncios.")}</p>
-    ${ms.length ? watchHTML(ms) : ""}`,
+    ${ms.length && isOwner() ? watchHTML(ms) : ""}`,
     L("Phone alerts", "Alertas no celular"));
 }
 // Your own limits: one personal topic for the whole garage, only ads within each model's limits, and a Sunday

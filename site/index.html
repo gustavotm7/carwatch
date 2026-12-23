@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1318">
 <title>CarWatch</title>
+<meta name="description" content="Used enthusiast cars in Canada and Brazil: a score, a fair price and what to check before buying.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -23,30 +24,25 @@
         <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16" cy="10" r="1.8"/></svg>
       </button>
     </div>
-    <nav class="tabs" role="tablist" aria-label="View">
-      <button role="tab" id="tabList" type="button" aria-selected="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8"/><circle cx="2.4" cy="4" r=".9" fill="currentColor" stroke="none"/><circle cx="2.4" cy="8" r=".9" fill="currentColor" stroke="none"/><circle cx="2.4" cy="12" r=".9" fill="currentColor" stroke="none"/></svg><span>Listings</span></button>
-      <button role="tab" id="tabPicks" type="button" aria-selected="false"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.6l2.3 4.8 5.2.7-3.8 3.6.9 5.2L10 14.4l-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Picks</span></button>
-      <button role="tab" id="tabPrices" type="button" aria-selected="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 13.5V9M6.2 13.5V5.5M9.8 13.5V7.5M13.5 13.5V2.5"/></svg><span>Prices</span></button>
-    </nav>
-    <div class="controls">
-      <div class="seg" role="group" aria-label="Sort by">
-        <button id="sortScore" aria-pressed="true">Score</button>
-        <button id="sortPrice" aria-pressed="false">Price</button>
-      </div>
-      <button class="dir" id="dirBtn" data-dir="desc" aria-label="Sort direction">
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 2v10M3 8l4 4 4-4"/></svg>
-        <span id="dirLabel">High first</span>
-      </button>
-      <button class="filters-btn" id="filtersBtn">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>
+    <div class="bar">
+      <div class="chips wrap" id="chips" role="group" aria-label="Cars"></div>
+      <button class="filters-btn" id="filtersBtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>
         <span id="fLabel">Filters</span> <span class="badge" id="fCount" hidden>0</span>
       </button>
     </div>
-    <div class="chips wrap" id="chips" role="group" aria-label="Cars"></div>
   </div>
 </header>
 
 <main id="list" aria-live="polite"></main>
+
+<nav class="tabs" role="tablist" aria-label="View">
+  <button role="tab" id="tabList" data-tab="list" type="button" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5v-4l2-5.2A2 2 0 0 1 7.9 6h8.2A2 2 0 0 1 18 7.3l2 5.2v4M4 12.5h16M4 16.5h16M6 16.5v2M18 16.5v2"/></svg><span>Cars</span></button>
+  <button role="tab" id="tabPicks" data-tab="picks" type="button" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17l-5.3 2.9 1.1-6L3.4 9.7l6-.8z"/></svg><span>Picks</span></button>
+  <button role="tab" id="tabSaved" data-tab="saved" type="button" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3S3.6 15.4 3.6 9.3A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.4 2.6c0 6.1-8.4 11-8.4 11Z"/></svg><span>Saved</span></button>
+  <button role="tab" id="tabPrices" data-tab="prices" type="button" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V13M9.5 20V8M14.5 20v-9M20 20V4"/></svg><span>Prices</span></button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <div id="layer" hidden>
   <div class="scrim" id="scrim"></div>
@@ -58,6 +54,7 @@
 <script src="js/verdict.js?v=dev"></script>
 <script src="js/cards.js?v=dev"></script>
 <script src="js/garage.js?v=dev"></script>
+<script src="js/saved.js?v=dev"></script>
 <script src="js/list.js?v=dev"></script>
 <script src="js/sheets.js?v=dev"></script>
 <script src="js/picker.js?v=dev"></script>

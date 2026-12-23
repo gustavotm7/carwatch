@@ -9,7 +9,15 @@ const COUNTRIES = {
   CA: {name: "Canada", adj: "Canadian", file: "data/cars.json", sym: "$", locale: "en-CA", next: "BR"},
   BR: {name: "Brazil", adj: "Brazilian", file: "data/cars_br.json", sym: "R$\u00a0", locale: "pt-BR", next: "CA"},
 };
-let COUNTRY = (() => { try { return COUNTRIES[localStorage.getItem("cw-country")] ? localStorage.getItem("cw-country") : "CA"; } catch (e) { return "CA"; } })();
+const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+// First visit: nothing of ours stored yet. The country is guessed from the phone's clock and language, then asked.
+const FIRST = (() => { try { return !Object.keys(localStorage).some(k => k.startsWith("cw-")); } catch (e) { return false; } })();
+const BR_ZONES = /^(Brazil\/|America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Manaus|Cuiaba|Campo_Grande|Maceio|Araguaina|Santarem|Porto_Velho|Boa_Vista|Rio_Branco|Eirunepe|Noronha))/;
+const guessCountry = () => BR_ZONES.test(Intl.DateTimeFormat().resolvedOptions().timeZone || "") || /^pt/i.test(navigator.language || "") ? "BR" : "CA";
+let COUNTRY = (() => { try { const c = localStorage.getItem("cw-country"); return COUNTRIES[c] ? c : FIRST ? guessCountry() : "CA"; } catch (e) { return "CA"; } })();
+if (FIRST) { lsSet("cw-new", 1); lsSet("cw-loc-BR", {favs: [], active: null, radius: 100}); try { localStorage.setItem("cw-country", COUNTRY); } catch (e) {} }
+const isOwner = () => lsGet("cw-owner", 0) === 1;
 const CUR = () => COUNTRIES[COUNTRY];
 const PT = () => COUNTRY === "BR";                    // the Brazil store is in Brazilian Portuguese
 const L = (en, pt) => PT() ? pt : en;
@@ -69,6 +77,7 @@ const vsOf = c => LOCAL && c._lvs != null ? c._lvs : c.vs_fair;
 const scoreOf = c => LOCAL && c._ls != null ? c._ls : c.score;
 const money = n => n == null ? "" : CUR().sym + Math.round(n).toLocaleString(CUR().locale);
 const kmFmt = n => n == null ? L("km n/a", "km n/d") : (n >= 1000 ? Math.round(n / 1000) + L("k km", " mil km") : n + " km");
+const placeTxt = p => p && p === p.toUpperCase() && /[A-Z]{4}/.test(p) ? p.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : p || "";   // SAINT-HUBERT
 const kmFull = n => n.toLocaleString(CUR().locale) + " km";
 const SITES = {
   autotrader: {label: "Autotrader", domain: "autotrader.ca"},
@@ -101,7 +110,7 @@ const BD = () => PT() ? BODY_PT : BODY_EN;
 const HARD = () => PT() ? ["Accident mentioned"] : ["Rebuilt title", "Salvage title"];   // the serious flags in each market
 const DEFAULT_STATE = {sort: "score", dir: "desc", names: [], gear: ["m", "c", "u"], bodies: [], maxPrice: 0,
                        maxKm: 0, yearFrom: 0, yearTo: 0, hideHard: false, hideRed: false, hideHigh: false, hideSus: false,
-                       tab: "list", ana: "", budget: 0, ext: false, brand: "", brands: []};
+                       tab: "list", ana: "", budget: 0, brand: "", brands: []};
 let DATA = null, state = load();
 
 function stateKey() { return COUNTRY === "CA" ? "cw-state" : "cw-state-" + COUNTRY; }   // filters kept per country
@@ -127,10 +136,6 @@ function gauge(s) {                            // 270 degree tach arc
       <circle cx="33" cy="33" r="${r}" stroke="#2b333e" stroke-dasharray="${arc} ${c}"/>
       <circle cx="33" cy="33" r="${r}" stroke="${col}" stroke-dasharray="${val} ${c}"/></g></svg>
     <b style="color:${col}">${scoreTxt(s)}</b><small>${L("score", "nota")}</small></div>`;
-}
-function nameColor(name) {
-  const n = DATA.names.find(x => x.name === name) || allNames().find(x => x.name === name);
-  return n ? n.color : "#59626e";
 }
 function yearShade(y) {
   const ys = DATA.cars.map(c => c.year).filter(Boolean);

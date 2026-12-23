@@ -124,8 +124,6 @@ function parseAd(title, text, url) {             // what an ad's link and text s
 }
 
 // saved ads (this phone) and the group's ads (the Google sheet), as cars the list understands
-const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (e) { return d; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const groupCfg = () => lsGet("cw-group", {}) || {};
 const mineAds = () => lsGet("cw-mine-" + COUNTRY, []) || [];
 const feedAds = () => (lsGet("cw-feed-" + COUNTRY, {}) || {}).ads || [];
@@ -172,7 +170,7 @@ function sharedCars() {                          // saved and group ads for the 
   }
   return SHARED_CACHE.cars.filter(c => AUTO ? c.trans === "a" : c.trans !== "a");
 }
-const carById = id => DATA.cars.find(c => c.id === id) || SHARED_CACHE.cars.find(c => c.id === id);
+const carById = id => findIn(DATA, id) || SHARED_CACHE.cars.find(c => c.id === id);
 function loadFeed() {                            // the group's ads, refreshed in the background after the list shows
   const g = groupCfg();
   if (!g.url) return;
@@ -283,11 +281,10 @@ function paintEval(msg = "", show = false) {
     </div>
     <p class="addmsg" id="evMsg" role="status">${esc(msg)}${show ? ` <button class="linkbtn" id="evShow" type="button">${L("See it in the list", "Ver na lista")}</button>` : ""}</p>
     <p class="fine">${g.url && g.code ? L("Saved ads stay on this phone. Group ads show for everyone in your group.", "Anúncios salvos ficam só neste aparelho. Os do grupo aparecem para todos do seu grupo.")
-      : L("Saved ads show in your list with a score, on this phone only. To share them with friends, set up a group: Menu > Group.",
-          "Anúncios salvos aparecem na sua lista com nota, só neste aparelho. Para dividir com amigos, crie um grupo: Menu > Grupo.")}</p>`, L("Check an ad", "Avaliar anúncio"));
+      : L("Saved ads show in your list and in the Saved tab, with a score, on this phone only.", "Anúncios salvos aparecem na lista e na aba Salvos, com nota, só neste aparelho.")}</p>`, L("Check an ad", "Avaliar anúncio"));
   if ($("#evShow")) $("#evShow").onclick = () => {      // the list of the ad's gearbox, filtered to its model
     const want = EV.gear === "a";
-    Object.assign(state, {tab: "list", names: [EV.name], brand: brandOf(EV.name), ext: true});
+    state.tab = "saved";
     closeSheet();
     if (want !== AUTO && MAN_DATA?.auto_file) setAuto(want); else { window.scrollTo({top: 0}); render(); }
   };
@@ -456,7 +453,10 @@ const INCOMING = (() => {
   const p = new URLSearchParams(location.search), out = {};
   if (p.get("g") && p.get("s")) out.invite = {code: p.get("g").trim().toUpperCase(), url: p.get("s").trim()};
   if (p.get("title") || p.get("text") || p.get("url")) out.share = {title: p.get("title") || "", text: p.get("text") || "", url: p.get("url") || ""};
-  if (out.invite || out.share) history.replaceState(null, "", location.pathname);
+  if (p.get("car")) out.car = {id: p.get("car"), c: p.get("c")};
+  if (["picks", "saved", "prices"].includes(p.get("tab"))) out.tab = p.get("tab");
+  if (p.has("owner")) lsSet("cw-owner", p.get("owner") === "1" ? 1 : 0);          // ?owner=1: the tools only the owner needs
+  if (location.search) history.replaceState(null, "", location.pathname);
   return out;
 })();
 function handleIncoming() {
@@ -464,6 +464,14 @@ function handleIncoming() {
     const g = INCOMING.invite;
     INCOMING.invite = null;
     if (/^https:\/\/script\.google(usercontent)?\.com\//.test(g.url)) return joinGroup(g, m => groupSheet(m));
+  }
+  if (INCOMING.car) {                             // a shared CarWatch link: that ad's details
+    const {id, c: cc} = INCOMING.car;
+    if (COUNTRIES[cc] && cc !== COUNTRY) return switchCountry();                  // boot() comes back here
+    INCOMING.car = null;
+    const miss = () => toast(L("That ad is no longer listed.", "Esse anúncio saiu do ar."));
+    if (!openCar(id)) loadAuto().then(() => openCar(id) || miss()).catch(miss);
+    return;
   }
   if (!INCOMING.share) return;
   const s = INCOMING.share, a = parseAd(s.title, s.text, s.url);

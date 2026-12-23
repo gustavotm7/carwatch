@@ -39,7 +39,7 @@ function locRowHTML() {                         // Anywhere / favourite towns / 
       <button class="loc" data-loc="" type="button" aria-pressed="${!LOC.active}">${L("Anywhere", "Qualquer lugar")}</button>
       ${LOC.favs.map(f => `<button class="loc" data-loc="${esc(f.name)}" type="button" aria-pressed="${LOC.active?.name === f.name}">${esc(f.name)}${LOC.active?.name === f.name ? `<span class="r">${radiusTxt(LOC.radius)}</span>` : ""}</button>`).join("")}
       ${LOC.active && !isFav ? `<button class="loc" data-loc="${esc(LOC.active.name)}" type="button" aria-pressed="true">${esc(LOC.active.name)}<span class="r">${radiusTxt(LOC.radius)}</span></button>` : ""}
-      <button class="loc edit" id="locEdit" type="button">${L("Edit", "Editar")}</button></div>`;
+      <button class="loc edit" id="locEdit" type="button">${LOC.favs.length ? L("Edit", "Editar") : L("Choose a city", "Escolher cidade")}</button></div>`;
 }
 const basisTxt = () => `${L("based on", "base")}: ${nf(LOCAL.n)} ${L(LOCAL.n === 1 ? "car" : "cars", LOCAL.n === 1 ? "carro" : "carros")}${LOCAL.few ? L(` + the ${LOCAL.uf} average`, ` + média de ${LOCAL.uf}`) : ""}`;
 function filtered() {
@@ -52,7 +52,6 @@ function filtered() {
     (!state.maxKm || (c.km ?? 0) <= state.maxKm) &&
     (!state.yearFrom || (c.year ?? 0) >= state.yearFrom) &&
     (!state.yearTo || (c.year ?? 9999) <= state.yearTo) &&
-    (!state.ext || c.mine || c.shared) &&
     !(state.hideHard && c.red.some(f => HARD().includes(f))) &&
     !(state.hideRed && c.red.length));
   cars = applyLoc(cars);
@@ -71,10 +70,8 @@ function activeFilterCount() {
   if (!AUTO && state.gear.length < 3) n++;
   if (state.bodies.length) n++;
   if (state.maxPrice) n++;
-  if (state.ext) n++;
   if (state.maxKm) n++;
   if (state.yearFrom || state.yearTo) n++;
   if (state.hideHard || state.hideRed || state.hideHigh || state.hideSus) n++;
-  if (!["score", "price"].includes(state.sort)) n++;
   return n;
 }
