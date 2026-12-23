@@ -58,7 +58,7 @@ What was decided and why, newest first. Change a rule here before changing the c
 - **Brazil's sold ads:** ads seen on search pages are confirmed without being opened, so the ads that do get opened
   are mostly the sold ones. The safety check counts every ad confirmed that day, or it would block real removals.
 - **GitHub's schedule:** the cron is 09:17 UTC, but GitHub often starts it hours late (it skipped 1 Dec entirely);
-  hence the watchdog. Sites this workspace can't reach are probed on GitHub with `probes/br_test.py` (`test-br.yml`).
+  hence the watchdog. Sites this workspace can't reach are probed on GitHub with `probes/site_probe.py` (the probe workflow).
 
 ## 21 December 2026 (redo of the 7 December review fixes)
 

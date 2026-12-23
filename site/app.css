@@ -111,7 +111,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pk-flag.dd{box-shadow:none}
 .pk-flag{flex:none;width:27px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
 .pk-bh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:12px 16px 8px;background:var(--bg)}
-.sq{flex:none;width:12px;height:12px;border-radius:3px;background:var(--c)}
 .pk-bh b{font:700 20px/1 var(--cond);letter-spacing:.02em}
 .pk-bh .n{flex:1;color:var(--muted);font-size:13px}
 .pk-all{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font:600 14px/1 var(--cond);letter-spacing:.02em;color:var(--text)}

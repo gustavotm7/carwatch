@@ -24,7 +24,7 @@ Open items, roughly by value. Questions for Gustavo first.
   lists have one); add it.
 - **JCW on the sites.** The Cooper S and JCW are read from the Cooper searches; if NaPista or Mobiauto list the JCW as
   a model of its own, add that search.
-- **Ad reader (pasted ads).** `MODEL_RX` in `site/app.js` now knows the R56 Minis, but not other newer cars (Cooper S
+- **Ad reader (pasted ads).** `MODEL_RX` in `site/js/evaluate.js` now knows the R56 Minis, but not other newer cars (Cooper S
   R53 in Canada, Bravo T-Jet, Corsa GSi and others), so a pasted ad for them isn't recognized. Better: export the collector's
   `match` / `none` rules and use them in the app.
 

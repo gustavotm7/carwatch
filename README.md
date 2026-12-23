@@ -54,7 +54,7 @@ Edit `cars_config.json` and push (the GitHub web editor works). Copy a block und
 Tap the flag next to the name to switch between Canada and Brazil (the app remembers the choice and keeps
 filters per country). The Brazil store is in Brazilian Portuguese, numbers and dates included; the Canada store is in
 English. The data stays in English inside (flag names, gearbox codes), and the app translates it on screen
-(`L(en, pt)` and `FLAG_PT` in `site/app.js`). In Brazil the serious flag is "Leilão ou sinistro". The Brazil list comes from `cars_config_br.json`, same format as `cars_config.json`:
+(`L(en, pt)` and `FLAG_PT` in `site/js/core.js`). In Brazil the serious flag is "Leilão ou sinistro". The Brazil list comes from `cars_config_br.json`, same format as `cars_config.json`:
 
 - Read every day: **NaPista** and **Mobiauto** (data in `data_br/`, app data in `site/data/cars_br.json`).
 - **OLX and Webmotors** block automated reading, so each car has one-tap search links (`links` in the config),
@@ -81,7 +81,7 @@ changes the collector, a car list, the site, the tests or the workflow. Its jobs
    saved ads, opens new ones, writes the day's snapshot and `site/data/*.json`, and commits that country's files.
    A push that changes only the site (or a commit marked `[site-only]`) rebuilds from saved data without visiting
    any site (`--no-network`).
-3. **publish**: puts `site/` on GitHub Pages, with `app.css` and `app.js` stamped `?v=<commit>` so phones load the
+3. **publish**: puts `site/` on GitHub Pages, with `app.css` and every `js/*.js` stamped `?v=<commit>` so phones load the
    new ones. It publishes whatever was saved, even if one country failed, but never after failed tests.
 4. **alarm**: when any job fails, one ntfy message to the owner topic.
 
@@ -138,7 +138,7 @@ open items in `docs/BACKLOG.md`.
   flags stay). `comps_bat.csv` holds Bring a Trailer sales (last 3 years, in CAD at the Bank of Canada rate of the sale
   day, `fx_usdcad.csv`). `collector_log.txt` has one line per run, with every search's count. `search_rest.json`:
   the resting searches.
-- `site/` – the web app: `index.html`, `app.css`, `app.js`. `site/data/cars.json` (and `cars_br.json`, and the
+- `site/` – the web app: `index.html`, `app.css`, and one script per feature in `js/` (plain scripts, no build step; they share one scope and load in the order `index.html` lists). `site/data/cars.json` (and `cars_br.json`, and the
   `_auto` files for automatics) is rebuilt every run; the ad texts are in `*_desc.json`, loaded when a car's details
   open; every ad's other photos are in `*_photos.json`, loaded after the list shows (swipe a card's photo sideways;
   "1/12" under it counts them); `health_*.json` is the run's report. `site/data/guides.json` holds the "what to check" lists (edit it by hand).
