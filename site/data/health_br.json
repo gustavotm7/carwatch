@@ -1,38 +1,34 @@
 {
  "country": "BR",
- "updated": "2026-12-22T18:22:19Z",
- "ok": false,
- "problems": [
-  {
-   "code": "late",
-   "en": "352 ads not re-checked (out of time)",
-   "pt": "352 anúncios não conferidos (sem tempo)"
-  }
- ],
- "active": 4128,
- "active_before": 4083,
- "checked": 805,
- "unreadable": 4,
- "seen_in_search": 3894,
+ "updated": "2026-12-23T18:54:37Z",
+ "ok": true,
+ "problems": [],
+ "active": 4087,
+ "active_before": 4043,
+ "checked": 1163,
+ "unreadable": 1,
+ "seen_in_search": 3897,
  "listed": 0,
- "candidates": 94,
- "new": 45,
- "rejected": 57,
- "gone": 0,
- "back": 0,
- "price_changes": 11,
- "photos_read": 0,
- "late": 352,
+ "candidates": 86,
+ "new": 25,
+ "rejected": 55,
+ "gone": 27,
+ "back": 46,
+ "price_changes": 0,
+ "photos_read": 200,
+ "late": 0,
  "minutes": [
-  27,
-  35,
-  23
+  26,
+  46,
+  12
  ],
- "refused": {},
+ "refused": {
+  "napista.com.br": 1
+ },
  "safety": [],
  "fipe": "ok",
  "searches": 206,
  "searches_empty": 0,
  "searches_resting": 47,
- "run": "51115500801"
+ "run": "51384797602"
 }

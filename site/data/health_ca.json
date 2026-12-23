@@ -1,26 +1,26 @@
 {
  "country": "CA",
- "updated": "2026-12-23T15:49:41Z",
+ "updated": "2026-12-23T18:08:31Z",
  "ok": true,
  "problems": [],
- "active": 1524,
- "active_before": 1532,
- "checked": 1200,
+ "active": 1528,
+ "active_before": 1528,
+ "checked": 455,
  "unreadable": 1,
  "seen_in_search": 0,
- "listed": 461,
- "candidates": 108,
- "new": 17,
- "rejected": 66,
- "gone": 25,
- "back": 0,
- "price_changes": 32,
+ "listed": 1227,
+ "candidates": 33,
+ "new": 1,
+ "rejected": 7,
+ "gone": 2,
+ "back": 1,
+ "price_changes": 0,
  "photos_read": 0,
  "late": 0,
  "minutes": [
-  16,
-  41,
-  17
+  15,
+  20,
+  1
  ],
  "refused": {},
  "safety": [],
@@ -28,5 +28,5 @@
  "searches": 161,
  "searches_empty": 0,
  "searches_resting": 15,
- "run": "51356758647"
+ "run": "51384797602"
 }
