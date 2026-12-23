@@ -120,8 +120,8 @@ jobs:
           sed -i -E "s/\?v=[A-Za-z0-9]+/?v=$v/g" site/index.html
           grep -c "?v=$v" site/index.html
           sed -i -E "s/\?v=[A-Za-z0-9]+/?v=$v/g" site/privacy.html
-      # The version for other people, at .../app/: without the sites that forbid it (tools/build_public.py). If it can't
-      # be built, the owner's version still goes live and the last step fails the job, which sends the alarm.
+      # The version for other people, at .../app/: only with the sites that gave written permission; until one does,
+      # nothing is published there (tools/build_public.py). If it can't be built, the owner's version still goes live and the last step fails the job, which sends the alarm.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

@@ -39,6 +39,10 @@ a verdict that says what to offer. Weak, seen through a stranger's eyes:
 - Relisted cars: recognize the same car (model, year, km, town) and show its real time on sale and price history. **Done.**
 - *Done when:* a test phone gets the alert for a price cut in the same morning's data, and feedback reaches Gustavo.
 
+**2b. The version for other people. Built, waiting for decision 1.** Starts in Brazil with the enthusiast cars, commuters
+one tap away, no owner tools, sellers' phones taken out. Privacy page, store text and the friends-round kit are in
+`docs/launch/`.
+
 **3. In the store.** Android package around this same web app (Trusted Web Activity, made with Bubblewrap), so every
 fix reaches testers without a store update. Needs an address of its own: the package is verified through a file at the
 root of the domain, which `gustavotm7.github.io/carwatch` can't hold. Store listing, privacy page, icon.
@@ -63,11 +67,11 @@ Below that: fix the promise, not the features. Above it: open the test wider and
 
 ## Decisions for Gustavo
 
-1. **The data, before anyone else gets the app.** Kijiji's terms forbid scraping without written permission (a
-   Competition Tribunal decision cites them). The other sites' terms still have to be read. A private tool and a public
-   app are different things here. Recommended: ask NaPista, Mobiauto and Autotrader for permission or a partner feed
-   (CarWatch sends them buyers), and leave Kijiji out of the public app until it says yes. **This decides whether there
-   is a public product, so it comes before milestone 3.**
+1. **The data, before anyone else gets the app.** Read on 23 December: NaPista, Mobiauto and Autotrader ask for
+   permission before their ads are shown elsewhere, as Kijiji does (`docs/launch/PERMISSIONS.md`). **This decides whether there is a
+   public product, so it comes before milestone 3 and before sending anyone the link.** The public version is ready and
+   shows only the sites that say yes; one yes is enough to start, once the app can run with a single country (small, not built). If none does: an app that checks the ad a person
+   pastes, against FIPE and each model's checklist, needs nobody's listings.
 2. **A Firebase project** (free plan, your Google account) for alerts and feedback.
 3. **One country first?** Recommended: Brazil. FIPE prices, a wider gap between good and bad deals, two sites that
    answer well. Canada keeps running for you. And for its default list: enthusiast cars first, commuters one tap away.

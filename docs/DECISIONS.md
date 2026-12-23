@@ -114,6 +114,10 @@ What was decided and why, newest first. Change a rule here before changing the c
   gallery lives on the card itself, as a native sideways scroll-snap strip: the browser locks each gesture to one
   direction, so scrolling the list never moves the photos. Its photos come in a separate file loaded after the list
   shows, so the list loads as fast as before. Photos still load from the sites' own servers; nothing is stored.
+- **The public version shows only sites that agreed (23 Dec).** The first idea was to leave out Kijiji alone. Reading the
+  other sites' terms showed they ask for the same permission, so the build works from a list of sites that said yes,
+  empty until one does. It is built at publish time from the same app, so there is one codebase, and the unwanted ads
+  are removed before the prices are worked out, not hidden afterwards.
 - **Relisted cars (23 Dec).** The same car is the same model, year, gearbox, trim, town and exact km, at most 45 days
   off the market. The price may differ by 20% with an exact km (47,658) but 2% with a round one (110,000), which other
   cars share. Measured on Brazil's 22 Dec list against cars a little apart in km: about 4 of 690 matches would be

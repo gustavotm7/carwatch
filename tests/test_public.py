@@ -1,4 +1,4 @@
-"""The public version (tools/build_public.py): nothing from the sites that forbid it, no sellers' contacts."""
+"""The public version (tools/build_public.py): only sites that gave permission, no sellers' contacts."""
 import json
 import os
 import re
@@ -14,23 +14,36 @@ import build_public as bp  # noqa: E402
 
 @pytest.fixture(scope="module")
 def app(tmp_path_factory):
-    out = tmp_path_factory.mktemp("public") / "app"
-    bp.build(str(out))
+    """As if two sites had said yes."""
+    out, was = tmp_path_factory.mktemp("public") / "app", dict(bp.PERMITTED)
+    bp.PERMITTED = {"napista": "test", "autotrader": "test"}
+    try:
+        bp.build(str(out))
+    finally:
+        bp.PERMITTED = was
     return out
+
+
+def test_nothing_is_published_without_permission(tmp_path):
+    if bp.PERMITTED:
+        assert all(len(v) > 10 for v in bp.PERMITTED.values()), "say when and how each site said yes"
+        return
+    bp.build(str(tmp_path / "app"))
+    assert not (tmp_path / "app").exists()
 
 
 def read(app, name):
     return json.loads((app / "data" / name).read_text(encoding="utf-8"))
 
 
-def test_left_out_sites(app):
+def test_only_permitted_sites(app):
     for f in (app / "data").glob("*.json"):
-        assert "kijiji" not in f.read_text(encoding="utf-8").lower(), f.name
+        text = f.read_text(encoding="utf-8").lower()
+        assert not any(h in text for h in ("kijiji.ca", "mobiauto.com.br")), f.name
     ca, br = read(app, "cars.json"), read(app, "cars_br.json")
     assert len(ca["cars"]) > 300 and len(br["cars"]) > 300
-    assert {c["source"] for c in ca["cars"]} <= {"autotrader", "carpages"}
-    with open(os.path.join(ROOT, "site", "data", "cars_br.json"), encoding="utf-8") as f:
-        assert br == json.load(f)                          # Brazil has nothing to leave out
+    assert {c["source"] for c in ca["cars"]} == {"autotrader"} and not ca["comps"]
+    assert {c["source"] for c in br["cars"]} == {"napista"}
     for d in (ca, br, read(app, ca["auto_file"]), read(app, br["auto_file"])):
         for k in ("desc_file", "photos_file"):
             assert (app / "data" / d[k]).exists()
