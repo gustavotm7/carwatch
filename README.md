@@ -136,8 +136,8 @@ open items in `docs/BACKLOG.md`.
 
 - `collector/car_collector.py` – checks ads, finds new ones, scores them, exports the app's data (also runs on
   Windows; see the Excel version). Parts of it live in `cw_fipe.py` (FIPE), `cw_comps.py` (Bring a Trailer),
-  `cw_alerts.py` (phone alerts, watch lists, health check) and `cw_excel.py` (the workbook); they share its state as
-  `cc.<name>`, so copy all five files together.
+  `cw_relist.py` (cars posted again), `cw_alerts.py` (phone alerts, watch lists, health check) and `cw_excel.py` (the
+  workbook); they share its state as `cc.<name>`, so copy all six files together.
 - `data/`, `data_br/` – daily snapshots (last 8 kept). Each listing carries its price history (`price_hist`) and the
   date the ad went up on the site (`listed`), and up to 12 photos (`photo_id`, then `photo_more`, packed as the part
   of each address that differs); an ad sold or removed more than 14 days ago loses its text and extra photos (its

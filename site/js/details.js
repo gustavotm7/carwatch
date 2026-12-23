@@ -29,7 +29,13 @@ function historySection(c) {
   const others = DATA.cars.filter(x => x.days != null).map(x => x.days);
   const longer = c.days != null && others.length > 4 ? Math.round(others.filter(v => v < c.days).length / others.length * 100) : null;
   const more = longer != null && longer >= 50;
-  const when = c.days_src === "site"
+  const first = c.since && (SITES[c.since_on] || {label: c.since_on}).label;    // posted before, under another ad
+  const when = first ? L(
+      `<p>On sale since ${fmtDate(c.since)}: <b>${c.days} days</b>${more ? `, longer than ${longer}% of the cars here` : ""}. ${c.again
+        ? `It was taken down and posted again: this ad is from ${fmtDate(c.again)}.` : `It appeared first in another ad (${esc(first)}).`}</p>`,
+      `<p>À venda desde ${fmtDate(c.since)}: <b>${c.days} ${c.days === 1 ? "dia" : "dias"}</b>${more ? `, mais que ${longer}% dos carros aqui` : ""}. ${c.again
+        ? `Saiu do ar e foi anunciado de novo: este anúncio é de ${fmtDate(c.again)}.` : `Apareceu primeiro em outro anúncio (${esc(first)}).`}</p>`)
+    : c.days_src === "site"
     ? L(`<p>Listed on ${esc(site.label)} ${fmtDate(c.listed)}: <b>${c.days} days</b> on the market${more ? `, longer than ${longer}% of the cars here` : ""}.</p>`,
         `<p>Anunciado em ${fmtDate(c.listed)} (${esc(site.label)}): <b>${c.days} ${c.days === 1 ? "dia" : "dias"}</b> à venda${more ? `, mais que ${longer}% dos carros aqui` : ""}.</p>`)
     : L(`<p>On CarWatch since ${fmtDate(c.first_seen)}${c.days != null ? ` (${c.days} days)` : ""}. ${esc(site.label)} doesn't show when the ad went up.</p>`,

@@ -161,7 +161,7 @@ const scoreTxt = s => s == null ? "–" : s >= 9.95 ? "10" : dec(s);
 function daysTag(c) {
   if (c.days == null || (c.days_src !== "site" && c.days < 1)) return "";
   const long = c.days >= 60;
-  const tip = c.days_src === "site" ? L("Days since the ad went up", "Dias desde que o anúncio foi publicado")
+  const tip = c.days_src === "site" ? L("Days since the car was first advertised", "Dias desde que o carro foi anunciado")
                                     : L("Days since CarWatch first saw it", "Dias desde que o CarWatch o viu pela primeira vez");
   return `<span class="tag age${long ? " long" : ""}" title="${tip}">${c.days}${c.days_src === "site" ? "" : "+"} ${L("days", c.days === 1 ? "dia" : "dias")}</span>`;
 }

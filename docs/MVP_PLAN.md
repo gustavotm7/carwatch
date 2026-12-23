@@ -24,7 +24,7 @@ a verdict that says what to offer. Weak, seen through a stranger's eyes:
 | One failed publish left the app a run behind, unnoticed by the watchdog | Fixed: it retries |
 | **Alerts need a second app (ntfy), and personal limits need a GitHub account** | Milestone 2 |
 | **No way for a tester to say something is wrong** | Milestone 2 |
-| **A car taken down and posted again shows as "New, 1 day"** (seen: a Yaris for sale 73 days) | Milestone 2 |
+| A car taken down and posted again showed as "New, 1 day" (16% of Brazil's cars) | Fixed: its real time on sale |
 | Brazil's first page is mostly commuter cars with a 10 | Decision 3 |
 
 ## Milestones
@@ -36,7 +36,7 @@ a verdict that says what to offer. Weak, seen through a stranger's eyes:
   token and choices go in Firestore; the daily run reads them and sends through Firebase Cloud Messaging. No server
   to run. It replaces ntfy and the GitHub limits file.
 - "Send feedback" in the menu and on every car ("the price is wrong", "this is not that model"), with the ad attached.
-- Relisted cars: recognize the same car (model, year, km, town) and show its real time on sale and price history.
+- Relisted cars: recognize the same car (model, year, km, town) and show its real time on sale and price history. **Done.**
 - *Done when:* a test phone gets the alert for a price cut in the same morning's data, and feedback reaches Gustavo.
 
 **3. In the store.** Android package around this same web app (Trusted Web Activity, made with Bubblewrap), so every

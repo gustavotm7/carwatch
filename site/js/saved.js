@@ -8,8 +8,8 @@ function savedAds() {
 }
 const isSaved = id => { savedAds(); return SAVED.ids.has(id); };
 const HEART = `<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3S3.6 15.4 3.6 9.3A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.4 2.6c0 6.1-8.4 11-8.4 11Z"/></svg>`;
-// a car on two sites may have been saved under its other ad
-const savedId = c => [c.id, ...(c.also || []).map(a => a.id)].find(isSaved) || c.id;
+// a car on two sites, or posted again, may have been saved under its other ad
+const savedId = c => [c.id, ...otherIds(c)].find(isSaved) || c.id;
 const saveBtn = c => c.mine || c.shared ? "" : `<button class="save" type="button" data-save="${esc(savedId(c))}" aria-pressed="${isSaved(savedId(c))}" aria-label="${L("Save this ad", "Salvar anúncio")}">${HEART}</button>`;
 function toggleSave(id) {
   const on = !isSaved(id), c = carById(id);
@@ -21,8 +21,9 @@ function toggleSave(id) {
   toast(on ? L("Saved. Find it in the Saved tab.", "Salvo. Veja na aba Salvos.") : L("Removed from Saved.", "Tirado dos Salvos."));
   if (state.tab === "saved") render();
 }
-// An ad by id in either gearbox list; a car listed on two sites also answers to its other ad's id.
-const findIn = (d, id) => d && (d.cars.find(c => c.id === id) || d.cars.find(c => (c.also || []).some(a => a.id === id)));
+// An ad by id in either gearbox list; a car on two sites, or posted again, also answers to its other ads' ids.
+const otherIds = c => [...(c.also || []).map(a => a.id), ...(c.was || [])];
+const findIn = (d, id) => d && (d.cars.find(c => c.id === id) || d.cars.find(c => otherIds(c).includes(id)));
 const findCar = id => findIn(MAN_DATA, id) || findIn(AUTO_DATA, id);
 function openCar(id) {                          // its details, switching manual / automatic when it is in the other list
   if (!carById(id) && findCar(id)) {
