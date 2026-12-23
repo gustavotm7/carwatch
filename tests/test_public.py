@@ -80,3 +80,12 @@ def test_the_publish_step_builds_it():
     with open(os.path.join(ROOT, ".github", "workflows", "update.yml"), encoding="utf-8") as f:
         yml = f.read()
     assert re.search(r"id: public\n\s+continue-on-error: true\n\s+run: .*tools/build_public.py site/app", yml)
+
+
+def test_privacy_page_says_what_each_version_does(app):
+    with open(os.path.join(ROOT, "site", "privacy.html"), encoding="utf-8") as f:
+        own = f.read()
+    pub = (app / "privacy.html").read_text(encoding="utf-8")
+    for was, now in bp.CONTACTS_OUT:
+        assert was in own and now not in own
+        assert now in pub and was not in pub

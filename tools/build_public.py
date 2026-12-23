@@ -22,6 +22,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Sites that said yes in writing: {"napista": "2027-01-15, e-mail from ..."}. Every site's terms ask for it
 # (docs/launch/PERMISSIONS.md), so a site goes in here only with its answer. Bring a Trailer's name: "bat".
 PERMITTED = {}
+CONTACTS_OUT = [("O texto aparece como o vendedor escreveu.", "Telefones e e-mails escritos no texto são retirados."),
+                ("The text appears as the seller wrote it.", "Phone numbers and e-mails written in the text are taken out.")]
 HOSTS = {"napista": "napista.com.br", "mobiauto": "mobiauto.com.br", "autotrader": "autotrader.ca", "kijiji": "kijiji.ca",
          "carpages": "carpages.ca", "bat": "bringatrailer.com"}
 COUNTRIES = {"ca": ("cars_config.json", "data", "cars", ["--skip-sources", "carpages"]),
@@ -93,6 +95,10 @@ def build(out):
             new = html.replace('<html lang="en"', '<html lang="pt-BR" data-app="public"', 1) \
                       .replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1)
             assert new.count("data-app") == html.count("data-app") + 1 and "noindex" in new, page
+            if page == "privacy.html":             # the owner's app shows the texts whole; here the contacts are out
+                for was, now in CONTACTS_OUT:
+                    assert new.count(was) == 1, was
+                    new = new.replace(was, now)
             with open(p, "w", encoding="utf-8") as f:
                 f.write(new)
         for f in glob.glob(os.path.join(site, "data", "*.json")):
