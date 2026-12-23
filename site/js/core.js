@@ -9,15 +9,21 @@ const COUNTRIES = {
   CA: {name: "Canada", adj: "Canadian", file: "data/cars.json", sym: "$", locale: "en-CA", next: "BR"},
   BR: {name: "Brazil", adj: "Brazilian", file: "data/cars_br.json", sym: "R$\u00a0", locale: "pt-BR", next: "CA"},
 };
-const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (e) { return d; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+// The public version (tools/build_public.py marks its pages) keeps its own things on the phone, apart from the owner's
+// version, which lives at the same address.
+const PUBLIC = document.documentElement.dataset.app === "public";
+const PRE = PUBLIC ? "pub-" : "";
+const lsText = k => { try { return localStorage.getItem(PRE + k); } catch (e) { return null; } };
+const lsPut = (k, text) => { try { text == null ? localStorage.removeItem(PRE + k) : localStorage.setItem(PRE + k, text); } catch (e) {} };
+const lsGet = (k, d) => { try { return JSON.parse(lsText(k) || "null") ?? d; } catch (e) { return d; } };
+const lsSet = (k, v) => lsPut(k, JSON.stringify(v));
 // First visit: nothing of ours stored yet. The country is guessed from the phone's clock and language, then asked.
-const FIRST = (() => { try { return !Object.keys(localStorage).some(k => k.startsWith("cw-")); } catch (e) { return false; } })();
+const FIRST = (() => { try { return !Object.keys(localStorage).some(k => k.startsWith(PRE + "cw-")); } catch (e) { return false; } })();
 const BR_ZONES = /^(Brazil\/|America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Manaus|Cuiaba|Campo_Grande|Maceio|Araguaina|Santarem|Porto_Velho|Boa_Vista|Rio_Branco|Eirunepe|Noronha))/;
-const guessCountry = () => BR_ZONES.test(Intl.DateTimeFormat().resolvedOptions().timeZone || "") || /^pt/i.test(navigator.language || "") ? "BR" : "CA";
-let COUNTRY = (() => { try { const c = localStorage.getItem("cw-country"); return COUNTRIES[c] ? c : FIRST ? guessCountry() : "CA"; } catch (e) { return "CA"; } })();
-if (FIRST) { lsSet("cw-new", 1); lsSet("cw-loc-BR", {favs: [], active: null, radius: 100}); try { localStorage.setItem("cw-country", COUNTRY); } catch (e) {} }
-const isOwner = () => lsGet("cw-owner", 0) === 1;
+const guessCountry = () => PUBLIC || BR_ZONES.test(Intl.DateTimeFormat().resolvedOptions().timeZone || "") || /^pt/i.test(navigator.language || "") ? "BR" : "CA";
+let COUNTRY = (c => COUNTRIES[c] ? c : FIRST || PUBLIC ? guessCountry() : "CA")(lsText("cw-country"));
+if (FIRST) { lsSet("cw-new", 1); lsSet("cw-loc-BR", {favs: [], active: null, radius: 100}); lsPut("cw-country", COUNTRY); }
+const isOwner = () => !PUBLIC && lsGet("cw-owner", 0) === 1;
 const CUR = () => COUNTRIES[COUNTRY];
 const PT = () => COUNTRY === "BR";                    // the Brazil store is in Brazilian Portuguese
 const L = (en, pt) => PT() ? pt : en;
@@ -39,12 +45,12 @@ const LOC_DEFAULTS = {
 const RADII = [0, 25, 50, 100, 200, 400];          // km; 0 = that town only
 function loadLoc() {
   try {
-    const s = JSON.parse(localStorage.getItem("cw-loc-" + COUNTRY) || "null");
+    const s = lsGet("cw-loc-" + COUNTRY, null);
     if (s && Array.isArray(s.favs)) return {favs: s.favs, active: s.active || null, radius: RADII.includes(s.radius) ? s.radius : 100};
   } catch (e) {}
   return {favs: (LOC_DEFAULTS[COUNTRY] || []).map(f => ({...f})), active: null, radius: 100};
 }
-function saveLoc() { try { localStorage.setItem("cw-loc-" + COUNTRY, JSON.stringify(LOC)); } catch (e) {} }
+function saveLoc() { lsSet("cw-loc-" + COUNTRY, LOC); }
 let LOC = loadLoc();
 function kmBetween(a, b) {                     // great-circle distance in km
   const R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
@@ -110,19 +116,19 @@ const BD = () => PT() ? BODY_PT : BODY_EN;
 const HARD = () => PT() ? ["Accident mentioned"] : ["Rebuilt title", "Salvage title"];   // the serious flags in each market
 const DEFAULT_STATE = {sort: "score", dir: "desc", names: [], gear: ["m", "c", "u"], bodies: [], maxPrice: 0,
                        maxKm: 0, yearFrom: 0, yearTo: 0, hideHard: false, hideRed: false, hideHigh: false, hideSus: false,
-                       tab: "list", ana: "", budget: 0, brand: "", brands: []};
+                       tab: "list", ana: "", budget: 0, brand: "", brands: [], daily: false};
 let DATA = null, state = load();
 
 function stateKey() { return COUNTRY === "CA" ? "cw-state" : "cw-state-" + COUNTRY; }   // filters kept per country
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(stateKey()) || "{}");
+    const s = lsGet(stateKey(), {});
     if (!("brands" in s) && s.brand && s.tab !== "prices") s.brands = [s.brand];   // the old single brand chip
     return Object.assign({}, DEFAULT_STATE, s);
   }
   catch (e) { return Object.assign({}, DEFAULT_STATE); }
 }
-function save() { try { localStorage.setItem(stateKey(), JSON.stringify(state)); } catch (e) {} }
+function save() { lsSet(stateKey(), state); }
 
 function scoreColor(s) {                       // red 0 -> amber 5 -> green 10
   const t = Math.max(0, Math.min(1, (s ?? 0) / 10));

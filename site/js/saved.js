@@ -88,5 +88,6 @@ function aboutSheet() {
            "O CarWatch compara anúncios públicos de carros usados e estima quanto cada um deveria custar. Ele não vende carros e não tem ligação com os sites, lojas ou marcas que aparecem aqui. Anúncios e fotos pertencem aos seus donos.")}</p>
     <p>${L("Scores and fair prices are estimates from asking prices, not appraisals, and flags only catch what the seller wrote. Always inspect the car and its papers before paying.",
            "Notas e preços justos são estimativas a partir dos preços pedidos, não avaliações, e os alertas só pegam o que o vendedor escreveu. Sempre vistorie o carro e os documentos antes de pagar.")}</p>
-    <p>${L("There is no account. Your saved ads, filters and towns stay on this phone.", "Não há cadastro. Anúncios salvos, filtros e cidades ficam só neste aparelho.")}</p>`, L("About", "Sobre"));
+    <p>${L("There is no account. Your saved ads, filters and towns stay on this phone.", "Não há cadastro. Anúncios salvos, filtros e cidades ficam só neste aparelho.")}
+      <a href="privacy.html" target="_blank" rel="noopener">${L("Privacy", "Privacidade")}</a></p>`, L("About", "Sobre"));
 }

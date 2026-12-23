@@ -42,6 +42,8 @@ document.addEventListener("click", e => {
                           maxPrice: state.budget, sort: "score", dir: "desc"});
     window.scrollTo({top: 0}); return render();
   }
+  const dl = t.closest("[data-daily]");
+  if (dl) { state.daily = !!dl.dataset.daily; return render(); }
   const chk = t.closest("[data-checklist]");
   if (chk) return checklistSheet(chk.dataset.checklist);
   if (t.closest("[data-alerts]")) return alertsSheet();

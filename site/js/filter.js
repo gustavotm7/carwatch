@@ -42,10 +42,22 @@ function locRowHTML() {                         // Anywhere / favourite towns / 
       <button class="loc edit" id="locEdit" type="button">${LOC.favs.length ? L("Edit", "Editar") : L("Choose a city", "Escolher cidade")}</button></div>`;
 }
 const basisTxt = () => `${L("based on", "base")}: ${nf(LOCAL.n)} ${L(LOCAL.n === 1 ? "car" : "cars", LOCAL.n === 1 ? "carro" : "carros")}${LOCAL.few ? L(` + the ${LOCAL.uf} average`, ` + média de ${LOCAL.uf}`) : ""}`;
+// The public list opens on the enthusiast cars; the commuters (FA5 and FB Civic, Yaris) are one tap away.
+const isDaily = c => DATA.names.some(n => n.daily && n.name === c.name);
+const canSplit = () => PUBLIC && !AUTO && !effNames().length && !selBrands().length;
+const dailyCount = () => canSplit() ? DATA.cars.filter(isDaily).length : 0;
+function dailyHTML() {
+  const n = dailyCount(), all = DATA.cars.length;
+  if (!n || n === all) return "";
+  const b = (on, txt, k) => `<button type="button" data-daily="${on ? 1 : ""}" aria-pressed="${!!state.daily === on}">${txt} <span class="n">${nf(k)}</span></button>`;
+  return `<div class="seg split" role="group" aria-label="${L("Kind of car", "Tipo de carro")}">${b(false, L("Enthusiast", "Esportivos e clássicos"), all - n)}${b(true, L("Commuters", "Dia a dia"), n)}</div>`;
+}
 function filtered() {
   const names = effNames(), brands = selBrands();
+  const split = !!dailyCount(), dailies = new Set(DATA.names.filter(n => n.daily).map(n => n.name));
   let cars = [...DATA.cars, ...sharedCars()].filter(c =>
     (!names.length && !brands.length || names.includes(c.name) || brands.includes(brandOf(c.name))) &&
+    (!split || c.mine || c.shared || dailies.has(c.name) === !!state.daily) &&
     (AUTO ? c.trans === "a" : state.gear.includes(c.trans)) &&
     (!state.bodies.length || state.bodies.includes(c.body)) &&
     (!state.maxPrice || c.price <= state.maxPrice) &&

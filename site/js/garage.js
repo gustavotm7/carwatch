@@ -126,7 +126,7 @@ function garageHTML() {                         // your starred models as cards:
   if (!cards.length) return "";
   return `<div class="garage" role="group" aria-label="${L("Your garage", "Sua garagem")}">${cards.map(card).join("")}
     <button class="gc add" type="button" data-pick>${ICON.star}<span>${L("Add cars", "Adicionar")}</span></button>
-    ${cards.length && !prices ? `<button class="gc add" type="button" data-alerts>${ICON.bell}<span>${L("Phone alerts", "Alertas no celular")}</span></button>` : ""}</div>`;
+    ${cards.length && !prices && !PUBLIC ? `<button class="gc add" type="button" data-alerts>${ICON.bell}<span>${L("Phone alerts", "Alertas no celular")}</span></button>` : ""}</div>`;
 }
 // Phone alerts: the collector posts each model's new ads and price cuts to its own ntfy.sh topic once a day
 const alertTopic = m => `carwatch-${COUNTRY.toLowerCase()}-${(m.brand + " " + m.model).toLowerCase().normalize("NFKD")
