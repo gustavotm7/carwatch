@@ -28,7 +28,7 @@ function modelsHere() {                          // every model of this list: it
     const s = st[c.name] ??= {n: 0, fresh: 0, from: Infinity, best: null, deals: 0, photo: "", ps: -1};
     s.n++; if (isNew(c)) s.fresh++;
     if (c.price && c.price < s.from) s.from = c.price;
-    const vs = vsOf(c), k = dealOf(vs);
+    const vs = vsOf(c), k = dealC(c);
     if (k === "great" || k === "good") { s.deals++; if (s.best == null || vs > s.best) s.best = vs; }
     const sc = scoreOf(c) ?? 0;
     if ((c.photos || []).length && sc > s.ps) { s.ps = sc; s.photo = c.photos[0]; }
@@ -219,7 +219,7 @@ function sinceVisit() {
   const out = [];
   for (const c of DATA.cars) {
     if (!inGarage(c)) continue;
-    if (c.first_seen > day) out.push({c, cut: false, txt: L("new", "novo")});
+    if (c.first_seen > day && !lateFind(c)) out.push({c, cut: false, txt: L("new", "novo")});
     else if (c.hist && c.hist.length > 1) {
       const [d1, p1] = c.hist[c.hist.length - 1], p0 = c.hist[c.hist.length - 2][1];
       if (d1 > day && p1 < p0) out.push({c, cut: true, txt: `${money(p0)} → ${money(p1)}`});

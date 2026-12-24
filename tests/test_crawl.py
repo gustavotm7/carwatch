@@ -6,12 +6,13 @@ from conftest import load
 
 
 def test_search_addresses_as_configured():
-    """Search addresses are read as the car list gives them. (Automatic Autotrader year bounds, fregfrom / fregto
-    at the cars' years, emptied most Canadian searches on 21 Dec 2026 and were taken out.)"""
+    """Search addresses are read as the car list gives them; only Autotrader's get the cars' model years and the newest
+    first (tests/test_search.py). Bounds on 'fregfrom', the first registration, emptied most searches on 21 Dec 2026."""
     cc = load("ca")
     for s, u in cc.SEARCHES:
-        assert cc.page_url(s, u, 0) == u
-    assert cc.page_url("autotrader", "https://www.autotrader.ca/cars/honda/s2000", 2).endswith("?page=3")
+        assert cc.page_url(s, u, 0) == u or s == "autotrader" and cc.page_url(s, u, 0).startswith(u)
+    assert not any("freg" in cc.page_url(s, u, 1) for s, u in cc.SEARCHES)
+    assert cc.page_url("autotrader", "https://www.autotrader.ca/cars/honda/s2000", 2).endswith("&page=3")
 
 
 class Resp:

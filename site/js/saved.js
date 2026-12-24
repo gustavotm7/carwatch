@@ -52,7 +52,8 @@ function savedView() {
     <p>${L("Tap the heart on a car to keep it here. CarWatch follows its price and tells you when it is gone.",
            "Toque no coração de um carro para guardá-lo aqui. O CarWatch acompanha o preço e avisa quando sair do ar.")}</p>
     <button type="button" data-tab="list">${L("Browse cars", "Ver carros")}</button></div>`;
-  return part(L("Saved ads", "Anúncios salvos"), list.map(row).join(""))
+  const compare = cmpCars().length > 1 ? `<button type="button" class="secondary cmp-open" data-compare>${L("Compare side by side", "Comparar lado a lado")}</button>` : "";
+  return part(L("Saved ads", "Anúncios salvos"), (list.length ? compare : "") + list.map(row).join(""))
     + part(L("Ads you added", "Anúncios que você adicionou"), added.map(c => card(c)).join(""))
     + part(L("From your group", "Do seu grupo"), group.filter(c => !c.mine).map(c => card(c)).join(""));
 }
@@ -89,5 +90,6 @@ function aboutSheet() {
     <p>${L("Scores and fair prices are estimates from asking prices, not appraisals, and flags only catch what the seller wrote. Always inspect the car and its papers before paying.",
            "Notas e preços justos são estimativas a partir dos preços pedidos, não avaliações, e os alertas só pegam o que o vendedor escreveu. Sempre vistorie o carro e os documentos antes de pagar.")}</p>
     <p>${L("There is no account. Your saved ads, filters and towns stay on this phone.", "Não há cadastro. Anúncios salvos, filtros e cidades ficam só neste aparelho.")}
-      <a href="privacy.html" target="_blank" rel="noopener">${L("Privacy", "Privacidade")}</a></p>`, L("About", "Sobre"));
+      <a href="privacy.html" target="_blank" rel="noopener">${L("Privacy", "Privacidade")}</a></p>
+    <p class="fine">${L("Canadian towns: GeoNames, CC BY 4.0.", "Municípios: IBGE.")}</p>`, L("About", "Sobre"));
 }

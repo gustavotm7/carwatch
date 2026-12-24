@@ -40,7 +40,7 @@
     {
       "enabled": true, "model": "M3", "brand": "BMW", "make": "bmw", "match": ["\\bm3\\b"], "none": ["replica|clone|tribute|\\bm3 ?(look|style|kit|bumpers?|front|rear|mirrors?|wheels?|rims?|seats?|steering|badges?|body)\\b|\\b3(18|20|23|25|28|30|35)(i|is|ic|ci|xi|d|e)?\\b"], "bodies": ["coupe", "conv", "sedan"],
       "generations": [
-        {"family": "E30M3", "years": [1986, 1991], "name": "E30 M3", "color": "#CEC5FE", "smg_risk": false, "code": "\\be30\\b",
+        {"family": "E30M3", "manual_only": true, "years": [1986, 1991], "name": "E30 M3", "color": "#CEC5FE", "smg_risk": false, "code": "\\be30\\b",
          "desc": "BMW E30 M3 1986-1991 (North America 1988-1991), S14 2.3 four, 195-200 cv; Evolution and Sport Evolution in Europe",
          "trims": [["sport ?evo|evo(lution)? ?(iii|3)\\b", "Sport Evolution"], ["evo(lution)? ?(ii|2)\\b", "Evolution II"], ["\\bevo(lution)?\\b", "Evolution"], ["europameister", "Europameister"], ["cecotto|ravaglia", "Cecotto / Ravaglia"], ["convertible|cabrio", "Convertible"]]},
         {"family": "E36M3", "years": [1995, 1999], "name": "E36 M3", "color": "#C9BEFF", "smg_risk": true,
@@ -63,7 +63,7 @@
     {
       "enabled": true, "model": "M5", "brand": "BMW", "make": "bmw", "match": ["\\bm5\\b"], "bodies": ["sedan"],
       "generations": [
-        {"family": "E39M5", "years": [1999, 2003], "name": "E39 M5", "color": "#BFB0FF", "smg_risk": false,
+        {"family": "E39M5", "manual_only": true, "years": [1999, 2003], "name": "E39 M5", "color": "#BFB0FF", "smg_risk": false,
          "comps": {"bat": [1833021], "match": "\\bM5\\b", "body": "sedan", "all_manual": true},
          "desc": "BMW E39 M5 1999-2003"},
         {"family": "E60M5", "years": [2005, 2010], "name": "E60 M5", "color": "#B7A6FE", "smg_risk": true,
@@ -107,9 +107,9 @@
       "generations": [
         {"family": "E91", "years": [2006, 2012], "name": "E91 wagon", "color": "#B5A3FE", "smg_risk": false,
          "comps": {"bat": [1833028], "match": "Wagon|Touring", "body": "wagon"},
-         "desc": "BMW E91 3 Series wagon 2006-2012", "trim_multi": true,
-         "trims": [["335", "335i"], ["328 ?x ?i|328i ?xdrive|328 ?xdrive", "328xi"], ["325 ?x ?i", "325xi"],
-                   ["m ?sport|m ?tech", "M Sport"]]}
+         "desc": "BMW E91 3 Series wagon 2006-2012",
+         "trims": [["335", "335i"], ["328 ?x ?i|328i ?xdrive|328 ?xdrive", "328xi"], ["325 ?x ?i", "325xi"]],
+         "trims2": [["m ?sport|m ?tech", "M Sport"]]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/kw_bmw-325xi-touring",
                                   "https://www.autotrader.ca/cars/kw_bmw-328xi-touring",
@@ -123,9 +123,7 @@
         {"family": "Z350", "years": [2003, 2009], "name": "Z33 350Z", "color": "#3CACCE", "smg_risk": false,
          "comps": {"bat": [17412355], "match": "\\b350Z\\b", "body": "coupe"},
          "desc": "Nissan 350Z (Z33) 2003-2009",
-         "trims": [["nismo", "NISMO"], ["35th", "35th Anniversary"], ["track", "Track"],
-                   ["grand ?touring|\\bgt\\b", "Grand Touring"], ["enthusiast", "Enthusiast"],
-                   ["performance", "Performance"], ["touring", "Touring"]]}
+         "trims": [["nismo", "NISMO"], ["35th", "35th Anniversary"], ["track", "Track"], ["grand ?touring|\\bgt\\b|tr14526", "Grand Touring"], ["enthusiast", "Enthusiast"], ["performance", "Performance"], ["touring", "Touring"]]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/nissan/350z/"],
                    "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/nissan-350z/k0c174l0"],
@@ -137,9 +135,7 @@
         {"family": "Z370", "years": [2009, 2020], "name": "Z34 370Z", "color": "#35A7C9", "smg_risk": false,
          "comps": {"bat": [48082286], "match": "\\b370Z\\b", "body": "coupe"},
          "desc": "Nissan 370Z (Z34) 2009-2020",
-         "trims": [["nismo", "NISMO"], ["sport ?touring|touring ?sport|tourisme sport|sport tech", "Sport Touring"],
-                   ["\\bsport\\b", "Sport"], ["40th", "40th Anniversary"], ["50th", "50th Anniversary"],
-                   ["heritage", "Heritage Edition"], ["touring", "Touring"]]}
+         "trims": [["nismo|tr5643", "NISMO"], ["sport ?touring|touring ?sport|tourisme sport|sport tech|tr14509", "Sport Touring"], ["40th", "40th Anniversary"], ["50th", "50th Anniversary"], ["heritage", "Heritage Edition"], ["touring|tr14508", "Touring"], ["\\bsport\\b|tr14504", "Sport"]]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/nissan/370z/"],
                    "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/nissan-370z/k0c174l0"],
@@ -148,9 +144,9 @@
     {
       "enabled": true, "model": "S2000", "brand": "Honda", "match": ["\\bs ?2000\\b"], "bodies": ["conv"],
       "generations": [
-        {"family": "S2K_AP1", "years": [2000, 2003], "name": "AP1 S2000", "color": "#FE98C1", "smg_risk": false,
+        {"family": "S2K_AP1", "manual_only": true, "years": [2000, 2003], "name": "AP1 S2000", "color": "#FE98C1", "smg_risk": false,
          "desc": "Honda S2000 AP1 2000-2003 (F20C, 9,000 rpm)"},
-        {"family": "S2K_AP2", "years": [2004, 2009], "name": "AP2 S2000", "color": "#EE8AB3", "smg_risk": false,
+        {"family": "S2K_AP2", "manual_only": true, "years": [2004, 2009], "name": "AP2 S2000", "color": "#EE8AB3", "smg_risk": false,
          "desc": "Honda S2000 AP2 2004-2009 (F22C1)", "trims": [["\\bcr\\b|club racer", "CR"]]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/honda/s2000"],
@@ -164,22 +160,22 @@
         {"family": "FA5", "bodies": ["sedan"], "daily": true, "years": [2006, 2011], "name": "FA5 Civic", "color": "#EB87B0", "smg_risk": false, "allow_auto": true,
          "desc": "Honda Civic 8th gen sedan 2006-2011",
          "trims": [["\\bsi\\b", "Si"], ["\\bex ?l\\b", "EX-L"], ["\\bsport\\b", "Sport"], ["\\bex\\b", "EX"], ["\\blx\\b", "LX"], ["\\bdx ?g\\b", "DX-G"], ["\\bdx\\b", "DX"]],
-         "split": [{"match": "\\bsi\\b", "family": "FA5_SI", "allow_auto": false, "daily": false, "name": "FA5 Civic Si", "color": "#E271A1",
+         "split": [{"match": "\\bsi\\b", "in_text": "civic si\\b(?! (vous|tu|le|la|un|on|pour)\\b)", "family": "FA5_SI", "manual_only": true, "allow_auto": false, "daily": false, "name": "FA5 Civic Si", "color": "#E271A1",
                     "desc": "Honda Civic Si 8th gen sedan (2.0, manual)", "trims": [["\\bsi\\b", "Si"]]}]},
         {"family": "FB", "bodies": ["sedan"], "daily": true, "years": [2012, 2015], "name": "FB Civic", "color": "#E27FA7", "smg_risk": false, "allow_auto": true,
          "desc": "Honda Civic 9th gen sedan 2012-2015",
          "trims": [["\\bsi\\b", "Si"], ["\\btouring\\b", "Touring"], ["\\bex ?l\\b", "EX-L"], ["\\bex\\b", "EX"], ["\\blx\\b", "LX"], ["\\bdx\\b", "DX"]],
-         "split": [{"match": "\\bsi\\b", "family": "FB_SI", "daily": false, "name": "FB Civic Si", "color": "#D96899", "allow_auto": false,
+         "split": [{"match": "\\bsi\\b", "in_text": "civic si\\b(?! (vous|tu|le|la|un|on|pour)\\b)", "family": "FB_SI", "manual_only": true, "daily": false, "name": "FB Civic Si", "color": "#D96899", "allow_auto": false,
                     "desc": "Honda Civic Si 9th gen sedan (2.4, manual)", "trims": [["\\bsi\\b", "Si"]]}]},
-         {"family": "FG2_SI", "years": [2006, 2011], "name": "FG2 Civic Si coupe", "color": "#E885AD", "smg_risk": false, "code": "\\bfg2\\b",
+         {"family": "FG2_SI", "manual_only": true, "years": [2006, 2011], "name": "FG2 Civic Si coupe", "color": "#E885AD", "smg_risk": false, "code": "\\bfg2\\b",
           "bodies": ["coupe"],
           "need": "\\bsi\\b",
           "desc": "Honda Civic Si coupe (FG2) 2006-2011, 2.0 K20Z3 (200 cv), 6-speed manual"},
-         {"family": "FG4_SI", "years": [2012, 2015], "name": "FG4 Civic Si coupe", "color": "#DF7CA5", "smg_risk": false, "code": "\\bfg4\\b",
+         {"family": "FG4_SI", "manual_only": true, "years": [2012, 2015], "name": "FG4 Civic Si coupe", "color": "#DF7CA5", "smg_risk": false, "code": "\\bfg4\\b",
           "bodies": ["coupe"],
           "need": "\\bsi\\b",
           "desc": "Honda Civic Si coupe (FG4) 2012-2015, 2.4 K24Z7 (204-208 cv), 6-speed manual"},
-         {"family": "FC3_SI", "years": [2017, 2020], "name": "FC3 Civic Si coupe", "color": "#DC79A2", "smg_risk": false, "code": "\\bfc3\\b",
+         {"family": "FC3_SI", "manual_only": true, "years": [2017, 2020], "name": "FC3 Civic Si coupe", "color": "#DC79A2", "smg_risk": false, "code": "\\bfc3\\b",
           "bodies": ["coupe"],
           "need": "\\bsi\\b",
           "desc": "Honda Civic Si coupe (FC3) 2017-2020, 1.5 turbo (208 cv), 6-speed manual"}
@@ -204,10 +200,10 @@
       "generations": [
         {"family": "GC_BK1", "years": [2010, 2012], "name": "BK1 Genesis Coupe", "color": "#F4B2FE", "smg_risk": false,
          "desc": "Hyundai Genesis Coupe BK1 2010-2012 (2.0T 210 hp, 3.8 V6 306 hp)",
-         "trims": [["3\\.8|\\bv6\\b", "3.8 V6"], ["2\\.0", "2.0T"]]},
+         "trims": [["3[.,]8|\\bv6\\b|tr11484", "3.8 V6"], ["2[.,]0|\\bi4\\b|turbo|2 0t", "2.0T"]]},
         {"family": "GC_BK2", "years": [2013, 2016], "name": "BK2 Genesis Coupe", "color": "#E39FED", "smg_risk": false,
          "desc": "Hyundai Genesis Coupe BK2 2013-2016 (2.0T 274 hp to 2014, 3.8 V6 348 hp)",
-         "trims": [["3\\.8|\\bv6\\b", "3.8 V6"], ["2\\.0", "2.0T"]]}
+         "trims": [["3[.,]8|\\bv6\\b|tr11484|^y201[56]", "3.8 V6"], ["2[.,]0|\\bi4\\b|turbo|2 0t", "2.0T"]]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/hyundai/genesis-coupe/tr_manual"],
                    "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/hyundai-genesis-coupe-manual/k0c174l0"]}
@@ -266,7 +262,7 @@
       "generations": [
         {"family": "RX8", "years": [2003, 2012], "name": "SE3P RX-8", "color": "#F39467", "smg_risk": false,
          "desc": "Mazda RX-8 SE3P 2003-2012 (North America 2004-2011), Renesis 13B-MSP rotary; 6-speed 241 cv US (235 cv from 2009)",
-         "trims": [["spirit ?r", "Spirit R"], ["\\br3\\b", "R3"], ["type ?rs", "Type RS"], ["type ?s\\b", "Type S"], ["40th", "40th Anniversary"], ["shinka", "Shinka"], ["\\bgt\\b|grand touring", "GT"], ["\\bgs\\b", "GS"], ["\\bsport\\b", "Sport"]]}
+         "trims": [["spirit ?r", "Spirit R"], ["\\br3\\b|tr14317", "R3"], ["type ?rs", "Type RS"], ["type ?s\\b", "Type S"], ["40th", "40th Anniversary"], ["shinka", "Shinka"], ["\\bgt\\b|grand touring|tr14315", "GT"], ["\\bgs\\b|tr14314", "GS"], ["\\bsport\\b", "Sport"]]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/mazda/rx-8/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/mazda-rx8-manual/k0c174l0"]}
     },
@@ -274,13 +270,13 @@
       "enabled": true, "model": "Skyline GT-R", "brand": "Nissan", "match": ["\\bgt ?r\\b", "skyline|\\br3[234]\\b|bnr ?3[24]|bcnr ?33"], "none": ["\\bgts\\b|\\bgts ?t\\b|\\bgt ?t\\b|gtst|25 ?gt|gts ?4|\\bhcr ?32\\b|\\becr ?33\\b|\\ber ?34\\b|replica|clone|tribute|conver(sion|ted)|(gt ?r|gtr) ?(look|style|kit|body|front|bumper|badge)"],
       "bodies": ["coupe"],
       "generations": [
-        {"family": "GTR_R32", "years": [1989, 1994], "name": "R32 GT-R", "color": "#5CC8EA", "smg_risk": false, "code": "\\br ?32\\b|bnr ?32",
+        {"family": "GTR_R32", "manual_only": true, "years": [1989, 1994], "name": "R32 GT-R", "color": "#5CC8EA", "smg_risk": false, "code": "\\br ?32\\b|bnr ?32",
          "desc": "Nissan Skyline GT-R BNR32 1989-1994, RB26DETT twin turbo 280 cv, 5-speed, ATTESA E-TS AWD",
          "trims": [["v ?spec ?(ii|2)", "V-Spec II"], ["v ?spec", "V-Spec"], ["\\bn1\\b", "N1"], ["nismo", "Nismo"]]},
-        {"family": "GTR_R33", "years": [1995, 1998], "name": "R33 GT-R", "color": "#4CBADC", "smg_risk": false, "code": "\\br ?33\\b|bcnr ?33",
+        {"family": "GTR_R33", "manual_only": true, "years": [1995, 1998], "name": "R33 GT-R", "color": "#4CBADC", "smg_risk": false, "code": "\\br ?33\\b|bcnr ?33",
          "desc": "Nissan Skyline GT-R BCNR33 1995-1998, RB26DETT twin turbo 280 cv, 5-speed, AWD",
          "trims": [["400 ?r", "400R"], ["lm ?limited", "LM Limited"], ["v ?spec", "V-Spec"], ["\\bn1\\b", "N1"], ["autech|4 ?door", "Autech 4-door"]]},
-        {"family": "GTR_R34", "years": [1999, 2002], "name": "R34 GT-R", "color": "#46B5D7", "smg_risk": false, "code": "\\br ?34\\b|bnr ?34",
+        {"family": "GTR_R34", "manual_only": true, "years": [1999, 2002], "name": "R34 GT-R", "color": "#46B5D7", "smg_risk": false, "code": "\\br ?34\\b|bnr ?34",
          "desc": "Nissan Skyline GT-R BNR34 1999-2002, RB26DETT twin turbo 280 cv, Getrag 6-speed, AWD",
          "trims": [["v ?spec ?(ii|2) ?n(u|ü|ue)r", "V-Spec II Nür"], ["m ?spec ?n(u|ü|ue)r", "M-Spec Nür"], ["v ?spec ?(ii|2)", "V-Spec II"], ["m ?spec", "M-Spec"], ["v ?spec", "V-Spec"], ["\\bn1\\b", "N1"], ["z ?tune", "Z-tune"]]}
       ],
@@ -348,11 +344,14 @@
         {"family": "MX5_NB", "years": [1998, 2005], "name": "NB MX-5", "color": "#FA996D", "smg_risk": false, "code": "\\bnb[12]?\\b|\\bnb[68]c\\b|2nd gen|second gen|mazda ?speed",
          "desc": "Mazda MX-5 / Miata NB 1998-2005, 1.8 (142-144 cv); Mazdaspeed turbo 2004-2005",
          "trims": [["\\bls\\b", "LS"], ["shinsen", "Shinsen"], ["special ?edition|\\bse\\b", "Special Edition"], ["club ?spec", "Club Spec"], ["\\bgs\\b", "GS"], ["\\bgx\\b", "GX"]],
-         "split": [{"match": "mazda[ -]?speed|\\bmsm\\b", "family": "MX5_NB_MS", "name": "NB MX-5 Mazdaspeed", "color": "#F18450", "desc": "Mazdaspeed MX-5 / Miata NB 2004-2005, 1.8 turbo (180 cv), 6-speed", "trims": [[".", "Mazdaspeed"]]}]},
+         "split": [{"match": "mazda[ -]?speed|\\bmsm\\b", "family": "MX5_NB_MS", "manual_only": true, "name": "NB MX-5 Mazdaspeed", "color": "#F18450", "desc": "Mazdaspeed MX-5 / Miata NB 2004-2005, 1.8 turbo (180 cv), 6-speed", "trims": [[".", "Mazdaspeed"]]}]},
         {"family": "MX5_NC", "years": [2006, 2015], "name": "NC MX-5", "color": "#ED8E62", "smg_risk": false, "code": "\\bnc[123]?\\b|3rd gen|third gen|\\bprht\\b",
+         "trims2": [["grand ?touring|\\bgt\\b|tr11729", "GT"], ["\\bgs\\b|tr11767", "GS"], ["\\bgx\\b|tr11802", "GX"], ["\\bclub\\b", "Club"], ["\\bsport\\b", "Sport"], ["touring", "Touring"]],
          "desc": "Mazda MX-5 NC 2006-2015, 2.0 MZR (168-170 cv); folding hardtop (PRHT) from 2007",
-         "trims": [["\\bprht\\b|hard ?top|retractable", "PRHT"], ["grand ?touring|\\bgt\\b", "GT"], ["\\bgs\\b", "GS"], ["\\bgx\\b", "GX"], ["\\bclub\\b", "Club"], ["\\bsport\\b", "Sport"], ["touring", "Touring"]]},
+         "trims": [["\\bprht\\b|hard ?top|retractable|power roof", "PRHT"]]},
         {"family": "MX5_ND", "years": [2016, 2026], "name": "ND MX-5", "color": "#D97C50", "smg_risk": false, "code": "\\bnd[12]?\\b|\\brf\\b|4th gen|fourth gen",
+         "trims": [["\\brf\\b|retractable|va2839", "RF"]],
+         "trims2": [["35th|tr14279", "35th Anniversary"], ["30th", "30th Anniversary"], ["100th", "100th Anniversary"], ["\\bclub\\b", "Club"], ["\\bgs ?p\\b|tr11816", "GS-P"], ["grand ?touring|\\bgt\\b|tr11729", "GT"], ["\\bgs\\b(?! ?p\\b)|tr11767", "GS"], ["\\bgx\\b|tr11802", "GX"]],
          "desc": "Mazda MX-5 ND 2016-: 2.0 Skyactiv (157 cv, 184 cv from 2019); RF targa"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/mazda/mx-5-miata/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/mazda-miata-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mazda-mx5-manual/k0c174l0"]}
@@ -361,18 +360,18 @@
       "enabled": true, "model": "Z3 M / Z4 M", "brand": "BMW", "recheck": true, "match": ["\\bz ?[34] ?m\\b|\\bm ?(roadster|coup[eé]?)\\b"], "none": ["m ?sport|m ?package|m ?pkg|m ?tech|m ?aero|m ?wheels?\\b|m ?style|sdrive|\\bm ?40 ?i\\b|\\be89\\b|\\bg29\\b|1 ?series|\\b1 ?m\\b|\\be82\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
       "bodies": ["conv", "coupe"],
       "generations": [
-        {"family": "Z3M_R", "years": [1998, 2002], "name": "E36/7 Z3 M Roadster", "color": "#C1B4FF", "smg_risk": false, "code": "\\be36 ?/? ?7\\b|\\bz ?3 ?m ?roadster\\b",
+        {"family": "Z3M_R", "manual_only": true, "years": [1998, 2002], "name": "E36/7 Z3 M Roadster", "color": "#C1B4FF", "smg_risk": false, "code": "\\be36 ?/? ?7\\b|\\bz ?3 ?m ?roadster\\b",
          "bodies": ["conv"],
          "desc": "BMW Z3 M Roadster (E36/7) 1998-2002: S52 3.2 243 cv in North America to 2000, S54 319 cv 2001-2002; Europe S50 321 cv",
          "trims": [["\\bs54\\b", "S54"], ["\\bs52\\b", "S52"], ["\\bs50\\b", "S50"]]},
-        {"family": "Z3M_C", "years": [1998, 2002], "name": "E36/8 Z3 M Coupe", "color": "#C4B7FF", "smg_risk": false, "code": "\\be36 ?/? ?8\\b|clown ?shoe|bread ?(van|box|loaf)",
+        {"family": "Z3M_C", "manual_only": true, "years": [1998, 2002], "name": "E36/8 Z3 M Coupe", "color": "#C4B7FF", "smg_risk": false, "code": "\\be36 ?/? ?8\\b|clown ?shoe|bread ?(van|box|loaf)",
          "bodies": ["coupe"],
          "desc": "BMW Z3 M Coupe (E36/8) 1998-2002, the 'clown shoe': S52 243 cv to 2000, S54 319 cv 2001-2002 (North America)",
          "trims": [["\\bs54\\b", "S54"], ["\\bs52\\b", "S52"], ["\\bs50\\b", "S50"]]},
-        {"family": "Z4M_R", "years": [2006, 2008], "name": "E85 Z4 M Roadster", "color": "#AF9DF8", "smg_risk": false, "code": "\\be85\\b",
+        {"family": "Z4M_R", "manual_only": true, "years": [2006, 2008], "name": "E85 Z4 M Roadster", "color": "#AF9DF8", "smg_risk": false, "code": "\\be85\\b",
          "bodies": ["conv"],
          "desc": "BMW Z4 M Roadster (E85) 2006-2008, S54 3.2 (335 cv North America, 343 cv Europe), 6-speed manual only"},
-        {"family": "Z4M_C", "years": [2006, 2008], "name": "E86 Z4 M Coupe", "color": "#B2A0FB", "smg_risk": false, "code": "\\be86\\b",
+        {"family": "Z4M_C", "manual_only": true, "years": [2006, 2008], "name": "E86 Z4 M Coupe", "color": "#B2A0FB", "smg_risk": false, "code": "\\be86\\b",
          "bodies": ["coupe"],
          "desc": "BMW Z4 M Coupe (E86) 2006-2008, S54 3.2 (335 cv North America), 6-speed manual only"}
       ],
@@ -384,12 +383,12 @@
       "generations": [
         {"family": "B986", "years": [1997, 2004], "name": "986 Boxster", "color": "#E3CAA2", "smg_risk": false, "code": "\\b986\\b",
          "desc": "Porsche Boxster 986 1997-2004: 2.5 (204 cv), 2.7 (220-228 cv) from 2000",
-         "trims": [["\\b2\\.7\\b", "2.7"], ["\\b2\\.5\\b", "2.5"]],
-         "split": [{"match": "box(s)?ter[ -]?s\\b|\\b3\\.2\\b", "family": "B986S", "name": "986 Boxster S", "color": "#D9B982", "desc": "Porsche Boxster S 986 2000-2004, 3.2 (253-264 cv), 6-speed", "trims": [["550", "550 Spyder Anniversary"], [".", "S"]]}]},
+         "trims": [["\\b2[.,]7\\b", "2.7"], ["\\b2[.,]5\\b", "2.5"]],
+         "split": [{"match": "box(s)?ter[ -]?s\\b|\\broadster s\\b|\\b3[.,]2 ?l?\\b|mt3650\\b", "family": "B986S", "name": "986 Boxster S", "color": "#D9B982", "desc": "Porsche Boxster S 986 2000-2004, 3.2 (253-264 cv), 6-speed", "trims": [["550", "550 Spyder Anniversary"], [".", "S"]]}]},
         {"family": "B987", "years": [2005, 2012], "name": "987 Boxster", "color": "#CCB48D", "smg_risk": false, "code": "\\b987(\\.?[12])?\\b",
          "desc": "Porsche Boxster 987 2005-2012: 2.7 (240-245 cv); 987.2 from 2009 with the 2.9 (255 cv)",
          "trims": [["\\b987\\.?2\\b|\\b2\\.9\\b", "987.2"], ["design ?edition", "Design Edition"], ["black ?edition", "Black Edition"]],
-         "split": [{"match": "\\bspyder\\b", "family": "B987SP", "name": "987 Boxster Spyder", "color": "#C3A36E", "desc": "Porsche Boxster Spyder 2011-2012, 3.4 (320 cv), lighter, with a manual roof", "trims": [[".", "Spyder"]]}, {"match": "box(s)?ter[ -]?s\\b|\\b3\\.[24]\\b|\\brs[ -]?60\\b", "family": "B987S", "name": "987 Boxster S", "color": "#C3A36E", "desc": "Porsche Boxster S 987 2005-2012: 3.2 (280-295 cv); 987.2 from 2009 with the 3.4 (310 cv)", "trims": [["rs ?60", "RS 60 Spyder"], ["\\b987\\.?2\\b|\\b3\\.4\\b", "987.2"], ["design ?edition", "Design Edition"], ["black ?edition", "Black Edition"], [".", "S"]]}]}
+         "split": [{"match": "\\bspyder\\b", "family": "B987SP", "name": "987 Boxster Spyder", "color": "#C3A36E", "desc": "Porsche Boxster Spyder 2011-2012, 3.4 (320 cv), lighter, with a manual roof", "trims": [[".", "Spyder"]]}, {"match": "box(s)?ter[ -]?s\\b|\\broadster s\\b|\\b3[.,][24] ?l?\\b|\\brs[ -]?60\\b|mt3650\\b", "family": "B987S", "name": "987 Boxster S", "color": "#C3A36E", "desc": "Porsche Boxster S 987 2005-2012: 3.2 (280-295 cv); 987.2 from 2009 with the 3.4 (310 cv)", "trims": [["rs ?60", "RS 60 Spyder"], ["\\b987\\.?2\\b|\\b3\\.4\\b", "987.2"], ["design ?edition", "Design Edition"], ["black ?edition", "Black Edition"], [".", "S"]]}]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/porsche/boxster/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/porsche-boxster-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/porsche-boxster-s-manual/k0c174l0"]}
     },
@@ -397,7 +396,7 @@
       "enabled": true, "model": "Integra Type R", "brand": "Acura", "recheck": true, "match": ["\\bintegra\\b", "type ?r\\b|\\bitr\\b"], "none": ["\\bdc5\\b|type ?s\\b|replica|clone|tribute|conver(sion|ted)|(type ?r|itr) ?(look|style|kit|seats?|wheels?|rims?|front|swap|badges?)|\\bgs ?r\\b|\\bls\\b|\\brs\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
       "bodies": ["coupe", "sedan"],
       "generations": [
-        {"family": "ITR_DC2", "years": [1995, 2001], "name": "DC2 Integra Type R", "color": "#FEA7C9", "smg_risk": false, "code": "\\bdc2\\b|\\bdb8\\b",
+        {"family": "ITR_DC2", "manual_only": true, "years": [1995, 2001], "name": "DC2 Integra Type R", "color": "#FEA7C9", "smg_risk": false, "code": "\\bdc2\\b|\\bdb8\\b",
          "desc": "Honda / Acura Integra Type R DC2 (DB8 4-door in Japan) 1995-2001; North America 1997-1998 and 2000-2001, B18C5 198 cv (Japan 200 cv)",
          "trims": [["\\bjdm\\b|\\b9[68] ?spec\\b|\\b00 ?spec\\b", "JDM"], ["champ(ionship)? ?white", "Championship White"], ["\\bdb8\\b|sedan|4 ?door", "4-door"]]}
       ],
@@ -407,7 +406,7 @@
       "enabled": true, "model": "RSX Type-S", "brand": "Acura", "recheck": true, "match": ["\\brsx\\b", "type ?s\\b|\\brsx ?s\\b|\\bk20a2\\b|\\bk20z1\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
       "bodies": ["coupe"],
       "generations": [
-        {"family": "RSX_S", "years": [2002, 2006], "name": "DC5 RSX Type-S", "color": "#F490B8", "smg_risk": false, "code": "\\bdc5\\b",
+        {"family": "RSX_S", "manual_only": true, "years": [2002, 2006], "name": "DC5 RSX Type-S", "color": "#F490B8", "smg_risk": false, "code": "\\bdc5\\b",
          "desc": "Acura RSX Type-S DC5 2002-2006, K20A2 2.0 with the 6-speed (203 cv; 213 cv 2005-2006 with the K20Z1)",
          "trims": [["a ?spec", "A-Spec"]]}
       ],
@@ -417,7 +416,7 @@
       "enabled": true, "model": "Civic SiR", "brand": "Honda", "recheck": true, "match": ["\\bcivic\\b", "\\bsi ?r\\b|\\bep3\\b|\\bsi\\b"], "none": ["sedan|coup[eé]?\\b|\\bcpe\\b|\\b2 ?(dr|door)\\b|\\b4 ?(dr|door|portes)\\b|\\bdx\\b|\\blx\\b|\\bex\\b|\\bse\\b|type ?r|\\bem[12]\\b|\\bes[12]\\b|\\bep[12]\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
       "bodies": ["hatch"],
       "generations": [
-        {"family": "EP3", "years": [2002, 2005], "name": "EP3 Civic SiR", "color": "#FB95BE", "smg_risk": false, "code": "\\bep3\\b",
+        {"family": "EP3", "manual_only": true, "years": [2002, 2005], "name": "EP3 Civic SiR", "color": "#FB95BE", "smg_risk": false, "code": "\\bep3\\b",
          "desc": "Honda Civic SiR (Si in the US) EP3 2002-2005, 3-door built in Swindon, K20A3 2.0 162 cv, 5-speed"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/honda/civic/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/civic-sir/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/civic-ep3/k0c174l0"]}
@@ -426,7 +425,7 @@
       "enabled": true, "model": "Civic Type R", "brand": "Honda", "recheck": true, "match": ["\\bcivic\\b", "type ?r\\b|\\bctr\\b|\\bfk8\\b"], "none": ["\\bfl5\\b|\\bfk2\\b|\\bek9\\b|\\bep3\\b|\\bfn2\\b|replica|clone|(type ?r|ctr) ?(look|style|kit|seats?|wheels?|rims?|front|bumper|wing|spoiler|swap)|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
       "bodies": ["hatch"],
       "generations": [
-        {"family": "FK8", "years": [2017, 2021], "name": "FK8 Civic Type R", "color": "#D9779F", "smg_risk": false, "code": "\\bfk8\\b",
+        {"family": "FK8", "manual_only": true, "years": [2017, 2021], "name": "FK8 Civic Type R", "color": "#D9779F", "smg_risk": false, "code": "\\bfk8\\b",
          "desc": "Honda Civic Type R FK8 2017-2021, K20C1 2.0 turbo 310 cv (320 cv Europe), 6-speed manual only",
          "trims": [["limited ?edition|\\ble\\b", "Limited Edition"]]}
       ],
@@ -462,7 +461,7 @@
       "enabled": true, "model": "3000GT VR-4", "brand": "Mitsubishi", "recheck": true, "match": ["\\b3000 ?gt\\b|\\bgto\\b", "\\bvr ?4\\b|twin ?turbo|\\btt\\b|\\bmr\\b"], "none": ["pontiac|holden|monaro|\\bls[12]\\b|\\bsl\\b|\\bsr\\b|non ?turbo|stealth|galant|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
       "bodies": ["coupe", "conv"],
       "generations": [
-        {"family": "VR4", "years": [1991, 1999], "name": "Z16A 3000GT VR-4", "color": "#6EE5D7", "smg_risk": false, "code": "\\bz16a\\b",
+        {"family": "VR4", "manual_only": true, "years": [1991, 1999], "name": "Z16A 3000GT VR-4", "color": "#6EE5D7", "smg_risk": false, "code": "\\bz16a\\b",
          "desc": "Mitsubishi 3000GT VR-4 (GTO Twin Turbo in Japan) Z16A 1991-1999: 6G72 3.0 twin turbo, AWD, four-wheel steering; 304 cv with the 5-speed to 1993, 324 cv with the Getrag 6-speed from 1994",
          "trims": [["spyder", "Spyder"], ["\\bgto\\b", "GTO (Japan)"], ["\\bmr\\b", "MR"], ["6 ?(speed|spd)|\\b6mt\\b", "6-speed"], ["5 ?(speed|spd)|\\b5mt\\b", "5-speed"]]}
       ],
@@ -472,15 +471,15 @@
       "enabled": true, "model": "Lancer Evolution", "brand": "Mitsubishi", "recheck": true, "match": ["\\bevo(lution)?\\b|\\blancer\\b.*\\b(gsr|mr|final ?edition)\\b|gr201023va2936", "lancer|mitsubishi|\\bevo(lution)? ?(viii|ix|x|8|9|10)\\b"], "none": ["huracan|lamborghini|\\bevo(lution)? ?(vii|vi|v|iv|iii|ii|i|[1-7])\\b|ralliart|sportback|\\bgts\\b|\\bes\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
       "bodies": ["sedan", "wagon"],
       "generations": [
-        {"family": "EVO8", "years": [2003, 2005], "name": "CT9A Evo VIII", "color": "#4FC9BC", "smg_risk": false, "code": "\\bviii\\b|evo(lution)? ?8\\b",
+        {"family": "EVO8", "manual_only": true, "years": [2003, 2005], "name": "CT9A Evo VIII", "color": "#4FC9BC", "smg_risk": false, "code": "\\bviii\\b|evo(lution)? ?8\\b",
          "desc": "Mitsubishi Lancer Evolution VIII CT9A 2003-2005 (US market), 4G63 2.0 turbo 275 cv, AWD; MR 2005 with the 6-speed",
          "trims": [["\\bmr\\b", "MR"], ["\\brs\\b", "RS"], ["\\bgsr\\b", "GSR"], ["fq ?\\d+", "FQ"]]},
-        {"family": "EVO9", "years": [2006, 2007], "name": "CT9A Evo IX", "color": "#3EBCAE", "smg_risk": false, "code": "\\bix\\b|evo(lution)? ?9\\b|\\bct9w\\b|wagon",
+        {"family": "EVO9", "manual_only": true, "years": [2006, 2007], "name": "CT9A Evo IX", "color": "#3EBCAE", "smg_risk": false, "code": "\\bix\\b|evo(lution)? ?9\\b|\\bct9w\\b|wagon",
          "desc": "Mitsubishi Lancer Evolution IX CT9A 2006-2007 (US market; Japan from 2005), 4G63 2.0 turbo with MIVEC 290 cv; CT9W wagon in Japan",
          "trims": [["\\bmr\\b", "MR"], ["\\brs\\b", "RS"], ["\\bse\\b", "SE"], ["\\bgsr\\b", "GSR"], ["wagon", "Wagon"], ["fq ?\\d+", "FQ"]]},
-        {"family": "EVOX", "years": [2008, 2015], "name": "CZ4A Evo X", "color": "#2BAEA1", "smg_risk": true, "code": "evo(lution)? ?(x|10)\\b|\\bcz4a\\b",
+        {"family": "EVOX", "manual_trims": ["GSR", "Final Edition"], "years": [2008, 2015], "name": "CZ4A Evo X", "color": "#2BAEA1", "smg_risk": true, "code": "evo(lution)? ?(x|10)\\b|\\bcz4a\\b",
          "desc": "Mitsubishi Lancer Evolution X CZ4A 2008-2015 (Japan from 2007), 4B11 2.0 turbo 295 cv; GSR with the 5-speed manual, MR mostly with the TC-SST twin-clutch",
-         "trims": [["final ?edition", "Final Edition"], ["\\bmr\\b", "MR"], ["\\bgsr\\b", "GSR"], ["\\bse\\b", "SE"]]}
+         "trims": [["final ?edition|tr14408", "Final Edition"], ["\\bmr\\b", "MR"], ["\\bgsr\\b", "GSR"], ["\\bse\\b", "SE"]]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/mitsubishi/lancer/va_lancer-evolution"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/lancer-evolution/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mitsubishi-evo/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/evo-x-gsr/k0c174l0"]}
     },
@@ -488,11 +487,11 @@
       "enabled": true, "model": "Impreza WRX STI", "brand": "Subaru", "recheck": true, "match": ["\\bsti\\b", "wrx|impreza|subaru"], "none": ["\\bvab?\\b|\\bgc8\\b|\\bgf8\\b|sti ?(look|style|wheels?|rims?|seats?|front|wing|spoiler|bumper|badges?)|\\bswap(ped)?\\b|scion|toyota|\\bfr ?s\\b|\\bbrz\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
       "bodies": ["sedan", "hatch"],
       "generations": [
-        {"family": "STI_GD", "years": [2001, 2007], "name": "GD WRX STI", "color": "#B8CEFD", "smg_risk": false, "code": "\\bgd[bf]?\\b|blob ?eye|hawk ?eye|bug ?eye|peanut ?eye",
+        {"family": "STI_GD", "manual_only": true, "years": [2001, 2007], "name": "GD WRX STI", "color": "#B8CEFD", "smg_risk": false, "code": "\\bgd[bf]?\\b|blob ?eye|hawk ?eye|bug ?eye|peanut ?eye",
          "body": "sedan",
          "desc": "Subaru Impreza WRX STI GD 2004-2007 in North America (GDB in Japan from 2000), EJ257 2.5 turbo 304 cv, 6-speed",
          "trims": [["spec ?c", "Spec C"], ["\\bra\\b", "RA"], ["\\bs20[2-4]\\b", "S20x"], ["limited", "Limited"], ["hawk ?eye", "Hawkeye"], ["blob ?eye", "Blobeye"], ["bug ?eye|peanut ?eye", "Bugeye"]]},
-        {"family": "STI_GR", "years": [2008, 2014], "name": "GR WRX STI", "color": "#9CBBFD", "smg_risk": false, "code": "\\bgr[bf]?\\b|\\bgv[bf]?\\b",
+        {"family": "STI_GR", "manual_only": true, "years": [2008, 2014], "name": "GR WRX STI", "color": "#9CBBFD", "smg_risk": false, "code": "\\bgr[bf]?\\b|\\bgv[bf]?\\b",
          "name_by_body": {"hatch": "GR WRX STI", "sedan": "GV WRX STI"},
          "desc": "Subaru Impreza WRX STI GR hatchback (2008-2014) and GV sedan (2011-2014), EJ257 2.5 turbo 309 cv, 6-speed",
          "trims": [["spec ?c", "Spec C"], ["launch ?edition", "Launch Edition"], ["special ?edition", "Special Edition"], ["limited|\\bltd\\b", "Limited"], ["sport ?tech", "Sport-tech"], ["\\bs206\\b", "S206"]]}
@@ -541,6 +540,7 @@
          "desc": "Toyota 86 / Scion FR-S / GT86 ZN6 2012-2021 (FR-S 2013-2016, Toyota 86 2017-2020 in North America), FA20 2.0 boxer 203 cv (208 cv with the manual from 2017)",
          "trims": [["\\bfr ?s\\b", "FR-S"], ["\\btrd\\b", "TRD"], ["860", "860 Special Edition"], ["hakone", "Hakone Edition"], ["release ?series", "Release Series"], ["\\bgt ?86\\b", "GT86"], ["\\bgt\\b", "GT"]]},
         {"family": "ZN8", "years": [2022, 2026], "name": "ZN8 GR86", "color": "#AEA02E", "smg_risk": false, "code": "\\bzn8\\b|\\bgr ?86\\b",
+         "trims": [["10th", "10th Anniversary"], ["premium|tr15442", "Premium"], ["\\bbase\\b", "Base"]],
          "desc": "Toyota GR86 (ZN8) 2022-, 2.4 FA24 boxer (234 cv)"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/toyota/86/tr_manual", "https://www.autotrader.ca/cars/scion/fr-s", "https://www.autotrader.ca/cars/toyota/gr86/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/toyota-86/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/scion-frs/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/scion-fr-s/k0c174l0"]}
@@ -551,8 +551,9 @@
       "generations": [
         {"family": "ZC6", "years": [2012, 2020], "name": "ZC6 BRZ", "color": "#85A8F6", "smg_risk": false, "code": "\\bzc6\\b",
          "desc": "Subaru BRZ ZC6 2012-2020 (North America 2013-2020), FA20 2.0 boxer 203 cv (208 cv with the manual from 2017)",
-         "trims": [["\\bts\\b", "tS"], ["series ?\\.? ?(blue|gr[ae]y|yellow|hyperblue)", "Series edition"], ["hikari", "Hikari Edition"], ["raijin", "Raijin Edition"], ["sport ?tech", "Sport-tech"], ["\\brs\\b", "RS"], ["limited", "Limited"], ["premium", "Premium"]]},
-        {"family": "ZD8", "years": [2022, 2026], "name": "ZD8 BRZ", "color": "#7496E3", "smg_risk": false, "code": "\\bzd8\\b",
+         "trims": [["\\bts\\b|tr15254", "tS"], ["series ?\\.? ?(blue|gr[ae]y|yellow|hyperblue)", "Series edition"], ["hikari", "Hikari Edition"], ["raijin", "Raijin Edition"], ["sport ?tech|tr11921|tr15253", "Sport-tech"], ["\\brs\\b", "RS"], ["limited", "Limited"], ["premium", "Premium"]]},
+        {"family": "ZD8", "manual_trims": ["tS"], "years": [2022, 2026], "name": "ZD8 BRZ", "color": "#7496E3", "smg_risk": false, "code": "\\bzd8\\b",
+         "trims": [["\\bts\\b|tr15254", "tS"], ["sport ?tech|tr11921", "Sport-tech"], ["\\bbase\\b", "Base"]],
          "desc": "Subaru BRZ (ZD8) 2022-, 2.4 FA24 boxer (234 cv)"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/subaru/brz/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/subaru-brz-manual/k0c174l0"]}
@@ -597,7 +598,7 @@
       "enabled": true, "model": "1M", "brand": "BMW", "recheck": true, "match": ["\\b1 ?m\\b|\\b1 ?series ?m\\b", "bmw|coup|\\be82\\b|1 ?series"], "none": ["m ?sport|m ?package|m ?pkg|m ?performance|m ?tech|\\b1[23]\\d ?i\\b|\\bx1\\b|\\bm1\\b|\\bm ?1[34]\\d|\\bf2[01]\\b|\\bf40\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
       "bodies": ["coupe"],
       "generations": [
-        {"family": "E82_1M", "years": [2011, 2012], "name": "E82 1M", "color": "#A593ED", "smg_risk": false, "code": "\\be82\\b",
+        {"family": "E82_1M", "manual_only": true, "years": [2011, 2012], "name": "E82 1M", "color": "#A593ED", "smg_risk": false, "code": "\\be82\\b",
          "desc": "BMW 1 Series M Coupe (1M) E82 2011, N54 3.0 twin turbo 340 cv, 6-speed manual only"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/bmw/1-series/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/bmw-1m/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/bmw-1-series-m-coupe/k0c174l0"]}
@@ -634,7 +635,7 @@
          "desc": "BMW M2 F87 2016-2018, N55 3.0 turbo 370 cv; 6-speed manual or 7-speed M DCT"},
         {"family": "M2C_F87", "years": [2019, 2021], "name": "F87 M2 Competition", "color": "#9A88E1", "smg_risk": true, "code": "competition|\\bcomp\\b|\\bs55\\b",
          "desc": "BMW M2 Competition F87 2019-2021, S55 3.0 twin turbo 410 cv (from the M4); 6-speed manual or M DCT",
-         "split": [{"match": "\\bcs\\b", "family": "M2CS_F87", "name": "F87 M2 CS", "color": "#8C75DB", "desc": "BMW M2 CS F87 2020-2021, S55 450 cv, carbon roof and bonnet; limited run", "trims": [[".", "CS"]]}]}
+         "split": [{"match": "\\bcs\\b|tr478748\\b", "family": "M2CS_F87", "name": "F87 M2 CS", "color": "#8C75DB", "desc": "BMW M2 CS F87 2020-2021, S55 450 cv, carbon roof and bonnet; limited run", "trims": [[".", "CS"]]}]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/bmw/m2/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/bmw-m2-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/bmw-m2-competition-manual/k0c174l0"]}
     },
@@ -650,7 +651,7 @@
          "trims": [["california ?special|\\bgt ?cs\\b", "California Special"], ["premium", "Premium"], ["track ?pack", "Track Pack"], ["brembo", "Brembo"]]},
         {"family": "S550", "years": [2015, 2023], "name": "S550 Mustang GT", "color": "#779EBA", "smg_risk": false, "code": "\\bs550\\b",
          "desc": "Ford Mustang GT S550 2015-2023, 5.0 Coyote V8: 441 cv 2015-2017, 466 cv from 2018; 6-speed manual (MT82, revised MT82-D4 from 2018)",
-         "trims": [["california ?special|\\bgt ?cs\\b", "California Special"], ["premium", "Premium"], ["performance ?pack(age)? ?2|\\bpp ?2\\b", "Performance Pack 2"], ["performance ?pack|\\bpp ?1?\\b", "Performance Pack"], ["\\bbullitt\\b", "Bullitt"], ["50 ?(th|years)", "50 Years"]]}
+         "trims": [["\\bbullitt\\b", "Bullitt"], ["mach ?1", "Mach 1"], ["california ?special|\\bgt ?cs\\b", "California Special"], ["performance ?pack(age)? ?(2|two)|\\bpp ?2\\b", "Performance Pack 2"], ["performance ?(pack|pkg)|\\bpp ?1?\\b", "Performance Pack"], ["premium|tr11146", "Premium"], ["50 ?(th|years)", "50 Years"]]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/ford/mustang/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/mustang-gt-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/ford-mustang-gt-6-speed/k0c174l0"]}
     },
@@ -660,7 +661,7 @@
       "generations": [
         {"family": "CAM5_SS", "years": [2010, 2015], "name": "5th-gen Camaro SS", "color": "#80AC5B", "smg_risk": false,
          "desc": "Chevrolet Camaro SS fifth generation 2010-2015, 6.2 LS3 V8 432 cv with the Tremec TR6060 6-speed (the automatics had the 406 cv L99); 1LE track package 2013-2015",
-         "trims": [["\\b2ss\\b|\\bss ?2\\b", "2SS"], ["\\b1ss\\b|\\bss ?1\\b", "1SS"], ["\\b1le\\b", "1LE"], ["45th", "45th Anniversary"], ["transformers", "Transformers"], ["indy|pace ?car", "Indy 500"], ["\\brs\\b", "RS"], ["synergy", "Synergy"]]}
+         "trims": [["zl1", "ZL1"], ["\\b1le\\b", "1LE"], ["\\b2ss\\b|\\bss ?2\\b|tr11824", "2SS"], ["\\b1ss\\b|\\bss ?1\\b|tr11625", "1SS"], ["45th", "45th Anniversary"], ["transformers", "Transformers"], ["indy|pace ?car", "Indy 500"], ["\\brs\\b", "RS"], ["synergy", "Synergy"]]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/chevrolet/camaro/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/camaro-ss-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/camaro-2ss-manual/k0c174l0"]}
     },
@@ -671,11 +672,11 @@
         {"family": "C5", "years": [1997, 2004], "name": "C5 Corvette", "color": "#94C16F", "smg_risk": false, "code": "\\bc5\\b",
          "desc": "Chevrolet Corvette C5 1997-2004, LS1 5.7 V8 350-355 cv; 6-speed manual (Tremec T56) in the rear transaxle",
          "trims": [["\\bz ?51\\b", "Z51"], ["\\bfrc\\b|fixed ?roof|hard ?top", "Fixed-roof (FRC)"], ["50th", "50th Anniversary"], ["commemorative", "Commemorative Edition"], ["pace ?car", "Pace Car"], ["targa", "Targa"]],
-         "split": [{"match": "\\bz[ -]?06\\b", "family": "C5Z06", "name": "C5 Corvette Z06", "color": "#80B351", "body": "coupe", "desc": "Chevrolet Corvette Z06 C5 2001-2004, LS6 5.7 V8 390 cv (2001), 411 cv (2002-2004), fixed-roof hardtop, manual only", "trims": [["commemorative", "Commemorative Edition"], [".", "Z06"]]}]},
+         "split": [{"match": "\\bz[ -]?06\\b|mt15067tr479845\\b", "family": "C5Z06", "manual_only": true, "name": "C5 Corvette Z06", "color": "#80B351", "body": "coupe", "desc": "Chevrolet Corvette Z06 C5 2001-2004, LS6 5.7 V8 390 cv (2001), 411 cv (2002-2004), fixed-roof hardtop, manual only", "trims": [["commemorative", "Commemorative Edition"], [".", "Z06"]]}]},
         {"family": "C6", "years": [2005, 2013], "name": "C6 Corvette", "color": "#8CB867", "smg_risk": false, "code": "\\bc6\\b",
          "desc": "Chevrolet Corvette C6 2005-2013: LS2 6.0 V8 406 cv to 2007, LS3 6.2 436 cv (442 cv with the NPP exhaust) from 2008; Grand Sport 2010-2013",
          "trims": [["grand ?sport|\\bgs\\b", "Grand Sport"], ["\\bz ?51\\b", "Z51"], ["\\b[34]lt\\b", "3LT/4LT"], ["\\b[12]lt\\b", "1LT/2LT"], ["\\b427\\b", "427 Convertible"], ["60th", "60th Anniversary"], ["targa", "Targa"]],
-         "split": [{"match": "\\bzr[ -]?1\\b|\\b3zr\\b", "family": "C6ZR1", "name": "C6 Corvette ZR1", "color": "#78AB49", "body": "coupe", "desc": "Chevrolet Corvette ZR1 C6 2009-2013, LS9 6.2 supercharged V8 647 cv", "trims": [["\\b3zr\\b", "3ZR"], [".", "ZR1"]]}, {"match": "\\bz[ -]?06\\b", "family": "C6Z06", "name": "C6 Corvette Z06", "color": "#78AB49", "body": "coupe", "desc": "Chevrolet Corvette Z06 C6 2006-2013, LS7 7.0 V8 512 cv, aluminium frame", "trims": [["carbon", "Carbon Limited Edition"], ["\\b3lz\\b", "3LZ"], ["\\b2lz\\b", "2LZ"], ["\\b1lz\\b", "1LZ"], [".", "Z06"]]}]}
+         "split": [{"match": "\\bzr[ -]?1\\b|\\b3zr\\b|tr479011\\b", "family": "C6ZR1", "manual_only": true, "name": "C6 Corvette ZR1", "color": "#78AB49", "body": "coupe", "desc": "Chevrolet Corvette ZR1 C6 2009-2013, LS9 6.2 supercharged V8 647 cv", "trims": [["\\b3zr\\b", "3ZR"], [".", "ZR1"]]}, {"match": "\\bz[ -]?06\\b|va2850mt15069", "family": "C6Z06", "manual_only": true, "name": "C6 Corvette Z06", "color": "#78AB49", "body": "coupe", "desc": "Chevrolet Corvette Z06 C6 2006-2013, LS7 7.0 V8 512 cv, aluminium frame", "trims": [["carbon", "Carbon Limited Edition"], ["\\b3lz\\b", "3LZ"], ["\\b2lz\\b", "2LZ"], ["\\b1lz\\b", "1LZ"], [".", "Z06"]]}]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/chevrolet/corvette/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/corvette-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/corvette-z06/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/corvette-c5/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/corvette-c6/k0c174l0"]}
     },
@@ -695,10 +696,13 @@
       "bodies": ["hatch"],
       "generations": [
         {"family": "GTI_MK5", "years": [2006, 2009], "name": "Mk5 GTI", "color": "#7EAEE1", "smg_risk": false, "code": "\\bmk ?v\\b|\\bmk ?5\\b",
+         "trims": [["fahrenheit", "Fahrenheit"]],
          "desc": "VW GTI Mk5 (Typ 1K) 2006-2009, 2.0 TFSI turbo (203 cv)"},
         {"family": "GTI_MK6", "years": [2010, 2014], "name": "Mk6 GTI", "color": "#78A8DA", "smg_risk": false, "code": "\\bmk ?vi\\b|\\bmk ?6\\b",
+         "trims": [["wolfsburg", "Wolfsburg"], ["autobahn", "Autobahn"]],
          "desc": "VW GTI Mk6 2010-2014, 2.0 TSI turbo (203-213 cv)"},
         {"family": "GTI_MK7", "years": [2015, 2021], "name": "Mk7 GTI", "color": "#6D9DCE", "smg_risk": false, "code": "\\bmk ?vii\\b|\\bmk ?7(\\.5)?\\b",
+         "trims": [["autobahn|tr11593", "Autobahn"], ["rabbit|tr11599", "Rabbit"], ["\\b40 ?th|40e", "40th"], ["trendline|\\bbase\\b", "Base"]],
          "desc": "VW Golf GTI Mk7 / 7.5 2015-2021, 2.0 TSI EA888 (213-231 cv)"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/volkswagen/gti/tr_manual", "https://www.autotrader.ca/cars/volkswagen/golf-gti/tr_manual"]}
@@ -716,7 +720,8 @@
       "enabled": true, "model": "Focus ST", "brand": "Ford", "recheck": true, "match": ["\\bfocus\\b", "\\bst\\b"], "none": ["\\bst ?line\\b|\\brs\\b|\\bse\\b ?sport|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
       "bodies": ["hatch"],
       "generations": [
-        {"family": "FOCUS_ST3", "years": [2013, 2018], "name": "Mk3 Focus ST", "color": "#83ABC8", "smg_risk": false,
+        {"family": "FOCUS_ST3", "manual_only": true, "years": [2013, 2018], "name": "Mk3 Focus ST", "color": "#83ABC8", "smg_risk": false,
+         "trims": [["\\bst ?3\\b", "ST3"], ["\\bst ?2\\b", "ST2"], ["\\bst ?1\\b", "ST1"]],
          "desc": "Ford Focus ST Mk3 2013-2018, 2.0 EcoBoost (256 cv), 6-speed manual"}
       ],
       "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/ford-focus-st/k0c174l0"]}
@@ -725,7 +730,7 @@
       "enabled": true, "model": "Fiesta ST", "brand": "Ford", "recheck": true, "match": ["\\bfiesta\\b", "\\bst\\b"], "none": ["\\bst ?line\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
       "bodies": ["hatch"],
       "generations": [
-        {"family": "FIESTA_ST", "years": [2014, 2019], "name": "Mk7 Fiesta ST", "color": "#7DA4C1", "smg_risk": false,
+        {"family": "FIESTA_ST", "manual_only": true, "years": [2014, 2019], "name": "Mk7 Fiesta ST", "color": "#7DA4C1", "smg_risk": false,
          "desc": "Ford Fiesta ST 2014-2019, 1.6 EcoBoost (200 cv), 6-speed manual only"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/ford/fiesta/tr_manual"]}
@@ -734,9 +739,9 @@
       "enabled": true, "model": "Mazdaspeed3", "brand": "Mazda", "recheck": true, "match": ["mazda ?speed ?3|\\bms ?3\\b|\\bspeed ?3\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
       "bodies": ["hatch"],
       "generations": [
-        {"family": "MS3_BK", "years": [2007, 2009], "name": "BK Mazdaspeed3", "color": "#E6885C", "smg_risk": false, "code": "\\bbk\\b|1st gen|gen ?1",
+        {"family": "MS3_BK", "manual_only": true, "years": [2007, 2009], "name": "BK Mazdaspeed3", "color": "#E6885C", "smg_risk": false, "code": "\\bbk\\b|1st gen|gen ?1",
          "desc": "Mazdaspeed3 (BK) 2007-2009, 2.3 DISI turbo (267 cv), 6-speed manual only"},
-        {"family": "MS3_BL", "years": [2010, 2013], "name": "BL Mazdaspeed3", "color": "#E08256", "smg_risk": false, "code": "\\bbl\\b|2nd gen|gen ?2",
+        {"family": "MS3_BL", "manual_only": true, "years": [2010, 2013], "name": "BL Mazdaspeed3", "color": "#E08256", "smg_risk": false, "code": "\\bbl\\b|2nd gen|gen ?2",
          "desc": "Mazdaspeed3 (BL) 2010-2013, 2.3 DISI turbo (267 cv), 6-speed manual only"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/mazda/mazdaspeed3"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/mazdaspeed3/k0c174l0"]}
@@ -765,9 +770,11 @@
       "generations": [
         {"family": "R53", "years": [2002, 2006], "name": "R53 Cooper S", "color": "#92E2B7", "smg_risk": false, "code": "\\br53\\b",
          "bodies": ["hatch"],
+         "trims": [["jcw|john ?cooper|works", "JCW"]],
          "desc": "MINI Cooper S (R53) 2002-2006, 1.6 supercharged (165-170 cv; JCW up to 210 cv)"},
         {"family": "R52", "years": [2005, 2008], "name": "R52 Cooper S Convertible", "color": "#5CAB83", "smg_risk": false, "code": "\\br52\\b",
          "bodies": ["conv"],
+         "trims": [["jcw|john ?cooper|works", "JCW"]],
          "desc": "MINI Cooper S Convertible (R52) 2005-2008, 1.6 supercharged"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/mini/cooper/tr_manual"]}
@@ -777,22 +784,28 @@
       "bodies": ["coupe"],
       "generations": [
         {"family": "C987", "years": [2006, 2012], "name": "987 Cayman", "color": "#B79F78", "smg_risk": false, "code": "\\b987(\\.?[12])?\\b",
-         "split": [{"match": "cayman[ -]?s\\b|\\b3\\.4\\b|\\bcayman r\\b", "family": "C987S", "name": "987 Cayman S", "color": "#AD8E59", "desc": "Porsche Cayman S 987 2006-2012, 3.4 (295-320 cv); Cayman R 2011-2012"}],
+         "split": [{"match": "cayman[ -]?s\\b|\\b3[.,]4 ?l?\\b|\\bcayman r\\b|\\bcpe s\\b|mt3805\\b|va2284\\b", "family": "C987S", "name": "987 Cayman S", "color": "#AD8E59", "trims": [["cayman ?r\\b|va2284", "R"], ["\\b987[ .]?2\\b", "987.2"]],
+         "desc": "Porsche Cayman S 987 2006-2012, 3.4 (295-320 cv); Cayman R 2011-2012"}],
          "desc": "Porsche Cayman 987 2006-2012: 2.7 (245 cv), 2.9 from 2009 (265 cv)"},
         {"family": "C981", "years": [2013, 2016], "name": "981 Cayman", "color": "#AC956E", "smg_risk": false, "code": "\\b981\\b",
-         "split": [{"match": "cayman[ -]?s\\b|\\bgts\\b|\\bgt4\\b|\\b3\\.4\\b|\\b3\\.8\\b", "family": "C981S", "name": "981 Cayman S / GTS / GT4", "color": "#A3844F", "desc": "Porsche Cayman S 981 (3.4, 325 cv), GTS (340 cv) and GT4 (3.8, 385 cv)"}],
+         "split": [{"match": "cayman[ -]?s\\b|\\bgts\\b|\\bgt ?4\\b|\\b3[.,][48] ?l?\\b|mt3805\\b|mt10742\\b|va1815", "family": "C981S", "name": "981 Cayman S / GTS / GT4", "color": "#A3844F", "trims": [["\\bgt ?4\\b|va1815", "GT4"], ["\\bgts\\b|mt10742", "GTS"], [".", "S"]],
+         "desc": "Porsche Cayman S 981 (3.4, 325 cv), GTS (340 cv) and GT4 (3.8, 385 cv)"}],
          "desc": "Porsche Cayman 981 2013-2016, 2.7 (275 cv)"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/porsche/cayman/tr_manual"]}
     },
     {
-      "enabled": true, "model": "911 Carrera", "brand": "Porsche", "recheck": true, "match": ["\\b911\\b|\\bcarrera\\b"], "none": ["\\bturbo\\b|\\bgt ?[23]\\b|\\bgts\\b|\\b99[123]\\b|\\b964\\b|\\b930\\b|\\bsc\\b|cayman|boxster|carrera ?gt\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+      "enabled": true, "model": "911 Carrera", "brand": "Porsche", "recheck": true, "match": ["\\b911\\b|\\bcarrera\\b"], "none": ["\\bturbo\\b|\\bgt ?[23]\\b|\\bgts\\b|va274(?:mt|\\b)|va2965(?:mt|\\b)|\\b99[123]\\b|\\b964\\b|\\b930\\b|\\bsc\\b|cayman|boxster|carrera ?gt\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
       "bodies": ["coupe", "conv"],
       "generations": [
         {"family": "P996", "years": [1999, 2004], "name": "996 Carrera", "color": "#D8BF97", "smg_risk": false, "code": "\\b996\\b",
+         "trims": [["\\bc?4 ?s\\b", "4S"], ["carrera ?4\\b|\\bc4\\b", "4"], ["40th|1963 units|40 ?jahre", "40th Anniversary"]], "trims2": [["\\btarga\\b", "Targa"]],
+         "none_text": "\\b(?:porsche|(?:19|20)\\d\\d) (?:911|996|997)(?: \\w+){0,2} (?:gt ?[23]|turbo)\\b",
          "desc": "Porsche 911 Carrera (996) 1999-2004, 3.4 then 3.6 flat-six (300-320 cv); Carrera 4 and 4S"},
         {"family": "P997", "years": [2005, 2012], "name": "997 Carrera", "color": "#C2AA82", "smg_risk": false, "code": "\\b997(\\.?[12])?\\b",
-         "split": [{"match": "carrera ?4?s\\b|\\b3\\.8\\b", "family": "P997S", "name": "997 Carrera S", "color": "#B89963", "desc": "Porsche 911 Carrera S (997) 3.8 (355-385 cv); Carrera 4S"}],
+         "split": [{"match": "carrera ?4?s\\b|\\bc4s\\b|\\b3[.,]8 ?l?\\b|tr48210[02]\\b", "family": "P997S", "name": "997 Carrera S", "color": "#B89963", "trims": [["\\bc?4 ?s\\b|tr482102", "4S"], [".", "S"]],
+         "desc": "Porsche 911 Carrera S (997) 3.8 (355-385 cv); Carrera 4S"}],
+         "trims": [["carrera ?4\\b|\\bc4\\b|tr482103", "4"]], "trims2": [["\\btarga\\b", "Targa"]], "none_text": "\\b(?:porsche|(?:19|20)\\d\\d) (?:911|996|997)(?: \\w+){0,2} (?:gt ?[23]|turbo)\\b",
          "desc": "Porsche 911 Carrera (997) 2005-2012, 3.6 (325-345 cv); 997.2 from 2009"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/porsche/911/tr_manual"]}
@@ -811,6 +824,7 @@
       "bodies": ["coupe", "sedan", "conv", "hatch"],
       "generations": [
         {"family": "E36_3", "years": [1992, 1999], "name": "E36 3 Series", "color": "#CCC2FF", "smg_risk": false, "code": "\\be36\\b",
+         "trims": [["328", "328i"], ["325", "325i"], ["323", "323i"], ["318", "318i"]],
          "desc": "BMW 3 Series E36 1992-1999 (not M3): 318i/is/ti, 323i/is, 325i/is, 328i/is"}
       ],
       "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/bmw-e36-manual/k0c174l0"]}
@@ -820,8 +834,10 @@
       "bodies": ["coupe", "conv"],
       "generations": [
         {"family": "F22_M235", "years": [2014, 2016], "name": "F22 M235i", "color": "#A290EA", "smg_risk": false,
+         "trims": [["x ?drive", "xDrive"]],
          "desc": "BMW M235i (F22/F23) 2014-2016, 3.0 N55 turbo six (326 cv); 6-speed manual"},
         {"family": "F22_M240", "years": [2017, 2021], "name": "F22 M240i", "color": "#9D8BE4", "smg_risk": false,
+         "trims": [["x ?drive", "xDrive"]],
          "desc": "BMW M240i (F22/F23) 2017-2021, 3.0 B58 turbo six (340 cv); 6-speed manual"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/bmw/2-series/tr_manual"]}
@@ -840,7 +856,8 @@
       "bodies": ["coupe"],
       "generations": [
         {"family": "S130", "years": [1978, 1983], "name": "S130 280ZX", "color": "#67D3F6", "smg_risk": false, "code": "\\bs130\\b",
-         "split": [{"match": "\\bturbo\\b", "family": "S130_T", "name": "S130 280ZX Turbo", "color": "#33C5EE", "desc": "Datsun 280ZX Turbo 1981-1983, L28ET (180 cv)"}],
+         "split": [{"match": "^(?!.*non[ -]?turbo).*\\bturbo\\b", "family": "S130_T", "name": "S130 280ZX Turbo", "color": "#33C5EE", "desc": "Datsun 280ZX Turbo 1981-1983, L28ET (180 cv)"}],
+         "trims": [["2 ?\\+ ?2|2 by 2", "2+2"]],
          "desc": "Datsun 280ZX (S130) 1978-1983, 2.8 L28 six; turbo 1981-1983 (180 cv)"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/datsun/280zx"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/280zx/k0c174l0"]}
@@ -850,10 +867,13 @@
       "bodies": ["sedan", "wagon", "hatch"],
       "generations": [
         {"family": "WRX_GD", "years": [2002, 2007], "name": "GD WRX", "color": "#AAC4FD", "smg_risk": false, "code": "\\bgd[ab]?\\b|\\bgg\\b|bug ?eye|blob ?eye|hawk ?eye",
+         "trims": [["limited|\\bltd\\b", "Limited"], ["wagon", "Wagon"]],
          "desc": "Subaru Impreza WRX (GD/GG) 2002-2007, 2.0 then 2.5 turbo boxer"},
         {"family": "WRX_GR", "years": [2008, 2014], "name": "GR WRX", "color": "#8FB1FC", "smg_risk": false, "code": "\\bg[ehrv]\\b",
+         "trims": [["limited|\\bltd\\b", "Limited"], ["hatch|5dr|5 ?door", "Hatchback"]],
          "desc": "Subaru Impreza WRX (GE/GH/GR/GV) 2008-2014, 2.5 turbo boxer (227-268 cv)"},
         {"family": "WRX_VA", "years": [2015, 2021], "name": "VA WRX", "color": "#7C9FEC", "smg_risk": false, "code": "\\bva\\b",
+         "trims": [["sport ?tech|tr478245|tr478256", "Sport-tech"], ["raiu", "Raiu Edition"], ["\\bsport\\b|tr478261|tr478255", "Sport"], ["\\bbase\\b", "Base"]],
          "desc": "Subaru WRX (VA) 2015-2021, 2.0 FA20DIT turbo (272 cv)"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/subaru/wrx/tr_manual"]}
@@ -881,6 +901,7 @@
       "bodies": ["sedan", "coupe", "wagon"],
       "generations": [
         {"family": "CTSV2", "years": [2009, 2015], "name": "2nd gen CTS-V", "color": "#BBABDB", "smg_risk": false,
+         "trims": [["wagon", "Wagon"], ["coupe", "Coupe"]],
          "desc": "Cadillac CTS-V (2nd gen) 2009-2015, 6.2 supercharged LSA V8 (564 cv); 6-speed manual on sedan and coupe"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/cadillac/cts-v"]}
@@ -889,7 +910,8 @@
       "enabled": true, "model": "GR Corolla", "brand": "Toyota", "recheck": true, "match": ["\\bgr ?corolla\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
       "bodies": ["hatch"],
       "generations": [
-        {"family": "GRC", "years": [2023, 2026], "name": "GR Corolla", "color": "#A99A27", "smg_risk": false,
+        {"family": "GRC", "manual_trims": ["Morizo"], "years": [2023, 2026], "name": "GR Corolla", "color": "#A99A27", "smg_risk": false,
+         "trims": [["morizo|tr478371", "Morizo"], ["circuit", "Circuit"], ["premium|tr485134", "Premium"], ["\\bcore\\b", "Core"]],
          "desc": "Toyota GR Corolla 2023-, 1.6 turbo three-cylinder G16E-GTS (304 cv), GR-Four all-wheel drive, 6-speed manual"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/toyota/gr-corolla"]}
@@ -899,7 +921,7 @@
       "bodies": ["hatch"],
       "generations": [
         {"family": "DE_INT", "years": [2023, 2026], "name": "DE Integra", "color": "#D6749C", "smg_risk": false,
-         "split": [{"match": "type ?s", "family": "DE_INTS", "name": "DE Integra Type S", "color": "#CD5D8E", "desc": "Acura Integra Type S 2024-, 2.0 turbo (324 cv), 6-speed manual only"}],
+         "split": [{"match": "type ?s\\b|tr17504\\b", "family": "DE_INTS", "manual_only": true, "name": "DE Integra Type S", "color": "#CD5D8E", "desc": "Acura Integra Type S 2024-, 2.0 turbo (324 cv), 6-speed manual only"}],
          "desc": "Acura Integra (DE) 2023-, 1.5 turbo (203 cv); the 6-speed manual comes with the A-Spec Technology package"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/acura/integra/tr_manual"]}
@@ -920,7 +942,7 @@
       "bodies": ["coupe"],
       "generations": [
         {"family": "LC_CHAL", "years": [2009, 2023], "name": "LC Challenger", "color": "#DD766F", "smg_risk": false,
-         "trims": [["hellcat", "Hellcat"], ["scat ?pack|\\b392\\b|6\\.4|srt ?8", "392"], ["\\br/?t\\b|5\\.7", "R/T"]],
+         "trims": [["hellcat|demon|\\bmt15360", "Hellcat"], ["scat ?pack|\\b392\\b|\\b6[.,]4\\b|srt ?8|\\bsrt\\b|mt1535[89]", "392"], ["\\br[/ ]?t\\b|\\b5[.,]7|shaker|mt15357", "R/T"]],
          "desc": "Dodge Challenger (LC) 2009-2023: 5.7 Hemi R/T, 6.4 392 Scat Pack / SRT, 6.2 supercharged Hellcat; Tremec 6-speed manual"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/dodge/challenger/tr_manual"]}
@@ -954,7 +976,7 @@
       "enabled": true, "model": "Elise", "brand": "Lotus", "recheck": true, "match": ["\\belise\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
       "bodies": ["conv"],
       "generations": [
-        {"family": "ELISE_S2", "years": [2005, 2011], "name": "S2 Elise", "color": "#9EE1AB", "smg_risk": false,
+        {"family": "ELISE_S2", "manual_only": true, "years": [2005, 2011], "name": "S2 Elise", "color": "#9EE1AB", "smg_risk": false,
          "desc": "Lotus Elise (S2, US/Canada) 2005-2011, Toyota 1.8 2ZZ (192 cv; 221 cv supercharged SC), 6-speed manual"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/lotus/elise"]}

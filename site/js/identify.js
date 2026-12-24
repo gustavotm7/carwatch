@@ -8,10 +8,25 @@ let RULES = null, RULES_REQ = null;            // RULES: {country, models}
 const bare = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
 const plain = s => bare(s).toLowerCase();
 const words1 = s => plain(s).replace(/[-_]/g, " ");      // the collector's _norm, without accents
+// "Hellcat wheels", "Z06 spoiler", "not a Scat Pack": a part, not the version (the collector's PART_OF)
+const PART_OF = /\b(?:not|pas) (?:an?|une?) [\w\/.]+(?:[ -]pack)?|\b(?:(?:scat|type|carrera|club|grand) )?[\w\/.]+[ -](?:style[ds]?|look|replica|clone|tribute|conversion|wheels?|rims?|mags|jantes?|rodas|bumpers?|spoiler|aerofolio|wing|kit|badges?|emblems?|seats?|bancos|brakes?|calipers?|exhaust|intake|hood|capot|shifter|springs|fenders?|grille?|diffuser|skirts?)\b/gi;
+const opening = text => bare(text).replace(/\s+/g, " ").trim().slice(0, 200).replace(PART_OF, " ");
 function useRules(list, country) {
   const rx = p => p && new RegExp(bare(p), "i"), all = l => (l || []).map(rx);
+  const trims = g => ({trims: [g.trims, g.trims2].map(l => (l || []).map(([p, label]) => [rx(p), label])), none_text: rx(g.none_text)});
   RULES = {country, models: list.map(m => ({...m, match: all(m.match), none: all(m.none), none_body: all(m.none_body),
-    gens: m.gens.map(g => ({...g, code: rx(g.code), need: rx(g.need), split: (g.split || []).map(s => ({...s, match: rx(s.match)}))}))}))};
+    gens: m.gens.map(g => ({...g, ...trims(g), code: rx(g.code), need: rx(g.need),
+      split: (g.split || []).map(s => ({...s, ...trims(s), match: rx(s.match), in_text: "in_text" in s ? rx(s.in_text) || null : undefined}))}))}))};
+}
+const trimOf = (g, text) => { const t = words1(text); return g.trims.map(l => (l.find(([p]) => p.test(t)) || [])[1]).filter(Boolean).join(" "); };
+function versionIn(g, title, slug, year, text) {  // the title or the address names it, else the opening of the seller's text
+  const y = year ? `y${year} ` : "";
+  return trimOf(g, y + words1(title + " " + slug).replace(PART_OF, " ")) || (text ? trimOf(g, y + opening(text)) : "");
+}
+function splitOf(g, title, slug, text) {         // a version priced on its own: an Integra Type S, a Corvette Z06
+  const named = bare(title + " " + slug.replace(/[-_]/g, " ")).replace(PART_OF, " "), start = text && g.split.length ? opening(text) : "";
+  const ok = g.split.filter(s => !(start && s.none_text && s.none_text.test(start)));
+  return ok.find(s => s.match.test(named)) || (start && ok.find(s => (s.in_text === undefined ? s.match : s.in_text)?.test(start))) || null;
 }
 function loadRules() {                         // once per country; without them the model is picked by hand
   const want = COUNTRY;
@@ -38,14 +53,14 @@ function genFor(m, year, text, body = null) {  // by a chassis code within a yea
   return m.gens.find(g => g.code && (!year || g.years[0] - 1 <= year && year <= g.years[1] + 1) && g.code.test(t) && fits(g))
     || m.gens.find(g => (!year || g.years[0] <= year && year <= g.years[1]) && fits(g)) || null;
 }
-function identify(title, slug = "", year = null, bodyRaw = "") {   // -> {family, name, body} or null
-  const t = words1(title + " " + slug);
+function identify(title, slug = "", year = null, bodyRaw = "", about = "") {   // about: the seller's text. -> {family, name, body, trim} or null
+  const t = words1(title + " ; " + slug);
   const m = (RULES?.models || []).find(m => (!m.make || t.includes(m.make)) && m.match.every(r => r.test(t)) && !m.none.some(r => r.test(t)) && genFor(m, year, t));
   if (!m || m.none_body.some(r => r.test(words1(bodyRaw)))) return null;
   const text = slug + " " + title, first = bodyWords(text), body = fixBody(m, first !== "unk" ? first : bodyWords(bodyRaw), text);
   const g = genFor(m, year, title + " " + slug, body);
   if (!g) return null;                         // a 2012 335i sedan is an F30, not an E90
-  const s = g.split.find(s => s.match.test(bare(title)));
-  return s ? {family: s.family, name: s.name, body: s.body || g.body || body}
-    : {family: g.family, name: g.by_body?.[body] || g.name, body: g.body || body};
+  const s = splitOf(g, title, slug, about), trim = versionIn(s || g, title, slug, year, about);
+  return s ? {family: s.family, name: s.name, body: s.body || g.body || body, trim}
+    : {family: g.family, name: g.by_body?.[body] || g.name, body: g.body || body, trim};
 }

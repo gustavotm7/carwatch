@@ -29,8 +29,8 @@ function bodiesOf(name) {                        // bodies seen for a model, mos
   return seen.length ? seen : [...((allNames().find(n => n.name === name) || {}).bodies || [])];
 }
 function loadTowns() {
-  if (TOWNS || COUNTRY !== "BR") return Promise.resolve(TOWNS);
-  return fetch("data/geo_br.json").then(r => r.json()).then(d => (TOWNS = d)).catch(() => null);
+  if (TOWNS) return Promise.resolve(TOWNS);
+  return fetch(`data/geo_${COUNTRY.toLowerCase()}.json`).then(r => r.json()).then(d => (TOWNS = d)).catch(() => null);
 }
 function findTown(raw, ufHint) {                 // "Campinas - SP" / "Campinas, SP" in the ad text, or the town in a site's own state
   if (!TOWNS || !raw) return null;
@@ -134,7 +134,7 @@ function adToCar(a, origin) {
     c.fair = Math.round(fairAt(mk, year, c.km, verOf(c), c.body === "conv") / 100) * 100;
     c.vs_fair = 1 - price / c.fair;
     c.conf = Math.round(m[3] / (m[3] + 5) * 100) / 100;
-    c.sr = DATA.score.base + pricePart(c.vs_fair) / DATA.score.pct_per_point * c.conf;
+    c.sr = DATA.score.base + pricePart(c.vs_fair, mk) / pointOf(mk) * c.conf;
     c.score = Math.round(Math.max(0, Math.min(10, c.sr)) * 10) / 10;
   } else c.fair = c.vs_fair = c.conf = c.sr = c.score = null;
   const S = DATA.fipe?.series;
@@ -192,7 +192,7 @@ function evalSheet(ad) {
                       body: "", town: null, ufHint: "", raw: ""}, ad || {});
   if (EV.name && !EV.body) EV.body = bodiesOf(EV.name)[0] || "";
   paintEval();
-  if (COUNTRY === "BR" && !EV.town && EV.raw) loadTowns().then(() => {
+  if (!EV.town && EV.raw) loadTowns().then(() => {
     const t = findTown(EV.raw, EV.ufHint);
     if (t && EV && !EV.town && $("#evTown")) { EV.town = t; $("#evTown").value = t.name; paintOut(); }
   });
@@ -216,7 +216,7 @@ function evalOut() {
   const notes = [];
   if (c.km_guess) notes.push(L(`Km not given: using the typical km for a ${c.year} (${kmFmt(c.km)}).`, `Km não informada: usei a km típica de um ${c.year} (${kmFmt(c.km)}).`));
   let show = c;
-  const a = EV.town?.geo ? areaLevel(EV.town, LOC.radius) : null;
+  const a = EV.town?.geo ? areaLevel(EV.town, LOC.radius, kindOf(n.family)) : null;
   if (a && Math.abs(a.lv) > .001) {              // priced where the car is, not where you are
     const lf = Math.round(c.fair * Math.exp(a.lv) / 100) * 100;
     show = {...c, fair: lf, vs_fair: 1 - c.price / lf};
@@ -287,14 +287,13 @@ function paintEval(msg = "", show = false) {
   document.querySelectorAll("[data-evtown]").forEach(b => b.onclick = () => {
     EV.town = [LOC.active, ...LOC.favs].find(t => t && t.name === b.dataset.evtown) || null; paintEval();
   });
-  $("#evTown").onchange = e => {                 // Brazil: a town from the list (it has coordinates); Canada: any text
+  $("#evTown").onchange = e => {                 // a town from the list has coordinates; any other text is kept as it is
     const v = e.target.value.trim();
-    if (COUNTRY !== "BR") { EV.town = v ? {name: v, geo: null} : null; return paintOut(); }
     const hit = (TOWNS || []).find(x => plain(x[0] + ", " + x[1]).replace(/\s+/g, " ") === plain(v).replace(/\s+/g, " "));
     EV.town = hit ? {name: hit[0] + ", " + hit[1], geo: [hit[2], hit[3]]} : v ? {name: v, geo: null} : null;
     paintOut();
   };
-  if (COUNTRY === "BR") $("#evTown").onfocus = () => loadTowns().then(T => {
+  $("#evTown").onfocus = () => loadTowns().then(T => {
     if (T && $("#evTowns") && !$("#evTowns").childElementCount) $("#evTowns").innerHTML = T.map(x => `<option value="${esc(x[0] + ", " + x[1])}">`).join("");
   });
   if ($("#evPaste")) {                           // a paste reads itself; typed text waits for Read

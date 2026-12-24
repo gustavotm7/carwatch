@@ -17,7 +17,7 @@ RUN = """const fs = require("fs"), vm = require("vm"), [, , js, input] = process
 const c = vm.createContext({COUNTRY: "XX", fetch: () => Promise.reject()});
 vm.runInContext(fs.readFileSync(js, "utf8") + "\\nthis.use = useRules; this.identify = identify;", c);
 c.use(d.rules, "XX");
-console.log(JSON.stringify(d.ads.map(a => { const r = c.identify(...a); return r && [r.family, r.name, r.body]; })));"""
+console.log(JSON.stringify(d.ads.map(a => { const r = c.identify(...a); return r && [r.family, r.name, r.body, r.trim]; })));"""
 
 
 def app_says(cc, ads, tmp_path):
@@ -29,13 +29,9 @@ def app_says(cc, ads, tmp_path):
     return json.loads(p.stdout)
 
 
-def collector_says(cc, title, slug, year, body_raw):
-    _, res, _ = cc.identify(title, slug, year, body_raw)
-    if not res:
-        return None
-    row = {"family": res[0], "gen": res[1], "name": res[2], "body": res[3], "note": title, "trim": ""}
-    cc.apply_split(row)
-    return [row["family"], row["name"], row["body"]]
+def collector_says(cc, *ad):
+    got = cc.read_ad(*ad)
+    return got and list(got)
 
 
 @pytest.mark.skipif(not NODE, reason="node is not installed")
@@ -47,7 +43,7 @@ def test_both_readers_agree(country, tmp_path):
         for r in csv.DictReader(f):
             if r["year"].isdigit() and r["note"]:
                 slug = r["url"].rsplit("/", 2)[-2] if r["source"] == "kijiji" else r["url"].rsplit("/", 1)[-1]
-                ads.append([r["note"].split("; ")[0], slug, int(r["year"]), r["body"]])
+                ads.append([r["note"].split("; ")[0], slug, int(r["year"]), r["body"], cc.seller_text(r["desc"])])
     want, got = [collector_says(cc, *a) for a in ads], app_says(cc, ads, tmp_path)
     assert sum(w is not None for w in want) > 1000
     bad = [(a, w, g) for a, w, g in zip(ads, want, got) if w != g]

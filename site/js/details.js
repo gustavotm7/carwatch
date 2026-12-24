@@ -35,6 +35,9 @@ function historySection(c) {
         ? `It was taken down and posted again: this ad is from ${fmtDate(c.again)}.` : `It appeared first in another ad (${esc(first)}).`}</p>`,
       `<p>À venda desde ${fmtDate(c.since)}: <b>${c.days} ${c.days === 1 ? "dia" : "dias"}</b>${more ? `, mais que ${longer}% dos carros aqui` : ""}. ${c.again
         ? `Saiu do ar e foi anunciado de novo: este anúncio é de ${fmtDate(c.again)}.` : `Apareceu primeiro em outro anúncio (${esc(first)}).`}</p>`)
+    : c.days_src === "about"
+    ? L(`<p>On ${esc(site.label)} for about <b>${c.days} days</b>${more ? `, longer than ${longer}% of the cars here` : ""}. The exact day follows once CarWatch opens the ad.</p>`,
+        `<p>No ${esc(site.label)} há cerca de <b>${c.days} ${c.days === 1 ? "dia" : "dias"}</b>${more ? `, mais que ${longer}% dos carros aqui` : ""}. A data exata vem quando o CarWatch abrir o anúncio.</p>`)
     : c.days_src === "site"
     ? L(`<p>Listed on ${esc(site.label)} ${fmtDate(c.listed)}: <b>${c.days} days</b> on the market${more ? `, longer than ${longer}% of the cars here` : ""}.</p>`,
         `<p>Anunciado em ${fmtDate(c.listed)} (${esc(site.label)}): <b>${c.days} ${c.days === 1 ? "dia" : "dias"}</b> à venda${more ? `, mais que ${longer}% dos carros aqui` : ""}.</p>`)
@@ -100,13 +103,18 @@ function goneTxt(g) {                         // "gone Nov 3 after 20 days"
 }
 // Ad texts live in their own file (data/<list>_desc.json), fetched the first time a car's details open.
 const DESC = {};
+const MUTE = () => L("The seller wrote nothing about the car: ask about accidents, repairs and papers.", "O vendedor não escreveu nada sobre o carro: pergunte sobre batidas, leilão, revisões e documentos.");
 const descHTML = t => `<div class="desc">${esc(t)}${t.length >= 690 ? "…" : ""}</div>`;
-function descInto(c) {
-  const file = DATA.desc_file, box = () => document.getElementById("descBox");
-  if (!file || !box()) return;
+function descOf(c) {                             // a promise of the ad's text
+  const file = DATA.desc_file;
+  if (c.desc || !file) return Promise.resolve(c.desc || "");
   DESC[file] ??= fetch("data/" + file + "?" + String(DATA.updated || "").slice(0, 16), {cache: "no-cache"})
     .then(r => r.ok ? r.json() : {}).catch(() => { delete DESC[file]; return {}; });
-  DESC[file].then(m => { const el = box(); if (el && el.dataset.car === c.id && m[c.id]) el.outerHTML = descHTML(m[c.id]); });
+  return DESC[file].then(m => m[c.id] || "");
+}
+function descInto(c) {
+  const box = () => document.getElementById("descBox");
+  if (box()) descOf(c).then(t => { const el = box(); if (el && el.dataset.car === c.id && t) el.outerHTML = descHTML(t); });
 }
 function detailSheet(c) {
   const g = GB()[c.trans] || GB().u, site = SITES[c.source] || {label: c.source}, ext = c.mine || c.shared;
@@ -121,6 +129,7 @@ function detailSheet(c) {
     <h2 class="dh">${c.year ?? ""} ${esc(brandOf(c.name))} <span class="pill">${esc(c.name)}</span></h2>
     <p class="sub"><b class="dp">${money(c.price)}</b> ${esc([c.km != null ? kmFull(c.km) : "", c.trim, BD()[c.body], g.label, placeTxt(c.place)].filter(Boolean).join(" · "))}</p>
     ${verdictHTML(c)}
+    ${c.red.includes("Goes to auction") ? "" : `<button type="button" class="secondary" data-msg="${esc(c.id)}">${L("Write to the seller", "Escrever para o vendedor")}</button>`}
     ${compareStrip(c)}
     ${ext ? `<p class="extnote">${c.shared ? L(`Shared with the group on ${fmtDate(c.first_seen)}.`, `Compartilhado no grupo em ${fmtDate(c.first_seen)}.`)
       : L(`Saved on this phone on ${fmtDate(c.first_seen)}.`, `Salvo neste aparelho em ${fmtDate(c.first_seen)}.`)}${c.km_guess ? " " + L("Km not given: the typical km for the year is used.", "Km não informada: usada a km típica do ano.") : ""}</p>` : ""}
@@ -131,7 +140,7 @@ function detailSheet(c) {
       "O CarWatch não lê anúncios deste site, então não há alertas automáticos: leia o anúncio com atenção.")}</p>` : `
     <h3>${L("Red flags", "Alertas")}</h3>
     ${c.red.length ? `<div class="flags">${c.red.map(f => `<span class="flag${HARD().includes(f) ? " hard" : ""}">${flagTxt(f)}</span>`).join("")}</div>`
-                   : `<p class="none">${c.flags_read ? L("None found in the ad text.", "Nenhum no texto do anúncio.") : L("Ad text not read yet.", "Texto do anúncio ainda não lido.")}</p>`}
+                   : `<p class="none">${c.mute ? MUTE() : c.flags_read ? L("None found in the ad text.", "Nenhum no texto do anúncio.") : L("Ad text not read yet.", "Texto do anúncio ainda não lido.")}</p>`}
     <h3>${L("Good signs", "Pontos positivos")}</h3>
     ${c.green.length ? `<div class="good-list">${c.green.map(f => `<span class="plus">${flagTxt(f)}</span>`).join("")}</div>`
                      : `<p class="none">${c.flags_read ? L("None mentioned.", "Nenhum mencionado.") : L("Ad text not read yet.", "Texto do anúncio ainda não lido.")}</p>`}
@@ -142,7 +151,7 @@ function detailSheet(c) {
         ? `<br><span class="none">${L("The ad now shows no real price (often $1): this is the last price it showed. Often means a sale is pending.",
             "O anúncio não mostra mais um preço real (muitas vezes R$ 1): este é o último preço que mostrou. Costuma indicar venda em andamento.")}</span>` : ""}</dd>
       <dt>${DATA.areas ? L("Fair price, national", "Preço justo no Brasil") : L("Fair price", "Preço justo")}</dt><dd>${c.fair ? money(c.fair) + L(" for this car, km and year", " para este carro, km e ano") : L("Not enough cars to estimate", "Poucos carros para estimar")}${loc ? ` (${c.vs_fair > .005 ? Math.round(c.vs_fair * 100) + L("% under", "% abaixo") : c.vs_fair < -.005 ? Math.round(-c.vs_fair * 100) + L("% over", "% acima") : L("about the same", "igual")})` : ""}</dd>
-      ${loc ? `<dt>${L("Local fair price", "Preço justo local")}</dt><dd>${money(c._lf)} ${L("near", "perto de")} ${esc(LOC.active.name)} (${L("prices there", "preços na área")}: ${levelTxt(LOCAL.lv)}, ${L("based on", "base")}: ${nf(LOCAL.n)} ${L("cars", "carros")}${LOCAL.few ? L(` + the ${LOCAL.uf} average`, ` + média de ${LOCAL.uf}`) : ""})</dd>` : ""}
+      ${loc ? `<dt>${L("Local fair price", "Preço justo local")}</dt><dd>${money(c._lf)} ${L("near", "perto de")} ${esc(LOC.active.name)} (${L("prices there", "preços na área")}: ${levelTxt(localLv(c.family))}, ${basisTxt(LOCAL[kindOf(c.family)])})</dd>` : ""}
       <dt>${L("Score", "Nota")}</dt><dd><b style="color:${scoreColor(shown)}">${scoreTxt(shown)}</b> ${L("of", "de")} 10${loc ? L(" (local price)", " (preço local)") : ""}:
         ${L("price", "preço")} ${pts(valuePts)}, ${c.trans === "a" ? L("gearbox: automatic, no deduction", "câmbio: automático, sem desconto") : `${L("gearbox", "câmbio")} ${pts(gearPts)}`}, ${L("flags", "alertas e pontos positivos")} ${pts(redPts + greenPts)}</dd>
       <dt>${L("Confidence", "Confiança")}</dt><dd>${c.conf != null ? Math.round(c.conf * 100) + L("% (fewer cars of this model = less weight on price)", "% (menos carros deste modelo = menos peso no preço)") : L("n/a", "n/d")}</dd>
@@ -157,6 +166,7 @@ function detailSheet(c) {
       <dt>Km</dt><dd>${c.km != null ? kmFull(c.km) : L("n/a", "n/d")}</dd>
       <dt>${L("Body", "Carroceria")}</dt><dd>${BD()[c.body] || L("n/a", "n/d")}</dd>
       <dt>${L("Location", "Localização")}</dt><dd>${esc(placeTxt(c.place) || L("n/a", "n/d"))}</dd>
+      ${c.seller ? `<dt>${L("Seller", "Vendedor")}</dt><dd>${c.seller === "p" ? L("Private", "Particular") : L("Dealer", "Loja")}</dd>` : ""}
       <dt>${L("Listed on", "Site")}</dt><dd>${esc(site.label)}${c.listed ? `, ${fmtDate(c.listed)}` : ""}${(c.also || []).map(a =>
         `<br>${L("Also on", "Também no")} ${esc((SITES[a.source] || {label: a.source}).label)}: ${money(a.price)}${a.price === c.price ? "" : a.price > c.price
           ? L(` (${money(a.price - c.price)} more)`, ` (${money(a.price - c.price)} a mais)`) : ""}`).join("")}</dd>

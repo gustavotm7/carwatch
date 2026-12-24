@@ -30,11 +30,14 @@ const L = (en, pt) => PT() ? pt : en;
 const dec = (v, n = 1) => v.toLocaleString(CUR().locale, {minimumFractionDigits: n, maximumFractionDigits: n});
 const FLAG_PT = {
   "Rebuilt title": "Recuperado de sinistro", "Salvage title": "Perda total", "Accident mentioned": "Leilão ou sinistro",
-  "Sold as-is": "Vendido no estado", "Needs work": "Precisa de reparo", "Modified": "Modificado", "Price hidden": "Preço oculto", "Mileage looks wrong": "Km suspeita",
+  "Sold as-is": "Repasse ou no estado", "Needs work": "Precisa de reparo", "Modified": "Modificado", "Price hidden": "Preço oculto", "Mileage looks wrong": "Km suspeita",
   "Rod bearings done": "Bronzinas trocadas", "Subframe reinforced": "Subchassi reforçado", "VANOS/timing done": "VANOS/corrente feitos",
   "Clutch done": "Embreagem trocada", "Service records": "Revisões comprovadas", "No accidents stated": "Sem batida ou leilão",
   "One owner": "Único dono", "Winter stored": "Guardado no inverno", "Gearbox serviced": "Câmbio revisado",
-  "Gearbox problem": "Problema no câmbio", "Clutch slipping": "Embreagem patinando",
+  "Gearbox problem": "Problema no câmbio", "Clutch slipping": "Embreagem patinando", "Engine trouble": "Problema no motor", "Rust": "Ferrugem",
+  "Failed inspection": "Laudo reprovado", "Theft record": "Passagem por roubo ou furto", "Gas conversion": "Kit gás (GNV)", "Needs a trade-in": "Só com troca",
+  "Down payment not in price": "Preço sem a entrada", "Old ad": "Anúncio antigo", "Safety extra": "Certificado à parte", "Odometer in miles": "Hodômetro em milhas", "Version unconfirmed": "Confirmar versão", "Goes to auction": "Vai a leilão",
+  "Inspection approved": "Laudo aprovado", "Safety included": "Certificado incluso", "Collector plate": "Placa preta", "No rust stated": "Sem ferrugem",
 };
 const flagTxt = f => esc(PT() ? FLAG_PT[f] || f : f);
 let AUTO = false, MAN_DATA = null, AUTO_DATA = null;     // gearbox mode: always starts on manual, never saved
@@ -63,8 +66,12 @@ const locLabel = () => !LOC.active ? "" : LOC.radius
 const radiusTxt = r => r ? r + " km" : L("town only", "só a cidade");
 // Local price level: how far asking prices around a town sit from the national fair price (same model, km, year),
 // from every car in the radius, manual and automatic. Few cars: leans on the state level (already shrunk to its region).
-function areaLevel(town, radius) {
-  const A = DATA && DATA.areas;
+// Each kind of car has its own levels (24 Dec 2026: a commuter Civic asks 16% less in Quebec, an enthusiast car 4%).
+const dailyFams = () => DATA._daily ??= new Set((DATA.names_all || DATA.names).filter(n => n.daily).map(n => n.family));
+const kindOf = fam => dailyFams().has(String(fam || "").split("|")[0]) ? "daily" : "fun";
+const areasOf = kind => { const A = DATA?.areas; return !A ? null : A.uf ? A : A[kind] || null; };      // A.uf: a list saved before the two kinds
+function areaLevel(town, radius, kind = "fun") {
+  const A = areasOf(kind);
   if (!A || !town) return null;
   const uf = town.name.split(",").pop().trim().toUpperCase();
   const st = A.uf[uf] ? A.uf[uf][0] : (A.reg[(A.region_of || {})[uf]] || [0])[0];
@@ -78,7 +85,18 @@ function levelTxt(lv) {                        // "2% above the national average
   return p > 0 ? L(`${r}% above the national average`, `${r}% acima da média do Brasil`)
                : L(`${r}% below the national average`, `${r}% abaixo da média do Brasil`);
 }
-let LOCAL = null;                              // {lv, n, uf, few} while a town is selected and the data has levels
+let LOCAL = null;                              // {fun: {lv, n, uf, few}, daily: ...} while a town is selected and the data has levels
+function setLocal() {
+  const [fun, daily] = LOC.active ? ["fun", "daily"].map(k => areaLevel(LOC.active, LOC.radius, k)) : [];
+  LOCAL = fun || daily ? {fun, daily} : null;
+}
+const localLv = fam => LOCAL?.[kindOf(fam)]?.lv || 0;
+const KIND_TXT = {fun: () => L("enthusiast cars", "esportivos e clássicos"), daily: () => L("commuters", "carros do dia a dia")};
+const basisTxt = a => `${L("based on", "base")}: ${nf(a.n)} ${L(a.n === 1 ? "car" : "cars", a.n === 1 ? "carro" : "carros")}${a.few ? L(` + the ${a.uf} average`, ` + média de ${a.uf}`) : ""}`;
+function localTxt(cars) {                      // "4% below the national average (based on: 120 cars)", for each kind of car in view
+  const ks = ["fun", "daily"].filter(k => LOCAL[k] && cars.some(c => kindOf(c.family) === k));
+  return ks.map(k => `${ks.length > 1 ? KIND_TXT[k]() + " " : ""}${levelTxt(LOCAL[k].lv)} (${basisTxt(LOCAL[k])})`).join("; ");
+}
 const vsOf = c => LOCAL && c._lvs != null ? c._lvs : c.vs_fair;
 const scoreOf = c => LOCAL && c._ls != null ? c._ls : c.score;
 const money = n => n == null ? "" : CUR().sym + Math.round(n).toLocaleString(CUR().locale);
@@ -117,7 +135,8 @@ const GEARBOX = {
 const BODY_EN = {coupe: "Coupe", conv: "Convertible", sedan: "Sedan", wagon: "Wagon", hatch: "Hatchback", unk: "Body n/a"};
 const BODY_PT = {coupe: "Cupê", conv: "Conversível", sedan: "Sedã", wagon: "Perua", hatch: "Hatch", unk: "Carroceria n/d"};
 const BD = () => PT() ? BODY_PT : BODY_EN;
-const HARD = () => PT() ? ["Accident mentioned"] : ["Rebuilt title", "Salvage title"];   // the serious flags in each market
+const HARD = () => PT() ? ["Accident mentioned", "Failed inspection", "Theft record", "Engine trouble", "Down payment not in price"]     // the serious flags in each market
+  : ["Rebuilt title", "Salvage title", "Engine trouble", "Theft record", "Goes to auction"];
 const DEFAULT_STATE = {sort: "score", dir: "desc", names: [], gear: ["m", "c", "u"], bodies: [], maxPrice: 0,
                        maxKm: 0, yearFrom: 0, yearTo: 0, hideHard: false, hideRed: false, hideHigh: false, hideSus: false,
                        tab: "list", ana: "", budget: 0, brand: "", brands: [], daily: false};
@@ -152,8 +171,10 @@ function yearShade(y) {
   const lo = Math.min(...ys), hi = Math.max(...ys), t = hi > lo ? (y - lo) / (hi - lo) : .5;
   return `background:hsl(215 12% ${20 + t * 26}%);color:${t > .55 ? "#0f1318" : "#e9edf2"}`;
 }
+const lateFind = c => !!c.listed && !!c.first_seen && (asDate(c.first_seen) - asDate(c.listed)) / DAY > 7;   // up long before CarWatch found it
+const upSince = c => lateFind(c) ? c.listed : c.first_seen || "";
 function isNew(c) {
-  if (!c.first_seen || c.first_seen <= DATA.baseline) return false;
+  if (!c.first_seen || c.first_seen <= DATA.baseline || lateFind(c)) return false;
   return (Date.now() - new Date(c.first_seen + "T12:00:00")) / 864e5 <= 3;
 }
 const DAY = 864e5;
@@ -169,11 +190,12 @@ const num = v => dec(v, v % 1 ? 1 : 0);        // 5 / 1,5
 const nf = n => n.toLocaleString(CUR().locale);  // 2,798 / 2.798
 const scoreTxt = s => s == null ? "–" : s >= 9.95 ? "10" : dec(s);
 function daysTag(c) {
-  if (c.days == null || (c.days_src !== "site" && c.days < 1)) return "";
+  if (c.days == null || (c.days_src === "tracked" && c.days < 1)) return "";
   const long = c.days >= 60;
   const tip = c.days_src === "site" ? L("Days since the car was first advertised", "Dias desde que o carro foi anunciado")
+    : c.days_src === "about" ? L("About how long it has been advertised, from the ads around it", "Tempo aproximado de anúncio, pelos anúncios vizinhos")
                                     : L("Days since CarWatch first saw it", "Dias desde que o CarWatch o viu pela primeira vez");
-  return `<span class="tag age${long ? " long" : ""}" title="${tip}">${c.days}${c.days_src === "site" ? "" : "+"} ${L("days", c.days === 1 ? "dia" : "dias")}</span>`;
+  return `<span class="tag age${long ? " long" : ""}" title="${tip}">${c.days_src === "about" ? "~" : ""}${c.days}${c.days_src === "tracked" ? "+" : ""} ${L("days", c.days === 1 ? "dia" : "dias")}</span>`;
 }
 function totalChange(c) {                     // first price CarWatch saw -> now
   const h = c.hist;

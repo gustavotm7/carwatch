@@ -123,10 +123,10 @@ function menuSheet() {
   $("#howScore").onclick = () => openSheet(PT() ? `
     <h2>Como a nota funciona</h2>
     <p>Todo carro começa com nota ${num(DATA.score.base)} de 10. O preço justo é estimado a partir dos outros carros do mesmo modelo,
-      ajustado por km, ano e carroceria conversível ou não. Cada ${Math.round(DATA.score.pct_per_point * 100)}% abaixo desse preço justo soma cerca de um ponto,
-      e cada ${Math.round(DATA.score.pct_per_point * 100)}% acima tira um. Em modelos com poucos carros anunciados, o preço pesa menos.</p>
+      ajustado por km, ano, versão, carroceria conversível ou não e por como o carro é vendido (repasse, leilão). Quanto abaixo dele vale um ponto depende do modelo:
+      cerca de 3% onde carros iguais pedem quase o mesmo, até 8% onde os preços variam muito. Em modelos com poucos carros anunciados, o preço pesa menos.</p>
     <p>Preço local: com uma cidade escolhida em Localização, o preço justo é ajustado ao nível de preços da área.
-      Ele vem de todos os carros no raio, manuais e automáticos, comparados pelo mesmo modelo, km e ano. Com poucos carros
+      Ele vem dos carros no raio, comparados pelo mesmo modelo, km e ano, com os carros do dia a dia separados dos esportivos e clássicos. Com poucos carros
       na área, pesa mais a média do estado e da região. A nota, o % e a ordem passam a usar esse preço local.</p>
     ${AUTO ? `<p>Automáticos: cada carro é comparado só com automáticos do mesmo modelo e não perde pontos pelo câmbio.
       Alertas e pontos positivos de embreagem não valem para automáticos; os de câmbio (revisado, com tranco ou patinando) valem.</p>`
@@ -139,8 +139,10 @@ function menuSheet() {
     <p class="none">Os alertas só pegam o que o vendedor escreveu. Peça um laudo cautelar e uma vistoria antes de comprar.</p>` : `
     <h2>How the score works</h2>
     <p>Every car starts at ${DATA.score.base} of 10. The fair price is estimated from the other cars of the same model,
-      adjusted for km, year and convertible or not. Each ${Math.round(DATA.score.pct_per_point * 100)}% under that fair price adds about a point,
-      and each ${Math.round(DATA.score.pct_per_point * 100)}% over it removes one. For models with only a few cars listed, the price counts less.</p>
+      adjusted for km, year, version, convertible or not and how the car is sold (as-is, rebuilt). How far under it is worth a point depends on the model:
+      about 3% where alike cars all ask about the same, up to 8% where prices are all over the place. For models with only a few cars listed, the price counts less.</p>
+    <p>Local price: with a town picked under Location, the fair price moves to the price level around it, worked out from the cars there, commuters apart from
+      enthusiast cars (an old Civic asks about 13% less in Quebec, an M3 about 4%). With few cars nearby it leans on the province. The score, the % and the order then use it.</p>
     <p>Gearbox: a doubtful manual costs up to a point. Red flags from the ad text take points off (a rebuilt title costs 3);
       good signs such as rod bearings done add up to ${DATA.score.green_cap}.</p>
     ${COUNTRY === "CA" ? `<p>Sold prices from Bring a Trailer show in each car's details but don't change the score: they are US auction results,
@@ -220,18 +222,18 @@ function locSheet(msg = "") {
     <h3>${L("Distance", "Distância")}</h3><div class="opt-group">${RADII.map(r =>
       `<button class="opt" data-radius="${r}" type="button" aria-pressed="${LOC.radius === r}">${r ? r + " km" : L("Town only", "Só a cidade")}</button>`).join("")}</div>
     <h3>${L("Favourites", "Favoritas")}</h3>
-    ${LOC.favs.length ? `<ul class="favs">${LOC.favs.map((f, i) => `<li><span>${esc(f.name)}${(a => a ? `<small>${L("Prices", "Preços")}: ${levelTxt(a.lv)}</small>` : "")(areaLevel(f, LOC.radius))}</span>
+    ${LOC.favs.length ? `<ul class="favs">${LOC.favs.map((f, i) => `<li><span>${esc(f.name)}${(a => a ? `<small>${L("Prices", "Preços")}: ${levelTxt(a.lv)}</small>` : "")(areaLevel(f, LOC.radius, AUTO ? "daily" : "fun"))}</span>
       <button data-usefav="${i}" type="button">${LOC.active?.name === f.name ? L("In use", "Em uso") : L("Use", "Usar")}</button>
       <button data-delfav="${i}" type="button" aria-label="${L("Remove", "Remover")} ${esc(f.name)}">${L("Remove", "Remover")}</button></li>`).join("")}</ul>`
       : `<p class="none">${L("No favourites yet.", "Nenhuma favorita ainda.")}</p>`}
     <h3>${L("Add a town", "Adicionar cidade")}</h3>
-    <div class="addtown"><input id="townIn" list="townList" placeholder="${L("Type a town, e.g. Campinas", "Digite uma cidade, ex.: Campinas")}" autocomplete="off">
+    <div class="addtown"><input id="townIn" list="townList" placeholder="${L("Type a town, e.g. Ottawa", "Digite uma cidade, ex.: Campinas")}" autocomplete="off">
       <button id="townAdd" type="button">${L("Add", "Adicionar")}</button></div>
     <datalist id="townList"></datalist>
     <p class="addmsg" id="townMsg">${esc(msg)}</p>`, L("Location", "Localização"));
   const fill = () => { $("#townList").innerHTML = TOWNS.map(x => `<option value="${esc(x[0] + ", " + x[1])}">`).join(""); };
   if (TOWNS) fill();
-  else if (COUNTRY === "BR") fetch("data/geo_br.json").then(r => r.json()).then(d => { TOWNS = d; if ($("#townList")) fill(); }).catch(() => {});
+  else fetch(`data/geo_${COUNTRY.toLowerCase()}.json`).then(r => r.json()).then(d => { TOWNS = d; if ($("#townList")) fill(); }).catch(() => {});
   document.querySelectorAll("[data-radius]").forEach(b => b.onclick = () => { LOC.radius = +b.dataset.radius; saveLoc(); render(); locSheet(); });
   document.querySelectorAll("[data-usefav]").forEach(b => b.onclick = () => { LOC.active = LOC.favs[+b.dataset.usefav]; saveLoc(); render(); locSheet(); });
   document.querySelectorAll("[data-delfav]").forEach(b => b.onclick = () => {
@@ -243,7 +245,7 @@ function locSheet(msg = "") {
     const v = $("#townIn").value.trim();
     const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
     const hit = (TOWNS || []).find(x => norm(x[0] + ", " + x[1]) === norm(v));
-    if (!hit) return locSheet(v ? L(`"${v}" isn't in the town list. Pick one from the suggestions (town, state).`,
+    if (!hit) return locSheet(v ? L(`"${v}" isn't in the town list. Pick one from the suggestions (town, province).`,
                                     `"${v}" não está na lista de cidades. Escolha uma das sugestões (cidade, UF).`)
                                 : L("Type a town first.", "Digite uma cidade primeiro."));
     const name = hit[0] + ", " + hit[1];
@@ -276,6 +278,7 @@ function switchCountry() {
   lsPut("cw-country", COUNTRY);
   state = load();
   LOC = loadLoc();
+  TOWNS = null;
   paintFlag();
   window.scrollTo({top: 0});
   boot();

@@ -240,10 +240,20 @@ def test_same_car_on_three_sites():
     cc = load("br")
     base = {"family": "OPALA", "year": 1990, "trans": "m", "km": 60123, "geo": None, "place": "Curitiba, PR", "listed": None, "first_seen": "2026-12-01", "days": 1, "days_src": "x", "desc": ""}
     car = lambda s, price, **kw: {**base, "id": f"{s}:1", "source": s, "url": s, "price": price, "photos": [f"https://{s}/1.jpg"], "_more": f"{s}-more", **kw}
-    got = cc.merge_same_car([car("napista", 81000), car("mobiauto", 80000), car("socarrao", 82000), car("socarrao", 82000, id="socarrao:2", km=99999), car("usadosbr", 80000, place="Recife, PE")])
+    got = cc.merge_same_car([car("napista", 81000), car("mobiauto", 80000), car("socarrao", 82000), car("socarrao", 82000, id="socarrao:2", km=99999), car("usadosbr", 81500, place="Recife, PE")])
     assert [c["id"] for c in got] == ["mobiauto:1", "socarrao:2", "usadosbr:1"]
     assert [a["id"] for a in got[0]["also"]] == ["napista:1", "socarrao:1"]
     assert got[0]["photos"] == ["https://napista/1.jpg"] and got[0]["_more"] == "napista-more"
+    # the same price and the same exact km are the same car, whatever each site calls the town; a round km is not enough
+    assert len(cc.merge_same_car([car("napista", 80000), car("usadosbr", 80000, place="Pinhais, PR")])) == 1
+    assert len(cc.merge_same_car([car("napista", 80000, km=60000), car("usadosbr", 80000, km=60000, place="Recife, PE")])) == 2
+    text = "Opala Diplomata 1990 com placa preta e direcao hidraulica, segundo dono"
+    assert len(cc.merge_same_car([car("napista", 80000, km=60000, desc=text), car("usadosbr", 80000, km=60000, place="Recife, PE", desc=text)])) == 1
+    # one site, one car, posted twice in the same town
+    twice = [{**car("napista", 38500, km=104000), "id": f"napista:{n}"} for n in range(3)] + [{**car("napista", 38500, km=104000, place="Recife, PE"), "id": "napista:9"}]
+    assert [c["id"] for c in cc.drop_reposts(twice)] == ["napista:0", "napista:9"]
+    assert len(cc.merge_same_car([car("napista", 64900, km=60000, desc=text), car("usadosbr", 54900, km=60000, desc=text)])) == 1      # one car, two prices
+    assert len(cc.merge_same_car([car("napista", 64900, km=60000, desc=text), car("usadosbr", 54900, km=60000, desc="Outro carro, de outro dono, com teto solar e bancos de couro")])) == 2
     alone = cc.merge_same_car([car("mobiauto", 80000)])[0]
     assert alone["photos"] == ["https://mobiauto/1.jpg"] and "also" not in alone
 

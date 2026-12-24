@@ -58,7 +58,7 @@ function renderList() {
     ? `<div class="auto-note" role="status"><span><b>${L("Automatic cars only.", "Só carros automáticos.")}</b> ${esc(DATA.names.map(n => n.name).join(L(" and ", " e ")))}.</span><button data-gm="m" type="button">${L("Back to manual", "Voltar ao manual")}</button></div>` : "";
   const word = AUTO ? L("automatic cars", "carros automáticos") : L("cars", "carros");
   const where = LOC.active ? " " + esc(locLabel()) : "";
-  const lvl = LOCAL ? `<span class="lvl">${L("Prices here", "Preços aqui")}: ${levelTxt(LOCAL.lv)} (${basisTxt()}). ${L("Scores and % use the local price.", "Notas e % usam o preço local.")}</span>` : "";
+  const lvl = LOCAL ? `<span class="lvl">${L("Prices here", "Preços aqui")}: ${localTxt(cars.length ? cars : DATA.cars)}. ${L("Scores and % use the local price.", "Notas e % usam o preço local.")}</span>` : "";
   $("#list").innerHTML = autoNote + locRowHTML() + visitNote() + garageHTML() + dailyHTML() + (cars.length
     ? `<div class="listbar"><span class="count">${cars.length === DATA.cars.length || dailyCount() && !activeFilterCount() && !LOC.active ? `${nf(cars.length)} ${word}` : `${nf(cars.length)} ${L("of", "de")} ${nf(DATA.cars.length)} ${word}`}${where}</span>${sortHTML()}${lvl}</div><div id="more"></div>`
     : (LOC.active

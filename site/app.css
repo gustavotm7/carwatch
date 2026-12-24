@@ -352,6 +352,11 @@ ol.checks .m{color:var(--muted)}
 .src-link{color:#9ccaf5;font-size:12px}
 .guide .mix{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
 .guide .mix .deal{font-size:12px}
+ul.goodby{list-style:none;margin:2px 0 6px;padding:0}
+ul.goodby button{display:flex;align-items:center;width:100%;min-height:42px;padding:0;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+ul.goodby b{font-weight:600}
+ul.goodby .dot{width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:9px}
+ul.goodby .m{margin-left:auto;color:var(--muted);font-size:14px}
 ul.facts-list.plain{list-style:none;padding-left:0}
 ul.facts-list.plain .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
 .facts{display:flex;flex-wrap:wrap;gap:6px}
@@ -404,7 +409,30 @@ ul.facts-list.plain .dot{display:inline-block;width:9px;height:9px;border-radius
 .none{color:var(--dim);font-size:14px}
 .primary{display:block;width:100%;margin-top:20px;padding:13px;border-radius:12px;background:var(--text);color:var(--bg);
   font:700 18px/1 var(--cond);letter-spacing:.03em;text-align:center;text-decoration:none}
-a.secondary{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);color:var(--text);text-align:center;font:600 16px/1.2 var(--cond);text-decoration:none}
+a.secondary,button.secondary{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);color:var(--text);text-align:center;font:600 16px/1.2 var(--cond);text-decoration:none}
+/* the message for the seller */
+.msglang{width:max-content;margin:8px 0 10px}
+.msgtxt{display:block;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--text);font:15px/1.45 var(--sans);resize:vertical}
+.asks{display:grid;gap:2px}
+.ask{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:44px;padding:10px 4px;text-align:left;color:var(--muted);font-size:15px;line-height:1.35}
+.ask i{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid #4a5564;display:grid;place-items:center}
+.ask[aria-pressed=true]{color:var(--text)}
+.ask[aria-pressed=true] i{background:var(--text);border-color:var(--text)}
+.ask[aria-pressed=true] i::after{content:"";width:6px;height:11px;margin-top:-3px;border:solid var(--bg);border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+.dbar .primary.alt{background:none;border:1px solid #4a5564;color:var(--text)}
+/* saved cars side by side: the names stay put while the cars scroll */
+.cmp-open{grid-column:1/-1;margin:0 0 12px}
+.cmp-pick{display:flex;gap:8px;overflow-x:auto;margin:10px -18px 0;padding:0 18px 4px;scrollbar-width:none}
+.cmp-wrap{overflow-x:auto;margin:12px -18px 0;padding:0 18px 8px}
+.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:calc(92px + var(--n)*128px);table-layout:fixed;font-size:14px}
+.cmp td,.cmp th{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;font-weight:400}
+.cmp thead td,.cmp tbody th{position:sticky;left:-18px;z-index:1;width:92px;padding-left:18px;margin-left:-18px;background:var(--surface);color:var(--muted);font-size:13px}
+.cmp thead th button{display:block;width:100%;padding:0;text-align:left}
+.cmp thead img,.cmp .noimg{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--raised);margin-bottom:6px}
+.cmp thead b{font:600 15px/1.2 var(--cond)}
+.cmp small{display:block;color:var(--muted);font-size:12px}
+.cmp td.best{box-shadow:inset 0 0 0 999px rgba(60,207,142,.09)}
+.cmp .flag,.cmp .plus{display:inline-block;margin:0 4px 4px 0}
 .close{position:absolute;right:8px;top:6px;z-index:5}
 
 .opt-group{display:flex;flex-wrap:wrap;gap:8px}

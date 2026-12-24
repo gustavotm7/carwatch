@@ -44,9 +44,21 @@ def _money_fmt():
     return br, sym, (lambda v: sym + (f"{int(v):,}".replace(",", "." if br else ",")))
 
 
+ALERT_MODEL = {}                                   # today's fair-price fit, once the run has one: the alerts then say how good a price is
+DEAL_WORDS = {"great": ("great price", "\u00f3timo pre\u00e7o"), "good": ("good price", "bom pre\u00e7o"), "sus": ("be careful", "cuidado")}
+
+
+def deal_words(r, br):
+    """(where it goes in the message, " (great price, 22% under fair)")."""
+    label, vs = cc.label_of(ALERT_MODEL, r)
+    if label not in DEAL_WORDS:
+        return {"high": 3, "over": 3}.get(label, 2), ""
+    return {"great": 0, "good": 1, "sus": 2}[label], f' ({DEAL_WORDS[label][br]}, {round(vs * 100)}% {"abaixo do justo" if br else "under fair"})'
+
+
 def alert_events(rows, today):
-    """[(model topic, row, line)] for today's new ads and price cuts; the same car on two sites counts once, and one
-    taken down and posted again is news only if it got cheaper."""
+    """[(model topic, row, line)] for today's new ads and price cuts, the best prices first (a great one is often gone in
+    two weeks); the same car on two sites counts once, and one taken down and posted again is news only if it got cheaper."""
     where = topic_of_family()
     cap = cc.MAX_PRICE.get(cc.COUNTRY["country"], 10 ** 7)
     br, sym, money = _money_fmt()
@@ -67,15 +79,16 @@ def alert_events(rows, today):
         pts = cc.car_hist(r, same)
         car = f'{r["year"]} {r["name"]}' + (f', {money(r["km"])[len(sym):]} km' if r["km"] else "") \
               + (" (aut.)" if r["trans"] == "a" else "")
-        if r["first_seen"] == today and not cc.older_ads(r, same):
+        if r["first_seen"] == today and cc.went_up(r) and not cc.older_ads(r, same):
             line = f'{"Novo" if br else "New"}: {car}, {money(r["price"])}' + (f', {r["place"]}' if r["place"] else "")
         elif len(pts) > 1 and pts[-1][0] == today and pts[-1][1] < pts[-2][1]:
             line = f'\u25bc {money(pts[-2][1] - pts[-1][1])}: {car}, {"agora" if br else "now"} {money(pts[-1][1])}'
         else:
             continue
         seen.add(dup)
-        out.append((where[r["family"]], r, line))
-    return out
+        rank, words = deal_words(r, br)
+        out.append((rank, where[r["family"]], r, line + words))
+    return [e[1:] for e in sorted(out, key=lambda e: e[0])]
 
 
 def ntfy_send(sess, topic, body, title="CarWatch"):
@@ -190,7 +203,7 @@ def weekly_summary(sess, rows, today, watches):
             mine = lambda rs, st: [r for r in rs if where.get(r["family"]) == m.get("topic") and r["status"] == st
                                    and r["price"] and int(r["price"]) <= cap and _fits(m, r)]
             now, then = mine(rows, "active"), mine(old, "active")
-            new = sum(1 for r in now if r["first_seen"] > week_ago and not cc.older_ads(r, same))
+            new = sum(1 for r in now if r["first_seen"] > week_ago and cc.went_up(r) and not cc.older_ads(r, same))
             sold = sum(1 for r in mine(rows, "gone") if r["last_seen"] >= week_ago and not cc.still_for_sale(r, same))
             a, b = med([int(r["price"]) for r in now]), med([int(r["price"]) for r in then])
             if not now and not sold:
@@ -317,4 +330,4 @@ def owner_alarm(sess, problems):
                      title=f"CarWatch {cc.COUNTRY['country']}: {n} problem{'s' if n > 1 else ''} in today's run")
 
 
-__all__ = ["BUSY_MIN", "NTFY", "OWNER_TOPIC", "_fits", "_money_fmt", "alert_events", "alert_topic", "health_problems", "load_watches", "ntfy_send", "owner_alarm", "phone_alerts", "search_history", "topic_of_family", "watch_alerts", "weekly_summary", "write_health"]
+__all__ = ["ALERT_MODEL", "BUSY_MIN", "NTFY", "OWNER_TOPIC", "_fits", "_money_fmt", "alert_events", "alert_topic", "health_problems", "load_watches", "ntfy_send", "owner_alarm", "phone_alerts", "search_history", "topic_of_family", "watch_alerts", "weekly_summary", "write_health"]

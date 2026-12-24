@@ -13,6 +13,9 @@ document.addEventListener("click", e => {
   if (t.closest("[data-close]") || t.id === "scrim") return closeSheet();
   const sv = t.closest("[data-save]");
   if (sv) return toggleSave(sv.dataset.save);
+  const ms = t.closest("[data-msg]");
+  if (ms) { const c = carById(ms.dataset.msg); return c && sellerSheet(c); }
+  if (t.closest("[data-compare]")) return compareSheet();
   const sh = t.closest("[data-share]");
   if (sh) { const c = carById(sh.dataset.share); return c && shareCar(c); }
   const tb = t.closest("[data-tab]");
@@ -31,6 +34,8 @@ document.addEventListener("click", e => {
   if (tile) return tileTap(tile.dataset.tile);
   const sc = t.closest("[data-scatcol]");
   if (sc) { state.scatCol = sc.dataset.scatcol; return render(); }
+  const tk = t.closest("[data-tilekind]");
+  if (tk) { state.tileKind = tk.dataset.tilekind; return render(); }
   const fb = t.closest("[data-fbin]");
   if (fb) return fipeTap(+fb.dataset.fbin);
   const bud = t.closest("[data-bud]");
