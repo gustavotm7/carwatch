@@ -127,7 +127,7 @@ update**. When the list is not empty, the run sends **one** ntfy message to the 
 | FIPE did not answer | Brazil's reference prices were not updated (the cached ones are still used) | The FIPE API's status; it usually comes back by itself |
 | Safety check tripped | Over 35% of a site's ads confirmed that day looked sold, 404s included, so none of that site's were marked sold | The site may be blocking or have changed its addresses |
 | More than 10% of re-checks unreadable | Ad pages answered but their price could not be read | The site changed its page layout: the parser needs a fix |
-| A site refused 5+ requests (403 / 429 / 503) | The site is limiting or blocking the run | Never work around it; wait, slow down, or drop the site |
+| A site refused 5+ requests (403 / 429 / 503) | The site is limiting or blocking the run | Wait, slow down, or drop the site |
 | A usually busy search is now empty | A search that had ads in most recent runs returned none (or an error, or Mobiauto ignored it) | The search address in the car list may need updating |
 | Live ads fell by more than 30% | Many ads left the list in one run | Usually a site problem rather than a real market move |
 
