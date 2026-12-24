@@ -390,3 +390,13 @@ def test_the_opening_of_a_kijiji_text(cc):
     same = lambda kept, shown: cc.same_opening({"desc": kept}, {"opening": shown})
     assert same(long + " Call me.", long[:60] + "...") and not same("Rebuilt engine, new clutch and brakes, sold with a fresh safety certificate.", long)
     assert same("Nice car", "Nice car. ...") and same("", "Nice car") and not same("", long)      # a text that was never kept is read
+
+
+def test_a_sold_ad_that_comes_back(cc, monkeypatch):
+    """Two days of re-checks, then only the search results can bring it back: 751 sold ads were opened every day for 24 returns."""
+    _, _, new = run(cc, monkeypatch, {"/wrx/": at_page([at_ad(1), at_ad(2, km=70001), at_ad(3, km=70002)])}, max_new=0)
+    gone = lambda n, last: {**new[UID.format(n)], "status": "gone", "last_seen": last, "note": "2018 Subaru WRX; gone 2026-12-01: HTTP 404"}
+    rows = [gone(1, "2026-12-01"), gone(2, "2026-12-01"), gone(3, "2026-12-23")]
+    web, stats, _ = run(cc, monkeypatch, {"/wrx/": at_page([at_ad(1)]), "/offers/": Resp("", 404)}, rows, max_new=0)
+    assert [r["status"] for r in rows] == ["active", "gone", "gone"] and stats["back"] == 1
+    assert [u for u in web.asked if "/offers/" in u] == [rows[2]["url"]]

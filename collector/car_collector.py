@@ -102,7 +102,7 @@ REFRESH_SHARE = 0.6                                # re-checks may use this shar
 ALLOW_AUTO = set()                                 # families kept with automatics too (Brazil: FB Civic, Yaris sedan)
 SPLITS = {}                                        # family -> [(title regex, sub-generation)]: e.g. FA5 Civic Si apart
 GEN_BODY = {}                                      # family -> the only body it came in ('body' in the config)
-GONE_RECHECK_DAYS = 7                              # keep re-checking 'gone' ads this long (they sometimes return)
+GONE_RECHECK_DAYS = 2                              # keep re-checking 'gone' ads this long: on 24 Dec 2026 all 24 that returned did so within two days; a later one shows in the search results
 
 # Searches come from cars_config.json (per car, per site). Extra searches can be added here as (source, url).
 EXTRA_SEARCHES = []

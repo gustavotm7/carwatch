@@ -263,7 +263,7 @@ const tests = {
   },
   async "a message for the seller: in their language, with what the ad leaves open, ready to copy or send"() {
     const brz = d => { const c = d.cars.find(c => c.family === "ZC6" && c.trans === "m" && c.km && c.fair && c.photos.length);
-      Object.assign(c, {year: 2014, place: "Laval, QC", seller: "d", trim: "Sport-tech", red: ["Modified"], green: [], score: 10, price: 11480, km: 107769, days: 5}); delete c.facts; delete c.doubt; return c; };
+      Object.assign(c, {year: 2014, place: "Laval, QC", seller: "d", trim: "Sport-tech", red: ["Modified"], green: [], score: 8, price: 11480, fair: 12400, vs_fair: .074, km: 107769, days: 5}); delete c.facts; delete c.doubt; return c; };
     const id = brz(data("cars.json")).id;
     const p = await phone({json: {"cars.json": d => { const c = brz(d); d.cars = [c, ...d.cars.filter(x => x !== c)]; }, "cars_desc.json": d => ({...d, [id]: "Super propre. Appelez Marc au (514) 555-0148."})}, permissions: ["clipboard-read", "clipboard-write"]});
     await p.evaluate(i => openCar(i), id); await settle(p);

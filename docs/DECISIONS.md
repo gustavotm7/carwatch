@@ -110,6 +110,8 @@ What was decided and why, newest first. Change a rule here before changing the c
   Canada) emptied the searches on 21 Dec; `modelyearfrom` / `modelyearto` works.
 - **Nothing is remembered about an Autotrader ad that isn't taken:** the results judge it again every day, so a changed rule
   reaches it at once. Other sites keep their list of rejections, because looking again means opening the ad.
+- **A sold ad is opened again for two days, not seven.** Brazil opened 751 of them on every run, over 20 minutes, and all 24
+  that came back did so within two days. One that returns later shows up in the search results, which now bring it back.
 - **An ad found late is not new.** One that had been up for more than a week when CarWatch first saw it gets no alert, no
   "New" and no place among the week's arrivals, and a model's weekly chart starts again on a day that brought in many.
 - **Autotrader's titles stop at the model.** A Type S, Z06, Boxster S or GT3 is "2023 Acura Integra", "2007 Porsche 911":
