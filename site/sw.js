@@ -29,7 +29,7 @@ async function fresh(req, url) {
 }
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== self.location.origin) return;   // photos, Google, the group: untouched
+  if (e.request.method !== "GET" || url.origin !== self.location.origin || url.pathname.includes("/photos/")) return;   // photos, Google, the group: untouched
   const v = url.searchParams.get("v");
   e.respondWith(v && v !== "dev" ? versioned(e.request, url) : fresh(e.request, url));
 });
