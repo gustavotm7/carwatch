@@ -120,6 +120,8 @@ What was decided and why, newest first. Change a rule here before changing the c
 - **How a car is sold is part of its fair price.** "Repasse" cars ask about 14% less than alike ones with a warranty: 15% under
   the fair price was never a bargain. Measured from the ads on each run, leaning on what was found on 24 Dec. A Brazilian
   collector plate goes the other way, about 25% more.
+- **The new fair price was kept because it misses less on cars it hasn't seen**, the same cars for both: 10.8% to 9.6% for
+  Canada's enthusiast cars, 11.4% to 10.0% for Brazil's, 14.6% to 12.5% and 4.0% to 3.6% for commuters.
 - **Labels follow the model.** Fixed cut-offs called half the Chevettes bargains or overpriced and hardly any GR86. The
   check: how soon ads leave. In Canada 62% of "great" prices were gone in two weeks, 44% of "good", 26% of "fair".
 - **Commuters and enthusiast cars have their own regional levels.** The gap between provinces is three times as wide for an old

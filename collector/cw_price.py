@@ -7,8 +7,9 @@ own ads, those for sale and those that left in the last 90 days, each car once:
                 + the state's price level (Brazil) + how the car is sold (as-is, auction history...)
 
 A model with few ads leans on what the others show for km, year and convertible; a version with few ads leans on its
-model's average. Odd ads (typos, wrecks) weigh next to nothing. Measured on enthusiast cars hidden from the fit, 24 Dec
-2026, the same cars for both: it typically misses by 9.4% in Canada (10.9% before) and 9.3% in Brazil (9.9%)."""
+model's average. Odd ads (typos, wrecks) weigh next to nothing. Measured on cars hidden from the fit, 24 Dec 2026, the
+same cars for both: it typically misses by 9.6% in Canada (10.8% before) and 10.0% in Brazil (11.4%), on commuters by
+12.5% (14.6%) and 3.6% (4.0%)."""
 from __future__ import annotations
 
 import datetime as dt
