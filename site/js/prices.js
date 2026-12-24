@@ -27,7 +27,7 @@ const mkOf = name => {
   return n ? n.family + (AUTO ? "|auto" : "") : null;
 };
 const sinceTxt = () => DATA.baseline ? fmtDate(DATA.baseline) : "";
-const siteDays = cars => cars.filter(c => c.days_src === "site" && c.days != null).map(c => c.days);   // real listing dates only
+const siteDays = cars => cars.filter(c => c.days_src !== "tracked" && c.days != null).map(c => c.days);   // listing dates only
 const fence = v => {                             // axis range that ignores a few extreme values
   const a = qtl(v, .25), b = qtl(v, .75), r = (b - a) || Math.abs(b) * .1 || 1;
   return [Math.max(qtl(v, 0), a - 2.5 * r), Math.min(qtl(v, 1), b + 2.5 * r)];
@@ -53,18 +53,18 @@ function locCard(here, total, what) {             // what the location filter is
   const thinTxt = here < 5 && next ? `<button class="linkbtn" type="button" data-radius="${next}">${L(`Widen to ${next} km`, `Ampliar para ${next} km`)}</button>` : "";
   return `<section class="ana loc-card"><h2>${L("Near", "Perto de")} ${esc(LOC.active.name)}</h2>
     <p class="sub">${LOC.radius ? L(`Within ${LOC.radius} km`, `Até ${LOC.radius} km`) : L("That town only", "Só a cidade")}: ${nf(here)} ${L("of", "de")} ${nf(total)} ${what}.
-      ${here < 5 ? L(" Few ads here: the charts show the rest of Brazil in grey for comparison.", " Poucos anúncios aqui: os gráficos mostram o resto do Brasil em cinza para comparar.") : ""}</p>
+      ${here < 5 ? L(" Few ads here: the charts show the rest of Canada in grey for comparison.", " Poucos anúncios aqui: os gráficos mostram o resto do Brasil em cinza para comparar.") : ""}</p>
     ${LOCAL ? `<p><b>${L("Prices here", "Preços aqui")}: ${levelTxt(LOCAL.lv)}</b> (${basisTxt()}, ${L("same model, km and year", "mesmo modelo, km e ano")}).
       ${L("Fair prices, % and scores below use the local level.", "Preço justo, % e notas abaixo usam o nível local.")}</p>` : ""}${thinTxt}</section>`;
 }
 function kpis(cars, nat) {                       // nat: every car of the model in Brazil, when cars are the local ones
   const prices = cars.map(c => c.price), kms = cars.map(c => c.km), days = siteDays(cars);
   const weekAgo = new Date(Date.now() - 7 * DAY).toISOString().slice(0, 10);
-  const fresh = cars.filter(c => c.first_seen > (DATA.baseline || "") && c.first_seen >= weekAgo).length;
+  const fresh = cars.filter(c => c.first_seen > (DATA.baseline || "") && c.first_seen >= weekAgo && !lateFind(c)).length;
   const tracked7 = DATA.baseline && DATA.baseline <= weekAgo;
   const old60 = days.length ? days.filter(v => v > 60).length / days.length : null;
   const tile = (label, value, note) => `<div class="kpi"><small>${label}</small><b>${value}</b><span>${note}</span></div>`;
-  const br = L("Brazil", "Brasil");
+  const br = L("Canada", "Brasil");
   if (nat) {
     const nd = siteDays(nat);
     return `<div class="kpis">
@@ -127,7 +127,7 @@ function scatter(cars, mk, here) {               // here: the local cars (colour
       <button type="button" data-scatcol="deal" aria-pressed="${byDeal}">${L("price label", "preço")}</button><button type="button" data-scatcol="year" aria-pressed="${!byDeal}">${L("year", "ano")}</button></div>
     <div class="legend">${byDeal ? present.map(k => `<i style="background:${DEAL_COL[k]}"></i>${L(...DEAL_SHORT[k])}`).join(" ")
       : `${here ? L("Here, by year", "Aqui, por ano") : L("Year", "Ano")}: ${(ys.length > 6 ? [ylo, Math.round((ylo + yhi) / 2), yhi] : ys).map(y => `<i style="background:${yearColor(y, ylo, yhi)}"></i>${y}`).join(" ")}`}
-    ${here ? `<i style="background:#3a4350;margin-left:10px"></i>${L("rest of Brazil", "resto do Brasil")}` : ""}
+    ${here ? `<i style="background:#3a4350;margin-left:10px"></i>${L("rest of Canada", "resto do Brasil")}` : ""}
     ${fair ? `<span class="ln"></span>${here && LOCAL ? L(`local fair price, ${yr}`, `preço justo local, ${yr}`) : L(`fair price for a ${yr}`, `preço justo de um ${yr}`)}<i class="bandkey"></i>${L("fair range", "faixa justa")}` : ""}</div>`;
   return `${legend}<svg class="viz" id="scat" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L("Asking price against km", "Preço pedido por km")}">
     ${grid}${band}${bg}${dots}${fair}<circle id="scatSel" r="7" fill="none" stroke="var(--text)" stroke-width="2" visibility="hidden"/></svg>
@@ -183,7 +183,7 @@ function byYear(cars, here, mk) {                 // here: local cars; Brazil's 
       <text x="${W}" y="${cy + 4}" text-anchor="end"><tspan class="vl">${kShort(m)}</tspan> (${v.length})</text>`;
   }).join("");
   const axis = tx.map(v => `<line x1="${X(v)}" x2="${X(v)}" y1="${PT}" y2="${H - 18}" stroke="${VIZ.grid}"/><text x="${X(v)}" y="${H - 4}" text-anchor="middle">${kShort(v)}</text>`).join("");
-  return `${h ? `<div class="legend"><i style="background:#b7d3f6"></i>${L("median here", "mediana aqui")}<span class="ln" style="width:2px;height:12px"></span>${L("median in Brazil", "mediana no Brasil")}</div>` : ""}
+  return `${h ? `<div class="legend"><i style="background:#b7d3f6"></i>${L("median here", "mediana aqui")}<span class="ln" style="width:2px;height:12px"></span>${L("median in Canada", "mediana no Brasil")}</div>` : ""}
     <svg class="viz" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L("Price by model year", "Preço por ano-modelo")}">${axis}${rows}</svg>
     ${S && S.steps.length ? `<p class="fine">${L("Tag: how much more than the year before, for the same km and version. Green: best value; amber: a big jump.",
                                                   "Etiqueta: quanto custa a mais que o ano anterior, com a mesma km e versão. Verde: melhor custo-benefício; laranja: um salto grande.")}</p>` : ""}`;
@@ -191,7 +191,7 @@ function byYear(cars, here, mk) {                 // here: local cars; Brazil's 
 // Time on the market: ads by days listed, and what old ads ask against new ones
 function timeListed(cars, nat) {
   const B = [[0, 15, "0–15"], [16, 30, "16–30"], [31, 60, "31–60"], [61, 90, "61–90"], [91, 180, "91–180"], [181, 1e9, "180+"]];
-  const withDays = cars.filter(c => c.days_src === "site" && c.days != null);
+  const withDays = cars.filter(c => c.days_src !== "tracked" && c.days != null);
   if (withDays.length < 5) return `<p class="none">${L("Too few ads show their listing date.", "Poucos anúncios mostram a data de publicação.")}</p>`;
   const n = B.map(([a, b]) => withDays.filter(c => c.days >= a && c.days <= b).length), max = Math.max(...n, 1);
   const W = 340, H = 150, PT = 18, PB = 22, slot = W / B.length, bw = 24;
@@ -214,7 +214,7 @@ function timeListed(cars, nat) {
   const without = cars.length - withDays.length;
   if (nat) {
     const nd = siteDays(nat);
-    if (nd.length) note += `<p>${L(`Median here: ${Math.round(medv(withDays.map(c => c.days)))} days; Brazil: ${Math.round(medv(nd))} days.`,
+    if (nd.length) note += `<p>${L(`Median here: ${Math.round(medv(withDays.map(c => c.days)))} days; Canada: ${Math.round(medv(nd))} days.`,
                                     `Mediana aqui: ${Math.round(medv(withDays.map(c => c.days)))} dias; Brasil: ${Math.round(medv(nd))} dias.`)}</p>`;
   }
   return `<svg class="viz" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L("Ads by days listed", "Anúncios por dias à venda")}">
@@ -383,7 +383,7 @@ function overview(near) {                         // near: cars within the selec
   html += guideOverview(scope) + budgetCard(scope, "");
   html += anaSection(brand ? L(`${brand} models`, `Modelos ${brand}`) : L("All models", "Todos os modelos"), L("Tap a model for its full analysis.", "Toque num modelo para ver a análise completa."),
     `<table class="otab"><thead><tr><th>${L("Model", "Modelo")}</th><th>${near ? L("Here", "Aqui") : L("Ads", "Anúncios")}</th>
-      ${near ? `<th>${L("Brazil", "Brasil")}</th>` : ""}<th>${L("Median", "Mediana")}</th><th>${L("Days", "Dias")}</th>
+      ${near ? `<th>${L("Canada", "Brasil")}</th>` : ""}<th>${L("Median", "Mediana")}</th><th>${L("Days", "Dias")}</th>
       ${near ? "" : `<th>${L("Cut price", "Baixaram")}</th>`}</tr></thead><tbody>${rows}</tbody></table>
      <p class="fine">${near ? L("Median asking price and days listed of the ads here (days: ads with a site date only).",
                                 "Preço pedido mediano e dias anunciado dos anúncios daqui (dias: só anúncios com data no site).")
@@ -695,10 +695,10 @@ function pricesView() {
   const here = near ? near.filter(c => c.name === name) : null;
   const use = here || cars;
   const gear = AUTO ? L(" (automatic)", " (automático)") : "";
-  const brT = here ? L(" (Brazil)", " (Brasil)") : "";
+  const brT = here ? L(" (Canada)", " (Brasil)") : "";
   return (here ? locCard(here.length, cars.length, name) : "") + guideCard(name, use, mk) + budgetCard(use, name) + kpis(use, here ? cars : null)
     + fipeSection(use)
-    + anaSection(L("Price against km", "Preço por km") + gear, here ? L("Each dot is an ad: the ones here in colour, the rest of Brazil in grey. The line is the local fair price the score uses.",
+    + anaSection(L("Price against km", "Preço por km") + gear, here ? L("Each dot is an ad: the ones here in colour, the rest of Canada in grey. The line is the local fair price the score uses.",
         "Cada ponto é um anúncio: os daqui em cor, o resto do Brasil em cinza. A linha é o preço justo local que a nota usa.")
         : L("Each dot is an ad on sale. The line is the fair price the score uses.", "Cada ponto é um anúncio à venda. A linha é o preço justo que a nota usa."), scatter(cars, mk, here))
     + anaSection(L("Where the good prices are", "Onde estão os bons preços"), L("Median asking price against fair, by year and km.",

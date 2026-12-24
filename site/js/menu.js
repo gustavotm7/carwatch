@@ -225,13 +225,13 @@ function locSheet(msg = "") {
       <button data-delfav="${i}" type="button" aria-label="${L("Remove", "Remover")} ${esc(f.name)}">${L("Remove", "Remover")}</button></li>`).join("")}</ul>`
       : `<p class="none">${L("No favourites yet.", "Nenhuma favorita ainda.")}</p>`}
     <h3>${L("Add a town", "Adicionar cidade")}</h3>
-    <div class="addtown"><input id="townIn" list="townList" placeholder="${L("Type a town, e.g. Campinas", "Digite uma cidade, ex.: Campinas")}" autocomplete="off">
+    <div class="addtown"><input id="townIn" list="townList" placeholder="${L("Type a town, e.g. Ottawa", "Digite uma cidade, ex.: Campinas")}" autocomplete="off">
       <button id="townAdd" type="button">${L("Add", "Adicionar")}</button></div>
     <datalist id="townList"></datalist>
     <p class="addmsg" id="townMsg">${esc(msg)}</p>`, L("Location", "Localização"));
   const fill = () => { $("#townList").innerHTML = TOWNS.map(x => `<option value="${esc(x[0] + ", " + x[1])}">`).join(""); };
   if (TOWNS) fill();
-  else if (COUNTRY === "BR") fetch("data/geo_br.json").then(r => r.json()).then(d => { TOWNS = d; if ($("#townList")) fill(); }).catch(() => {});
+  else fetch(`data/geo_${COUNTRY.toLowerCase()}.json`).then(r => r.json()).then(d => { TOWNS = d; if ($("#townList")) fill(); }).catch(() => {});
   document.querySelectorAll("[data-radius]").forEach(b => b.onclick = () => { LOC.radius = +b.dataset.radius; saveLoc(); render(); locSheet(); });
   document.querySelectorAll("[data-usefav]").forEach(b => b.onclick = () => { LOC.active = LOC.favs[+b.dataset.usefav]; saveLoc(); render(); locSheet(); });
   document.querySelectorAll("[data-delfav]").forEach(b => b.onclick = () => {
@@ -243,7 +243,7 @@ function locSheet(msg = "") {
     const v = $("#townIn").value.trim();
     const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
     const hit = (TOWNS || []).find(x => norm(x[0] + ", " + x[1]) === norm(v));
-    if (!hit) return locSheet(v ? L(`"${v}" isn't in the town list. Pick one from the suggestions (town, state).`,
+    if (!hit) return locSheet(v ? L(`"${v}" isn't in the town list. Pick one from the suggestions (town, province).`,
                                     `"${v}" não está na lista de cidades. Escolha uma das sugestões (cidade, UF).`)
                                 : L("Type a town first.", "Digite uma cidade primeiro."));
     const name = hit[0] + ", " + hit[1];
@@ -276,6 +276,7 @@ function switchCountry() {
   lsPut("cw-country", COUNTRY);
   state = load();
   LOC = loadLoc();
+  TOWNS = null;
   paintFlag();
   window.scrollTo({top: 0});
   boot();

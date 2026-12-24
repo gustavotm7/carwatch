@@ -16,6 +16,29 @@ def ad_start(r):
     return min(x for x in (r.get("listed"), r["first_seen"]) if x)
 
 
+LATE_FIND = 7
+
+
+def went_up(r):
+    """This ad appeared while CarWatch was watching. One that had been up for more than a week is an older ad found late:
+    a search read deeper, a site added to the list."""
+    a, b = cc.d(r.get("listed")), cc.d(r["first_seen"])
+    return not a or not b or (b - a).days <= LATE_FIND
+
+
+def counted_since(rows, first_day):
+    """The day from which a model's ads can be counted from week to week: the last one that brought in many ads which
+    were already up (first_day: {site: the first day it was read})."""
+    late, on = {}, {}
+    begin = min(r["first_seen"] for r in rows)
+    for r in rows:
+        if r["first_seen"] > begin and (not went_up(r) or r["first_seen"] == first_day.get(r["source"])):
+            late[r["first_seen"]] = late.get(r["first_seen"], 0) + 1
+    for day in late:
+        on[day] = sum(1 for r in rows if r["first_seen"] <= day and (r["status"] == "active" or r["last_seen"] >= day))
+    return max((day for day, n in late.items() if n >= max(5, 0.2 * on[day])), default=begin)
+
+
 def _town(r):
     p = cc._norm(r["place"])
     return (p if cc.COUNTRY["country"] == "BR" else p.split(",")[0]).strip()
@@ -79,4 +102,4 @@ def car_hist(r, same):
     return pts
 
 
-__all__ = ["ad_start", "car_hist", "car_start", "older_ads", "same_cars", "still_for_sale"]
+__all__ = ["LATE_FIND", "ad_start", "car_hist", "car_start", "counted_since", "older_ads", "same_cars", "still_for_sale", "went_up"]

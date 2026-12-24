@@ -24,8 +24,8 @@ LEAN = 8.0              # a model's spread leans on SIG as if it had this many m
 CURVE_SPAN, CURVE_ADS = 12, 8
 GONE_DAYS, GONE_WEIGHT = 90, 0.8
 # Not a price for a car like the others: left out of the fit (some are still priced, with their own discount)
-NOT_ALIKE = re.compile(r"Rebuilt|Salvage|Mileage looks wrong|Engine trouble|Down payment|Price hidden|Theft|Failed insp")
-NO_VERDICT = re.compile(r"Mileage looks wrong|Down payment|Price hidden")
+NOT_ALIKE = re.compile(r"Rebuilt|Salvage|Mileage looks wrong|Engine trouble|Down payment|Price hidden|Theft|Failed insp|Goes to auction")
+NO_VERDICT = re.compile(r"Mileage looks wrong|Down payment|Price hidden|Goes to auction")
 # What sellers knock off for how a car is sold, as a log price: where it starts from, before the day's ads are counted
 CONDITION = {"Rebuilt title": -0.28, "Salvage title": -0.40, "Engine trouble": -0.80, "Needs work": -0.22, "Failed inspection": -0.15, "Theft record": -0.12,
              "Sold as-is": -0.08, "Accident mentioned": -0.05, "Needs a trade-in": -0.06, "Old ad": -0.05, "Rust": -0.05, "Safety extra": -0.03}
@@ -396,7 +396,7 @@ def pace(rows, model, same, today):
         if r["first_seen"] and r["status"] != "skip":
             start[r["source"]] = min(start.get(r["source"], "9999"), r["first_seen"])
     for r in rows:
-        if r["status"] not in ("active", "gone") or not cc.d(r["first_seen"]) or r["first_seen"] <= start.get(r["source"], "") or NOT_ALIKE.search(r.get("red_flags") or ""):
+        if r["status"] not in ("active", "gone") or not cc.d(r["first_seen"]) or r["first_seen"] <= start.get(r["source"], "") or not cc.went_up(r) or NOT_ALIKE.search(r.get("red_flags") or ""):
             continue
         left = r["status"] == "gone"
         if left and cc.still_for_sale(r, same) or cc.older_ads(r, same):

@@ -31,7 +31,7 @@ function applyLoc(cars) {                     // cars within the selected town's
   }
   return near;
 }
-function locRowHTML() {                         // Anywhere / favourite towns / Edit (Brazil only: needs town coordinates)
+function locRowHTML() {                         // Anywhere / favourite towns / Edit (needs town coordinates)
   if (!(MAN_DATA || DATA).cars.some(c => c.geo)) return "";
   const pin = `<svg width="14" height="16" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 13s4.5-4.2 4.5-7.5a4.5 4.5 0 0 0-9 0C1.5 8.8 6 13 6 13Z"/><circle cx="6" cy="5.5" r="1.6"/></svg>`;
   const isFav = LOC.active && LOC.favs.some(f => f.name === LOC.active.name);
@@ -72,7 +72,7 @@ function filtered() {
     return !(state.hideHigh && (k === "high" || k === "over")) && !(state.hideSus && k === "sus");
   });
   const key = {score: c => scoreOf(c) ?? -1, price: c => c.price, km: c => c.km ?? 1e9, year: c => c.year ?? 0,
-               deal: c => vsOf(c) ?? -9, new: c => c.first_seen || "", days: c => c.days ?? -1,
+               deal: c => vsOf(c) ?? -9, new: upSince, days: c => c.days ?? -1,
                sold: c => c.sold?.vs ?? -9, near: c => c._dist ?? 1e9}[state.sort] || (c => c.score ?? -1);
   const sgn = state.dir === "asc" ? 1 : -1;
   return cars.sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : a.price - b.price) * sgn; });

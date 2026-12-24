@@ -35,6 +35,9 @@ function historySection(c) {
         ? `It was taken down and posted again: this ad is from ${fmtDate(c.again)}.` : `It appeared first in another ad (${esc(first)}).`}</p>`,
       `<p>À venda desde ${fmtDate(c.since)}: <b>${c.days} ${c.days === 1 ? "dia" : "dias"}</b>${more ? `, mais que ${longer}% dos carros aqui` : ""}. ${c.again
         ? `Saiu do ar e foi anunciado de novo: este anúncio é de ${fmtDate(c.again)}.` : `Apareceu primeiro em outro anúncio (${esc(first)}).`}</p>`)
+    : c.days_src === "about"
+    ? L(`<p>On ${esc(site.label)} for about <b>${c.days} days</b>${more ? `, longer than ${longer}% of the cars here` : ""}. The exact day follows once CarWatch opens the ad.</p>`,
+        `<p>No ${esc(site.label)} há cerca de <b>${c.days} ${c.days === 1 ? "dia" : "dias"}</b>${more ? `, mais que ${longer}% dos carros aqui` : ""}. A data exata vem quando o CarWatch abrir o anúncio.</p>`)
     : c.days_src === "site"
     ? L(`<p>Listed on ${esc(site.label)} ${fmtDate(c.listed)}: <b>${c.days} days</b> on the market${more ? `, longer than ${longer}% of the cars here` : ""}.</p>`,
         `<p>Anunciado em ${fmtDate(c.listed)} (${esc(site.label)}): <b>${c.days} ${c.days === 1 ? "dia" : "dias"}</b> à venda${more ? `, mais que ${longer}% dos carros aqui` : ""}.</p>`)

@@ -67,12 +67,12 @@ function offerFor(c) {
   if (!F || !c.price) return null;
   const mk = mkOfCar(c), D = dealCuts(mk), k = dealOf(1 - payOf(c) / F, mk);
   let room = roomOf(c.name);
-  if (c.days_src === "site" && c.days > 60) room += .02;              // older ads: sellers bend more
+  if (c.days_src !== "tracked" && c.days > 60) room += .02;              // older ads: sellers bend more
   const base = Math.min(payOf(c), F, c.facts?.says || Infinity);
   return {F, k, room, start: roundTo(base * (1 - room)), close: roundTo(base * (1 - room / 2)), max: roundTo(F * (1 + D.good))};
 }
 // no fair-price verdict when the price is hidden or the km can't be right (667,435 km on a Monza)
-const NO_VERDICT = ["Price hidden", "Mileage looks wrong", "Down payment not in price"];
+const NO_VERDICT = ["Price hidden", "Mileage looks wrong", "Down payment not in price", "Goes to auction"];
 const noDeal = c => c.red.some(f => NO_VERDICT.includes(f));
 function dealPill(c) {
   const vs = vsOf(c), k = dealC(c);
@@ -135,6 +135,10 @@ function verdictHTML(c) {
     <p class="warnline">${L("The price in this ad leaves out a down payment: the car costs more than it shows. Ask for the full cash price first.",
       "O valor do anúncio não inclui a entrada: o carro custa mais do que aparece. Pergunte primeiro o preço total à vista.")}</p>
     ${o ? `<p class="fine">${L("Fair price for a car like this", "Preço justo de um carro assim")}: ${money(o.F)}.</p>` : ""}</section>`;
+  if (c.red.includes("Goes to auction")) return `<section class="verdict v-sus"><div class="v-head"><b>${L("Goes to a public auction", "Vai a leilão")}</b></div>
+    <p class="warnline">${L("The price shown isn't what it will sell for: bidders decide. Read the auction house's terms and fees, and see the car before the sale: it is sold as it is.",
+      "O preço mostrado não é o de venda: quem decide são os lances. Leia as regras e taxas do leiloeiro e veja o carro antes: ele é vendido como está.")}</p>
+    ${o ? `<p class="fine">${L("Don't bid over the fair price for a car like this, fees included", "Não passe do preço justo de um carro assim, taxas incluídas")}: ${money(o.F)}.</p>` : ""}</section>`;
   if (!o || noDeal(c)) return "";
   const mk = mkOfCar(c), pay = payOf(c), vs = 1 - pay / o.F, k = dealOf(vs, mk), pct = Math.round(Math.abs(vs) * 100), D = dealCuts(mk);
   const where = LOCAL && c._lf ? L(` near ${esc(LOC.active.name)}`, ` perto de ${esc(LOC.active.name)}`) : "";
@@ -150,7 +154,7 @@ function verdictHTML(c) {
   if (!verOf(c) && DATA.score.versions?.[mk]) why.push(L("Version not identified: the fair price uses the average of the versions. Confirm it with the seller.", "Versão não identificada: o preço justo usa a média das versões. Confirme com o vendedor."));
   const tc = totalChange(c);
   if (tc && tc.diff < 0) why.push(L(`Price already cut by ${money(-tc.diff)} since ${fmtDate(tc.since)}: the seller is open to offers.`, `Já baixou ${money(-tc.diff)} desde ${fmtDate(tc.since)}: o vendedor está aberto a propostas.`));
-  if (c.days_src === "site" && c.days > 60) why.push(L(`Listed ${c.days} days ago: more room to negotiate.`, `Anunciado há ${c.days} dias: mais margem para negociar.`));
+  if (c.days_src !== "tracked" && c.days > 60) why.push(L(`Listed ${c.days_src === "about" ? "about " : ""}${c.days} days ago: more room to negotiate.`, `Anunciado há ${c.days_src === "about" ? "cerca de " : ""}${c.days} dias: mais margem para negociar.`));
   const F = c.facts || {};
   if (F.cash) why.push(L(`The price shown is only with the dealer's financing: <b>${money(F.cash)}</b> in cash. The verdict uses the cash price.`,
                          `O preço mostrado é só financiando com a loja: <b>${money(F.cash)}</b> à vista. A avaliação usa o preço à vista.`));
@@ -270,7 +274,7 @@ function guideCard(name, cars, mk) {             // the plain-language buying gu
   const neg = [], cs = cutStats(cars);
   if (cs.n >= 5) neg.push(L(`${Math.round(cs.share * 100)}% of sellers have already cut their price, by a median ${pctSmall(cs.med)}.`,
                             `${Math.round(cs.share * 100)}% dos vendedores já baixaram o preço, em mediana ${pctSmall(cs.med)}.`));
-  const dated = cars.filter(c => c.days_src === "site" && c.vs_fair != null);
+  const dated = cars.filter(c => c.days_src !== "tracked" && c.vs_fair != null);
   const fresh = dated.filter(c => c.days <= 30).map(c => -c.vs_fair), stale = dated.filter(c => c.days > 60).map(c => -c.vs_fair);
   if (fresh.length >= 5 && stale.length >= 5 && medv(stale) - medv(fresh) > .015)
     neg.push(L(`Ads listed over 60 days ask ${pctAbs(medv(stale) - medv(fresh))} more than new ones: push harder on those.`,

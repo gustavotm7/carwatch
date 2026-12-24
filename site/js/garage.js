@@ -219,7 +219,7 @@ function sinceVisit() {
   const out = [];
   for (const c of DATA.cars) {
     if (!inGarage(c)) continue;
-    if (c.first_seen > day) out.push({c, cut: false, txt: L("new", "novo")});
+    if (c.first_seen > day && !lateFind(c)) out.push({c, cut: false, txt: L("new", "novo")});
     else if (c.hist && c.hist.length > 1) {
       const [d1, p1] = c.hist[c.hist.length - 1], p0 = c.hist[c.hist.length - 2][1];
       if (d1 > day && p1 < p0) out.push({c, cut: true, txt: `${money(p0)} → ${money(p1)}`});

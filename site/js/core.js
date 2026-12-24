@@ -36,7 +36,7 @@ const FLAG_PT = {
   "One owner": "Único dono", "Winter stored": "Guardado no inverno", "Gearbox serviced": "Câmbio revisado",
   "Gearbox problem": "Problema no câmbio", "Clutch slipping": "Embreagem patinando", "Engine trouble": "Problema no motor", "Rust": "Ferrugem",
   "Failed inspection": "Laudo reprovado", "Theft record": "Passagem por roubo ou furto", "Gas conversion": "Kit gás (GNV)", "Needs a trade-in": "Só com troca",
-  "Down payment not in price": "Preço sem a entrada", "Old ad": "Anúncio antigo", "Safety extra": "Certificado à parte", "Odometer in miles": "Hodômetro em milhas", "Version unconfirmed": "Confirmar versão",
+  "Down payment not in price": "Preço sem a entrada", "Old ad": "Anúncio antigo", "Safety extra": "Certificado à parte", "Odometer in miles": "Hodômetro em milhas", "Version unconfirmed": "Confirmar versão", "Goes to auction": "Vai a leilão",
   "Inspection approved": "Laudo aprovado", "Safety included": "Certificado incluso", "No rust stated": "Sem ferrugem",
 };
 const flagTxt = f => esc(PT() ? FLAG_PT[f] || f : f);
@@ -121,7 +121,7 @@ const BODY_EN = {coupe: "Coupe", conv: "Convertible", sedan: "Sedan", wagon: "Wa
 const BODY_PT = {coupe: "Cupê", conv: "Conversível", sedan: "Sedã", wagon: "Perua", hatch: "Hatch", unk: "Carroceria n/d"};
 const BD = () => PT() ? BODY_PT : BODY_EN;
 const HARD = () => PT() ? ["Accident mentioned", "Failed inspection", "Theft record", "Engine trouble", "Down payment not in price"]     // the serious flags in each market
-  : ["Rebuilt title", "Salvage title", "Engine trouble", "Theft record"];
+  : ["Rebuilt title", "Salvage title", "Engine trouble", "Theft record", "Goes to auction"];
 const DEFAULT_STATE = {sort: "score", dir: "desc", names: [], gear: ["m", "c", "u"], bodies: [], maxPrice: 0,
                        maxKm: 0, yearFrom: 0, yearTo: 0, hideHard: false, hideRed: false, hideHigh: false, hideSus: false,
                        tab: "list", ana: "", budget: 0, brand: "", brands: [], daily: false};
@@ -156,8 +156,10 @@ function yearShade(y) {
   const lo = Math.min(...ys), hi = Math.max(...ys), t = hi > lo ? (y - lo) / (hi - lo) : .5;
   return `background:hsl(215 12% ${20 + t * 26}%);color:${t > .55 ? "#0f1318" : "#e9edf2"}`;
 }
+const lateFind = c => !!c.listed && !!c.first_seen && (asDate(c.first_seen) - asDate(c.listed)) / DAY > 7;   // up long before CarWatch found it
+const upSince = c => lateFind(c) ? c.listed : c.first_seen || "";
 function isNew(c) {
-  if (!c.first_seen || c.first_seen <= DATA.baseline) return false;
+  if (!c.first_seen || c.first_seen <= DATA.baseline || lateFind(c)) return false;
   return (Date.now() - new Date(c.first_seen + "T12:00:00")) / 864e5 <= 3;
 }
 const DAY = 864e5;
@@ -173,11 +175,12 @@ const num = v => dec(v, v % 1 ? 1 : 0);        // 5 / 1,5
 const nf = n => n.toLocaleString(CUR().locale);  // 2,798 / 2.798
 const scoreTxt = s => s == null ? "–" : s >= 9.95 ? "10" : dec(s);
 function daysTag(c) {
-  if (c.days == null || (c.days_src !== "site" && c.days < 1)) return "";
+  if (c.days == null || (c.days_src === "tracked" && c.days < 1)) return "";
   const long = c.days >= 60;
   const tip = c.days_src === "site" ? L("Days since the car was first advertised", "Dias desde que o carro foi anunciado")
+    : c.days_src === "about" ? L("About how long it has been advertised, from the ads around it", "Tempo aproximado de anúncio, pelos anúncios vizinhos")
                                     : L("Days since CarWatch first saw it", "Dias desde que o CarWatch o viu pela primeira vez");
-  return `<span class="tag age${long ? " long" : ""}" title="${tip}">${c.days}${c.days_src === "site" ? "" : "+"} ${L("days", c.days === 1 ? "dia" : "dias")}</span>`;
+  return `<span class="tag age${long ? " long" : ""}" title="${tip}">${c.days_src === "about" ? "~" : ""}${c.days}${c.days_src === "tracked" ? "+" : ""} ${L("days", c.days === 1 ? "dia" : "dias")}</span>`;
 }
 function totalChange(c) {                     // first price CarWatch saw -> now
   const h = c.hist;

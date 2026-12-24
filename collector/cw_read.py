@@ -109,6 +109,7 @@ RED = {
     "Down payment not in price":
         r"\bvalor(?:es)?[^.;|!]{0,50}(?:referente|refere-?se|relativo)[^.;|!]{0,60}financ[^.;|!]{0,45}entrada|\bnao (?:se )?refere-?se a(?:o)? (?:preco|valor) a vista",
     "Needs a trade-in": r"\b(?:valor|preco)[^.;|!]{0,80}\bcom (?:seu )?usado na troca",
+    "Goes to auction": r"\bwill (?:go|be (?:sold|offered))\b[^.;|]{0,20}\bauction\b|\btimed online auction\b|\bpublic auction (?:on|this)\b|\bsera vendue? a l'?encan\b",
 }
 GREEN = {
     "Rod bearings done": r"\brod bearings? (?:were |have been |was |are )?(?:done|replaced|serviced|upgraded|new)|\b(?:new|replaced|fresh|upgraded) rod bearings|\brod bearing (?:service|job|replacement)"
@@ -142,7 +143,8 @@ LOOSE = {"Accident mentioned": r"accident|collision|leil|sinistr|carfax shows|cl
 def flags_of(text):
     """-> ('red; flags', 'green; flags') in the seller's words. Negatives ("no accidents", "sem leilao") don't count."""
     t = plain(seller_text(text))
-    red = [k for k in cc.SCORE["red"] if k in RED and said(RED[k], t, fixed_ok=k in ("Engine trouble", "Needs work", "Gearbox problem", "Clutch slipping", "Rust"))]
+    # ("offers will not be accepted by phone this vehicle will go to public auction": that negative isn't about the auction)
+    red = [k for k in cc.SCORE["red"] if k in RED and (re.search(RED[k], t) if k == "Goes to auction" else said(RED[k], t, fixed_ok=k in ("Engine trouble", "Needs work", "Gearbox problem", "Clutch slipping", "Rust")))]
     if any(int(m.group(1)) <= cc.dt.date.today().year - 2 for m in OLD_YEAR.finditer(t)):
         red.append("Old ad")
     if "Sold as-is" not in red and NO_SAFETY.search(t):
@@ -159,12 +161,13 @@ def flags_of(text):
     return "; ".join(red), "; ".join(green)
 
 
-def reread_flags(rows):
+def reread_flags(rows, today=""):
     """Saved ads get today's flags from the text kept with them (its first 700 characters). A flag that the kept text
-    shows to be wrong goes ("zero accident history"); one from further down the page stays. -> how many ads changed."""
+    shows to be wrong goes ("zero accident history"); one from further down the page stays. Ads read whole today have
+    theirs already. -> how many ads changed."""
     n = 0
     for r in rows:
-        if r["status"] not in ("active", "unverified") or not r.get("desc"):
+        if r["status"] not in ("active", "unverified") or not r.get("desc") or today and r.get("flags_read") == today:
             continue
         if NO_TEXT.match(plain(r["desc"][:200])):
             r["desc"] = ""                               # the site's own sentence, saved before it was told apart
@@ -281,9 +284,14 @@ def _num(s):
     return int(d) if d else 0
 
 
-CASH = re.compile(r"\bcash (?:purchase )?price(?: is| of)?\W{0,4}\$ ?([\d,]{5,8})|\$ ?([\d,]{5,8}) cash price")
-REBATE = re.compile(r"\$ ?([\d,]{3,6}) (?:financ\w+) (?:rebate|discount|credit|incentive)|\b(?:save|receive|get) \$ ?([\d,]{3,6})(?: off)? when you financ")
+CASH = [re.compile(r"\bcash (?:purchase )?price(?: is| of)?\W{0,4}\$ ?([\d,]{5,8})"), re.compile(r"\$ ?([\d,]{5,8}) cash price")]
+CASH_EXTRA = [re.compile(x) for x in (                # what paying cash adds to the price shown
+    r"\$ ?([\d,]{3,6}) financ\w+ (?:rebate|discount|credit|incentive)", r"\bfinanc\w+ (?:rebate|discount|credit|incentive) (?:of )?\$ ?([\d,]{3,6})",
+    r"\b(?:save|receive|get) \$ ?([\d,]{3,6})(?: off)? when you financ", r"\bcash price is \$ ?([\d,]{3,6}) (?:more|higher|extra)",
+    r"\bother method of payment[^|]{0,70}\$ ?([\d,]{3,6})", r"\b(?:surcharge|premium) of \$ ?([\d,]{3,6})[^.;|]{0,40}\bcash\b",
+    r"\b(?:for|with|in|paying) cash\b[^.;|]{0,30}\$ ?([\d,]{3,6}) (?:surcharge|premium|fee|more|extra)")]
 FINANCE_ONLY = re.compile(r"\b(?:listed|advertis\w+|sale|online)?[^.;|]{0,30}price[^.;|]{0,40}(?:is our finance price|reflects a financed|is to be financed|shown for finance|includes? (?:the |a |our )?(?:special )?financ\w+ (?:rebate|discount|savings))"
+                          r"|\bfinance(?:d)? price shown\b|\bcash (?:purchase )?price (?:may|will|slightly) (?:differ|exceed)|\bfinance[- ]only (?:price|special|discount)"
                           r"|\b(?:preco|valor)[^.;|!]{0,40}(?:para|p/) (?:pagamento |negociacoes com )?financiamentos?\b(?![^.;|!]{0,20}ou)")
 CERT = re.compile(r"\b(?:certif\w*|safety)\b[^|]{0,70}?\$ ?(\d{3,4})\b(?![,\d])|\$ ?(\d{3,4})\b(?![,\d])[^.;|]{0,30}\b(?:certif\w*|safety)\b")
 TEXT_PRICE = {"BR": re.compile(r"r\$ ?:? ?(\d{1,3}(?:\.\d{3})+|\d{5,6})(?:,\d\d)?"), "CA": re.compile(r"\b(?:asking|price)\W{0,3}(?:is )?\$ ?(\d{1,3}(?:,\d{3})+|\d{4,6})\b")}
@@ -296,11 +304,10 @@ def price_facts(text, price):
     out = {}
     if not t or price < cc.MIN_PRICE:
         return out
-    m = CASH.search(t)
-    cash = _num(next((g for g in m.groups() if g), "")) if m else 0
-    if not cash and REBATE.search(t):
-        cash = price + _num(next(g for g in REBATE.search(t).groups() if g))
-    if price * 1.004 < cash < price * 1.25:
+    named = [_num(m.group(1)) for rx in CASH for m in rx.finditer(t)]
+    named += [price + v for rx in CASH_EXTRA for m in rx.finditer(t) if 300 <= (v := _num(m.group(1))) <= 6000]
+    cash = next((v for v in named if price * 1.004 < v < price * 1.25), 0)
+    if cash and not re.search(r"\bcash price and finance price are the same\b", t):
         out["cash"] = cash
     elif FINANCE_ONLY.search(t):
         out["cash"] = 0                                  # only with financing; the text doesn't say what cash costs

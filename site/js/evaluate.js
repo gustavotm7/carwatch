@@ -29,8 +29,8 @@ function bodiesOf(name) {                        // bodies seen for a model, mos
   return seen.length ? seen : [...((allNames().find(n => n.name === name) || {}).bodies || [])];
 }
 function loadTowns() {
-  if (TOWNS || COUNTRY !== "BR") return Promise.resolve(TOWNS);
-  return fetch("data/geo_br.json").then(r => r.json()).then(d => (TOWNS = d)).catch(() => null);
+  if (TOWNS) return Promise.resolve(TOWNS);
+  return fetch(`data/geo_${COUNTRY.toLowerCase()}.json`).then(r => r.json()).then(d => (TOWNS = d)).catch(() => null);
 }
 function findTown(raw, ufHint) {                 // "Campinas - SP" / "Campinas, SP" in the ad text, or the town in a site's own state
   if (!TOWNS || !raw) return null;
@@ -192,7 +192,7 @@ function evalSheet(ad) {
                       body: "", town: null, ufHint: "", raw: ""}, ad || {});
   if (EV.name && !EV.body) EV.body = bodiesOf(EV.name)[0] || "";
   paintEval();
-  if (COUNTRY === "BR" && !EV.town && EV.raw) loadTowns().then(() => {
+  if (!EV.town && EV.raw) loadTowns().then(() => {
     const t = findTown(EV.raw, EV.ufHint);
     if (t && EV && !EV.town && $("#evTown")) { EV.town = t; $("#evTown").value = t.name; paintOut(); }
   });
@@ -287,14 +287,13 @@ function paintEval(msg = "", show = false) {
   document.querySelectorAll("[data-evtown]").forEach(b => b.onclick = () => {
     EV.town = [LOC.active, ...LOC.favs].find(t => t && t.name === b.dataset.evtown) || null; paintEval();
   });
-  $("#evTown").onchange = e => {                 // Brazil: a town from the list (it has coordinates); Canada: any text
+  $("#evTown").onchange = e => {                 // a town from the list has coordinates; any other text is kept as it is
     const v = e.target.value.trim();
-    if (COUNTRY !== "BR") { EV.town = v ? {name: v, geo: null} : null; return paintOut(); }
     const hit = (TOWNS || []).find(x => plain(x[0] + ", " + x[1]).replace(/\s+/g, " ") === plain(v).replace(/\s+/g, " "));
     EV.town = hit ? {name: hit[0] + ", " + hit[1], geo: [hit[2], hit[3]]} : v ? {name: v, geo: null} : null;
     paintOut();
   };
-  if (COUNTRY === "BR") $("#evTown").onfocus = () => loadTowns().then(T => {
+  $("#evTown").onfocus = () => loadTowns().then(T => {
     if (T && $("#evTowns") && !$("#evTowns").childElementCount) $("#evTowns").innerHTML = T.map(x => `<option value="${esc(x[0] + ", " + x[1])}">`).join("");
   });
   if ($("#evPaste")) {                           // a paste reads itself; typed text waits for Read

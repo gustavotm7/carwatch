@@ -90,9 +90,12 @@ PHOTO_DIR = os.path.join(HERE, "photos")         # moved under --data-dir when g
 DELAY_S = 2.0                                      # pause between page requests
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) personal-car-watch/2.0"
 MAX_NEW_PER_RUN = 80                               # unseen ads opened per run
-PAGES_PER_SEARCH = 3                               # result pages read per search
+PAGES_PER_SEARCH = 3                               # result pages read per search, on a site whose pages carry no data we can read
 PAGES_JSON = 20                                    # NaPista / Mobiauto: their search data is read directly (stops early)
-SEARCH_SEEN = {}                                   # today's search data per ad id (NaPista / Mobiauto)
+SEARCH_SEEN = {}                                   # today's search data per ad id
+SEARCH_ORDER = {}                                  # Autotrader search -> its ads' ids, newest first
+SEARCH_YEARS = {}                                  # Autotrader search -> (first, last) model year of the cars it is there for
+SEARCH_BODIES = {}                                 # Autotrader search -> the bodies to ask apart (convertibles among coupes, hatchback Yarises)
 AUTO_FOUND = {}                                    # automatics found today for families that allow them
 SEARCH_LISTED = set()                              # ad ids on today's Autotrader / Kijiji search pages
 REFRESH_SHARE = 0.6                                # re-checks may use this share of the time left while new ads wait
@@ -116,7 +119,7 @@ SCORE = {
     "gearbox": {"\u2714 Manual": 0.0, "? Unconfirmed": -0.5, "\u26A0 Conflict": -1.0, "Automatic": 0.0},
     "red": {"Rebuilt title": -3.0, "Salvage title": -4.0, "Accident mentioned": -1.0, "Failed inspection": -2.0, "Theft record": -1.5,
             "Engine trouble": -3.0, "Sold as-is": -1.0, "Needs work": -1.5, "Rust": -0.5, "Gas conversion": -0.5, "Modified": -0.5, "Price hidden": -1.0,
-            "Down payment not in price": -2.0, "Needs a trade-in": -1.0, "Gearbox problem": -1.0, "Clutch slipping": -0.5, "Mileage looks wrong": -0.5,
+            "Down payment not in price": -2.0, "Goes to auction": -2.0, "Needs a trade-in": -1.0, "Gearbox problem": -1.0, "Clutch slipping": -0.5, "Mileage looks wrong": -0.5,
             "Old ad": -0.5, "Safety extra": -0.25, "Version unconfirmed": -1.0},
     "green": {"Rod bearings done": 1.0, "Subframe reinforced": 0.5, "VANOS/timing done": 0.5,
               "Clutch done": 0.5, "Gearbox serviced": 0.5, "Service records": 0.5, "No accidents stated": 0.5,
@@ -129,8 +132,10 @@ MAX_PRICE = {"CA": 1_000_000, "BR": 8_000_000}   # above this it's a typo ($1,69
 COLS = ["listing_id", "source", "family", "gen", "name", "year", "body", "price", "km", "trans",
         "place", "url", "photo_id", "note", "first_seen", "last_seen", "prev_price", "status", "verified",
         "trim", "red_flags", "green_flags", "flags_read", "photo_alt", "desc", "listed", "price_hist", "page_read", "photo_more",
-        "gear", "facts"]
+        "gear", "facts", "seller", "geo", "vin"]
 # gear: the gearbox as the site's own field states it. facts: what the text adds to the price (price_facts), JSON without its braces.
+# geo: "lat,lon" where the site places the ad (Canada). vin: a mark made from the car's VIN, the same for the same car (never the VIN).
+# seller: p private, d dealer, where the site says. listed ends in "~" when it was worked out from the ads around it (guess_listed).
 # photo_more: the ad's other photos, packed (pack_photos). listed: date the ad went up, as the site states it (Autotrader / Kijiji). price_hist: "date:price;date:price"
 # with one entry per price change, starting with the first price CarWatch saw.
 
@@ -153,6 +158,9 @@ HOSTS = {"autotrader": "https://www.autotrader.ca", "kijiji": "https://www.kijij
          "mobiauto": "https://www.mobiauto.com.br"}
 JSON_SEARCH = {"napista", "mobiauto"}     # search pages carry the ads as data: unwanted ones are skipped unopened
 COUNTRY = {"country": "CA", "currency": "CAD", "links": []}   # from the config file (Brazil: BR / BRL / OLX links)
+
+
+BODY_CODES = {"hatch": (1, "Hatchback compact"), "conv": (2, "Convertible"), "coupe": (3, "Coupe"), "wagon": (5, "Wagon"), "sedan": (6, "Sedan")}   # Autotrader's
 
 
 def make_id(source, key):
@@ -196,8 +204,8 @@ def load_config(path=None):
                            "links_auto": [{"site": s, "url": u} for s, u in m.get("links_auto", [])]}
                           for m in MODELS if m.get("links") or m.get("links_auto")])
     FAMILY_STYLE.clear(); TRIMS.clear(); NEEDS_TEXT_CONFIRM.clear(); COMPS.clear(); ALLOW_AUTO.clear(); SPLITS.clear(); GEN_BODY.clear(); DAILY.clear()
-    CONFIRM.clear(); MANUAL_ONLY.clear(); AUTO_TRIMS.clear(); MANUAL_TRIMS.clear()
-    searches, side = [], []
+    SEARCH_YEARS.clear(); SEARCH_BODIES.clear(); CONFIRM.clear(); MANUAL_ONLY.clear(); AUTO_TRIMS.clear(); MANUAL_TRIMS.clear()
+    searches, side, wrong = [], [], {}
     for m in MODELS:
         gens = []
         for g in m["generations"]:
@@ -235,10 +243,21 @@ def load_config(path=None):
             if g.get("comps"):
                 c = COMPS.setdefault(g["family"], {**g["comps"], "years": list(g["years"])})
                 c["years"] = [min(c["years"][0], g["years"][0]), max(c["years"][1], g["years"][1])]
+        for u in (m.get("searches") or {}).get("autotrader", []):
+            mine = [g for g in m["generations"] if g.get("allow_auto")] if "tr_automatic" in u else m["generations"]
+            if mine:
+                a, b = SEARCH_YEARS.get(u, (9999, 0))
+                SEARCH_YEARS[u] = (min([a] + [g["years"][0] for g in mine]), max([b] + [g["years"][1] for g in mine]))
+            kinds = SEARCH_BODIES.setdefault(u, [])
+            kinds += [b for g in mine for b in ([g["body"]] if g.get("body") else g.get("bodies") or m.get("bodies") or [])]
+            wrong[u] = wrong.get(u, set()) | {b for b, (_, label) in BODY_CODES.items() if any(re.search(rx, label.lower()) for rx in m.get("none_body", []))}
         for src, urls in (m.get("searches") or {}).items():
             for u in urls:
                 if (src, u) not in searches + side:
                     (side if src in SIDE else searches).append((src, u))
+    for u, kinds in SEARCH_BODIES.items():               # every body but the usual one, and those that are not on the list
+        uniq = list(dict.fromkeys(kinds))
+        SEARCH_BODIES[u] = [b for b in dict.fromkeys(uniq[1:] + sorted(wrong[u] - set(uniq))) if b in BODY_CODES]
     SEARCHES = searches + [s for s in EXTRA_SEARCHES if s not in searches]
     SIDE_SEARCHES = side + [(src, u) for src, urls in (cfg.get("sites") or {}).items() for u in urls]   # whole-site lists, not per car
     return cfg_path
@@ -379,9 +398,24 @@ GEAR_ONLY = {"Clutch done": "manual", "Clutch slipping": "manual"}      # no clu
 KM_PLACEHOLDER = re.compile(r"^(\d)\1{4,}$|^1234567?8?9?$|^12345$")
 
 
+# "second owner as of 2019 with 49k km" on a car listed at 8,900; "chassis: ~210,000 km", listed with its new engine's 78,000
+KM_TOLD = re.compile(r"\b(?:bought|purchased|acquired|second owner|achete)\b[^.;|]{0,60}?\b(?:with|at|a|avec)\b[^.;|\d]{0,12}(\d{2,3})(?:[ ,.]?(\d{3})|k) ?k(?:m|ilo)"
+                     r"|\b(?:chassis|body|carrosserie|caisse)\b[^.;|\d]{0,14}(\d{2,3})(?:[ ,.]?(\d{3})|k) ?k(?:m|ilo)")
+
+
+def km_told(r):
+    """The largest odometer reading the text gives for the car's own past (0: none)."""
+    out = 0
+    for m in KM_TOLD.finditer(plain(r.get("desc"))):
+        a, b = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+        out = max(out, int(a) * 1000 + int(b or 0))
+    return out
+
+
 def km_flags(rows):
-    """'Mileage looks wrong': over 600,000 km, a placeholder (123456, 999999), or over 60,000 km a year past
-    150,000 km. The ad stays listed, but its km would bend the fair price of every similar car."""
+    """'Mileage looks wrong': over 600,000 km, a placeholder (123456, 999999), over 60,000 km a year past 150,000 km, or
+    less than the text says it had when bought. The ad stays listed, but its km would bend the fair price of every
+    similar car."""
     yr = dt.date.today().year
     for r in rows:
         if r["status"] != "active":
@@ -389,7 +423,7 @@ def km_flags(rows):
         red = [f for f in (r.get("red_flags") or "").split("; ") if f and f != "Mileage looks wrong"]
         km = int(r["km"]) if str(r["km"]).isdigit() else 0
         age = max(1, yr - int(float(r["year"])) + 1) if r["year"] else 1
-        if km and (km > 600000 or KM_PLACEHOLDER.match(str(km)) or (km > 150000 and km / age > 60000)):
+        if km and (km > 600000 or KM_PLACEHOLDER.match(str(km)) or (km > 150000 and km / age > 60000) or km_told(r) > km * 1.3):
             red.append("Mileage looks wrong")
         r["red_flags"] = "; ".join(red)
 
@@ -758,48 +792,6 @@ def br_ad(pp):
     return {k: v for k, v in info.items() if v not in (None, "")}
 
 
-MOBI_IMG = "https://image1.mobiauto.com.br/images/api/images/v1.0/{}/transform/fl_progressive,f_webp,q_70,w_1080"
-
-
-def br_search_items(source, html):
-    """Ads in a NaPista / Mobiauto search page (main results only), with what a card needs."""
-    m = re.search(r'(?is)<script[^>]+id=["\']__NEXT_DATA__["\'][^>]*>(.*?)</script>', html)
-    if not m:
-        return []
-    try:
-        pp = json.loads(m.group(1))["props"]["pageProps"]
-    except (ValueError, KeyError):
-        return []
-    out = []
-    if source == "napista":
-        for o in (pp.get("searchResult") or {}).get("offers") or []:
-            loc = o.get("location") or {}
-            ph = sorted(o.get("photos") or [], key=lambda x: x.get("order", 0))
-            out.append({"key": str(o.get("id")), "title": f'{o.get("modelYear", "")} {o.get("versionName", "")}',
-                        "year": to_int(o.get("modelYear")), "gear": str(o.get("versionName") or ""),
-                        "price": to_int(o.get("price")), "km": to_int(o.get("mileage")),
-                        "place": _place(loc.get("city"), loc.get("uf")), "body_raw": str(o.get("versionName") or ""),
-                        "photo": ph[0].get("url", "") if ph else "", "photos": [x.get("url", "") for x in ph],
-                        "listed": str(o.get("createdDate") or "")[:10] if re.match(r"\d{4}-", str(o.get("createdDate") or "")) else ""})
-    else:
-        for o in (pp.get("deals") or {}).get("results") or []:
-            tr = o.get("trim") or {}
-            body = (tr.get("bodystyle") or {}).get("name") or ""
-            title = " ".join(str(x) for x in ((tr.get("model") or {}).get("year"), (tr.get("make") or {}).get("name"),
-                                                (tr.get("model") or {}).get("name"), tr.get("name"), body) if x)
-            loc = (o.get("dealer") or {}).get("location") or o.get("location") or {}
-            img = (o.get("images") or [{}])[0].get("imageId")
-            ids = [x.get("imageId") for x in o.get("images") or [] if isinstance(x, dict) and x.get("imageId")]
-            out.append({"key": str(o.get("id")), "title": title,
-                        "year": to_int((tr.get("model") or {}).get("year") or tr.get("productionYear")),
-                        "gear": str((tr.get("transmission") or {}).get("name") or ""),
-                        "price": to_int(o.get("price")), "km": to_int(o.get("km")),
-                        "place": _place(loc.get("city"), loc.get("state") or loc.get("uf")), "body_raw": body,
-                        "photo": MOBI_IMG.format(img) if img else "", "photos": [MOBI_IMG.format(i) for i in ids],
-                        "listed": ""})
-    return out
-
-
 AUTO_IN_TITLE = re.compile(r"\baut\b|\baut\.|\bauto\b|autom[a\u00e1]tic|automatizad|\bcvt\b|tiptronic|steptronic|\bdct\b|\bsmg\b", re.I)
 
 
@@ -1044,7 +1036,10 @@ def apply_page_details(row, info, today):
         red, green = flags_of(title + "\n" + desc)
         row["red_flags"], row["green_flags"] = "; ".join([red] * bool(red) + kept), green
         row["desc"] = re.sub(r"\s+", " ", desc).strip()[:700]
-        row["facts"] = json.dumps(price_facts(title + ". " + desc, row["price"]), separators=(",", ":")).strip("{}") if row.get("price") else ""
+        facts = price_facts(title + ". " + desc, row["price"]) if row.get("price") else {}
+        if info.get("finance") and not facts.get("cash"):   # the site marks the price as only with the dealer's financing
+            facts["cash"] = info["was"] if row.get("price") and int(row["price"]) * 1.004 < (info.get("was") or 0) <= int(row["price"]) * 1.1 else 0
+        row["facts"] = json.dumps(facts, separators=(",", ":")).strip("{}")
         km = km_from_miles(title + ". " + desc, info.get("km"))
         if km:                                            # the ad gives its miles as km
             row["km"], row["red_flags"] = str(km), "; ".join(x for x in (red, "Odometer in miles") if x)
@@ -1065,7 +1060,7 @@ def apply_page_details(row, info, today):
     set_photos(row, page_photos(row, info.get("_html", ""), info))
     ls = info.get("listed")
     if ls and "2000-01-01" <= ls <= today:
-        row["listed"] = min(ls, row["listed"]) if row.get("listed") else ls
+        row["listed"] = min(ls, row["listed"]) if row.get("listed") and not row["listed"].endswith(GUESS) else ls
 
 
 def hist_points(text):
@@ -1126,6 +1121,10 @@ def backfill_hist(rows):
 SKIP_SOURCES = set()
 
 
+def _days_ago(today, n):
+    return (d(today) - dt.timedelta(days=n)).isoformat()
+
+
 def refresh_existing(sess, rows, today, stats, new_waiting=False):
     """Re-read saved ads. An ad still on today's search pages is opened every other day (its price is read
     then); one missing from them is opened every run, oldest check first. While new ads wait to be opened,
@@ -1142,14 +1141,26 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
         st = row["status"]
         if st == "gone":
             last = d(row["last_seen"])
-            if not last or (d(today) - last).days > GONE_RECHECK_DAYS:
+            if (not last or (d(today) - last).days > GONE_RECHECK_DAYS) and row["listing_id"] not in SEARCH_SEEN:
                 continue
         elif st not in ("active", "unverified"):
             continue
         seen = SEARCH_SEEN.get(row["listing_id"])
         if seen and seen.get("price") and (not seen.get("km") or not row["km"] or same_odometer(row, int(seen["km"]))):
-            outcome, res = "ok", {"price": seen["price"], "km": seen["km"] if (seen.get("km") or 0) >= 500 else None,
-                                  "_search": True}
+            if row["source"] == "kijiji" and st == "active" and not same_opening(row, seen) and (row.get("page_read") or "") < _days_ago(today, 7) \
+                    and not time_up():                   # the seller rewrote the text: read it again
+                outcome, res = check_listing(sess, row)
+                stats["checked"] += 1
+                if outcome == "ok":
+                    row["page_read"] = today
+            else:
+                outcome, res = "ok", {**(info_of(seen) if row["source"] in WHOLE else {}), "price": seen["price"],
+                                      "km": seen["km"] if (seen.get("km") or 0) >= 500 else None, "_search": row["source"] not in WHOLE}
+            if seen.get("seller"):
+                row["seller"] = seen["seller"]
+            for k in ("place", "geo", "vin"):
+                if seen.get(k) and row["source"] in ITEMS:
+                    row[k] = seen[k]
             if seen.get("photos") and not row.get("photo_more"):
                 set_photos(row, seen["photos"], complete=row["source"] != "napista" and not seen.get("one_photo"))
             stats["seen_in_search"] = stats.get("seen_in_search", 0) + 1
@@ -1227,6 +1238,10 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
 
 
 def page_url(source, base, i):
+    if source == "autotrader":                           # newest first, only the years on the car list (its 'fregfrom' is the first
+        y = SEARCH_YEARS.get(base)                       # registration, which Canadian ads leave out: that emptied the searches once)
+        q = ([f"modelyearfrom={y[0]}", f"modelyearto={y[1]}"] if y else []) + ["sort=age", "desc=1"] + [f"page={i + 1}"] * (i > 0)
+        return base + ("&" if "?" in base else "?") + "&".join(q)
     if i == 0:
         return base
     if source == "kijiji":
@@ -1272,8 +1287,23 @@ def resting(rest, base, today):
     return st.get("empty", 0) >= REST_AFTER and bool(st.get("read")) and (today - d(st["read"])).days < REST_DAYS
 
 
+def bodies_apart(sess, base):
+    """{ad id: body} for the bodies this search must tell apart, by the site's own filter: its results don't say."""
+    out = {}
+    for kind in SEARCH_BODIES.get(base, []):
+        code, label = BODY_CODES[kind]
+        i, pages = 0, 1
+        while i < min(pages, PAGES["autotrader"]) and not time_up():
+            r = fetch(sess, page_url("autotrader", base, i) + f"&body={code}")
+            items, n = autotrader_items(r.text) if r is not None and r.status_code == 200 else ([], None)
+            out.update({make_id("autotrader", it["key"]): label for it in items})
+            i, pages = i + 1, n or 0
+    return out
+
+
 def search_ids(sess, known, stats):
     found = {}
+    SEARCH_ORDER.clear()
     SEARCH_SEEN.clear()
     AUTO_FOUND.clear()
     SEARCH_LISTED.clear()
@@ -1283,9 +1313,9 @@ def search_ids(sess, known, stats):
             stats["searches"].append((source, base, "resting"))
             continue
         rx = LINK_RE[source]
-        seen_here, status, read = set(), None, False
-        for i in range(PAGES_JSON if source in JSON_SEARCH else PAGES_PER_SEARCH):
-            if time_up():
+        seen_here, status, read, pages, body = set(), None, False, None, bodies_apart(sess, base)
+        for i in range(PAGES_JSON if source in JSON_SEARCH else PAGES.get(source, PAGES_PER_SEARCH)):
+            if time_up() or i >= (pages or PAGES_PER_SEARCH) and source not in JSON_SEARCH:
                 break
             r = fetch(sess, page_url(source, base, i))
             if (i == 0 and r is not None and source in JSON_SEARCH
@@ -1297,7 +1327,25 @@ def search_ids(sess, known, stats):
                     status = f"HTTP {getattr(r, 'status_code', 'none')}"
                 break
             read = True
-            page_ids = {}
+            if source in ITEMS:
+                items, n_pages = ITEMS[source](r.text)
+                if items or pages:
+                    pages = max(pages or 1, n_pages or 1)
+                    for it in items:
+                        lid = make_id(source, it["key"])
+                        it.update(source=source, body_raw=body.get(lid) or it["body_raw"])
+                        if lid not in seen_here:
+                            seen_here.add(lid)
+                            SEARCH_ORDER.setdefault(base, []).append(lid)
+                        SEARCH_LISTED.add(lid)
+                        if not detect_key(it["title"], ad_slug(source, it["url"]), it["year"]):
+                            stats["prefiltered"] = stats.get("prefiltered", 0) + (lid not in known)       # another car: not opened
+                            continue
+                        SEARCH_SEEN[lid] = it
+                        if lid not in known:
+                            found.setdefault(lid, (source, it["url"], len(stats["searches"])))
+                    continue
+            page_ids = {}                                # no data in the page: the links to its ads
             for m in rx.finditer(r.text):
                 page_ids[make_id(source, m.group(2))] = HOSTS[source] + m.group(1)
             if source in JSON_SEARCH:
@@ -1382,15 +1430,92 @@ def read_photos(sess, rows, today):
     return n
 
 
+def take_ad(lid, source, url, info, today, slug=None):
+    """A new ad's row, from its page or from a search page that carries it whole. -> (row, "") or (None, why not)"""
+    slug = ad_slug(source, url) if slug is None else slug
+    title, year = info.get("title", ""), info.get("year")
+    key, ident, why = identify(title, slug, year, info.get("body_raw", ""))
+    if not key:
+        return None, why
+    if info.get("price") is None or info.get("km") is None or info["price"] < MIN_PRICE:
+        return None, "price or km not readable"
+    if info["km"] < 500 or (dt.date.today().year - (year or 0) >= 5 and info["km"] < 5000):
+        return None, f"km not real ({info['km']} km on a {year})"
+    if info["price"] > MAX_PRICE.get(COUNTRY["country"], 10 ** 7):
+        return None, f"price not real ({info['price']})"
+    if why:
+        return None, why
+    fam, gen, name, body = ident
+    trans = classify_trans(fam, info.get("trans_field", ""), info.get("desc", ""), f"{title} {slug}",       # the title counts too: '... 6-SPEED MANUAL'
+                           version_in(fam, title, slug, year))
+    if trans == "a" and fam not in ALLOW_AUTO:
+        return None, "automatic / gearbox not stated"
+    row = {**{c: "" for c in COLS}, "listing_id": lid, "source": source, "family": fam, "gen": gen, "name": name, "year": str(year), "body": body,
+           "price": str(info["price"]), "km": str(info["km"]), "trans": trans, "place": info.get("place", ""), "url": url, "note": title[:120],
+           "first_seen": today, "last_seen": today, "status": "active", "verified": today, **{k: info.get(k) or "" for k in ("seller", "geo", "vin")}}
+    apply_page_details(row, info, today)
+    hist_add(row, today, row["price"])
+    return row, ""
+
+
+def settle_body(row, info):
+    """An ad's own page names the body its search data can leave out (an M3 convertible, a hatchback Yaris): the car is told again."""
+    if not info.get("body_raw"):
+        return
+    title, slug = row["note"].split("; gone ")[0], ad_slug(row["source"], row["url"])
+    key, ident, why = identify(title, slug, int(row["year"]), info["body_raw"])
+    if key and not ident:
+        row["status"], row["note"] = "skip", f"{title}; {why}"
+    elif ident and ident[3] != row["body"]:
+        row["family"], row["gen"], row["name"], row["body"] = ident
+        apply_split(row)
+
+
+def read_pages(sess, rows, today, limit):
+    """Ads taken from Autotrader's search data get their own page read once, for the day they went up and the body: the
+    best prices first, as many a run as the page budget allows. -> pages read"""
+    todo = [r for r in rows if r["status"] == "active" and r["source"] in WHOLE and not r.get("page_read") and (not r["listed"] or r["listed"].endswith(GUESS))]
+    if not todo or limit <= 0 or time_up():
+        return 0
+    model = fit_prices(fair_rows(rows, d(today)))
+    todo.sort(key=lambda r: int(r["price"]) / math.exp(lf) if (lf := log_fair(model, 0.0, r)) is not None else 9.0)
+    n = 0
+    for row in todo[:limit]:
+        if time_up():
+            break
+        outcome, info = check_listing(sess, row)
+        if outcome == "ok":                              # (a sold one is left to the next re-check)
+            apply_page_details(row, info, today)
+            settle_body(row, info)
+            row["page_read"] = today
+        n += 1
+    return n
+
+
 def discover_new(sess, rows, today, stats, max_new, found=None):
     known = {r["listing_id"] for r in rows}
     if found is None:
         found = search_ids(sess, known, stats)
     stats["candidates"] = len(found)
     added, skipped = [], []
+    whole = {lid: 1 for lid, (source, _, _) in found.items() if source in WHOLE and lid in SEARCH_SEEN}      # in the order found
+    for lid in whole:                                    # everything is in the search data; what it rejects is judged again tomorrow
+        row, why = take_ad(lid, found[lid][0], found[lid][1], info_of(SEARCH_SEEN[lid]), today)
+        if row:
+            added.append(row)
+    stats["whole"] = len(added)
+    if SEARCH_ORDER:
+        dates = {r["listing_id"]: r["listed"] for r in rows if r.get("listed") and not r["listed"].endswith(GUESS)}
+        guess = {}
+        for order in SEARCH_ORDER.values():
+            guess.update(guess_listed(order, dates, today))
+        for r in rows + added:
+            if r["source"] in WHOLE and not r["listed"] and r["listing_id"] in guess:
+                r["listed"] = guess[r["listing_id"]]
     queues = {}
     for lid, (source, url, n) in found.items():
-        queues.setdefault(n, []).append((lid, source, url))
+        if lid not in whole:
+            queues.setdefault(n, []).append((lid, source, url))
     order = []
     while any(queues.values()):                          # one ad from each search in turn: the cap is shared fairly
         for n in sorted(queues):
@@ -1402,49 +1527,25 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
         r = fetch(sess, url)
         if r is None or r.status_code != 200:
             continue
-        info = parse_listing(r.text)
-        slug = ad_slug(source, url)
+        info, slug = parse_listing(r.text), None
+        it = SEARCH_SEEN.get(lid) or {}
         if source in SIDE:                               # the search data leads; the page adds the text and the photos
-            it, slug = SEARCH_SEEN.get(lid) or {}, ""
+            slug = ""
             info.update({k: it[k] for k in ("title", "year", "price", "km") if it.get(k)},
                         **{k: info.get(k) or it.get(k, "") for k in ("body_raw", "listed")},
                         # a Chaves na Mao page also states the site's own town; Craigslist's page is the more exact
                         place=info.get("place") if source == "craigslist" and info.get("place") else it.get("place") or info.get("place", ""),
                         trans_field=it.get("gear") or info.get("trans_field", ""))
-        key, ident, why = identify(info.get("title", ""), slug, info.get("year"), info.get("body_raw", ""))
-        reason = ""
-        if not key:
-            reason = why
-        elif info.get("price") is None or info.get("km") is None or info["price"] < MIN_PRICE:
-            reason = "price or km not readable"
-        elif info["km"] < 500 or (dt.date.today().year - (info.get("year") or 0) >= 5 and info["km"] < 5000):
-            reason = f"km not real ({info['km']} km on a {info.get('year')})"
-        elif info["price"] > MAX_PRICE.get(COUNTRY["country"], 10 ** 7):
-            reason = f"price not real ({info['price']})"
-        if not reason and why:
-            reason = why
-        if not reason:
-            fam, gen, name, body = ident
-            trans = classify_trans(fam, info.get("trans_field", ""), info.get("desc", ""),       # the title counts too: '... 6-SPEED MANUAL'
-                                   f'{info.get("title", "")} {slug}', version_in(fam, info.get("title", ""), slug, info.get("year")))
-            if trans == "a" and fam not in ALLOW_AUTO:
-                reason = "automatic / gearbox not stated"
-        if reason:
-            if reason != "price or km not readable":      # remember, so it is not opened again tomorrow
-                skipped.append({**{c: "" for c in COLS}, "listing_id": lid, "source": source, "url": url,
-                                "note": reason + " " + SKIP_TAG, "first_seen": today, "last_seen": today, "status": "skip"})
-            continue
-        row = {**{c: "" for c in COLS},
-               "listing_id": lid, "source": source, "family": fam, "gen": gen, "name": name,
-               "year": str(info["year"]), "body": body, "price": str(info["price"]), "km": str(info["km"]),
-               "trans": trans, "place": info.get("place", ""), "url": url,
-               "note": (info.get("title") or "")[:120], "first_seen": today, "last_seen": today,
-               "status": "active", "verified": today}
+        elif source in ITEMS:
+            info.update({k: it[k] for k in ("place", "geo", "vin", "seller") if it.get(k)})
         info["_html"] = r.text
-        apply_page_details(row, info, today)
-        row["page_read"] = today
-        hist_add(row, today, row["price"])
-        added.append(row)
+        row, reason = take_ad(lid, source, url, info, today, slug)
+        if row:
+            row["page_read"] = today
+            added.append(row)
+        elif reason != "price or km not readable":       # remember, so it is not opened again tomorrow
+            skipped.append({**{c: "" for c in COLS}, "listing_id": lid, "source": source, "url": url,
+                            "note": reason + " " + SKIP_TAG, "first_seen": today, "last_seen": today, "status": "skip"})
     opened = min(len(order), max_new)
     # automatics (FB Civic, Yaris sedan) straight from the search data: no page opened today
     n_auto = 0
@@ -1489,6 +1590,7 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
         row["page_read"] = today
         n_read += 1
     stats["details_read"] = n_read
+    stats["pages_read"] = read_pages(sess, rows + added, today, budget - n_read)
     stats["new"] = len(added)
     stats["skipped"] = len(skipped)
     return added + skipped
@@ -1613,24 +1715,59 @@ def more_photos_big(row):
     return pack_photos(main[:1] + more) if main and more else ""
 
 
-GEO = {}                                           # "city|UF" (no accents, lower case) -> (lat, lon); Brazil only
+GEO = {}                                           # "city|UF" (no accents, lower case) -> (lat, lon), of the country loaded
+FSA = {}                                           # Canada: the first half of a postal code -> (lat, lon)
+GEO_OF = [""]                                      # the country GEO holds
 
 
 def geo_key(city, uf=""):
     s = unicodedata.normalize("NFKD", city or "").encode("ascii", "ignore").decode().lower()
     s = re.sub(r"[^a-z0-9]+", " ", s).strip()
+    if COUNTRY["country"] == "CA":                       # St. Catharines, Ste-Anne-des-Lacs, "City of Toronto"
+        s = re.sub(r"\bst\b", "saint", re.sub(r"\bste\b", "sainte", re.sub(r"^(?:city|town|ville) (?:of|de) ", "", s)))
     return f"{s}|{(uf or '').strip().upper()}"
 
 
 def load_geo():
-    """Town coordinates for the location filter (collector/geo_br.csv, IBGE municipalities)."""
-    if GEO or COUNTRY["country"] != "BR":
+    """Town coordinates for the location filter: Brazil's from IBGE (geo_br.csv), Canada's from GeoNames (geo_ca.csv, biggest
+    town first) with the middle of each postal area (fsa_ca.csv)."""
+    cc = COUNTRY["country"]
+    if GEO_OF[0] == cc:
         return
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "geo_br.csv")
+    GEO.clear(); FSA.clear()
+    GEO_OF[0], here = cc, os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(here, f"geo_{cc.lower()}.csv")
     if os.path.exists(path):
         with open(path, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                GEO[geo_key(r["city"], r["uf"])] = (float(r["lat"]), float(r["lon"]))
+                at = (float(r["lat"]), float(r["lon"]))
+                for name in [r["city"]] + [x for x in (r.get("also") or "").split(";") if x]:
+                    GEO.setdefault(geo_key(name, r["uf"]), at)
+                    if cc == "CA":                       # older ads name the town alone ("CALGARY")
+                        GEO.setdefault(geo_key(name), at)
+    path = os.path.join(here, "fsa_ca.csv")
+    if cc == "CA" and os.path.exists(path):
+        with open(path, newline="", encoding="utf-8") as f:
+            FSA.update({r["fsa"]: (float(r["lat"]), float(r["lon"])) for r in csv.DictReader(f)})
+
+
+def geo_ca(city, uf, postal=""):
+    """Where a Canadian ad is: its postal area, unless that is far from the town it names (a rural one covers a county)."""
+    load_geo()
+    town = GEO.get(geo_key(re.sub(r",\s*[A-Z]{2}$", "", (city or "").strip()), uf))
+    area = FSA.get((postal or "").strip().upper()[:3])
+    if town and area and (math.dist(town, area) > 0.25 or postal[1:2] == "0"):
+        area = None
+    return area or town
+
+
+def geo_row(r):
+    """(lat, lon) of an ad: the site's own point, else its town's."""
+    try:
+        la, lo = (r.get("geo") or "").split(",")
+        return float(la), float(lo)
+    except ValueError:
+        return geo_of(r["place"])
 
 
 def geo_of(place):
@@ -1638,6 +1775,8 @@ def geo_of(place):
     if not place or not GEO:
         return None
     city, _, uf = place.rpartition(",")
+    if COUNTRY["country"] == "CA":                       # "Oakville / Halton Region, Toronto (GTA)", "BOLTON", "Laval, QC"
+        return GEO.get(geo_key(city, uf)) or GEO.get(geo_key((city or uf).split(" / ")[0].split(",")[0]))
     if not city:
         return None
     return GEO.get(geo_key(city, uf)) or GEO.get(geo_key(re.sub(r"\s+(de|do|da|dos|das)\s+\S+$", "", city.strip()), uf))
@@ -1651,7 +1790,7 @@ def listing_days(r, until, same=None):
     start = d(r.get("listed")) or d(r["first_seen"])
     if not start or not until:
         return None, None
-    return max(0, (until - start).days), ("site" if r.get("listed") else "tracked")
+    return max(0, (until - start).days), ("about" if (r.get("listed") or "").endswith(GUESS) else "site" if r.get("listed") else "tracked")
 
 
 # FIPE (Brazil) state, shared with cw_fipe.py: the matching rules from the config, the price cache, this run's answers
@@ -1669,7 +1808,8 @@ def _med(v):
 def market_stats(rows, model, today, same):
     """Per fair-price group (model, + '|auto' for automatics), for the app's Prices tab:
     model: the national fair-price fit (model_export);
-    weeks: [day, ads on sale, median price / fair price, new that week, gone that week] from the first tracked day;
+    weeks: [day, ads on sale, median price / fair price, new that week, gone that week] from the first day the count
+          compares (counted_since: a search read deeper brings in ads that were already up);
     gone: ads that left in the last 90 days (often sold): count, median days listed, median last price / fair,
           share that had cut their price, median total cut.
     A car taken down and posted again (same: from same_cars) is neither new nor gone."""
@@ -1693,15 +1833,18 @@ def market_stats(rows, model, today, same):
         before = [p for x, p in pts if x and x <= day]
         return before[-1] if before else (pts[0][1] if pts else int(r["price"]))
 
-    out = {}
+    out, first_day = {}, {}
+    for r in live:
+        first_day[r["source"]] = min(first_day.get(r["source"], "9999"), r["first_seen"])
     for key in sorted({mkey(r) for r in live}):
         rs = [r for r in live if mkey(r) == key]
+        since = d(counted_since(rs, first_day))
         left_all = [r for r in rs if r["status"] == "gone" and d(r["last_seen"]) and not still_for_sale(r, same)]
         weeks, prev = [], None
-        for day in days:
+        for day in [x for x in days if x >= since]:
             on = [r for r in rs if d(r["first_seen"]) <= day and (r["status"] == "active" or d(r["last_seen"]) >= day)]
             ix = [idx(r, price_on(r, day)) for r in on]
-            new = sum(1 for r in rs if prev and prev < d(r["first_seen"]) <= day and not older_ads(r, same))
+            new = sum(1 for r in rs if prev and prev < d(r["first_seen"]) <= day and went_up(r) and not older_ads(r, same))
             gone = sum(1 for r in left_all if prev and prev < d(r["last_seen"]) <= day)
             m = _med(ix)
             weeks.append([day.isoformat(), len(on), round(m, 4) if m else None, new, gone])
@@ -1731,9 +1874,9 @@ def _near(a, b):
 
 
 def _same_words(a, b):
-    """Both ads carry the same text (its first line or two)."""
-    x, y = (re.sub(r"\W+", "", plain(c.get("desc")))[:120] for c in (a, b))
-    return len(x) >= 30 and x == y
+    """Both ads carry the same text at their start, give or take a few words."""
+    x, y = (set(re.findall(r"[a-z0-9]{2,}", plain(c.get("desc")))[:30]) for c in (a, b))
+    return min(len(x), len(y)) >= 8 and len(x & y) >= 0.75 * min(len(x), len(y))
 
 
 def drop_reposts(cars):
@@ -1743,6 +1886,9 @@ def drop_reposts(cars):
     seen, keep = {}, set()
     for c in sorted(cars, key=lambda c: (c.get("first_seen") or "", str(c["id"]))):
         k = (c["source"], c["family"], c["year"], c["trans"], c["price"], c["km"])
+        if c.get("_vin") and (c["source"], c["_vin"]) in seen:
+            continue
+        seen.setdefault((c["source"], c.get("_vin")), []).append(c)
         if c["km"] and any(c["km"] % 1000 != 0 or _near(c, o) or _same_words(c, o) for o in seen.get(k, [])):
             continue
         seen.setdefault(k, []).append(c)
@@ -1767,8 +1913,8 @@ def merge_same_car(cars):
                 x, y = cars[a], cars[b]
                 if a >= b or x["source"] == y["source"]:
                     continue
-                if not _near(x, y) and not (x["price"] == y["price"] and x["km"] and x["km"] == y["km"]
-                                            and (x["km"] % 1000 != 0 or COUNTRY["country"] == "CA" or _same_words(x, y))):
+                if not _near(x, y) and not (x["price"] == y["price"] and (
+                        x["km"] and x["km"] == y["km"] and (x["km"] % 1000 != 0 or COUNTRY["country"] == "CA") or _same_words(x, y))):
                     continue
                 if x["km"] and y["km"]:
                     dk = abs(x["km"] - y["km"])
@@ -1888,11 +2034,11 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
             "flags_read": bool(r.get("flags_read")), "note": r["note"], "desc": r.get("desc", ""),
             "photos": photo_big(r), "_more": more_photos_big(r),
             "first_seen": r["first_seen"], "last_seen": r["last_seen"], "verified": r["verified"],
-            "listed": r.get("listed") or None, "days": days, "days_src": days_src,
+            "listed": (r.get("listed") or "").rstrip(GUESS) or None, "days": days, **({"seller": r["seller"]} if r.get("seller") else {}), "days_src": days_src,
             **(lambda fp: {"fipe": fp[0], "fipe_k": fp[1]} if fp[0] else {})(fipe_of(r)),
             **({"facts": json.loads("{" + r["facts"] + "}")} if r.get("facts") else {}),      # the price behind the price
             **({"mute": True} if r.get("flags_read") and not r.get("desc") else {}),           # page read: the seller wrote nothing
-            "geo": geo_of(r["place"]),
+            "geo": geo_row(r), **({"_vin": r["vin"]} if r.get("vin") else {}),
             "hist": [[dd, pp] for dd, pp in hist] if len(hist) > 1 or older else None, "sold": sold, **sc, **relist})
     firsts = sorted(r["first_seen"] for r in rows if r["first_seen"] and r["status"] != "skip")
     n_rep = len(cars)
@@ -1904,6 +2050,8 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
     if stats is not None:
         stats["merged"] = n_before - len(cars)
     print(f"Same car on two sites: {n_before - len(cars)} ads folded into another site's listing")
+    for c in cars:
+        c.pop("_vin", None)
     autos = [c for c in cars if c["trans"] == "a"]
     cars = [c for c in cars if c["trans"] != "a"]
     auto_path = re.sub(r"\.json$", "", path) + "_auto.json"
@@ -2154,8 +2302,13 @@ def run(args):
     if sess is not None:
         t0 = time.time()
         side = read_sites()                              # in the background, while the older sites are read
-        known = {r["listing_id"] for r in rows}
+        passed = {r["listing_id"] for r in rows if r["status"] == "skip" and r["source"] in WHOLE}       # rejected earlier
+        known = {r["listing_id"] for r in rows} - passed
         found = search_ids(sess, known, stats)           # searches first: their data
+        if any(it.get("source") in WHOLE for it in SEARCH_SEEN.values()):
+            rows = [r for r in rows if r["listing_id"] not in passed]      # the search data judges them again every day
+        else:                                            # no data in the pages today: links only, as they were
+            found = {lid: f for lid, f in found.items() if lid not in passed}
         take_sites(side, known, found, stats)
         t1 = time.time()
         refresh_existing(sess, rows, today.isoformat(), stats, new_waiting=bool(found))
@@ -2174,7 +2327,7 @@ def run(args):
         resync_versions(rows + new_rows)
         if not args.no_photos:
             download_photos(sess, rows + new_rows, stats)
-    n_flags = reread_flags(rows)
+    n_flags = reread_flags(rows, today.isoformat() if sess is not None else "")
     if n_flags:
         print(f"{n_flags} saved ads got other flags from the text kept with them")
     regear(rows)
@@ -2223,11 +2376,13 @@ def run(args):
             run_info.append(f"Out of time: {stats.get('late', 0)} ads not re-checked; the next run carries on")
         if "index" in stats:
             run_info.append(f"Webmotors index: {stats['index']} tracked cars, {stats['index_new']} of them new today")
-        if stats.get("new_auto") or stats.get("details_read") or stats.get("seen_in_search"):
-            run_info.append(f"Brazil: {stats.get('seen_in_search', 0)} ads confirmed from search pages (not opened), "
-                            f"{stats.get('new_auto', 0)} automatics added from search data, "
-                            f"{stats.get('details_read', 0)} ads read for their description, "
-                            f"{stats.get('photos_read', 0)} for their photos")
+        if stats.get("seen_in_search"):
+            run_info.append(f"{stats['seen_in_search']} ads confirmed from the search pages, without opening them")
+        extra = [f"{stats[k]} {what}" for k, what in (("whole", "ads added whole from Autotrader's search pages"), ("pages_read", "of their own pages read, for the date and the body"),
+                                                      ("new_auto", "automatics added from search data"), ("details_read", "ads read for their description"),
+                                                      ("photos_read", "for their photos")) if stats.get(k)]
+        if extra:
+            run_info.append("Also: " + ", ".join(extra))
         if "comps_total" in stats:
             run_info.append(f"Sold prices: {stats['comps_new']} new Bring a Trailer results "
                             f"({stats['comps_pages']} pages read), {stats['comps_total']} stored")
@@ -2292,6 +2447,7 @@ from cw_comps import *     # noqa: E402,F401,F403  Bring a Trailer sold prices
 from cw_relist import *    # noqa: E402,F401,F403  cars taken down and posted again
 from cw_price import *     # noqa: E402,F401,F403  the fair price and the score
 from cw_read import *      # noqa: E402,F401,F403  what an ad's words say: gearbox, flags, wanted ads, the real price
+from cw_search import *    # noqa: E402,F401,F403  the sites' search pages: whole ads from Autotrader, most of one from Kijiji
 from cw_sites import *     # noqa: E402,F401,F403  Chaves na Mao, SoCarrao, UsadosBR, Craigslist
 from cw_index import *     # noqa: E402,F401,F403  Webmotors' index of ad addresses
 from cw_alerts import *    # noqa: E402,F401,F403  phone alerts, watch lists, health check, owner alarm

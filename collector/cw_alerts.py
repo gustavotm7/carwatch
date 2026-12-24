@@ -67,7 +67,7 @@ def alert_events(rows, today):
         pts = cc.car_hist(r, same)
         car = f'{r["year"]} {r["name"]}' + (f', {money(r["km"])[len(sym):]} km' if r["km"] else "") \
               + (" (aut.)" if r["trans"] == "a" else "")
-        if r["first_seen"] == today and not cc.older_ads(r, same):
+        if r["first_seen"] == today and cc.went_up(r) and not cc.older_ads(r, same):
             line = f'{"Novo" if br else "New"}: {car}, {money(r["price"])}' + (f', {r["place"]}' if r["place"] else "")
         elif len(pts) > 1 and pts[-1][0] == today and pts[-1][1] < pts[-2][1]:
             line = f'\u25bc {money(pts[-2][1] - pts[-1][1])}: {car}, {"agora" if br else "now"} {money(pts[-1][1])}'
@@ -190,7 +190,7 @@ def weekly_summary(sess, rows, today, watches):
             mine = lambda rs, st: [r for r in rs if where.get(r["family"]) == m.get("topic") and r["status"] == st
                                    and r["price"] and int(r["price"]) <= cap and _fits(m, r)]
             now, then = mine(rows, "active"), mine(old, "active")
-            new = sum(1 for r in now if r["first_seen"] > week_ago and not cc.older_ads(r, same))
+            new = sum(1 for r in now if r["first_seen"] > week_ago and cc.went_up(r) and not cc.older_ads(r, same))
             sold = sum(1 for r in mine(rows, "gone") if r["last_seen"] >= week_ago and not cc.still_for_sale(r, same))
             a, b = med([int(r["price"]) for r in now]), med([int(r["price"]) for r in then])
             if not now and not sold:

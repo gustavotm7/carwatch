@@ -1,0 +1,282 @@
+"""Whole ads from the sites' search pages (collector/cw_search.py): Autotrader's and Kijiji's own data, read to the last page."""
+import datetime as dt
+import json
+import re
+
+import pytest
+from conftest import load
+
+TODAY = "2026-12-24"
+UID = "{:08d}-1111-2222-3333-444444444444"
+
+
+def at_ad(n, model="WRX", make="Subaru", year=2018, price=21000, km=80123, head="", gear="Manual", variant=None, text="Clean car, always serviced on time.", **kw):
+    """One ad as Autotrader's search page holds it."""
+    slug = re.sub(r"[^a-z0-9]+", "-", f"{make} {model} {head} gasoline blue".lower()).strip("-")
+    uid = UID.format(n)
+    return {"id": uid, "title": f"{year} {make} {model} 2.0", "url": f"https://www.autotrader.ca/offers/{slug}-cat_ma67gr202628-{uid}", "description": text.replace("\n", "<br />"),
+            "images": [f"https://prod.pictures.autoscout24.net/listing-images/{uid}_{UID.format(900 + i)}.jpg/250x188.webp" for i in range(3)],
+            "price": {"priceRaw": price, "priceFormatted": f"$ {price:,}", "isConditionalPrice": kw.get("finance", False), "suggestedRetailPrice": kw.get("was")},
+            "vehicle": {"make": make, "model": model, "modelYear": year, "transmission": gear, "mileageInKm": f"{km:,} km", "variant": variant, "modelVersionInput": head},
+            "location": {"countryCode": "CA", "provinceCode": "ON", "city": kw.get("city", "VAUGHAN")}, "seller": {"type": kw.get("seller", "Dealer")}}
+
+
+def at_page(ads, pages=1):
+    data = {"props": {"pageProps": {"listings": ads, "numberOfPages": pages, "numberOfResults": len(ads)}}}
+    return f'<html><script id="__NEXT_DATA__" type="application/json">{json.dumps(data)}</script></html>'
+
+
+def kj_ad(n, title="2013 Subaru WRX STI 6 speed", year="2013", cents=2500000, km="90500", text="Selling my car. ...", gear="1", when="2026-12-20T10:00:00.000Z", **kw):
+    at = {"caryear": year, "carmileageinkms": km, "cartransmission": gear, "carbodytype": kw.get("body", "sedan"), "forsaleby": kw.get("by", "ownr")}
+    return {"id": str(n), "title": title, "url": f"https://www.kijiji.ca/v-cars-trucks/ottawa/2013-subaru-wrx-sti/{n}", "description": text, "activationDate": when,
+            "price": {"type": "FIXED", "amount": cents} if cents else {"type": "CONTACT"},
+            "attributes": {"all": [{"canonicalName": k, "canonicalValues": [v]} for k, v in at.items()]}, "location": {"name": "Ottawa"}}
+
+
+def kj_page(ads, total=None):
+    st = {f"AutosListing:{a['id']}": a for a in ads}
+    st["ROOT_QUERY"] = {"searchResultsPageByUrl:/b-cars-trucks/x": {"pagination": {"offset": 0, "limit": 40, "totalCount": total or len(ads)}}}
+    return f'<script id="__NEXT_DATA__" type="application/json">{json.dumps({"props": {"pageProps": {"__APOLLO_STATE__": st}}})}</script>'
+
+
+class Resp:
+    def __init__(self, text="", status=200):
+        self.text, self.status_code, self.url = text, status, ""
+
+
+class Web:
+    """Answers by the first pattern its address matches; everything else is an empty page."""
+    def __init__(self, pages):
+        self.pages, self.asked = pages, []
+
+    def get(self, url, **kw):
+        self.asked.append(url)
+        r = next((v for k, v in self.pages.items() if re.search(k, url)), "<html></html>")
+        r = Resp(r) if isinstance(r, str) else r
+        r.url = url
+        return r
+
+
+@pytest.fixture
+def cc(monkeypatch, tmp_path):
+    cc = load("ca")
+    monkeypatch.setattr(cc.time, "sleep", lambda s: None)
+    monkeypatch.setattr(cc, "DEADLINE", [0.0])
+    monkeypatch.setattr(cc, "DATA_DIR", str(tmp_path))
+    for name in ("SEARCH_SEEN", "SEARCH_ORDER", "AUTO_FOUND"):
+        getattr(cc, name).clear()
+    cc.SEARCH_LISTED.clear()
+    return cc
+
+
+WRX = "https://www.autotrader.ca/cars/subaru/wrx/tr_manual"
+new_stats = lambda: {"searches": [], "checked": 0, "failed": 0, "price_changes": 0, "gone": 0, "back": 0}
+
+
+def run(cc, monkeypatch, pages, rows=(), searches=(("autotrader", WRX),), max_new=50):
+    monkeypatch.setattr(cc, "SEARCHES", list(searches))
+    web, stats = Web(pages), new_stats()
+    known = {r["listing_id"] for r in rows}
+    found = cc.search_ids(web, known, stats)
+    cc.refresh_existing(web, list(rows), TODAY, stats, new_waiting=bool(found))
+    added = cc.discover_new(web, list(rows), TODAY, stats, max_new, found)
+    return web, stats, {r["listing_id"]: r for r in added}
+
+
+def test_addresses(cc):
+    """The model years on the car list, newest first. Not 'fregfrom', the first registration: Canadian ads leave it out."""
+    u = cc.page_url("autotrader", WRX, 0)
+    assert u == WRX + "?modelyearfrom=2002&modelyearto=2021&sort=age&desc=1"
+    assert cc.page_url("autotrader", WRX, 2) == u + "&page=3"
+    auto = cc.page_url("autotrader", "https://www.autotrader.ca/cars/honda/civic/tr_automatic", 0)
+    assert "modelyearfrom=2006&modelyearto=2015" in auto                      # only the Civics whose automatics are wanted
+    assert cc.SEARCH_BODIES["https://www.autotrader.ca/cars/toyota/yaris/tr_automatic"] == ["hatch"]
+    assert cc.SEARCH_BODIES["https://www.autotrader.ca/cars/porsche/911/tr_manual"] == ["conv"]
+    assert not cc.SEARCH_BODIES["https://www.autotrader.ca/cars/honda/s2000"]
+
+
+def test_every_page_and_no_ad_page(cc, monkeypatch):
+    """Three pages of ads: all taken in with price, km, version, text, photos and town, and none opened but for its date."""
+    pages = {r"/wrx/.*body=": at_page([]), r"/wrx/.*page=2": at_page([at_ad(i, km=60000 + i * 11) for i in range(20, 40)], 3), r"/wrx/.*page=3": at_page([at_ad(40, year=2008)], 3),
+             r"/wrx/": at_page([at_ad(i, km=50000 + i * 13) for i in range(20)], 3)}
+    web, stats, new = run(cc, monkeypatch, pages, max_new=0)
+    assert len(new) == 41 and stats["searches"][0][2] == 41
+    assert not [u for u in web.asked if "/offers/" in u]
+    r = new[UID.format(7)]
+    assert (r["name"], r["price"], r["km"], r["trans"], r["place"], r["seller"]) == ("VA WRX", "21000", str(50000 + 7 * 13), "m", "Vaughan, ON", "d")
+    assert r["desc"] == "Clean car, always serviced on time." and r["photo_id"].startswith(UID.format(7) + "_") and len(cc.unpack_photos(r["photo_more"])) == 2
+
+
+def test_the_whole_text_is_read_every_day(cc, monkeypatch):
+    """A known ad is confirmed from the search page: price, history, and the flags of today's text."""
+    first = at_page([at_ad(1, price=21000)])
+    _, _, new = run(cc, monkeypatch, {"/wrx/": first}, max_new=0)
+    row = {**new[UID.format(1)], "first_seen": "2026-12-01", "listed": "2026-11-30", "price_hist": "2026-12-01:21000", "page_read": "2026-12-01"}
+    web, stats, _ = run(cc, monkeypatch, {"/wrx/": at_page([at_ad(1, price=19500, text="Rebuilt title. Sold as is, no safety.")])}, [row])
+    assert (row["price"], row["prev_price"], row["verified"]) == ("19500", "21000", TODAY) and stats["price_changes"] == 1 and stats["checked"] == 0
+    assert "Rebuilt title" in row["red_flags"] and "Sold as-is" in row["red_flags"]
+    assert not [u for u in web.asked if "/offers/" in u]
+
+
+def test_what_does_not_belong_is_not_kept(cc, monkeypatch):
+    """Other cars, automatics, wrong years and unreal odometers are judged again tomorrow: nothing is remembered."""
+    ads = [at_ad(1), at_ad(2, model="Outback"), at_ad(3, gear="Automatic", text="CVT, very smooth."), at_ad(4, km=12), at_ad(5, year=2024), at_ad(6, price=1)]
+    _, stats, new = run(cc, monkeypatch, {"/wrx/": at_page(ads)}, max_new=0)
+    assert list(new) == [UID.format(1)] and stats["skipped"] == 0
+
+
+def test_bodies_are_asked_apart(cc, monkeypatch):
+    p911 = "https://www.autotrader.ca/cars/porsche/911/tr_manual"
+    a, b = (at_ad(n, model="911", make="Porsche", year=2003, price=45000) for n in (1, 2))
+    _, _, new = run(cc, monkeypatch, {"body=2": at_page([b]), "/911/": at_page([a, b])}, searches=[("autotrader", p911)], max_new=0)
+    assert (new[UID.format(1)]["body"], new[UID.format(2)]["body"]) == ("coupe", "conv")
+    yaris = "https://www.autotrader.ca/cars/toyota/yaris/tr_manual"
+    a, b = (at_ad(n, model="Yaris", make="Toyota", year=2008, price=5500, km=150123) for n in (1, 2))
+    _, _, new = run(cc, monkeypatch, {"body=1": at_page([b]), "/yaris/": at_page([a, b])}, searches=[("autotrader", yaris)], max_new=0)
+    assert list(new) == [UID.format(1)]                                       # the hatchback stays out
+
+
+def test_the_ads_page_has_the_last_word(cc, monkeypatch):
+    """Its own page is read once for the day it went up and the body, the best price first."""
+    detail = lambda n, body, when: '<script id="__NEXT_DATA__" type="application/json">' + json.dumps({"props": {"pageProps": {"listingDetails": {
+        "createdTimestampWithOffset": when + "T10:00:00Z", "description": "Six speed manual, all original.", "vehicle": {"modelYear": 2005, "transmissionType": "Manual", "bodyType": body}}}}}) \
+        + '</script><title>2005 BMW M3 | $ 30,000</title><script type="application/ld+json">{"@type": "Car", "offers": {"@type": "Offer", "price": %d, "priceCurrency": "CAD"}}</script>' % (30000 + n)
+    ads = [at_ad(n, model="M3", make="BMW", year=2005, price=30000 + n, km=100000 + n) for n in (1, 2)]
+    pages = {"/offers/.*" + UID.format(1): detail(1, "Convertible", "2026-08-05"), "/offers/.*" + UID.format(2): detail(2, "Coupe", "2026-12-20"), r"body=": at_page([]), "/m3/": at_page(ads)}
+    web, stats, new = run(cc, monkeypatch, pages, searches=[("autotrader", "https://www.autotrader.ca/cars/bmw/m3/")], max_new=10)
+    assert stats["pages_read"] == 2
+    assert [(r["body"], r["listed"], r["page_read"]) for r in new.values()] == [("conv", "2026-08-05", TODAY), ("coupe", "2026-12-20", TODAY)]
+
+
+def test_when_the_page_carries_no_data(cc, monkeypatch):
+    """The site changes its pages: the links to its ads still work, as before, and earlier rejections still count."""
+    link = f'<a href="https://www.autotrader.ca/offers/subaru-wrx-{UID.format(1)}">x</a>'
+    monkeypatch.setattr(cc, "SEARCHES", [("autotrader", WRX)])
+    web, stats = Web({"/wrx/": link}), new_stats()
+    found = cc.search_ids(web, set(), stats)
+    assert list(found) == [UID.format(1)] and not cc.SEARCH_SEEN and len(web.asked) <= 6
+
+
+def test_kijiji(cc, monkeypatch):
+    """Known ads are confirmed from the search page; new ones are opened (it cuts the text); a rewritten text is read again."""
+    base = "https://www.kijiji.ca/b-cars-trucks/canada/subaru-wrx-sti/k0c174l0"
+    items, pages = cc.kijiji_items(kj_page([kj_ad(1), kj_ad(2, cents=None, by="delr")], total=95))
+    assert pages == 3 and (items[0]["price"], items[0]["km"], items[0]["gear"], items[0]["seller"], items[0]["listed"]) == (25000, 90500, "Manual", "p", "2026-12-20")
+    assert items[1]["price"] is None and items[1]["seller"] == "d"
+    row = {**{c: "" for c in cc.COLS}, "listing_id": "kijiji:1", "source": "kijiji", "family": "STI_GR", "name": "GR WRX STI", "year": "2013", "price": "26000", "km": "90500", "trans": "m", "body": "sedan",
+           "status": "active", "url": kj_ad(1)["url"], "desc": "Selling my car. Never raced, stored every winter, second owner.", "first_seen": "2026-12-20", "last_seen": "2026-12-23", "page_read": "2026-12-01", "note": "2013 Subaru WRX STI"}
+    web, stats, _ = run(cc, monkeypatch, {"/b-cars": kj_page([kj_ad(1)])}, [row], [("kijiji", base)])
+    assert row["price"] == "25000" and row["seller"] == "p" and not [u for u in web.asked if "/v-cars" in u]
+    text = "NEW ENGINE PROBLEM. The engine has a rod knock and it needs a rebuild before it can be driven anywhere."
+    web, _, _ = run(cc, monkeypatch, {"/b-cars": kj_page([kj_ad(1, text=text)])}, [row], [("kijiji", base)])
+    assert [u for u in web.asked if "/v-cars" in u]
+
+
+def test_dates_from_the_neighbours(cc):
+    order = [f"a{i}" for i in range(9)]
+    known = {"a1": "2026-12-20", "a2": "2026-12-18", "a5": "2026-11-02", "a6": "2026-10-30", "a8": "2026-06-01"}
+    got = cc.guess_listed(order, known, TODAY)
+    assert set(got) == {"a0", "a3", "a4", "a7"} and all(v.endswith("~") for v in got.values())
+    assert got["a0"] == "2026-12-18~" and "2026-11-01" <= got["a3"] <= "2026-12-20" and got["a7"] < "2026-11-10"
+    assert cc.guess_listed(order, {"a1": "2026-12-20"}, TODAY) == {}
+    r = {"listing_id": "x", "listed": "2026-10-01~", "first_seen": TODAY}
+    assert cc.listing_days(r, dt.date(2026, 12, 24)) == (84, "about")
+
+
+def test_found_late_is_not_new(cc, monkeypatch):
+    """Reading deeper brings in hundreds of ads that were up for months: no alerts, and the weekly counts start again."""
+    monkeypatch.setattr(cc.dt, "date", dt.date)
+    row = lambda i, first, listed="", **kw: {**{c: "" for c in cc.COLS}, "listing_id": f"n{i}", "source": "autotrader", "family": "WRX_VA", "name": "VA WRX", "year": "2018", "km": str(50000 + 7 * i),
+                                             "price": "21000", "trans": "m", "body": "sedan", "status": "active", "first_seen": first, "last_seen": TODAY, "listed": listed, "place": f"T{i}", **kw}
+    rows = [row(i, "2026-11-10", "2026-11-01") for i in range(20)] + [row(100 + i, TODAY, "2026-09-10~") for i in range(60)] + [row(200, TODAY, "2026-12-23")]
+    assert [r["listing_id"] for _, r, _ in cc.alert_events(rows, TODAY)] == ["n200"]
+    assert cc.counted_since(rows, {"autotrader": "2026-11-10"}) == TODAY
+    assert cc.counted_since(rows[:20] + rows[-1:], {"autotrader": "2026-11-10"}) == "2026-11-10"
+
+
+@pytest.mark.parametrize("text, price, want", [
+    ("Finance only discount *Any other method of payment (cash, certified cheque, etc.) Is subject to an additional $1000 charge.", 32300, {"cash": 33300}),
+    ("Finance Price: $23,880 Cash Price: $25,379", 23880, {"cash": 25379}),
+    ("If you wish to purchase the vehicle for cash additional $2,000 surcharge will apply.", 33993, {"cash": 35993}),
+    ("If you wish to purchase the vehicle with cash, a $1,499 premium will be added to the sale price.", 23880, {"cash": 25379}),
+    ("ADVERTISED PRICE IS OUR FINANCE PRICE. CASH PRICE IS $1,000 MORE.", 29871, {"cash": 30871}),
+    ("Price listed online reflects an applied finance credit of $1500. Cash price may differ.", 99899, {"cash": 101399}),
+    ("A surcharge of $2,000 applies to cash deals", 26950, {"cash": 28950}),
+    ("Finance Price Shown. The cash purchase price slightly exceeds the advertised finance price", 42058, {"cash": 0}),
+    ("Cash Price And Finance Price Are The Same ! We Don't Charge You Extra For Paying Cash!", 56995, {}),
+    ("Cash purchases pay the advertised price plus HST and licensing.", 49888, {}),
+    ("Sale Price is for Cash Purchases only.", 34900, {}),
+])
+def test_what_cash_costs(cc, text, price, want):
+    assert cc.price_facts("A fine car. " + text, price) == want
+
+
+def test_the_site_says_the_price_needs_financing(cc, monkeypatch):
+    ads = [at_ad(1, price=27693, finance=True, was=29693), at_ad(2, price=20000, finance=True, was=39995, km=70001), at_ad(3, price=20000, was=39995, km=70002)]
+    _, _, new = run(cc, monkeypatch, {"/wrx/": at_page(ads)}, max_new=0)
+    assert [new[UID.format(n)]["facts"] for n in (1, 2, 3)] == ['"cash":29693', '"cash":0', ""]
+
+
+# ---- where a Canadian ad is ----
+@pytest.mark.parametrize("city, uf, postal, near", [
+    ("Etobicoke", "ON", "M8Z5S8", (43.62, -79.52)),        # its postal area: closer than "Toronto"
+    ("Ladysmith, BC", "BC", "V9G1A1", (48.99, -123.82)),   # the table's point for V9G is 160 km off: the town counts
+    ("ST CATHARINES", "ON", "", (43.17, -79.24)),
+    ("Ste-Anne-des-Lacs", "QC", "J0R1B0", (45.9, -74.2)),  # not a town in the table: its postal area
+])
+def test_where_an_ad_is(cc, city, uf, postal, near):
+    at = cc.geo_ca(city, uf, postal)
+    assert at and abs(at[0] - near[0]) < 0.25 and abs(at[1] - near[1]) < 0.35
+
+
+def test_towns_as_older_ads_name_them(cc):
+    cc.load_geo()
+    toronto = cc.geo_of("City of Toronto, Toronto (GTA)")
+    assert toronto and cc.geo_of("BOLTON") and cc.geo_of("Laval, QC") and cc.geo_of("Oakville / Halton Region, Toronto (GTA)")
+    assert cc.geo_row({"geo": "45.42,-75.70", "place": "Toronto, ON"}) == (45.42, -75.70)
+    assert cc.geo_row({"geo": "", "place": "Toronto, ON"}) == toronto and cc.geo_of("Nowhere At All, ON") is None
+
+
+def test_the_country_changes_the_map():
+    cc = load("br")
+    cc.load_geo()
+    assert cc.geo_of("Campinas, SP") and not cc.geo_of("Toronto, ON")
+    cc = load("ca")
+    cc.load_geo()
+    assert cc.geo_of("Toronto, ON") and not cc.geo_of("Campinas, SP")
+
+
+def test_the_same_vin_is_the_same_car(cc):
+    """A dealer lists one car in Etobicoke, Ottawa and Bedford under three addresses and slightly different km."""
+    car = lambda i, vin, km, **kw: {"id": f"kijiji:{i}", "source": "kijiji", "family": "ZC6", "year": 2020, "trans": "m", "price": 18590, "km": km, "first_seen": f"2026-12-0{i}",
+                                    "place": f"T{i}", "geo": None, "desc": "", "_vin": vin, **kw}
+    a = cc.vin_mark("JF1ZCAC11L9600001")
+    assert a and a != cc.vin_mark("JF1ZCAC11L9600002") and cc.vin_mark("123") == "" and "JF1" not in a
+    got = cc.drop_reposts([car(1, a, 116000), car(2, a, 116000), car(3, a, 116120), car(4, cc.vin_mark("JF1ZCAC11L9600002"), 116000)])
+    assert [c["id"] for c in got] == ["kijiji:1", "kijiji:4"]
+
+
+# ---- found while reading the first complete list, 24 Dec 2026 ----
+def test_an_auction_is_not_a_price(cc):
+    for t in ("OFFERS WILL NOT BE ACCEPTED BY EMAIL OR PHONE This vehicle will go to public auction on Thursday December 24.", "This vehicle will go on TIMED ONLINE AUCTION. Lot #: 588"):
+        assert "Goes to auction" in cc.flags_of(t)[0]
+    for t in ("Selling to the public before they are sent to the auction. Clean car.", "Benificiez du prix d'enchere et achetez en toute confiance", "Japan auction grade 4B, auction sheet available"):
+        assert "Goes to auction" not in cc.flags_of(t)[0]
+
+
+def test_an_odometer_its_own_text_contradicts(cc):
+    row = lambda km, desc: {"status": "active", "red_flags": "", "km": str(km), "year": "2017", "desc": desc}
+    rows = [row(8900, "Bought from a dealership as the second owner as of 2019 with 49k km Bought it bone stock"), row(78000, "Kilométrage du châssis : ~210 000 km * Moteur : ~78 000 km"),
+            row(90000, "Bought in 2019 with 49k km, highway driven since"), row(37000, "Warranty remaining until 2027 or 100,000 km"), row(20000, "Purchased with an extended warranty to 160,000 km")]
+    cc.km_flags(rows)
+    assert ["Mileage" in r["red_flags"] for r in rows] == [True, True, False, False, False]
+
+
+def test_one_car_on_two_sites_with_other_words(cc):
+    """Chester on Autotrader, Bridgewater on Kijiji, 285 km apart on the odometer, the text retyped."""
+    car = lambda s, km, desc, place: {"id": f"{s}:1", "source": s, "url": s, "family": "ZD8", "year": 2022, "trans": "m", "price": 21500, "km": km, "geo": None, "place": place, "listed": None,
+                                      "first_seen": "2026-12-01", "days": 1, "days_src": "x", "desc": desc, "photos": []}
+    a = car("autotrader", 39500, "Low mileage and in excellent condition. New Michelin Pilot Sort tires with less than 500 KM. Dealer tonneau cover", "Chester, NS")
+    b = car("kijiji", 39785, "Low mileage and in excellent condition. New Michelin Pilot tires with about 500 KM.", "Bridgewater, NS")
+    assert len(cc.merge_same_car([dict(a), dict(b)])) == 1
+    assert len(cc.merge_same_car([dict(a), dict(b, desc="Mint, one owner, never seen snow, all records since new and two sets of wheels.")])) == 2
