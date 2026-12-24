@@ -272,6 +272,9 @@ def craigslist_ad(html):
     info = {"desc": desc, "km": cc.to_int(attr.get("auto_miles")), "trans_field": attr.get("auto_transmission", ""),
             "body_raw": attr.get("auto_bodytype", "")}
     posted = re.search(r'posted:\s*<time[^>]+datetime="(\d{4}-\d\d-\d\d)', html)
+    town, prov = (re.search(rf'"address{k}":\s*"([^"]+)"', html) for k in ("Locality", "Region"))
+    if town and prov:                                      # "Chilliwack Central": the town alone, as the other sites write it
+        info["place"] = re.sub(r"( (Central|Inner|Outer|Township|(North|South)(east|west)?|East|West))+$", "", town[1]) + ", " + prov[1]
     return {**{k: v for k, v in info.items() if v not in (None, "")}, **({"listed": posted[1]} if posted else {})}   # its photos: parse_listing
 
 

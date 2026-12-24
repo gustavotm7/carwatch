@@ -172,13 +172,15 @@ def test_ad_pages(net):
     assert (i["desc"], i["listed"], i["price"]) == ("Carro de leilão, documento em dia.", "2026-11-30", 58900)
     assert [p.rsplit("/", 1)[1] for p in i["images"]] == ["opala-c060.jpg", "opala-0fe6.jpg"]             # its own photos, the main one first
     assert cc.parse_listing(cnm)["desc"] == ""                                                       # the site's sentence is not the seller's
-    cl = '''<script type="application/ld+json">{"@type": "Product", "name": "2001 Honda S2000", "offers": {"@type": "Offer", "priceCurrency": "CAD", "price": "32000.00"},
+    cl = '''<script type="application/ld+json">{"@type": "Product", "name": "2001 Honda S2000", "offers": {"@type": "Offer", "priceCurrency": "CAD", "price": "32000.00",
+      "availableAtOrFrom": {"address": {"addressLocality": "Langley Township Southwest", "addressRegion": "BC"}}},
       "image": ["https://images.craigslist.org/a_600x450.jpg"]}</script><div class="attr auto_miles"> <span class="labl">odometer:</span> <span class="valu">98,000</span></div>
       <div class="attr auto_title_status"> <span class="labl">title status:</span> <span class="valu"> <a href="x">rebuilt</a> </span></div>
       <section id="postingbody"><div class="print-information"><div class="q"></div> </div>AP1, new clutch.<br></section> posted: <time class="date" datetime="2026-11-09T15:43:03-0700">'''
     i = cc.parse_listing(cl)
     assert (i["km"], i["price"], i["listed"], i["desc"]) == (98000, 32000, "2026-11-09", "Title status: rebuilt title. AP1, new clutch.")
-    assert "Rebuilt title" in cc.flags_of(i["desc"])[0]
+    assert "Rebuilt title" in cc.flags_of(i["desc"])[0] and i["place"] == "Langley, BC"
+    assert cc.parse_listing(cl.replace("Langley Township Southwest", "North Vancouver"))["place"] == "North Vancouver, BC"
 
 
 def row(cc, **kw):
