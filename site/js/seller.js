@@ -14,7 +14,7 @@ const ASK = [
   ["F22_M235", 0, "Has the plastic charge pipe been replaced? Any oil leaks?", "Le tuyau de suralimentation en plastique a-t-il été remplacé? Y a-t-il des fuites d'huile?"],
   ["F22_M240", 0, "Are there any oil or coolant leaks?", "Y a-t-il des fuites d'huile ou de liquide de refroidissement?"],
   ["Z3M_R Z3M_C", [2001, 2002], "Have the rod bearings been done (S54 engine)?", "Les coussinets de bielle ont-ils été faits (moteur S54)?", "As bronzinas de biela já foram feitas (motor S54)?"],
-  ["E30M3 AE86 MR2_AW11 S10 S110 S12 S13 S14 S15 S13_240 S14_240 RPS13 S30_240 S30_260 S30_280 S130 S130_T BA4 JZX100 GOL_GTI1 GOL_GTI3 GOL_GTS KADETT_GSI CORSA_GSI OPALA OPALA_SS CHEVETTE MONZA MAVERICK DART_BR SP2", 0,
+  ["E30M3 AE86 MR2_AW11 S10 S110 S12 S13 S14 S15 S13_240 S14_240 RPS13 S30_240 S30_260 S30_280 S130 S130_T BA4 JZX100 GOL_GTI1 GOL_GTI3 GOL_GTS KADETT_GSI CORSA_GSI OPALA OPALA_SS CHEVETTE MONZA MAVERICK DART_BR SP2 STI_GC EVO4 EVO5 EVO6 EVO7 EVO9W", 0,
     "Any rust or past body repairs? Could you send photos of the floors and the sills?", "Y a-t-il de la rouille ou des réparations de carrosserie? Pourriez-vous m'envoyer des photos du plancher et des bas de caisse?", "Tem ferrugem ou reparo de lataria? Pode mandar fotos do assoalho e das caixas de ar?"],
   ["Z350 G35C", 0, "How is the oil pressure, and does it use oil between changes?", "La pression d'huile est-elle bonne? Consomme-t-elle de l'huile entre les vidanges?", "A pressão de óleo está boa? Consome óleo entre as trocas?"],
   ["Z370 G37C", 0, "Has the clutch slave cylinder been replaced? Does the pedal ever stick to the floor?", "Le cylindre récepteur d'embrayage a-t-il été remplacé? La pédale reste-t-elle parfois au plancher?", "O atuador da embreagem já foi trocado? O pedal chega a ficar preso embaixo?"],
@@ -26,9 +26,9 @@ const ASK = [
   ["FA5", 0, "", "", "Faz alguma batida na suspensão traseira? Tem histórico de revisões?"],
   ["FB", 0, "Does the A/C blow cold? Any clicking when turning?", "La climatisation refroidit-elle bien? Y a-t-il un claquement en tournant?", "O ar-condicionado gela bem? Faz algum estalo ao esterçar?"],
   ["GC_BK1 GC_BK2", 0, "Do all the gears go in cleanly, cold and warm?", "Toutes les vitesses passent-elles bien, à froid comme à chaud?", "Todas as marchas entram sem arranhar, com o motor frio e quente?"],
-  ["NSX_NA1 NSX_NA2 NSX_NA2F GTR_R32 GTR_R33 GTR_R34 A70 A70_TT A80 A80_TT Z32 Z32_TT BB6 BB6_SH BB1 VR4 JZX100 MX5_NA D32A B5_S4 IS300_XE10 WRX_GD WRX_GR STI_GD STI_GR GOLF4_GTI TT_8N MAREA_TURBO TEMPRA_TURBO CORSA_GSI", 0,
+  ["NSX_NA1 NSX_NA2 NSX_NA2F GTR_R32 GTR_R33 GTR_R34 A70 A70_TT A80 A80_TT Z32 Z32_TT BB6 BB6_SH BB1 VR4 JZX100 MX5_NA D32A B5_S4 IS300_XE10 WRX_GD WRX_GR STI_GC STI_GD STI_GR STI_VA EVO1 EVO2 EVO3 EVO4 EVO5 EVO6 EVO7 EVO8 EVO9 EVO9W GOLF4_GTI TT_8N MAREA_TURBO TEMPRA_TURBO CORSA_GSI", 0,
     "When was the timing belt last done, with the water pump?", "Quand la courroie de distribution a-t-elle été faite, avec la pompe à eau?", "Quando a correia dentada foi trocada, com a bomba d'água?"],
-  ["A70 A70_TT WRX_GD WRX_GR STI_GD STI_GR", 0, "Have the head gaskets been done? Is there a recent compression test?", "Les joints de culasse ont-ils été faits? Y a-t-il un test de compression récent?", "A junta do cabeçote já foi feita? Tem teste de compressão recente?"],
+  ["A70 A70_TT WRX_GD WRX_GR STI_GC STI_GD STI_GR", 0, "Have the head gaskets been done? Is there a recent compression test?", "Les joints de culasse ont-ils été faits? Y a-t-il un test de compression récent?", "A junta do cabeçote já foi feita? Tem teste de compressão recente?"],
   ["RX7_FB RX7_FC RX7_FC_T2 RX7_FD RX8", 0, "Is there a recent rotary compression test? Does it restart well when hot?", "Y a-t-il un test de compression rotatif récent? Redémarre-t-elle bien à chaud?", "Tem teste de compressão recente do motor rotativo? Pega bem com o motor quente?"],
   ["MR2_SW20 MR2_SW20T", 0, "Which engine does it have? Any crunching into gear or coolant leaks?", "Quel moteur a-t-elle? Est-ce que ça craque en passant les vitesses? Y a-t-il des fuites de liquide?", "Qual é o motor? Arranha marcha ou perde água?"],
   ["MR2_ZZW30", 0, "Have the pre-cats been checked or removed?", "Les pré-catalyseurs ont-ils été vérifiés ou retirés?", "Os pré-catalisadores já foram verificados ou retirados?"],
@@ -40,6 +40,8 @@ const ASK = [
   ["ITR_DC2", 0, "Is it a North American or a Japanese car, and do the VIN stickers on the panels match?", "Est-ce une version nord-américaine ou japonaise? Les étiquettes de NIV des panneaux correspondent-elles?", "É a versão americana ou a japonesa? As etiquetas de chassi das peças conferem?"],
   ["EVOX", 0, "Has the AYC pump been replaced?", "La pompe AYC a-t-elle été remplacée?", "A bomba do AYC já foi trocada?"],
   ["EVO8 EVO9", 0, "Does the AYC warning light stay off? Do you have the import papers?", "Le voyant AYC reste-t-il éteint? Avez-vous les papiers d'importation?", "A luz do AYC fica apagada? Tem os documentos de importação?"],
+  ["EVO4 EVO5 EVO6 EVO7 EVO9W", 0, "Does the AYC warning light stay off? Any groans from the rear in slow turns?", "Le voyant AYC reste-t-il éteint? Y a-t-il des grognements à l'arrière dans les virages lents?", "A luz do AYC fica apagada? A traseira geme em manobra lenta?"],
+  ["EVO1 EVO2 EVO3", 0, "Any rust along the roof edges or on the front suspension towers? Could you send photos of those and of the chassis plate?", "Y a-t-il de la rouille le long du toit ou sur les tours de suspension avant? Pourriez-vous m'en envoyer des photos, avec la plaque du châssis?", "Tem ferrugem nas bordas do teto ou nas torres da suspensão dianteira? Pode mandar fotos, e da plaqueta do chassi?"],
   ["VR4", 0, "Was the transfer case recall done? Any leaks there?", "Le rappel de la boîte de transfert a-t-il été fait? Y a-t-il des fuites?", "O recall da caixa de transferência foi feito? Tem vazamento?"],
   ["ZN6 ZC6", [2012, 2013], "Was the valve-spring recall done, and has it run well since?", "Le rappel des ressorts de soupape a-t-il été fait? Le moteur va-t-il bien depuis?", "O recall das molas de válvula foi feito? O motor ficou bom depois?"],
   ["ZN6 ZC6", 0, "Has it been tracked or drifted? Does second gear grind?", "A-t-elle fait de la piste ou du drift? La deuxième vitesse craque-t-elle?", "Já foi para pista ou drift? A segunda marcha arranha?"],
@@ -62,6 +64,7 @@ const ASK = [
   ["MS3_BK MS3_BL", 0, "Is it stock? Any smoke at idle, or clunks from the motor mounts?", "Est-elle d'origine? Y a-t-il de la fumée au ralenti ou un cognement des supports de moteur?"],
   ["R53 R52", 0, "Is the power steering fine? Any coolant or oil leaks?", "La direction assistée fonctionne-t-elle bien? Y a-t-il des fuites de liquide ou d'huile?"],
   ["WRX_VA", 0, "Is it stock or tuned? Any clutch bearing noise?", "Est-elle d'origine ou reprogrammée? La butée d'embrayage fait-elle du bruit?"],
+  ["STI_VA", 0, "Is it stock or tuned? Is there a recent compression or leak-down test?", "Est-elle d'origine ou reprogrammée? Y a-t-il un test de compression ou d'étanchéité récent?", "É original ou remapeado? Tem teste de compressão ou de estanqueidade recente?"],
   ["CHEVY_SS", 0, "Were the recalls done (power steering)? Any dealer service history?", "Les rappels ont-ils été faits (direction assistée)? Y a-t-il un historique d'entretien?"],
   ["G8_GXP", 0, "Is it a factory manual GXP? Any clunks from the front suspension?", "Est-ce une vraie GXP manuelle d'usine? La suspension avant cogne-t-elle?"],
   ["CTSV2", 0, "Any rattle from the supercharger at idle? When were the fluids changed?", "Le compresseur fait-il du bruit au ralenti? Quand les liquides ont-ils été changés?"],
@@ -71,7 +74,8 @@ const ASK = [
   ["LC_CHAL", 0, "Is it a manual from the factory, and which engine exactly?", "Est-ce une manuelle d'usine? Quel moteur exactement?"],
   ["B8_S4", 0, "Has the water pump been replaced? Any coolant leaks?", "La pompe à eau a-t-elle été remplacée? Y a-t-il des fuites de liquide de refroidissement?"],
   ["ELISE_S2", 0, "Any damage to the chassis or the clams? Was the oil line recall done?", "Le châssis ou les capots ont-ils été endommagés? Le rappel des conduites d'huile a-t-il été fait?"],
-  ["S10 S110 S12 S13 S14 S15 RPS13 AE86 JZX100 GTR_R32 GTR_R33 GTR_R34", 0, "Do you have the export certificate and the auction sheet from Japan?", "Avez-vous le certificat d'exportation et la fiche d'enchère du Japon?", ""],
+  ["S10 S110 S12 S13 S14 S15 RPS13 AE86 JZX100 GTR_R32 GTR_R33 GTR_R34 EVO1 EVO2 EVO3 EVO4 EVO5 EVO6 EVO7 EVO9W STI_GC", 0, "Do you have the export certificate and the auction sheet from Japan?", "Avez-vous le certificat d'exportation et la fiche d'enchère du Japon?", ""],
+  ["EVO1 EVO2 EVO3 EVO4 EVO5 EVO6 EVO7 EVO9W STI_GC", 0, "", "", "Tem os documentos da importação, e o ano confere com o CRLV?"],
   ["YARIS_S", "a", "", "", "O óleo do câmbio CVT já foi trocado? Com quantos km?"],
   ["OPALA OPALA_SS MAVERICK DART_BR PUMA_GT", 0, "", "", "O motor é o original e os números batem com o documento?"],
   ["OPALA OPALA_SS", 0, "", "", "As longarinas dianteiras têm trinca ou solda?"],
@@ -112,7 +116,7 @@ function questionsFor(c, lang) {
   else ask(true, br ? (green.has("Inspection approved") ? "Pode me mandar o laudo cautelar?" : green.has("No accidents stated") ? "Posso fazer um laudo cautelar antes de fechar?" : "Tem passagem por leilão, sinistro ou batida? Aceita laudo cautelar?")
     : green.has("No accidents stated") ? T("Could you send me the CARFAX?", "Pourriez-vous m'envoyer le rapport CARFAX?")
     : T("Has it had any accidents or claims? Could you send me the CARFAX?", "A-t-elle eu des accidents ou des réclamations? Pourriez-vous m'envoyer le rapport CARFAX?"));
-  const own = modelAsks(c, lang).map(q => red.has("Modified") ? q.replace(/^(?:Is it stock(?: or tuned)?|Est-elle d'origine(?: ou reprogrammée)?)\? /, "") : q), rustAsked = own.some(q => /rust|rouille|ferrugem/i.test(q));
+  const own = modelAsks(c, lang).map(q => red.has("Modified") ? q.replace(/^(?:Is it stock(?: or tuned)?|Est-elle d'origine(?: ou reprogrammée)?|É original(?: ou remapeado)?)\? /, "") : q), rustAsked = own.some(q => /rust|rouille|ferrugem/i.test(q));
   own.forEach((q, i) => ask(!i || out.length < 5, q));
   if (red.has("Modified")) ask(true, T("Which parts are aftermarket, who fitted them, and do the original parts come with it?",
     "Quelles pièces ne sont pas d'origine, qui les a posées, et les pièces d'origine sont-elles incluses?", "O que foi modificado, quem fez, e as peças originais vão junto? Está legalizado no documento?"));

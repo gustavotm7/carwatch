@@ -26,6 +26,14 @@ def at_page(ads, pages=1):
     return f'<html><script id="__NEXT_DATA__" type="application/json">{json.dumps(data)}</script></html>'
 
 
+def at_detail(price, body, when, name="2005 BMW M3"):
+    """One ad's own page: the day it went up and the body."""
+    data = {"props": {"pageProps": {"listingDetails": {"createdTimestampWithOffset": when + "T10:00:00Z", "description": "Six speed manual, all original.",
+                                                       "vehicle": {"modelYear": int(name[:4]), "transmissionType": "Manual", "bodyType": body}}}}}
+    return (f'<script id="__NEXT_DATA__" type="application/json">{json.dumps(data)}</script><title>{name} | $ 30,000</title><script type="application/ld+json">'
+            f'{{"@type": "Car", "offers": {{"@type": "Offer", "price": {price}, "priceCurrency": "CAD"}}}}</script>')
+
+
 def kj_ad(n, title="2013 Subaru WRX STI 6 speed", year="2013", cents=2500000, km="90500", text="Selling my car. ...", gear="1", when="2026-12-20T10:00:00.000Z", **kw):
     at = {"caryear": year, "carmileageinkms": km, "cartransmission": gear, "carbodytype": kw.get("body", "sedan"), "forsaleby": kw.get("by", "ownr")}
     return {"id": str(n), "title": title, "url": f"https://www.kijiji.ca/v-cars-trucks/ottawa/2013-subaru-wrx-sti/{n}", "description": text, "activationDate": when,
@@ -138,11 +146,8 @@ def test_bodies_are_asked_apart(cc, monkeypatch):
 
 def test_the_ads_page_has_the_last_word(cc, monkeypatch):
     """Its own page is read once for the day it went up and the body, the best price first."""
-    detail = lambda n, body, when: '<script id="__NEXT_DATA__" type="application/json">' + json.dumps({"props": {"pageProps": {"listingDetails": {
-        "createdTimestampWithOffset": when + "T10:00:00Z", "description": "Six speed manual, all original.", "vehicle": {"modelYear": 2005, "transmissionType": "Manual", "bodyType": body}}}}}) \
-        + '</script><title>2005 BMW M3 | $ 30,000</title><script type="application/ld+json">{"@type": "Car", "offers": {"@type": "Offer", "price": %d, "priceCurrency": "CAD"}}</script>' % (30000 + n)
     ads = [at_ad(n, model="M3", make="BMW", year=2005, price=30000 + n, km=100000 + n) for n in (1, 2)]
-    pages = {"/offers/.*" + UID.format(1): detail(1, "Convertible", "2026-08-05"), "/offers/.*" + UID.format(2): detail(2, "Coupe", "2026-12-20"), r"body=": at_page([]), "/m3/": at_page(ads)}
+    pages = {"/offers/.*" + UID.format(1): at_detail(30001, "Convertible", "2026-08-05"), "/offers/.*" + UID.format(2): at_detail(30002, "Coupe", "2026-12-20"), r"body=": at_page([]), "/m3/": at_page(ads)}
     web, stats, new = run(cc, monkeypatch, pages, searches=[("autotrader", "https://www.autotrader.ca/cars/bmw/m3/")], max_new=10)
     assert stats["pages_read"] == 2
     assert [(r["body"], r["listed"], r["page_read"]) for r in new.values()] == [("conv", "2026-08-05", TODAY), ("coupe", "2026-12-20", TODAY)]
@@ -393,10 +398,12 @@ def test_the_opening_of_a_kijiji_text(cc):
 
 
 def test_a_sold_ad_that_comes_back(cc, monkeypatch):
-    """Two days of re-checks, then only the search results can bring it back: 751 sold ads were opened every day for 24 returns."""
-    _, _, new = run(cc, monkeypatch, {"/wrx/": at_page([at_ad(1), at_ad(2, km=70001), at_ad(3, km=70002)])}, max_new=0)
+    """Two days of re-checks; after them the search results can bring it back, but only its own page settles it: on 24 Dec
+    2026 NaPista's search listed 80 cars whose pages had answered "gone" since November."""
+    _, _, new = run(cc, monkeypatch, {"/wrx/": at_page([at_ad(i, km=70000 + i) for i in (1, 2, 3, 4)])}, max_new=0)
     gone = lambda n, last: {**new[UID.format(n)], "status": "gone", "last_seen": last, "note": "2018 Subaru WRX; gone 2026-12-01: HTTP 404"}
-    rows = [gone(1, "2026-12-01"), gone(2, "2026-12-01"), gone(3, "2026-12-23")]
-    web, stats, _ = run(cc, monkeypatch, {"/wrx/": at_page([at_ad(1)]), "/offers/": Resp("", 404)}, rows, max_new=0)
-    assert [r["status"] for r in rows] == ["active", "gone", "gone"] and stats["back"] == 1
-    assert [u for u in web.asked if "/offers/" in u] == [rows[2]["url"]]
+    rows = [gone(1, "2026-12-01"), gone(2, "2026-12-01"), gone(3, "2026-12-23"), gone(4, "2026-12-01")]
+    pages = {"/wrx/": at_page([at_ad(1, km=70001), at_ad(4, km=70004)]), "/offers/.*" + UID.format(1): at_detail(21000, "Sedan", "2026-10-01", "2018 Subaru WRX"), "/offers/": Resp("", 410)}
+    web, stats, _ = run(cc, monkeypatch, pages, rows, max_new=0)
+    assert [r["status"] for r in rows] == ["active", "gone", "gone", "gone"] and stats["back"] == 1 and stats["gone"] == 0
+    assert sorted(u for u in web.asked if "/offers/" in u) == sorted(rows[i]["url"] for i in (0, 2, 3))      # the second one isn't listed anywhere

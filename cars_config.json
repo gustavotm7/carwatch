@@ -468,35 +468,68 @@
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/mitsubishi/3000-gt"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/3000gt-vr4/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mitsubishi-3000gt/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mitsubishi-gto-twin-turbo/k0c174l0"]}
     },
     {
-      "enabled": true, "model": "Lancer Evolution", "brand": "Mitsubishi", "recheck": true, "match": ["\\bevo(lution)?\\b|\\blancer\\b.*\\b(gsr|mr|final ?edition)\\b|gr201023va2936", "lancer|mitsubishi|\\bevo(lution)? ?(viii|ix|x|8|9|10)\\b"], "none": ["huracan|lamborghini|\\bevo(lution)? ?(vii|vi|v|iv|iii|ii|i|[1-7])\\b|ralliart|sportback|\\bgts\\b|\\bes\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
+      "enabled": true, "model": "Lancer Evolution", "brand": "Mitsubishi", "recheck": true, "match": ["\\bevo(?:l(?:ut(?:ion)?)?)?(?=\\b|x\\b|v?i{1,3}\\b|i?v\\b|ix\\b|\\d)|\\blancer\\b.*\\b(gsr|mr|final ?edition)\\b|gr201023va2936", "lancer|mitsubishi|\\bevo(lution)? ?(viii|vii?|iv|ix|x|v|i{1,3}|10|[1-9])\\b"], "none": ["huracan|lamborghini|lancia|\\bl ?200\\b|triton|pajero|outlander|galant|silvia|skyline|\\bintegra\\b|\\bgc8\\b|ralliart|sportback|\\bgts\\b|\\bes\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
+      "base": "\\blancer\\b", "in_text": "\\b(?:lancer|mitsubishi) evo(?:lution)? ?(?:viii|vii?|iv|ix|x|v|i{1,3}|10|[1-9])\\b(?! ?(?:look|style|wheels?|rims?|mags|seats?|front|rear|wing|spoiler|bumpers?|engine|motor|brakes?|(?:body ?)?kit|parts?|replica|clone|conversion)\\b)",
       "bodies": ["sedan", "wagon"],
       "generations": [
-        {"family": "EVO8", "manual_only": true, "years": [2003, 2005], "name": "CT9A Evo VIII", "color": "#4FC9BC", "smg_risk": false, "code": "\\bviii\\b|evo(lution)? ?8\\b",
+        {"family": "EVO1", "manual_only": true, "years": [1992, 1993], "name": "CD9A Evo I", "color": "#BAF3EC", "smg_risk": false, "code": "\\bcd9a\\b|\\bevo(?:l(?:ut(?:ion)?)?)?\\.? ?(?:1(?![.,]\\d)|i)\\b", "need": "\\bevo|\\bc[den]9a\\b|\\bcp9a\\b|\\bct9a\\b",
+         "desc": "Mitsubishi Lancer Evolution I CD9A, built October 1992 to January 1994 for Japan: 4G63 2.0 turbo 250 cv, AWD, 5-speed",
+         "trims": [["\\brs\\b", "RS"], ["\\bgsr\\b", "GSR"]]},
+        {"family": "EVO2", "manual_only": true, "years": [1994, 1994], "name": "CE9A Evo II", "color": "#A8F0E7", "smg_risk": false, "code": "\\bevo(?:l(?:ut(?:ion)?)?)?\\.? ?(?:2(?![.,]\\d)|ii)\\b", "need": "\\bevo|\\bc[den]9a\\b|\\bcp9a\\b|\\bct9a\\b",
+         "desc": "Mitsubishi Lancer Evolution II CE9A, built January 1994 to February 1995 for Japan: 4G63 2.0 turbo 260 cv, AWD, 5-speed",
+         "trims": [["\\brs\\b", "RS"], ["\\bgsr\\b", "GSR"]]},
+        {"family": "EVO3", "manual_only": true, "years": [1995, 1996], "name": "CE9A Evo III", "color": "#98ECE2", "smg_risk": false, "code": "\\bevo(?:l(?:ut(?:ion)?)?)?\\.? ?(?:3|iii)\\b", "need": "\\bevo|\\bc[den]9a\\b|\\bcp9a\\b|\\bct9a\\b",
+         "desc": "Mitsubishi Lancer Evolution III CE9A, built February 1995 to August 1996 for Japan: 4G63 2.0 turbo 270 cv, AWD, 5-speed",
+         "trims": [["\\brs\\b", "RS"], ["\\bgsr\\b", "GSR"]]},
+        {"family": "EVO4", "manual_only": true, "years": [1996, 1997], "name": "CN9A Evo IV", "color": "#87E8DD", "smg_risk": false, "code": "\\bcn9a\\b|\\bevo(?:l(?:ut(?:ion)?)?)?\\.? ?(?:4|iv)\\b", "need": "\\bevo|\\bc[den]9a\\b|\\bcp9a\\b|\\bct9a\\b",
+         "desc": "Mitsubishi Lancer Evolution IV CN9A, built August 1996 to January 1998: 4G63 2.0 twin-scroll turbo 280 cv, AWD, 5-speed; active yaw control (AYC) on the GSR",
+         "trims": [["\\brs\\b", "RS"], ["\\bgsr\\b", "GSR"]]},
+        {"family": "EVO5", "manual_only": true, "years": [1998, 1998], "name": "CP9A Evo V", "color": "#7DE3D7", "smg_risk": false, "code": "\\bevo(?:l(?:ut(?:ion)?)?)?\\.? ?(?:5|v)\\b", "need": "\\bevo|\\bc[den]9a\\b|\\bcp9a\\b|\\bct9a\\b",
+         "desc": "Mitsubishi Lancer Evolution V CP9A, built January 1998 to January 1999: wide body, Brembo brakes, 4G63 2.0 turbo 280 cv, AWD, 5-speed",
+         "trims": [["\\brs\\b", "RS"], ["\\bgsr\\b", "GSR"]]},
+        {"family": "EVO6", "manual_only": true, "years": [1999, 2000], "name": "CP9A Evo VI", "color": "#6BDBCE", "smg_risk": false, "code": "\\bevo(?:l(?:ut(?:ion)?)?)?\\.? ?(?:6(?:[.,]5)?|vi)\\b|makinen|\\btme\\b", "need": "\\bevo|\\bc[den]9a\\b|\\bcp9a\\b|\\bct9a\\b",
+         "desc": "Mitsubishi Lancer Evolution VI CP9A, built January 1999 to 2001: 4G63 2.0 turbo 280 cv, AWD, 5-speed; Tommi Makinen Edition from January 2000",
+         "trims": [["makinen|\\btme\\b|\\b6[.,]5\\b", "Tommi Makinen"], ["\\brs\\b", "RS"], ["\\bgsr\\b", "GSR"]]},
+        {"family": "EVO7", "manual_only": true, "auto_trims": ["GT-A"], "years": [2001, 2002], "name": "CT9A Evo VII", "color": "#57D1C3", "smg_risk": false, "code": "\\bevo(?:l(?:ut(?:ion)?)?)?\\.? ?(?:7|vii)\\b(?! ?/)", "need": "\\bevo|\\bc[den]9a\\b|\\bcp9a\\b|\\bct9a\\b",
+         "desc": "Mitsubishi Lancer Evolution VII CT9A, built 2001 to January 2003: 4G63 2.0 turbo 280 cv, AWD with the active centre differential (ACD), 5-speed; the GT-A came only as an automatic",
+         "trims": [["\\bgt ?a\\b", "GT-A"], ["\\brs\\b", "RS"], ["\\bgsr\\b", "GSR"]]},
+        {"family": "EVO8", "manual_only": true, "years": [2003, 2005], "name": "CT9A Evo VIII", "color": "#4FC9BC", "smg_risk": false, "code": "(?<!/)(?<!/ )\\bviii\\b(?! ?/)|evo(lution)? ?8\\b",
          "desc": "Mitsubishi Lancer Evolution VIII CT9A 2003-2005 (US market), 4G63 2.0 turbo 275 cv, AWD; MR 2005 with the 6-speed",
          "trims": [["\\bmr\\b", "MR"], ["\\brs\\b", "RS"], ["\\bgsr\\b", "GSR"], ["fq ?\\d+", "FQ"]]},
-        {"family": "EVO9", "manual_only": true, "years": [2006, 2007], "name": "CT9A Evo IX", "color": "#3EBCAE", "smg_risk": false, "code": "\\bix\\b|evo(lution)? ?9\\b|\\bct9w\\b|wagon",
-         "desc": "Mitsubishi Lancer Evolution IX CT9A 2006-2007 (US market; Japan from 2005), 4G63 2.0 turbo with MIVEC 290 cv; CT9W wagon in Japan",
-         "trims": [["\\bmr\\b", "MR"], ["\\brs\\b", "RS"], ["\\bse\\b", "SE"], ["\\bgsr\\b", "GSR"], ["wagon", "Wagon"], ["fq ?\\d+", "FQ"]]},
+        {"family": "EVO9", "manual_only": true, "years": [2006, 2007], "name": "CT9A Evo IX", "color": "#3EBCAE", "smg_risk": false, "code": "(?<!/)(?<!/ )\\bix\\b|viii ?/ ?ix\\b|evo(lution)? ?9\\b|\\bct9w\\b|wagon",
+         "desc": "Mitsubishi Lancer Evolution IX CT9A 2006-2007 (US market; Japan from 2005), 4G63 2.0 turbo with MIVEC 290 cv",
+         "trims": [["\\bmr\\b", "MR"], ["\\brs\\b", "RS"], ["\\bse\\b", "SE"], ["\\bgsr\\b", "GSR"], ["fq ?\\d+", "FQ"]],
+         "split": [{"match": "\\bwagon\\b|\\bct9w\\b", "family": "EVO9W", "manual_only": false, "name": "CT9W Evo IX Wagon", "color": "#38B2A4", "body": "wagon", "desc": "Mitsubishi Lancer Evolution Wagon CT9W 2005-2006, Japan only: the Evo IX's 4G63, 6-speed manual in the GT and MR, 5-speed automatic in the GT-A", "trims": [["\\bgt ?a\\b", "GT-A"], ["\\bmr\\b", "MR"], ["\\bgt\\b", "GT"]], "auto_trims": ["GT-A"]}]},
         {"family": "EVOX", "manual_trims": ["GSR", "Final Edition"], "years": [2008, 2015], "name": "CZ4A Evo X", "color": "#2BAEA1", "smg_risk": true, "code": "evo(lution)? ?(x|10)\\b|\\bcz4a\\b",
          "desc": "Mitsubishi Lancer Evolution X CZ4A 2008-2015 (Japan from 2007), 4B11 2.0 turbo 295 cv; GSR with the 5-speed manual, MR mostly with the TC-SST twin-clutch",
          "trims": [["final ?edition|tr14408", "Final Edition"], ["\\bmr\\b", "MR"], ["\\bgsr\\b", "GSR"], ["\\bse\\b", "SE"]]}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/mitsubishi/lancer/va_lancer-evolution"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/lancer-evolution/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mitsubishi-evo/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/evo-x-gsr/k0c174l0"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/mitsubishi/lancer/va_lancer-evolution", "https://www.autotrader.ca/cars/mitsubishi/lancer?modelyearfrom=1992&modelyearto=2007"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/lancer-evolution/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mitsubishi-evo/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/evo-x-gsr/k0c174l0"]}
     },
     {
-      "enabled": true, "model": "Impreza WRX STI", "brand": "Subaru", "recheck": true, "match": ["\\bsti\\b", "wrx|impreza|subaru"], "none": ["\\bvab?\\b|\\bgc8\\b|\\bgf8\\b|sti ?(look|style|wheels?|rims?|seats?|front|wing|spoiler|bumper|badges?)|\\bswap(ped)?\\b|scion|toyota|\\bfr ?s\\b|\\bbrz\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
-      "bodies": ["sedan", "hatch"],
+      "enabled": true, "model": "Impreza WRX STI", "brand": "Subaru", "recheck": true, "match": ["\\bsti(?=\\b|\\d)(?! ?(?:look|style|wheels?|rims?|mags|seats?|front|wing|spoiler|bumpers?|badges?|emblems?|logo|engine|motor|brakes?|exhaust|intake|swap|(?:body ?)?kit|parts?|transmission|trans\\b|gear ?box|diff|lip|short|springs|inspired|clone|replica|conversion)\\b)|\\b22b\\b|\\bs20[1-9]\\b|\\bimpreza\\b.*\\btype ?r\\b|va2673(?!\\d)|tr486493(?!\\d)", "wrx|impreza|subaru|\\bsti s20[1-9]\\b"], "none": ["\\bswap(ped)?\\b|scion|toyota|\\bfr ?s\\b|\\bbrz\\b|forester|legacy|outback|crosstrek|silvia|skyline|\\bintegra\\b|\\blancer\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
+      "base": "\\bwrx\\b|\\bimpreza\\b", "in_text": "\\b(?:wrx|subaru|impreza) ?-? ?sti\\b(?! ?(?:look|style|wheels?|rims?|mags|seats?|front|wing|spoiler|bumpers?|badges?|emblems?|logo|engine|motor|brakes?|exhaust|intake|swap|(?:body ?)?kit|parts?|transmission|trans\\b|gear ?box|diff|lip|short|springs|inspired|clone|replica|conversion)\\b)|\\b22b\\b", "in_desc": "(?=[\\s\\S]*\\b2[.,]5 ?l)(?=[\\s\\S]*(?:\\bdccd\\b|driver'?s? controll?ed cent(?:er|re) diff))",
+      "bodies": ["sedan", "hatch", "wagon", "coupe"],
       "generations": [
-        {"family": "STI_GD", "manual_only": true, "years": [2001, 2007], "name": "GD WRX STI", "color": "#B8CEFD", "smg_risk": false, "code": "\\bgd[bf]?\\b|blob ?eye|hawk ?eye|bug ?eye|peanut ?eye",
-         "body": "sedan",
-         "desc": "Subaru Impreza WRX STI GD 2004-2007 in North America (GDB in Japan from 2000), EJ257 2.5 turbo 304 cv, 6-speed",
+        {"family": "STI_GC", "manual_only": true, "bodies": ["sedan", "coupe", "wagon"], "years": [1994, 2000], "name": "GC8 WRX STI", "color": "#C8D9FE", "smg_risk": false, "code": "\\bgc8[a-g]?\\b|\\bgf8\\b|\\b22b\\b|\\bs201\\b|\\bver(?:sion|\\.)? ?(?:[1-6]|i{1,3}|iv|vi?)\\b|\\bv[1-6]\\b",
+         "name_by_body": {"wagon": "GF8 WRX STI"}, "body_as": {"hatch": "wagon", "conv": "coupe"},
+         "desc": "Subaru Impreza WRX STI GC8, versions I to VI, January 1994 to August 2000, built for Japan: EJ20 2.0 turbo boxer, 250 to 280 cv, 5-speed; sedan, Type R coupe, 22B and GF8 wagon",
+         "trims": [["\\b22b\\b", "22B"], ["\\bs201\\b", "S201"], ["\\btype ?r\\b", "Type R"], ["\\btype ?ra\\b|\\bra\\b", "Type RA"]],
+         "trims2": [["\\bver(?:sion|\\.)? ?(?:1|i)\\b|\\bv1\\b", "Ver. I"], ["\\bver(?:sion|\\.)? ?(?:2|ii)\\b|\\bv2\\b", "Ver. II"], ["\\bver(?:sion|\\.)? ?(?:3|iii)\\b|\\bv3\\b", "Ver. III"], ["\\bver(?:sion|\\.)? ?(?:4|iv)\\b|\\bv4\\b", "Ver. IV"], ["\\bver(?:sion|\\.)? ?(?:5|v)\\b|\\bv5\\b", "Ver. V"], ["\\bver(?:sion|\\.)? ?(?:6|vi)\\b|\\bv6\\b", "Ver. VI"]]},
+        {"family": "STI_GD", "manual_only": true, "bodies": ["sedan", "wagon"], "years": [2001, 2007], "name": "GD WRX STI", "color": "#B8CEFD", "smg_risk": false, "code": "\\bgd[bf]?\\b|blob ?eye|hawk ?eye|bug ?eye|peanut ?eye",
+         "name_by_body": {"wagon": "GG WRX STI"}, "body_as": {"hatch": "sedan", "coupe": "sedan", "conv": "sedan"},
+         "desc": "Subaru Impreza WRX STI GD 2004-2007 in North America (GDB in Japan from 2000), EJ257 2.5 turbo 304 cv, 6-speed; EJ207 2.0 in the Japanese cars, wagon included",
          "trims": [["spec ?c", "Spec C"], ["\\bra\\b", "RA"], ["\\bs20[2-4]\\b", "S20x"], ["limited", "Limited"], ["hawk ?eye", "Hawkeye"], ["blob ?eye", "Blobeye"], ["bug ?eye|peanut ?eye", "Bugeye"]]},
-        {"family": "STI_GR", "manual_only": true, "years": [2008, 2014], "name": "GR WRX STI", "color": "#9CBBFD", "smg_risk": false, "code": "\\bgr[bf]?\\b|\\bgv[bf]?\\b",
-         "name_by_body": {"hatch": "GR WRX STI", "sedan": "GV WRX STI"},
+        {"family": "STI_GR", "manual_only": true, "bodies": ["sedan", "hatch"], "years": [2008, 2014], "name": "GR WRX STI", "color": "#9CBBFD", "smg_risk": false, "code": "\\bgr[bf]?\\b|\\bgv[bf]?\\b",
+         "name_by_body": {"hatch": "GR WRX STI", "sedan": "GV WRX STI"}, "body_as": {"wagon": "hatch", "coupe": "sedan", "conv": "sedan"},
          "desc": "Subaru Impreza WRX STI GR hatchback (2008-2014) and GV sedan (2011-2014), EJ257 2.5 turbo 309 cv, 6-speed",
-         "trims": [["spec ?c", "Spec C"], ["launch ?edition", "Launch Edition"], ["special ?edition", "Special Edition"], ["limited|\\bltd\\b", "Limited"], ["sport ?tech", "Sport-tech"], ["\\bs206\\b", "S206"]]}
+         "trims": [["spec ?c", "Spec C"], ["launch ?edition", "Launch Edition"], ["special ?edition", "Special Edition"], ["tsurugi", "Tsurugi"], ["limited|\\bltd\\b", "Limited"], ["sport ?tech|tr478263", "Sport-tech"], ["\\bs206\\b", "S206"]]},
+        {"family": "STI_VA", "manual_only": true, "years": [2015, 2021], "name": "VA WRX STI", "color": "#81A4F1", "smg_risk": false, "code": "\\bvab?\\b",
+         "body": "sedan",
+         "desc": "Subaru WRX STI VA 2015-2021, EJ257 2.5 turbo boxer 309 cv (314 cv from 2019), 6-speed, Brembo brakes, adjustable centre differential (DCCD)",
+         "trims": [["\\bs209\\b", "S209"], ["\\bs208\\b", "S208"], ["\\bs207\\b", "S207"], ["\\btype ?ra\\b", "Type RA"], ["hikari", "Hikari Edition"], ["kanrai", "Kanrai Edition"], ["launch ?edition", "Launch Edition"], ["sport ?tech|tr478245", "Sport-tech"], ["\\bsport\\b|tr478261", "Sport"], ["limited|\\bltd\\b", "Limited"], ["\\bbase\\b|tr486500", "Base"]]}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/subaru/impreza/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/wrx-sti/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/subaru-impreza-wrx-sti/k0c174l0"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/subaru/impreza/tr_manual?modelyearfrom=2002&modelyearto=2014", "https://www.autotrader.ca/cars/subaru/impreza?modelyearfrom=1994&modelyearto=2001", "https://www.autotrader.ca/cars/subaru/wrx?modelyearfrom=1994&modelyearto=2001"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/wrx-sti/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/subaru-sti/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Chaser", "brand": "Toyota", "recheck": true, "match": ["\\bchaser\\b"], "none": ["\\bjzx ?(8\\d|9\\d|11\\d)\\b|\\bx ?(80|90|110)\\b|\\bgx ?\\d+|\\bsx ?\\d+|\\blx ?\\d+|verossa|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -863,7 +896,7 @@
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/datsun/280zx"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/280zx/k0c174l0"]}
     },
     {
-      "enabled": true, "model": "WRX", "brand": "Subaru", "recheck": true, "match": ["\\bwrx\\b"], "none": ["\\bsti\\b|\\bs ?ti\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+      "enabled": true, "model": "WRX", "brand": "Subaru", "recheck": true, "match": ["\\bwrx\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
       "bodies": ["sedan", "wagon", "hatch"],
       "generations": [
         {"family": "WRX_GD", "years": [2002, 2007], "name": "GD WRX", "color": "#AAC4FD", "smg_risk": false, "code": "\\bgd[ab]?\\b|\\bgg\\b|bug ?eye|blob ?eye|hawk ?eye",

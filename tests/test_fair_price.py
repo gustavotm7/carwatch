@@ -126,6 +126,20 @@ def test_a_bargain_that_needs_proof():
     assert s["x:1"]["score"] > s["x:3"]["score"] > s["x:2"]["score"]
 
 
+def test_a_sedan_sold_as_a_civic_si(monkeypatch):
+    """Brazil's list has "1.5 Turbo Si" ads at what the EXL sedans ask. Far under FIPE's price for the Si and with a silent
+    text, they are marked, and stay out of the Si's fair price: the real one looked 70% too dear on 24 Dec 2026."""
+    cc = load("br")
+    monkeypatch.setattr(cc, "fipe_of", lambda r: (150000, "k"))
+    ad = lambda i, price, text="": car(i, "FC3_SI", price, km=80000 + i * 1000, year=2020, desc=text)
+    rows = [ad(1, 118000), ad(2, 121000, "Loja aberta de segunda a sabado."), ad(3, 119000, "Honda Civic Si 2020, manual, segundo dono."), ad(4, 149000), ad(5, 152000), ad(6, 146000)]
+    assert [cc.misnamed(r) for r in rows] == [True, True, False, False, False, False]
+    assert len(cc.fair_rows(rows)) == 4
+    s, _ = cc.score_rows(rows)
+    assert [bool(s[r["listing_id"]].get("doubt")) for r in rows[:3]] == [True, True, False]
+    assert not cc.misnamed({**ad(7, 60000), "family": "FA5_SI"})                 # an ordinary Civic of those years costs half
+
+
 def test_how_fast_a_price_goes():
     cc = load("ca")
     today, day = dt.date(2026, 12, 23), lambda n: (dt.date(2026, 12, 23) - dt.timedelta(days=n)).isoformat()

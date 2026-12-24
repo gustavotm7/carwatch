@@ -248,10 +248,10 @@ def classify_trans(family, field, text, title="", trim=""):
     hm, ha = gear_words(re.sub(r"[-_]", " ", str(title or "")))
     if re.search(r"\baut\b\.?|\bauto\b|\bcvt\b", plain(title)) and not hm:
         ha = 2
-    if family in MANUAL_ONLY or trim and trim in MANUAL_TRIMS.get(family, ()):   # the field and the dealer's template can be wrong, the factory can't
-        return "a" if ta == 2 and not tm and not hm else "m"
     if trim and trim in AUTO_TRIMS.get(family, ()) and tm < 2 and not hm:
         return "a"
+    if family in MANUAL_ONLY or trim and trim in MANUAL_TRIMS.get(family, ()):   # the field and the dealer's template can be wrong, the factory can't
+        return "a" if ta == 2 and not tm and not hm else "m"
     if tm == 2 and not ta and (fm or hm):                # the seller's own words settle it
         return "m"
     if ta == 2 and not hm:

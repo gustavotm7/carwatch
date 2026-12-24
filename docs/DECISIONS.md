@@ -111,7 +111,7 @@ What was decided and why, newest first. Change a rule here before changing the c
 - **Nothing is remembered about an Autotrader ad that isn't taken:** the results judge it again every day, so a changed rule
   reaches it at once. Other sites keep their list of rejections, because looking again means opening the ad.
 - **A sold ad is opened again for two days, not seven.** Brazil opened 751 of them on every run, over 20 minutes, and all 24
-  that came back did so within two days. One that returns later shows up in the search results, which now bring it back.
+  that came back did so within two days. One that returns later shows up in the search results, and is opened again then.
 - **An ad found late is not new.** One that had been up for more than a week when CarWatch first saw it gets no alert, no
   "New" and no place among the week's arrivals, and a model's weekly chart starts again on a day that brought in many.
 - **Autotrader's titles stop at the model.** A Type S, Z06, Boxster S or GT3 is "2023 Acura Integra", "2007 Porsche 911":
@@ -132,6 +132,26 @@ What was decided and why, newest first. Change a rule here before changing the c
   a car that never came with an automatic stays manual whatever the form says.
 - **The seller gets questions, not an opening offer.** The message asks what the ad leaves open; the offer is one tap away, better
   made after seeing the car. CarWatch never writes to anyone by itself.
+
+## 24 December 2026 (every STI and Lancer Evolution)
+
+- **An STI is told by the site's code or the seller's words, not only by the title.** Autotrader calls them all "Subaru WRX":
+  34 STIs, an S209 at $155,209 among them, were filed as VA WRXs. Apart, the WRX's fair price misses by 7.7% instead of 9.7%,
+  and the STI's by 5.7%. Parts don't count: "STI wheels", "STI brakes", "swapped in an STi engine".
+- **For an Evolution the number counts before the year.** A 1996 can be a III or a IV; without a number the year decides.
+  FIPE's single name for three of them ("Evolut. VII/ VIII/ IX") goes by the year.
+- **Sharing the name isn't enough:** a 1993 Lancer GSR, an L200 3.2 Evolution (three pickups were listed as Evo X in Brazil),
+  a Forester STI and a WRX Type RA stay out. The GC8 WRX that isn't an STI does too.
+- **A car that only came with a manual is never turned away for a gearbox nobody stated.** 52 Kijiji ads rejected before that
+  rule (Civic Si, STI, Type R) get a second look.
+- **A sold car comes back only when its own page opens.** NaPista's search pages can be weeks old: on 24 Dec they brought back 80
+  cars whose pages answer "gone".
+- **Yesterday's ads can't stop today's update.** Two tests compare the rules with the ads the last run saved (`saved_ads`). They
+  must pass after a push; on the daily run, where the code hasn't changed, they only warn. One read the saved ads without
+  their text and would have stopped every update from 25 Dec on. Before a merge, all tests also run on the data the next
+  run would save, not only on today's.
+- **A cheap "Civic Si 1.5" in Brazil is probably an EXL.** Far under FIPE and with a silent text, it is marked and doesn't count
+  for the Si's fair price: the only real one looked 70% too dear.
 
 ## 23 December 2026 (towards an MVP: docs/MVP_PLAN.md)
 

@@ -102,7 +102,7 @@ REFRESH_SHARE = 0.6                                # re-checks may use this shar
 ALLOW_AUTO = set()                                 # families kept with automatics too (Brazil: FB Civic, Yaris sedan)
 SPLITS = {}                                        # family -> [(title regex, sub-generation)]: e.g. FA5 Civic Si apart
 GEN_BODY = {}                                      # family -> the only body it came in ('body' in the config)
-GONE_RECHECK_DAYS = 2                              # keep re-checking 'gone' ads this long: on 24 Dec 2026 all 24 that returned did so within two days; a later one shows in the search results
+GONE_RECHECK_DAYS = 2                              # keep opening 'gone' ads this long: on 24 Dec 2026 all 24 that returned did so within two days; later, only one that a search lists
 
 # Searches come from cars_config.json (per car, per site). Extra searches can be added here as (source, url).
 EXTRA_SEARCHES = []
@@ -111,6 +111,7 @@ SIDE = {"chavesnamao", "socarrao", "usadosbr", "craigslist", "webmotors"}   # si
 SIDE_SEARCHES = []                                  # their searches, also from the config
 DAILY = set()                                       # families the config calls daily drivers
 CONFIRM = {}                                        # family -> what its text says when it really is that version ('confirm' in the config)
+DOUBT_UNDER = {}                                    # family -> the share of FIPE's price under which an unconfirmed one is probably another version
 AREAS = {}                                          # price levels by state or province and town, set by fit_prices (cw_price.py)
 
 # Score settings: written to the Summary tab every day. Change them HERE to make a change stick.
@@ -204,7 +205,7 @@ def load_config(path=None):
                            "links_auto": [{"site": s, "url": u} for s, u in m.get("links_auto", [])]}
                           for m in MODELS if m.get("links") or m.get("links_auto")])
     FAMILY_STYLE.clear(); TRIMS.clear(); NEEDS_TEXT_CONFIRM.clear(); COMPS.clear(); ALLOW_AUTO.clear(); SPLITS.clear(); GEN_BODY.clear(); DAILY.clear()
-    SEARCH_YEARS.clear(); SEARCH_BODIES.clear(); CONFIRM.clear(); MANUAL_ONLY.clear(); AUTO_TRIMS.clear(); MANUAL_TRIMS.clear()
+    SEARCH_YEARS.clear(); SEARCH_BODIES.clear(); CONFIRM.clear(); DOUBT_UNDER.clear(); MANUAL_ONLY.clear(); AUTO_TRIMS.clear(); MANUAL_TRIMS.clear()
     searches, side, wrong = [], [], {}
     for m in MODELS:
         gens = []
@@ -232,6 +233,8 @@ def load_config(path=None):
                 DAILY.add(g["family"])
             if g.get("confirm"):
                 CONFIRM[g["family"]] = g["confirm"]
+            if g.get("doubt_under"):
+                DOUBT_UNDER[g["family"]] = g["doubt_under"]
             if g.get("manual_only"):
                 MANUAL_ONLY.add(g["family"])
             if g.get("auto_trims"):
@@ -245,7 +248,10 @@ def load_config(path=None):
                 c["years"] = [min(c["years"][0], g["years"][0]), max(c["years"][1], g["years"][1])]
         for u in (m.get("searches") or {}).get("autotrader", []):
             mine = [g for g in m["generations"] if g.get("allow_auto")] if "tr_automatic" in u else m["generations"]
-            if mine:
+            own = [int(y) for y in re.findall(r"modelyear(?:from|to)=(\d{4})", u)]      # a search for the older ones only
+            if own:
+                mine = [g for g in mine if g["years"][0] <= own[-1] and own[0] <= g["years"][1]]
+            elif mine:
                 a, b = SEARCH_YEARS.get(u, (9999, 0))
                 SEARCH_YEARS[u] = (min([a] + [g["years"][0] for g in mine]), max([b] + [g["years"][1] for g in mine]))
             kinds = SEARCH_BODIES.setdefault(u, [])
@@ -267,40 +273,66 @@ def _norm(text):
     return (text or "").lower().replace("-", " ").replace("_", " ")
 
 
-def detect_key(title: str, slug: str, year, ignore_make=False):
-    """-> the matching model (dict) from cars_config.json, or None."""
+def named(m, t):
+    """The title or the address says it is this model. t: both, through _norm."""
+    return all(re.search(rx, t) for rx in m.get("match", []))
+
+
+def told(m, t, text):
+    """The title stops at the car it is based on ("2019 Subaru WRX", "2005 Mitsubishi Lancer") and the seller's text names
+    this one. 'base': what the title must say; 'in_text': how the text begins; 'in_desc': words anywhere in it that only
+    this car's ads have (an STI's DCCD)."""
+    if not text or not m.get("base") or not re.search(m["base"], t):
+        return False
+    return bool(re.search(m["in_text"], plain(opening(text))) or m.get("in_desc") and re.search(m["in_desc"], plain(seller_text(text))))
+
+
+def detect_key(title: str, slug: str, year, ignore_make=False, text=""):
+    """-> the matching model (dict) from cars_config.json, or None. text: the seller's own words, where they are known."""
     if year is None:
         return None
     t = _norm(title + " ; " + slug)
     for m in MODELS:
         if m.get("make") and not ignore_make and m["make"].lower() not in t:
             continue
-        if not all(re.search(rx, t) for rx in m.get("match", [])):
+        if not named(m, t) and not told(m, t, text):
             continue
         if any(re.search(rx, t) for rx in m.get("none", [])):
             continue
-        if gen_for(m, year, t):
+        if gen_for(m, year, gen_words(m, title, slug, text)):
             return m
     return None
 
 
-def identify(title, slug, year, body_raw=""):
-    """What an ad is, from its title, address slug, year and the site's body text, the one step the collector
-    and the tests share. -> (model, (family, gen, name, body), "") for a car on the list; (model, None, reason)
+def gen_words(m, title, slug, text=""):
+    """The words that tell the generation: the title's and the address's, and how the text begins when only the text names the car."""
+    t = _norm(f"{title} ; {slug}")
+    return t if named(m, t) or not told(m, t, text) else f"{t} ; {_norm(plain(opening(text)))}"
+
+
+def identify(title, slug, year, body_raw="", text=""):
+    """What an ad is, from its title, address slug, year, the site's body text and the seller's words, the one step the
+    collector and the tests share. -> (model, (family, gen, name, body), "") for a car on the list; (model, None, reason)
     when the model is on the list but the body is not (for that year); (None, None, reason) otherwise."""
     title, slug = title or "", slug or ""
-    key = detect_key(title, slug, year)
+    key = detect_key(title, slug, year, text=text)
     if not key:
         return None, None, "not one of the cars on the list"
     if any(re.search(rx, _norm(body_raw)) for rx in key.get("none_body", [])):
         return key, None, f"body not on the list ({body_raw})"          # a hatchback Yaris, a coupe Civic
-    text = slug + " " + title
-    body = fix_body(key, body_of(body_raw or "", text), text)
+    words = slug + " " + title
+    body = fix_body(key, body_of(body_raw or "", words), words)
+    said = gen_words(key, title, slug, text)
     try:
-        fam, gen, name = classify(key, year, body, f"{title} {slug}")
+        fam, gen, name = classify(key, year, body, said)
     except ValueError:                                   # a 2012 335i sedan is an F30, not an E90
         return key, None, f"body not on the list for that year ({body})"
-    return key, (fam, gen, name, body), ""
+    return key, (fam, gen, name, gen_body(gen_for(key, year, said, body), body)), ""
+
+
+def gen_body(g, body):
+    """The body as this generation came ('body_as'): sites call the GR STI hatchback a wagon, or the GD wagon a hatchback."""
+    return (g.get("body_as") or {}).get(body, body)
 
 
 def fix_body(model, body, text=""):
@@ -318,7 +350,7 @@ def gen_for(model, year, text="", body=None):
     config) within a year of its range: a JDM 'S13 Silvia' first registered in 1988, an FD RX-7 sold as a 1992.
     A generation with its own 'bodies' takes only those bodies once the body is known (Z3 M Coupe vs Roadster)."""
     t = _norm(text) if text else ""
-    fits = lambda g: ((body is None or not g.get("bodies") or body in g["bodies"])
+    fits = lambda g: ((body is None or not g.get("bodies") or gen_body(g, body) in g["bodies"])
                       and (not g.get("need") or bool(t and re.search(g["need"], t))))   # 'need': a word the ad must have (Si coupe)
     if t:
         for g in model["generations"]:
@@ -336,7 +368,7 @@ def classify(model, year, body, text=""):
     g = gen_for(model, year, text, body)
     if g is None:
         raise ValueError(f"{model['model']} {year} {body}")
-    name = (g.get("name_by_body") or {}).get(body, g["name"])
+    name = (g.get("name_by_body") or {}).get(gen_body(g, body), g["name"])
     return g["family"], name.split(" ")[0], name
 
 
@@ -464,22 +496,34 @@ def load_rows(path):
         rows = [{c: r.get(c, "") or "" for c in COLS} for r in csv.DictReader(f)]
     # v2 could not read the year on Autotrader ad pages and wrongly rejected their ads: give those a second look
     return [r for r in rows if not (r["status"] == "skip" and r["source"] == "autotrader"
-                                    and not re.search(r"\[v[345]\]$", r["note"]))]
+                                    and not re.search(r"\[v[3-6]\]$", r["note"]))]
 
 
-SKIP_TAG = "[v5]"                                    # bumped when the car list grows: older rejections get a second look
+SKIP_TAG = "[v6]"                                    # bumped when the car list grows: older rejections get a second look
+
+
+def only_manual(slug):
+    """A Kijiji address naming a car that only came with a manual; without a year, every generation of its model must have."""
+    y = re.search(r"\b(19[5-9]\d|20[0-3]\d)\b", _norm(slug))
+    if y:
+        res = identify("", slug, int(y.group(1)))[1]
+        sg = split_of(res[0], "", slug) if res else None
+        return bool(res) and (sg["family"] if sg else res[0]) in MANUAL_ONLY
+    t = _norm(slug)
+    m = next((m for m in MODELS if named(m, t) and not any(re.search(rx, t) for rx in m.get("none", []))), None)
+    return bool(m) and all(x["family"] in MANUAL_ONLY for g in m["generations"] for x in [g] + g.get("split", []))
 
 
 def recheck_old_skips(rows):
     """Ads rejected before the current SKIP_TAG get one second look when the rules changed in their favour:
     'not one of the cars on the list' whose address names a car tracked now (a Kijiji address with a year must fit a
     generation: a 1987 Supra is an A70 now; one without a year, as on Autotrader, must name a model marked "recheck"),
-    and Kijiji ads rejected as automatic whose title says manual (the title counts for the gearbox now)."""
+    and Kijiji ads rejected for the gearbox whose title says manual, or whose car only came with one (a Civic Si)."""
     keep, n = [], 0
     for r in rows:
         if (r["status"] == "skip" and r["note"].startswith("automatic") and not r["note"].endswith(SKIP_TAG)
                 and r["source"] == "kijiji"
-                and re.search(r"\bmanu[ae]l|\b[56] ?(mt|spd|speed)\b|\bstick\b", _norm(r["url"].rsplit("/", 2)[-2]))):
+                and (re.search(r"\bmanu[ae]l|\b[56] ?(mt|spd|speed)\b|\bstick\b", _norm(ad_slug("kijiji", r["url"]))) or only_manual(ad_slug("kijiji", r["url"])))):
             n += 1                                       # '2013 Mazda Miata GS manual': the title says manual now counts
             continue
         if r["status"] == "skip" and r["note"].startswith("not one of the cars") and not r["note"].endswith(SKIP_TAG):
@@ -800,8 +844,9 @@ def is_auto_gear(gear):
 
 
 def resync_families(rows):
-    """Saved ads follow the car list: a generation renamed or re-cut (NSX 91-01 became NA1 / NA2), or an ad its model
-    now rules out by a word and another model claims (a Mini 'Cooper 1.6 S' is a Cooper S, not a Cooper 1.6)."""
+    """Saved ads follow the car list, as new ones do: a generation renamed or re-cut (NSX 91-01 became NA1 / NA2), a model its
+    ad no longer fits (a Mini 'Cooper 1.6 S' is a Cooper S, not a Cooper 1.6), a car added later (the STIs among the WRXs), a
+    body the generation didn't have before (an STI wagon was a sedan)."""
     n, model_of = 0, {}
     for m in MODELS:
         for g in m["generations"]:
@@ -810,19 +855,18 @@ def resync_families(rows):
     for r in rows:
         if not r["family"] or not str(r["year"]).isdigit():
             continue
-        slug = ad_slug(r["source"], r["url"])
-        own = model_of.get(r["family"], {})
-        if r["family"] in FAMILY_STYLE:                  # still its model? ("... BOXSTER S" + "2000-porsche" was once an S2000)
-            text = _norm(f'{r["note"]} ; {slug}')
-            if all(re.search(rx, text) for rx in own.get("match", [])) and not any(re.search(rx, text) for rx in own.get("none", [])):
+        slug, title = ad_slug(r["source"], r["url"]), r["note"].split("; gone ")[0]
+        key, ident, _ = identify(title, slug, int(r["year"]), (BODY_CODES.get(r["body"]) or ("", ""))[1], r.get("desc") or "")
+        if not ident:
+            continue
+        new = {**r, **dict(zip(("family", "gen", "name", "body"), ident))}
+        if key is not model_of.get(r["family"]):
+            new["trim"] = version_in(new["family"], title, slug, r["year"], r.get("desc") or "")
+        else:                                            # the same model: only the body, of the same car
+            apply_split(new)
+            if new["family"] != r["family"] or (new["name"], new["body"]) == (r["name"], r["body"]):
                 continue
-        key = detect_key(r["note"], slug, int(r["year"]))
-        if not key or key is model_of.get(r["family"]):
-            continue
-        try:
-            r["family"], r["gen"], r["name"] = classify(key, int(r["year"]), r["body"] or "unk", f'{r["note"]} {slug}')
-        except ValueError:
-            continue
+        r.update(new)
         n += 1
     return n
 
@@ -885,7 +929,8 @@ def drop_by_text(rows):
         title, why = r["note"].split("; gone ")[0], ""
         slug = ad_slug(r["source"], r["url"]) if r.get("url") else ""
         name = _norm(f"{title} ; {slug}")                # a rule that came later: a 911 whose address says GT3
-        if all(any(re.search(rx, name) for rx in m.get("none", [])) for m in owners[r["family"]]) and str(r["year"]).isdigit() and not detect_key(title, slug, int(r["year"])):
+        if all(any(re.search(rx, name) for rx in m.get("none", [])) for m in owners[r["family"]]) and str(r["year"]).isdigit() \
+                and not detect_key(title, slug, int(r["year"]), text=r.get("desc") or ""):
             why = "not one of the cars on the list"
         if not why and r["source"] in ("kijiji", "craigslist"):
             why = not_a_car(title, r.get("desc"))
@@ -1158,7 +1203,7 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
                 continue
         elif st not in ("active", "unverified"):
             continue
-        seen = SEARCH_SEEN.get(row["listing_id"])
+        seen = SEARCH_SEEN.get(row["listing_id"]) if st != "gone" else None      # NaPista's search lists sold cars for weeks: ask the ad itself
         if seen and seen.get("price") and (not seen.get("km") or not row["km"] or same_odometer(row, int(seen["km"]))):
             if row["source"] == "kijiji" and st == "active" and not same_opening(row, seen) and (row.get("page_read") or "") < _days_ago(today, 7) \
                     and not time_up():                   # the seller rewrote the text: read it again
@@ -1254,8 +1299,8 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
 
 
 def page_url(source, base, i):
-    if source == "autotrader":                           # newest first, only the years on the car list (its 'fregfrom' is the first
-        y = SEARCH_YEARS.get(base)                       # registration, which Canadian ads leave out: that emptied the searches once)
+    if source == "autotrader":                           # newest first, only the years on the car list, unless the search has its own
+        y = SEARCH_YEARS.get(base)                       # (its 'fregfrom' is the first registration, which emptied the searches once)
         q = ([f"modelyearfrom={y[0]}", f"modelyearto={y[1]}"] if y else []) + ["sort=age", "desc=1"] + [f"page={i + 1}"] * (i > 0)
         return base + ("&" if "?" in base else "?") + "&".join(q)
     if i == 0:
@@ -1354,7 +1399,7 @@ def search_ids(sess, known, stats):
                             seen_here.add(lid)
                             SEARCH_ORDER.setdefault(base, []).append(lid)
                         SEARCH_LISTED.add(lid)
-                        if not detect_key(it["title"], ad_slug(source, it["url"]), it["year"]):
+                        if not detect_key(it["title"], ad_slug(source, it["url"]), it["year"], text=it.get("desc") or it.get("opening") or ""):
                             stats["prefiltered"] = stats.get("prefiltered", 0) + (lid not in known)       # another car: not opened
                             continue
                         SEARCH_SEEN[lid] = it
@@ -1451,7 +1496,7 @@ def take_ad(lid, source, url, info, today, slug=None):
     """A new ad's row, from its page or from a search page that carries it whole. -> (row, "") or (None, why not)"""
     slug = ad_slug(source, url) if slug is None else slug
     title, year = info.get("title", ""), info.get("year")
-    key, ident, why = identify(title, slug, year, info.get("body_raw", ""))
+    key, ident, why = identify(title, slug, year, info.get("body_raw", ""), info.get("desc", ""))
     if not key:
         return None, why
     if info.get("price") is None or info.get("km") is None or info["price"] < MIN_PRICE:
@@ -1480,7 +1525,7 @@ def settle_body(row, info):
     if not info.get("body_raw"):
         return
     title, slug = row["note"].split("; gone ")[0], ad_slug(row["source"], row["url"])
-    key, ident, why = identify(title, slug, int(row["year"]), info["body_raw"])
+    key, ident, why = identify(title, slug, int(row["year"]), info["body_raw"], row["desc"])
     if key and not ident:
         row["status"], row["note"] = "skip", f"{title}; {why}"
     elif ident and ident[3] != row["body"]:
@@ -2146,9 +2191,11 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
 def app_rules():
     """The car list's rules for telling which car and version an ad is, for the app's ad reader (site/js/identify.js)."""
     keep = lambda **kw: {k: v for k, v in kw.items() if v}
-    one = lambda g, **kw: keep(family=g["family"], name=g["name"], body=g.get("body"), trims=g.get("trims"), trims2=g.get("trims2"), none_text=g.get("none_text"), **kw)
+    one = lambda g, **kw: keep(family=g["family"], name=g["name"], body=g.get("body"), trims=g.get("trims"), trims2=g.get("trims2"), none_text=g.get("none_text"),
+                               body_as=g.get("body_as"), **kw)
     split = lambda g, sp: {**one({**g, **sp}, match=sp["match"]), **({"in_text": sp["in_text"]} if "in_text" in sp else {})}      # a split has all of its parent's rules
     return [keep(make=(m.get("make") or "").lower(), match=m.get("match"), none=m.get("none"), none_body=m.get("none_body"), bodies=m.get("bodies"),
+                 base=m.get("base"), in_text=m.get("in_text"), in_desc=m.get("in_desc"),
                  gens=[one(g, years=g["years"], by_body=g.get("name_by_body"), code=g.get("code"), need=g.get("need"), bodies=g.get("bodies"),
                            split=[split(g, sp) for sp in g.get("split", [])]) for g in m["generations"]]) for m in MODELS]
 
@@ -2156,7 +2203,7 @@ def app_rules():
 def read_ad(title, slug, year, body_raw="", text=""):
     """Everything an ad's words say about which car it is: (family, name, body, version) or None. The collector takes the
     same steps one by one; the app's ad reader takes them at once, and a test compares the two."""
-    _, res, _ = identify(title, slug, year, body_raw)
+    _, res, _ = identify(title, slug, year, body_raw, text)
     if not res:
         return None
     r = {"family": res[0], "gen": res[1], "name": res[2], "body": res[3], "note": title, "trim": "", "source": "", "url": slug, "year": year, "desc": text}

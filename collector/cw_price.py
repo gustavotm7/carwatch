@@ -88,7 +88,7 @@ def fair_rows(rows, today=None):
             float(r["year"])
         except (TypeError, ValueError):
             continue
-        if not (cc.MIN_PRICE <= price <= cap) or not km:
+        if not (cc.MIN_PRICE <= price <= cap) or not km or misnamed(r):
             continue
         same = seen.setdefault((mkey(r), r["year"], km), [])
         if any(abs(price - p) <= 0.1 * max(price, p) for p in same):
@@ -378,11 +378,10 @@ def score_rows(active, model=None):
                 cuts = deal_cuts(m[7])
                 if not NO_VERDICT.search(r.get("red_flags") or ""):
                     value = price_part(vs, cuts) / point_size(m[7]) * o["conf"]
-                if vs >= cuts["great"]:
-                    if unconfirmed(r):                   # dealers pick the wrong version: it is priced like the ordinary one
-                        o["doubt"], red, value = True, red + ["Version unconfirmed"], value / 2
-                    elif value > 0 and days_up(r) > STALE_DAYS:        # a bargain nobody took in half a year: something is wrong with it
-                        value /= 2
+                if misnamed(r) or vs >= cuts["great"] and unconfirmed(r):     # dealers pick the wrong version: it is priced like the ordinary one
+                    o["doubt"], red, value = True, red + ["Version unconfirmed"], min(value, value / 2)
+                elif vs >= cuts["great"] and value > 0 and days_up(r) > STALE_DAYS:        # a bargain nobody took in half a year: something is wrong with it
+                    value /= 2
         pts = (cc.SCORE["base"] + value + cc.SCORE["gearbox"].get(GEARBOX_LABEL.get(r["trans"], ""), 0.0)
                + sum(cc.SCORE["red"].get(f, 0.0) for f in red) + min(cc.SCORE["green_cap"], sum(cc.SCORE["green"].get(f, 0.0) for f in green)))
         o["score"] = round(clamp(pts, 0.0, 10.0), 1)
@@ -411,6 +410,14 @@ def unconfirmed(r):
     """The site's list says T-Jet, the seller's text doesn't. Asked only of cars priced like the ordinary version."""
     rx = cc.CONFIRM.get(r["family"])
     return bool(rx) and not re.search(rx, cc.plain(cc.seller_text(r.get("desc"))))
+
+
+def misnamed(r):
+    """Unconfirmed, and far under FIPE for that version, where the ordinary ones cost nearly as much ('doubt_under' in the
+    config): R$ 114 to 122 thousand for a 2020 Civic Si coupe is what the EXL sedans ask."""
+    share = cc.DOUBT_UNDER.get(r["family"])
+    fipe = cc.fipe_of(r)[0] if share and str(r["price"]).isdigit() else None
+    return bool(fipe) and int(r["price"]) < share * fipe and unconfirmed(r)
 
 
 def deal_of(vs, spread):
@@ -468,5 +475,5 @@ def model_export(m):
     return [round(m[0], 5), round(m[1], 5), round(m[2], 5), m[3], round(m[4], 4), round(m[5], 4), m[6]]
 
 
-__all__ = ["CONDITION", "FIT_ERR", "GEARBOX_LABEL", "VADJ", "VERSIONS", "area_of", "cash_price", "condition_of", "deal_cuts", "fair_rows", "fit_prices", "label_of", "log_fair",
+__all__ = ["CONDITION", "FIT_ERR", "GEARBOX_LABEL", "VADJ", "VERSIONS", "area_of", "cash_price", "condition_of", "deal_cuts", "fair_rows", "fit_prices", "label_of", "log_fair", "misnamed",
            "log_fair_base", "mkey", "model_export", "pace", "score_rows", "spread_of", "state_level", "version_of"]
