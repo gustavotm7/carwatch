@@ -352,6 +352,11 @@ ol.checks .m{color:var(--muted)}
 .src-link{color:#9ccaf5;font-size:12px}
 .guide .mix{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
 .guide .mix .deal{font-size:12px}
+ul.goodby{list-style:none;margin:2px 0 6px;padding:0}
+ul.goodby button{display:flex;align-items:center;width:100%;min-height:42px;padding:0;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+ul.goodby b{font-weight:600}
+ul.goodby .dot{width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:9px}
+ul.goodby .m{margin-left:auto;color:var(--muted);font-size:14px}
 ul.facts-list.plain{list-style:none;padding-left:0}
 ul.facts-list.plain .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
 .facts{display:flex;flex-wrap:wrap;gap:6px}

@@ -108,7 +108,7 @@ def same_opening(row, it):
     """Kijiji's search page shows the first 200 characters: still those of the text read on the ad's page?"""
     a, b = (re.sub(r"\W+", "", cc.plain(t))[:90] for t in (it.get("opening"), cc.seller_text(row.get("desc"))))
     n = min(len(a), len(b))
-    return n < 40 or a[:n] == b[:n]
+    return n >= 40 and a[:n] == b[:n] or n < 40 and not (len(a) >= 40 and not b)      # too short to tell, unless none was kept
 
 
 def guess_listed(order, dates, today):

@@ -383,3 +383,10 @@ def test_kijiji_says_the_gearbox_in_its_results(cc, monkeypatch):
     ads = [kj_ad(i, title="2013 Hyundai Genesis Coupe", text="Selling my car. ...") for i in (1, 2)]
     web, _, _ = run(cc, monkeypatch, {"/b-cars": kj_page(ads)}, rows, [("kijiji", base)])
     assert [(r["trans"], r["gear"]) for r in rows] == [("m", "Manual"), ("a", "Manual")] and not [u for u in web.asked if "/v-cars" in u]
+
+
+def test_the_opening_of_a_kijiji_text(cc):
+    long = "One owner, never winter driven, all records since new, two sets of wheels."
+    same = lambda kept, shown: cc.same_opening({"desc": kept}, {"opening": shown})
+    assert same(long + " Call me.", long[:60] + "...") and not same("Rebuilt engine, new clutch and brakes, sold with a fresh safety certificate.", long)
+    assert same("Nice car", "Nice car. ...") and same("", "Nice car") and not same("", long)      # a text that was never kept is read

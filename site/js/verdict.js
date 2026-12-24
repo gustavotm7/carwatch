@@ -304,12 +304,14 @@ function guideCard(name, cars, mk) {             // the plain-language buying gu
   </section>`;
 }
 function guideOverview(cars) {                   // "All": where the good prices are, and the general steps
-  const rows = DATA.names.map(n => {
-    const cs = cars.filter(c => c.name === n.name), good = cs.filter(c => ["great", "good"].includes(dealC(c))).length;
-    return cs.length ? `<li><span class="dot" style="--c:${n.color}"></span>${esc(n.name)}: <b>${good}</b> ${L("good or great prices", "com preço bom ou ótimo")} ${L("of", "de")} ${nf(cs.length)}</li>` : "";
-  }).join("");
+  const by = DATA.names.map(n => {
+    const cs = cars.filter(c => c.name === n.name), k = cs.map(dealC);
+    return {n, all: cs.length, great: k.filter(x => x === "great").length, good: k.filter(x => x === "good").length};
+  }).filter(x => x.great + x.good).sort((a, b) => b.great - a.great || b.good - a.good);
+  const rows = by.slice(0, 12).map(({n, all, great, good}) => `<li><button type="button" data-ana="${esc(n.name)}"><span class="dot" style="--c:${n.color}"></span><b>${esc(n.name)}</b>
+    <span class="m">${[great ? L(`${great} great`, `${great} ${great === 1 ? "ótimo" : "ótimos"}`) : "", good ? L(`${good} good`, `${good} ${good === 1 ? "bom" : "bons"}`) : ""].filter(Boolean).join(", ")} ${L("of", "de")} ${nf(all)}</span></button></li>`).join("");
   return `<section class="ana guide"><h2>${L("Buying guide", "Guia de compra")}</h2>
     <p class="sub">${L("Pick a model above for advice on years, versions, prices and negotiating.", "Escolha um modelo acima para ver conselhos de ano, versão, preço e negociação.")}</p>
-    <h3>${L("Good prices right now", "Bons preços agora")}${LOCAL ? L(" here", " aqui") : ""}</h3><ul class="facts-list plain">${rows}</ul>
+    <h3>${L("Good prices right now", "Bons preços agora")}${LOCAL ? L(" here", " aqui") : ""}</h3>${rows ? `<ul class="goodby">${rows}</ul>` : `<p class="none">${L("None right now.", "Nenhum agora.")}</p>`}
     <button class="linkbtn" type="button" data-checklist="">${L("What to check before buying any used car", "O que verificar antes de comprar qualquer usado")}</button></section>`;
 }

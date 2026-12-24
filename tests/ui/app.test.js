@@ -338,6 +338,10 @@ const tests = {
     const off = await p.evaluate(() => ["fun", "daily"].map(k => { const c = DATA.cars.find(c => c.fair > 9000 && kindOf(c.family) === k); return Math.round((c._lf / c.fair - 1) * 100); }));
     assert.deepEqual(off, [-4, -14]);
     await p.click("#tabPrices"); await p.waitForSelector("#tiles");
+    const best = await p.locator(".goodby li").first().innerText();                    // the models with most great prices lead, and open
+    assert.match(best.replace(/\s+/g, " "), /\d+ (?:great|good).* of \d+/);
+    const greats = (await p.locator(".goodby .m").allInnerTexts()).map(t => +(/(\d+) great/.exec(t) || [0, 0])[1]);
+    assert.deepEqual(greats, [...greats].sort((x, y) => y - x));
     assert.equal(await p.locator("#tiles [data-tile]").count(), 13);
     assert.match(await p.locator("#tiles [data-tile=QC]").innerHTML(), /−4%/);
     await p.click("[data-tilekind=daily]");
