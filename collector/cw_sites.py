@@ -272,7 +272,7 @@ def craigslist_ad(html):
     info = {"desc": desc, "km": cc.to_int(attr.get("auto_miles")), "trans_field": attr.get("auto_transmission", ""),
             "body_raw": attr.get("auto_bodytype", "")}
     posted = re.search(r'posted:\s*<time[^>]+datetime="(\d{4}-\d\d-\d\d)', html)
-    return {**{k: v for k, v in info.items() if v not in (None, "")}, **({"listed": posted[1]} if posted else {})}
+    return {**{k: v for k, v in info.items() if v not in (None, "")}, **({"listed": posted[1]} if posted else {})}   # its photos: parse_listing
 
 
 # --------------------------------------------------------------------------------------------
@@ -366,4 +366,4 @@ def take_sites(side, known, found, stats):
             stats["searches"].append((source, base, n))
 
 
-__all__ = ["READERS", "Refused", "Site", "_slug", "locs", "nuxt_data", "read_sites", "side_ad", "take_sites"]
+__all__ = ["READERS", "Refused", "Site", "_slug", "ad", "locs", "nuxt_data", "read_sites", "side_ad", "take_sites"]

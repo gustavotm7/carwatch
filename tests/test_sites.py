@@ -167,7 +167,8 @@ def test_ad_pages(net):
       <script type="application/ld+json">{"datePublished": "2026-11-30T17:16:49.000Z", "url": "https://www.chavesnamao.com.br/carro/pr-curitiba/x/id-9298696/"}</script>
       <img src="/imn/0128x0096/A/40/veiculos/6609/9298696/opala-0fe6.jpg"><img src="/imn/0128x0096/A/40/veiculos/7/1111/outro.jpg">'''
     text = '<h2 id="vehicle-description-9298696">Sobre</h2><div class="a"><div class="b">Carro de leilão,<br/>documento em dia.</div></div>'
-    i = cc.parse_listing(cnm + text)
+    i = cc.parse_listing(cnm + text + '<meta property="og:image" content="https://www.chavesnamao.com.br/imn/1200x0630/A/60/veiculos/6609/9298696/opala-c060.jpg">')
+    assert i["image"] == i["images"][0]                                                               # not the cropped preview, which would show twice
     assert (i["desc"], i["listed"], i["price"]) == ("Carro de leilão, documento em dia.", "2026-11-30", 58900)
     assert [p.rsplit("/", 1)[1] for p in i["images"]] == ["opala-c060.jpg", "opala-0fe6.jpg"]             # its own photos, the main one first
     assert cc.parse_listing(cnm)["desc"] == ""                                                       # the site's sentence is not the seller's
@@ -220,6 +221,16 @@ def test_a_run_with_the_new_sites(net, monkeypatch, tmp_path):
     r = new["socarrao:2222"]
     assert (r["family"], r["price"], r["km"], r["trans"], r["place"]) == ("OPALA", "70000", "90321", "m", "Curitiba, PR")        # from the search data, not the page
     assert "leilão" in r["desc"] and r["red_flags"] and new["socarrao:5555"]["trans"] == "a"
+
+
+def test_the_town_comes_from_the_search_data(net):
+    """A Chaves na Mao page also states the site's own address (Curitiba)."""
+    page = '<script type="application/ld+json">{"address": {"addressLocality": "Curitiba", "addressRegion": "PR"}}</script><a href="https://www.chavesnamao.com.br/carro/x/id-1/">'
+    cc, _ = net("br", {"chavesnamao.com.br/carro": Resp(page)})
+    url = "https://www.chavesnamao.com.br/carro/mg-juiz-de-fora/chevette/id-1/"
+    cc.SEARCH_SEEN["chavesnamao:1"] = {**cc.ad("1", url, 1980, "1980 Chevrolet Chevette 1.4 8V 2P", gear="Manual", price=44900, km=81000, place="Juiz de Fora, MG"), "source": "chavesnamao"}
+    r = cc.discover_new(cc.requests.Session(), [], TODAY, {}, 5, {"chavesnamao:1": ("chavesnamao", url, 0)})[0]
+    assert (r["family"], r["place"], r["trans"], r["status"]) == ("CHEVETTE", "Juiz de Fora, MG", "m", "active")
 
 
 def test_same_car_on_three_sites():

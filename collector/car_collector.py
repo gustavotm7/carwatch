@@ -709,7 +709,7 @@ def parse_listing(html):
         info["title"] = side.get("title") or page_title.split("|")[0].strip() or info.get("title")   # Autotrader: "2008 BMW M3 | $ ..."
     og = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', html, re.I) or \
         re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image', html, re.I)
-    if og and re.search(r"\.(jpe?g|png|webp)|/images/", og.group(1), re.I):
+    if og and not side.get("image") and re.search(r"\.(jpe?g|png|webp)|/images/", og.group(1), re.I):
         info["image"] = unescape(og.group(1))         # Kijiji: JSON-LD 'image' can be the ad's own address
 
     text = html_text(html)
@@ -862,14 +862,23 @@ def is_auto_gear(gear):
 
 
 def resync_families(rows):
-    """A generation renamed or re-cut in the config (NSX 91-01 became NA1 / NA2): saved ads move to the new one."""
-    n = 0
+    """Saved ads follow the car list: a generation renamed or re-cut (NSX 91-01 became NA1 / NA2), or an ad its model
+    now rules out by a word and another model claims (a Mini 'Cooper 1.6 S' is a Cooper S, not a Cooper 1.6)."""
+    n, model_of = 0, {}
+    for m in MODELS:
+        for g in m["generations"]:
+            for fam in [g["family"]] + [sp["family"] for sp in g.get("split", [])]:
+                model_of.setdefault(fam, m)
     for r in rows:
-        if not r["family"] or r["family"] in FAMILY_STYLE or not str(r["year"]).isdigit():
+        if not r["family"] or not str(r["year"]).isdigit():
             continue
         slug = r["url"].rsplit("/", 2)[-2] if r["source"] == "kijiji" else r["url"].rsplit("/", 1)[-1]
+        if r["family"] in FAMILY_STYLE:
+            text = _norm(f'{r["note"]} {slug}')
+            if not any(re.search(rx, text) for rx in model_of.get(r["family"], {}).get("none", [])):
+                continue
         key = detect_key(r["note"], slug, int(r["year"]))
-        if not key:
+        if not key or key is model_of.get(r["family"]):
             continue
         try:
             r["family"], r["gen"], r["name"] = classify(key, int(r["year"]), r["body"] or "unk", f'{r["note"]} {slug}')
@@ -1344,7 +1353,7 @@ def read_photos(sess, rows, today):
     """Galleries for ads confirmed from search data and not opened since the gallery came in: their pages, a few
     hundred a run, newest first, with the time left once re-checks and new ads are done. A page read once is not
     read again for this."""
-    todo = [r for r in rows if r["status"] == "active" and r["source"] in JSON_SEARCH and not r.get("photo_more")
+    todo = [r for r in rows if r["status"] == "active" and r["source"] in JSON_SEARCH | SIDE and not r.get("photo_more")
             and (r.get("page_read") or "") < GALLERY_DAY]
     todo.sort(key=lambda r: r["first_seen"], reverse=True)
     n = 0
@@ -1387,7 +1396,9 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
         if source in SIDE:                               # the search data leads; the page adds the text and the photos
             it, slug = SEARCH_SEEN.get(lid) or {}, ""
             info.update({k: it[k] for k in ("title", "year", "price", "km") if it.get(k)},
-                        **{k: info.get(k) or it.get(k, "") for k in ("place", "body_raw", "listed")},
+                        **{k: info.get(k) or it.get(k, "") for k in ("body_raw", "listed")},
+                        # a Chaves na Mao page also states the site's own town; Craigslist's page is the more exact
+                        place=info.get("place") if source == "craigslist" and info.get("place") else it.get("place") or info.get("place", ""),
                         trans_field=it.get("gear") or info.get("trans_field", ""))
         key, ident, why = identify(info.get("title", ""), slug, info.get("year"), info.get("body_raw", ""))
         reason = ""
@@ -1451,7 +1462,7 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
     stats["new_auto"] = n_auto
     # what is left of today's page budget: read ads added from search data (description, flags, true gearbox)
     budget = max(0, max_new - opened)
-    todo = [r for r in rows + added if r["status"] == "active" and r["source"] in JSON_SEARCH
+    todo = [r for r in rows + added if r["status"] == "active" and r["source"] in JSON_SEARCH | SIDE
             and not r.get("page_read") and not r.get("desc")]
     todo.sort(key=lambda r: r["first_seen"], reverse=True)
     n_read = 0
