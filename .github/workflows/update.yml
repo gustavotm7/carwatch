@@ -57,7 +57,7 @@ jobs:
       matrix:
         include:
           - {cc: ca, config: cars_config.json, dir: data, json: site/data/cars.json, budget: 85,
-             extra: "--skip-sources carpages", files: "data site/data/cars.json site/data/cars_auto.json site/data/cars_desc.json site/data/cars_auto_desc.json site/data/cars_photos.json site/data/cars_auto_photos.json site/data/rules_ca.json site/data/health_ca.json"}
+             extra: "--skip-sources carpages --max-new 700", files: "data site/data/cars.json site/data/cars_auto.json site/data/cars_desc.json site/data/cars_auto_desc.json site/data/cars_photos.json site/data/cars_auto_photos.json site/data/rules_ca.json site/data/health_ca.json"}
           - {cc: br, config: cars_config_br.json, dir: data_br, json: site/data/cars_br.json, budget: 110,
              extra: "--no-comps", files: "data_br site/data/cars_br.json site/data/cars_br_auto.json site/data/cars_br_desc.json site/data/cars_br_auto_desc.json site/data/cars_br_photos.json site/data/cars_br_auto_photos.json site/data/cars_br_index.json site/data/rules_br.json site/data/geo_br.json site/data/health_br.json"}
     runs-on: ubuntu-latest
