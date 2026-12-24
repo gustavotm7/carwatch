@@ -371,3 +371,15 @@ def test_sold_cars_and_second_posts(cc):
     assert [c["id"][-1] for c in cc.drop_reposts([car(1, 11960), car(2, 10990)])] == ["2"]                                  # one car, two prices: the cheaper post
     assert len(cc.drop_reposts([car(1, 11960), car(2, 9000)])) == 2 and len(cc.drop_reposts([car(1, 11960, 140000), car(2, 10990, 140000)])) == 2
     assert len(cc.drop_reposts([car(1, 11960), car(2, 10990, place="Ottawa, ON")])) == 2
+
+
+def test_kijiji_says_the_gearbox_in_its_results(cc, monkeypatch):
+    """A car marked doubtful by an older reading is settled by the site's own field, without opening the ad; one whose words say
+    automatic is one, whatever the form says."""
+    base = "https://www.kijiji.ca/b-cars-trucks/canada/subaru-wrx-sti/k0c174l0"
+    row = lambda i, desc: {**{c: "" for c in cc.COLS}, "listing_id": f"kijiji:{i}", "source": "kijiji", "family": "GC_BK2", "name": "BK2 Genesis Coupe", "year": "2013", "price": "25000", "km": "90500", "trans": "c", "body": "coupe",
+                           "status": "active", "url": kj_ad(i)["url"], "desc": desc, "first_seen": "2026-12-20", "last_seen": "2026-12-23", "page_read": "2026-12-20", "note": "2013 Hyundai Genesis Coupe"}
+    rows = [row(1, "Selling my car. Never raced, stored every winter."), row(2, "Selling my car. 8-speed automatic transmission, stored every winter.")]
+    ads = [kj_ad(i, title="2013 Hyundai Genesis Coupe", text="Selling my car. ...") for i in (1, 2)]
+    web, _, _ = run(cc, monkeypatch, {"/b-cars": kj_page(ads)}, rows, [("kijiji", base)])
+    assert [(r["trans"], r["gear"]) for r in rows] == [("m", "Manual"), ("a", "Manual")] and not [u for u in web.asked if "/v-cars" in u]

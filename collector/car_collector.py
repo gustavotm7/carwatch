@@ -1034,6 +1034,14 @@ def check_listing(sess, row):
     return "ok", info
 
 
+def read_gear(row, title, desc):
+    """The gearbox, from the site's own field and the ad's words. A car becomes an automatic only when the words say so."""
+    if row.get("gear") and row["trans"]:
+        t = classify_trans(row["family"], row["gear"], desc, f'{title} {ad_slug(row["source"], row["url"])}', row.get("trim", ""))
+        if t != "a" or row["trans"] == "a" or gear_words(seller_text(desc))[1] == 2:
+            row["trans"] = t
+
+
 def apply_page_details(row, info, today):
     """Flags, trim and photo from a freshly read page (only overwrite when the page gave something)."""
     desc = seller_text(info.get("desc"))
@@ -1055,10 +1063,7 @@ def apply_page_details(row, info, today):
         row["desc"] = ""                                  # the site's own sentence, saved before it was told apart
     if info.get("trans_field"):
         row["gear"] = str(info["trans_field"])[:40]
-    if row.get("gear") and row["trans"]:
-        t = classify_trans(row["family"], row["gear"], info.get("desc", ""), f'{title} {ad_slug(row["source"], row["url"])}', row.get("trim", ""))
-        if t != "a" or row["trans"] == "a" or gear_words(desc)[1] == 2:      # an automatic only when the seller's words say so
-            row["trans"] = t
+    read_gear(row, title, info.get("desc", ""))
     t = version_in(row["family"], info.get("title") or "", ad_slug(row["source"], row["url"]), row["year"], row.get("desc"))
     if t:
         row["trim"] = t
@@ -1166,6 +1171,9 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
                                       "km": seen["km"] if (seen.get("km") or 0) >= 500 else None, "_search": row["source"] not in WHOLE}
             if seen.get("seller"):
                 row["seller"] = seen["seller"]
+            if seen.get("gear") and row["source"] == "kijiji" and st == "active":
+                row["gear"] = seen["gear"]
+                read_gear(row, row["note"].split("; gone ")[0], row.get("desc", ""))
             for k in ("place", "geo", "vin"):
                 if seen.get(k) and row["source"] in ITEMS:
                     row[k] = seen[k]

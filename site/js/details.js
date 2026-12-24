@@ -166,7 +166,7 @@ function detailSheet(c) {
       <dt>Km</dt><dd>${c.km != null ? kmFull(c.km) : L("n/a", "n/d")}</dd>
       <dt>${L("Body", "Carroceria")}</dt><dd>${BD()[c.body] || L("n/a", "n/d")}</dd>
       <dt>${L("Location", "Localização")}</dt><dd>${esc(placeTxt(c.place) || L("n/a", "n/d"))}</dd>
-      ${c.seller ? `<dt>${L("Seller", "Vendedor")}</dt><dd>${c.seller === "p" ? L("Private", "Particular") : L("Dealer (tax is added to the price)", "Loja")}</dd>` : ""}
+      ${c.seller ? `<dt>${L("Seller", "Vendedor")}</dt><dd>${c.seller === "p" ? L("Private", "Particular") : L("Dealer", "Loja")}</dd>` : ""}
       <dt>${L("Listed on", "Site")}</dt><dd>${esc(site.label)}${c.listed ? `, ${fmtDate(c.listed)}` : ""}${(c.also || []).map(a =>
         `<br>${L("Also on", "Também no")} ${esc((SITES[a.source] || {label: a.source}).label)}: ${money(a.price)}${a.price === c.price ? "" : a.price > c.price
           ? L(` (${money(a.price - c.price)} more)`, ` (${money(a.price - c.price)} a mais)`) : ""}`).join("")}</dd>
