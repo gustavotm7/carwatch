@@ -13,7 +13,21 @@ sys.path.insert(0, os.path.join(ROOT, "collector"))
 import car_collector as cc  # noqa: E402
 
 today = dt.date.today().isoformat()
-OPEN = int(os.environ.get("PROBE_OPEN", "110"))            # new ads opened per country
+took = {}
+
+
+def timed(name, fn):                                       # how long each site takes, side by side
+    def run(site, base):
+        t = time.time()
+        try:
+            return fn(site, base)
+        finally:
+            took[name] = took.get(name, 0) + time.time() - t
+    return run
+
+
+cc.READERS.update({k: timed(k, f) for k, f in cc.READERS.items()})
+OPEN = int(os.environ.get("PROBE_OPEN", "64"))            # new ads opened per country
 for country, config, data in (("br", "cars_config_br.json", "data_br"), ("ca", "cars_config.json", "data")):
     cc.load_config(os.path.join(ROOT, config))
     cc.DATA_DIR = os.path.join(ROOT, data)
@@ -27,6 +41,8 @@ for country, config, data in (("br", "cars_config_br.json", "data_br"), ("ca", "
     t = time.time()
     cc.take_sites(cc.read_sites(), known, found, stats)
     print(f"===== {country}: read in {time.time() - t:.0f} s; refused: {cc.REFUSED}; index: {stats.get('index')}")
+    print("  seconds per site", {k: round(v) for k, v in took.items()}, flush=True)
+    took.clear()
     by = collections.defaultdict(list)
     for s, b, n in stats["searches"]:
         by[s].append((b.split("//")[1].split("/", 1)[1][-46:], n))

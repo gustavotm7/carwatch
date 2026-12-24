@@ -68,7 +68,7 @@ function card(c, note = "") {
       <span class="nophoto"${c.photos.length ? " hidden" : ""}>${L("No photo", "Sem foto")}</span>
       <span class="name"><small>${esc(brandOf(c.name))}</small>${esc(c.name)}</span>
       ${gauge(scoreOf(c))}
-      <span class="src">${site.domain ? `<img src="https://www.google.com/s2/favicons?domain=${site.domain}&sz=64" alt="" loading="lazy">` : ""}${esc(site.label)}${(c.also || []).map(a => " + " + esc((SITES[a.source] || {label: a.source}).label)).join("")}</span>
+      <span class="src">${site.domain ? `<img src="https://www.google.com/s2/favicons?domain=${site.domain}&sz=64" alt="" loading="lazy">` : ""}${esc(site.label)}${c.also?.length > 1 ? ` + ${c.also.length} ${L("sites", "sites")}` : (c.also || []).map(a => " + " + esc((SITES[a.source] || {label: a.source}).label)).join("")}</span>
       <span class="tags">${c.shared ? `<span class="tag grp">${L("Group", "Grupo")}</span>` : c.mine ? `<span class="tag grp">${L("Saved", "Salvo")}</span>`
         : isNew(c) ? `<span class="tag new">${L("New", "Novo")}</span>` : ""}${change}${daysTag(c)}</span>
     </div>

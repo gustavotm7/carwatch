@@ -112,6 +112,17 @@ const tests = {
     assert.equal(await p.locator("#list .card").getAttribute("data-id"), id);
     await p.done();
   },
+  async "a car on four sites: a short label on its card, every ad in its details"() {
+    let id;
+    const p = await phone({country: "BR", json: {"cars_br.json": d => {
+      const c = d.cars.find(c => c.source === "napista" && !c.also); id = c.id;
+      d.cars = [c]; c.also = ["mobiauto", "chavesnamao", "socarrao"].map((s, i) => ({id: s + ":1", source: s, url: "https://x.test/" + s, price: c.price + 100 * i}));
+    }}});
+    assert.match(await p.locator("#list .card .src").innerText(), /^NaPista \+ 3 sites$/);
+    await p.evaluate(i => openCar(i), id); await settle(p);
+    assert.deepEqual(await p.locator("#sheet a.secondary").evaluateAll(l => l.map(a => a.textContent)), ["Mesmo carro no Mobiauto", "Mesmo carro no Chaves na Mão", "Mesmo carro no SóCarrão"]);
+    await p.done();
+  },
   async "Webmotors' cars are counted for the car in view and open in a sheet, new ones first"() {
     const [a, b] = data("cars_br.json").names.map(n => n.name), ad = (id, name, year, first, updated, trans = "m") =>
       ({id, name, family: "X", year, version: "4.1 SS " + id, trans, path: "x/" + id, updated, first});
