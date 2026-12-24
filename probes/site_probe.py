@@ -11,12 +11,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "collector"))
 import car_collector as cc  # noqa: E402
 
-CAR = re.compile(r"evo(lution)?\b|\bevo ?(i|v|x|\d)|impreza|\bwrx\b|\bsti\b|\bgc8\b|\blancer\b.*\b(gsr|gt|mr|4x4|4wd|awd)\b|lancer-evo", re.I)
+CAR = re.compile(r"(?<!3-2-)evolu|\bevo ?(i|v|x|\d)|\bwrx\b|\bsti\b|\bgc8\b|impreza[^ ]*turbo|impreza.*\bgt\b", re.I)
 
 
 def show(source, what, lines):
     print(f"\n=== {source} {what}: {len(lines)}")
-    for t in sorted(set(lines))[:90]:
+    for t in sorted(set(lines))[:200]:
         print("  ", t[:170])
 
 
@@ -52,13 +52,4 @@ def addresses():
 cc.load_config(os.path.join(ROOT, "cars_config_br.json"))
 sites = {s: cc.Site(s) for s in ("chavesnamao", "socarrao", "usadosbr", "webmotors")}
 ask("webmotors", "index", index)
-ask("usadosbr", "lists", addresses)
-for q in ("brand=Subaru", "brand=Mitsubishi&model=Lancer", "brand=Mitsubishi&model=Lancer Evolution"):
-    ask("chavesnamao", q, lambda: ads("chavesnamao", f"https://www.chavesnamao.com.br/api/mcp?{q}"))
-for m in ("subaru/impreza", "subaru/wrx", "subaru/impreza-wrx", "mitsubishi/lancer", "mitsubishi/lancer-evolution"):
-    ask("socarrao", m, lambda: ads("socarrao", f"https://www.socarrao.com.br/{m}"))
-cc.load_config(os.path.join(ROOT, "cars_config.json"))
-sites["craigslist"] = cc.Site("craigslist")
-for _, base in [x for x in cc.SIDE_SEARCHES if x[0] == "craigslist"]:
-    ask("craigslist", base.split("//")[1].split(".")[0], lambda: ads("craigslist", base))
 print("\nrefused:", cc.REFUSED or "none")
