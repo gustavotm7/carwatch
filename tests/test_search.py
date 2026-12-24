@@ -407,3 +407,17 @@ def test_a_sold_ad_that_comes_back(cc, monkeypatch):
     web, stats, _ = run(cc, monkeypatch, pages, rows, max_new=0)
     assert [r["status"] for r in rows] == ["active", "gone", "gone", "gone"] and stats["back"] == 1 and stats["gone"] == 0
     assert sorted(u for u in web.asked if "/offers/" in u) == sorted(rows[i]["url"] for i in (0, 2, 3))      # the second one isn't listed anywhere
+
+
+def test_kijijis_areas_become_towns():
+    """An ad without an address names Kijiji's own area: 122 of the 2,945 Canadian cars of 24 Dec had no province."""
+    cc = load("ca")
+    for said, want in (("Calgary, Calgary", "Calgary, AB"), ("Mississauga / Peel Region, Toronto (GTA)", "Mississauga, ON"), ("City of Montréal, Greater Montréal", "Montréal, QC"),
+                       ("Windsor Region, Windsor Region", "Windsor, ON"), ("NORTH BAY", "North Bay, ON"), ("Strathcona County", "Strathcona County, AB"), ("Dartmouth, Halifax", "Dartmouth, NS"),
+                       ("Laval, QC", "Laval, QC"), ("Nowhere At All", "Nowhere At All"), ("", "")):
+        assert cc.tidy_place(said) == want
+    ad = lambda i, source, price, place, fam="STI_GD": {"id": i, "family": fam, "year": 2005, "trans": "m", "source": source, "price": price, "km": 94000, "place": cc.tidy_place(place), "geo": None,
+                                                        "url": i, "photos": [], "first_seen": "2026-12-01", "listed": "", "desc": f"{i} words of its own"}
+    pair = lambda *kw: [c["id"] for c in cc.merge_same_car([ad("a", "kijiji", 30900, "Winnipeg, Winnipeg", *kw), ad("b", "autotrader", 30870, "Winnipeg, MB", *kw)])]
+    assert pair() == ["b"] and pair("FB") == ["a", "b"]                         # an STI at the same round km is one car; two Civics can be two
+    assert load("br").tidy_place("Campinas") == "Campinas"

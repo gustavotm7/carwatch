@@ -4,11 +4,12 @@ What was decided and why, newest first. Change a rule here before changing the c
 
 ## Rules that hold everywhere
 
-- **No getting around bot protection.** CarWatch reads only what answers a plain request. OLX, Mercado Livre,
-  Facebook Marketplace and Webmotors' own pages stay one-tap search links, and their ads come in only when a person
-  pastes or shares them (**Check an ad**). A site that answers 403 is reported, not worked around: no scraping services,
-  no browser automation, no rotating addresses. The health check's "refused" alarm exists to make this visible. What a
-  site itself publishes for other software (an index, an endpoint) is a front door, not a way around (24 Dec).
+- **CarWatch is Gustavo's own tool, so it adds no caution of its own (24 Dec, his call).** Whatever a site gives a plain
+  request is read, and Mobiauto's photos are copied for him. Asking for permission is only for the public version.
+- **One line stays: no getting past a site's block.** A 403, a check page or a login is a refusal; there are no disguises, no
+  rotating addresses, no scraping services, no use of his accounts by a robot. It also protects those accounts and the GitHub
+  one the app lives on. OLX, Mercado Livre, Facebook Marketplace and Webmotors' own pages come in through a person: pasted
+  or shared (**Check an ad**). What a site itself publishes for other software (an index, an endpoint) is a front door.
 - **No manufacturer logos.** The app groups models by brand name, in text.
 - **Metric units, power in cv.** Generations are named by chassis code (AP1, E46, R56).
 - **Brazil is manual-only**, with these exceptions behind the app's Manual/Automatic button (`allow_auto`): the FA5
@@ -61,9 +62,11 @@ What was decided and why, newest first. Change a rule here before changing the c
   per ad (21 Dec probe); its ad pages carry them all. A taken-down ad's page answers 410 and its photos 404 at once.
 - **Mobiauto blocks some countries.** From Canada its site is blank and its photos fail (22 Dec, screenshots from
   GitHub's servers: a US server sees the photos, a Canadian one doesn't). The app's Mobiauto cards then say so
-  ("use a VPN"). Its photos are not copied to a server that can reach them: that would work around the block,
-  republish the sellers' photos on a public site, and add about 1 GB that changes daily. A Brazil collection that
-  lands on a Canadian GitHub server would find Mobiauto's searches empty; the health check flags it.
+  ("use a VPN"). Until 24 Dec its photos were not copied, out of caution; Gustavo had asked for it, and for his own tool
+  they are now (`tools/copy_photos.py`): the publish step makes small copies (1,873 photos, 67 MB, two and a half minutes the
+  first time) for the cars that have no other photo, nothing goes into the repository, and search engines are asked not to
+  list the app. A Brazil collection that lands on a Canadian GitHub server would find Mobiauto's searches empty; the health
+  check flags it.
 - **Mobiauto:** an unknown model address redirects to /brasil; the collector logs both cases as "ignored by site"
   (the Chevette search was removed for it, and the 500 Abarth uses NaPista's `fiat/500`). Addresses can combine year
   and gearbox: `/ano-2012/s/cambio-manual`. Its search results carry every photo.

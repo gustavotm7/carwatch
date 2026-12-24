@@ -133,6 +133,17 @@ jobs:
       - id: public
         continue-on-error: true
         run: pip install -q requests openpyxl && python tools/build_public.py site/app
+      # Mobiauto's photos don't load in Canada: small copies for the cars that have no other (tools/copy_photos.py), kept from
+      # one run to the next. If it can't, those cards say why they have no photo, as before.
+      - uses: actions/cache@v4
+        with:
+          path: site/photos
+          key: photos-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: photos-
+      - name: Copy the photos that don't load in Canada
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python tools/copy_photos.py site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

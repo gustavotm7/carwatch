@@ -95,8 +95,9 @@ def build(out):
             p = os.path.join(site, page)
             with open(p, encoding="utf-8") as f:
                 html = f.read()
-            new = html.replace('<html lang="en"', '<html lang="pt-BR" data-app="public"', 1) \
-                      .replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1)
+            new = html.replace('<html lang="en"', '<html lang="pt-BR" data-app="public"', 1)
+            if "noindex" not in new:               # index.html already asks not to be listed
+                new = new.replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1)
             assert new.count("data-app") == html.count("data-app") + 1 and "noindex" in new, page
             if page == "privacy.html":             # the owner's app shows the texts whole; here the contacts are out
                 for was, now in CONTACTS_OUT:

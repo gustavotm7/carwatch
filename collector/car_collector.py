@@ -1831,6 +1831,23 @@ def province_of(place):
     return TOWN_UF.get(geo_key(re.split(r" / |,", place or "")[0]))
 
 
+AREA_UF = {"strathcona county": "AB", "cape breton": "NS", "annapolis valley": "NS", "delta/surrey/langley": "BC"}   # Kijiji areas that are no town
+
+
+def tidy_place(place):
+    """Canada: "Calgary, Calgary", "Mississauga / Peel Region, Toronto (GTA)" and "City of Montréal" are Kijiji's own areas, for
+    ads without an address -> "Calgary, AB", "Mississauga, ON", "Montréal, QC". A town it doesn't know keeps its words."""
+    if COUNTRY["country"] != "CA" or not place or re.search(rf",\s*{PROV}$", place):
+        return place
+    load_geo()
+    town = re.sub(r"^(?:City|Town|Ville) (?:of|de) ", "", re.split(r" / |,", place)[0].strip())
+    for name in (town, re.sub(r" (?:Region|Area)$", "", town)):
+        uf = AREA_UF.get(name.lower()) or TOWN_UF.get(geo_key(name))
+        if uf:
+            return _place(name, uf)
+    return place
+
+
 def geo_row(r):
     """(lat, lon) of an ad: the site's own point, else its town's."""
     try:
@@ -1969,8 +1986,8 @@ def drop_reposts(cars):
 def merge_same_car(cars):
     """One car listed on several sites (a dealer on Autotrader and Kijiji) becomes one entry: the cheapest ad leads and
     the others are kept under 'also'. Same generation, year, gearbox and town, and either the same price with km
-    within 1.5 % (300 km), or a price within 5 % with the exact same, non-round km; with the same km and the same text,
-    any price (sellers forget to change one site). The same price and km need no town: the
+    within 1.5 % (300 km), or a price within 5 % with the exact same, non-round km (a round one: within 1 %, for a rare car);
+    with the same km and the same text, any price (sellers forget to change one site). The same price and km need no town: the
     sites name it differently ("City of Toronto, Toronto (GTA)", "VAUGHAN"); a round km then has to be a rare car's
     (Canada) or come with the same text. Closest pairs are matched first, and a car takes one ad per site: two on the same
     site are two cars, or a repost (drop_reposts)."""
@@ -1992,7 +2009,8 @@ def merge_same_car(cars):
                     if x["price"] == y["price"]:
                         ok = dk <= max(300, 0.015 * max(x["km"], y["km"]))
                     else:
-                        ok = dk == 0 and (x["km"] % 1000 != 0 and abs(x["price"] - y["price"]) <= 0.05 * max(x["price"], y["price"])
+                        gap = abs(x["price"] - y["price"]) / max(x["price"], y["price"])
+                        ok = dk == 0 and (x["km"] % 1000 != 0 and gap <= 0.05 or gap <= 0.01 and x["family"] not in DAILY and _near(x, y)
                                           or _same_words(x, y))      # a T-Jet at R$ 64,900 on one site and 54,900 on another
                 else:
                     ok = not x["km"] and not y["km"] and x["price"] == y["price"]
@@ -2422,6 +2440,8 @@ def run(args):
                 print(f"FIPE update failed: {e}")
                 FIPE_RUN["tried"] = True
         load_fipe(fpath)
+    for r in rows + new_rows:
+        r["place"] = tidy_place(r["place"])
     n_drop = drop_sold_text(rows + new_rows, today)
     if n_drop:
         print(f"ad text dropped from {n_drop} ads sold or removed more than {SOLD_TEXT_DAYS} days ago")
