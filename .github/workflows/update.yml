@@ -33,11 +33,11 @@ jobs:
           node-version: "22"
       - run: pip install requests openpyxl pytest pytest-xdist
       - run: python -m pytest -n auto --dist worksteal -m "not saved_ads"
-      # The rules against yesterday's ads. After a push it must pass; on the daily run the code hasn't changed, and an odd ad
+      # The rules against yesterday's ads. After a push it must pass; on any other run the code hasn't changed, and an odd ad
       # must not hold back the day's data (on 24 Dec 2026 it would have).
       - name: The saved ads still land where they were
         run: python -m pytest -m saved_ads
-        continue-on-error: ${{ github.event_name == 'schedule' }}
+        continue-on-error: ${{ github.event_name != 'push' }}
 
   # The app itself, in a phone-sized browser on the current data (tests/ui). Only when something was pushed: on the
   # daily run the code is yesterday's, and a browser hiccup must not hold back the day's data.
