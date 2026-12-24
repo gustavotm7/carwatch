@@ -97,53 +97,34 @@ def page(src, s, name, url, pause=1.5):
     return r.text
 
 
-def chaves():
-    src, s = "CNM", requests.Session()
-    page(src, s, "cnm_ad", "https://www.chavesnamao.com.br/carro/pr-curitiba/chevrolet-opala-2.5-comodoro-sl-e-8v-4p-1989-mecanico-azul-RS58900/id-9298696/")
-    page(src, s, "cnm_gone", "https://www.chavesnamao.com.br/carro/pr-curitiba/chevrolet-opala-2.5-comodoro-sl-e-8v-4p-1989-mecanico-azul-RS58900/id-5298696/")
+def craigslist():
+    src, s = "CRAIGSLIST", requests.Session()
+    r = s.get("https://reference.craigslist.org/Areas", headers=HEAD, timeout=60)
+    say(src, "areas", r.status_code, len(r.content))
+    ca = [a for a in (r.json() if r.ok else []) if a.get("Country") == "CA"]
+    say(src, len(ca), [(a.get("AreaID"), a.get("Hostname"), a.get("Region")) for a in ca])
+    q = "https://sapi.craigslist.org/web/v8/postings/search/full?batch=16-0-360-0-0&cc=CA&lang=en&searchPath=cta&auto_transmission=1"
+    d = s.get(q, headers=HEAD, timeout=60).json()["data"]
+    it = next(x for x in d["items"] if "S2000" in x[-1] or "Miata" in x[-1] or "Mazda" in x[-1])
+    slug = next(x[1] for x in it if isinstance(x, list) and x[0] == 6)
+    tok = next(x[1] for x in it if isinstance(x, list) and x[0] == 13)
+    pid = d["decode"]["minPostingId"] + it[0]
+    say(src, it[-1], pid, slug, tok)
+    for name, u in (("cl_ad", f"https://www.craigslist.org/view/d/{slug}/{tok}"), ("cl_ad_old", f"https://vancouver.craigslist.org/van/cto/d/{slug}/{pid}.html"),
+                    ("cl_gone", f"https://www.craigslist.org/view/d/{slug}/{tok[:-3]}abc")):
+        page(src, s, name, u)
+    img = next(x[1] for x in it if isinstance(x, list) and x[0] == 4).split(":")[-1]
+    r = s.get(f"https://images.craigslist.org/{img}_600x450.jpg", headers=HEAD, timeout=30)
+    say(src, "photo", r.status_code, r.headers.get("content-type"), len(r.content))
 
 
 def socarrao():
     src, s = "SOCARRAO", requests.Session()
-    t = page(src, s, "soc_search", "https://www.socarrao.com.br/chevrolet/chevette")
-    ads = sorted(set(re.findall(r"https://www\.socarrao\.com\.br(/[a-z]{2}/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+/\d+)", t)))
-    say(src, len(ads), ads[:3])
-    page(src, s, "soc_ad", "https://www.socarrao.com.br" + ads[0])
-    page(src, s, "soc_gone", "https://www.socarrao.com.br" + re.sub(r"\d+$", "2729299", ads[0]))
-
-
-def usados():
-    src, s = "USADOSBR", requests.Session()
-    base = "https://www.usadosbr.com/carros-e-utilitarios/"
-    page(src, s, "usa_ad", base + "ford/maverick/5-0-gt/1974-azul-campo-grande-mato-grosso-do-sul-3")
-    page(src, s, "usa_gone", base + "ford/maverick/5-0-gt/1974-azul-campo-grande-mato-grosso-do-sul-999")
-
-
-def craigslist():
-    src, s = "CRAIGSLIST", requests.Session()
-    cc.load_config(os.path.join(ROOT, "cars_config.json"))
-    rows = [r for r in csv.DictReader(open(sorted(glob.glob(os.path.join(ROOT, "data", "car_listings_*.csv")))[-1], encoding="utf-8-sig")) if r["status"] == "active"]
-    n = collections.Counter()
-    for area, city in ((16, "vancouver"), (25, "toronto"), (77, "calgary"), (49, "montreal"), (78, "edmonton"), (76, "ottawa"), (174, "victoria")):
-        r = s.get(f"https://sapi.craigslist.org/web/v8/postings/search/full?batch={area}-0-360-0-0&cc=CA&lang=en&searchPath=cta&auto_transmission=1", headers=HEAD, timeout=60)
-        time.sleep(2)
-        if r.status_code != 200:
-            say(src, city, "HTTP", r.status_code, r.text[:200])
-            break
-        d = r.json()["data"]
-        say(src, city, "total", d.get("totalResultCount"), "items", len(d.get("items", [])), "keys", sorted(d), "areaId", d.get("location"))
-        if city == "vancouver":
-            dump(src, "cl_vancouver", {k: (v[:40] if k == "items" else v) for k, v in d.items() if k not in ("filterButtons", "filters", "humanReadableParams")})
-        for it in d.get("items", []):
-            texts = [x for x in it if isinstance(x, str) and len(x) > 8 and "~" not in x]
-            title = texts[-1] if texts else ""
-            m = re.search(r"\b(19[6-9]\d|20[0-2]\d)\b", title)
-            fam = tracked(title, int(m[1])) if m else None
-            if fam:
-                n[(city, fam)] += 1
-                if n.total() <= 25:
-                    say(src, "  ", city, fam, title[:90])
-    say(src, "tracked", n.total(), dict(n), "| CarWatch Canada has", len(rows))
+    r, t = get(s, "https://www.socarrao.com.br/sc-sitemap-prod/sitemap-index.xml")
+    say(src, re.findall(r"<loc>(.*?)</loc>", t)[:12])
+    r, t = get(s, "https://www.socarrao.com.br/sc-sitemap-prod/sitemap-carros/sitemap-modelos.xml")
+    say(src, sorted({"/".join(u.split("/")[3:]) for u in re.findall(r"<loc>(.*?)</loc>", t)
+                     if re.search(r"/(bmw|mini|puma|dodge|nissan|mazda|subaru|audi|porsche|honda|hyundai|mitsubishi|citroen|volkswagen|fiat|chevrolet|ford|renault|peugeot|toyota)/", u)})[:900])
 
 
 def guard(fn):
@@ -153,7 +134,7 @@ def guard(fn):
         say(fn.__name__.upper(), "STOPPED", type(e).__name__, str(e)[:200])
 
 
-ts = [threading.Thread(target=guard, args=(f,)) for f in (chaves, usados, socarrao, craigslist)]
+ts = [threading.Thread(target=guard, args=(f,)) for f in (socarrao, craigslist)]
 [t.start() for t in ts]
 [t.join() for t in ts]
 for k, lines in LOG.items():
