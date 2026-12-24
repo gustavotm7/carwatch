@@ -1,5 +1,6 @@
 """Questions to sites the development workspace can't reach, answered from GitHub's servers (the "probe" workflow, by
-hand on the branch). Now: Webmotors' published ad index, and the data in UsadosBR's and SoCarrao's search pages.
+hand on the branch). Now: how many cars SoCarrao and UsadosBR
+would add, and which Canadian sites answer.
 
 Ads go through the collector's own rules (identify, the gearbox rule). Nothing is stored; the answers are in the log."""
 import base64
@@ -57,49 +58,6 @@ def plain(x):
     return re.sub(r"[^a-z]", "", unicodedata.normalize("NFD", x.lower()))
 
 
-def webmotors():
-    src, s = "WEBMOTORS", requests.Session()
-    makes = {plain(m.get("make") or m["brand"]) for m in cc.MODELS} | {plain(m["brand"]) for m in cc.MODELS}
-    _, idx = get(s, "https://www.webmotors.com.br/sitemap/v2/sitemaps-DA-index.xml")
-    files = [f for f in re.findall(r"<loc>(.*?)</loc>", idx)          # only files the index lists: a missing one answers 403
-             if plain(requests.utils.unquote(f.split("DA-index-")[1].split(".xml")[0])) in makes]
-    ads, days, n = [], collections.Counter(), 0
-    for f in files:
-        r, t = get(s, f, .4)
-        if "BMW" in f or "HONDA" in f:
-            say(src, f.split("/")[-1], "written", r.headers.get("Last-Modified"))
-        for u, day in re.findall(r"<loc>(.*?)</loc>\s*<lastmod>(.*?)</lastmod>", t):
-            n += 1
-            days[day] += 1
-            p = requests.utils.unquote(u.split("/comprar/")[1]).split("/")
-            m = re.match(r"(?:\d{4}-)?(\d{4})$", p[-2]) if len(p) >= 5 else None
-            if not m:
-                continue
-            year, ver = int(m[1]), " ".join(p[2:-2]).replace("-", " ")
-            fam = tracked(f"{year} {p[0]} {p[1]} {ver}".replace("-", " "), year, ver)
-            if fam:
-                ads.append([fam, year, day, "/".join(p), int(bool(cc.is_auto_gear(ver) or re.search(r"tronic|dkg|powershift", ver)))])
-    say(src, "brand files", len(files), "| ads", n, "| newest days", sorted(days.items())[-8:])
-    man = [a for a in ads if not a[4] or a[0] in cc.ALLOW_AUTO]
-    c = collections.Counter(a[0] for a in man)
-    say(src, f"TRACKED {len(man)} (automatics left out: {len(ads) - len(man)}); 'manual' in the address: {sum('manual' in a[3] for a in man)}")
-    say(src, "family: (on Webmotors, CarWatch has)", {f: (k, own[f]) for f, k in c.most_common()})
-    say(src, "without Civic/Yaris/Mini:", sum(k for f, k in c.items() if f not in cc.ALLOW_AUTO), "vs CarWatch", sum(k for f, k in own.items() if f not in cc.ALLOW_AUTO))
-    say(src, "tracked by day", sorted(collections.Counter(a[2] for a in man).items())[-10:])
-    dump(src, "webmotors", man)
-
-
-def usados():
-    src, s = "USADOSBR", requests.Session()
-    for path in ("carros/chevrolet/opala", "carros/honda/civic", "carros/honda/civic?page=2", "carros-e-utilitarios/chevrolet/opala"):
-        r, t = get(s, "https://www.usadosbr.com/" + path)
-        m = re.search(r'(?is)<script[^>]+id="__NEXT_DATA__"[^>]*>(.*?)</script>', t)
-        d = json.loads(m[1])["props"]["pageProps"] if m else {}
-        title = re.search(r"<title[^>]*>(.*?)</title>", t, re.S)
-        say(src, r.status_code, path, r.url, title and title[1], {k: (type(v).__name__, len(v) if hasattr(v, "__len__") else v) for k, v in d.items()})
-        dump(src, "usados_" + re.sub(r"\W+", "_", path), d)
-
-
 def devalue(raw):
     """Nuxt's payload: a flat list whose items point at each other by position."""
     a, memo = json.loads(raw), {}
@@ -124,18 +82,99 @@ def devalue(raw):
     return h(0)
 
 
+def is_known(fam, year, km):
+    return any(r["family"] == fam and abs(int(r["year"]) - year) <= 1 and km and abs(int(r["km"]) - km) <= max(1, km * .002) for r in have)
+
+
+FOUND = collections.defaultdict(list)          # site -> [family, year, km, price, town, address]
+
+
+def report(src):
+    ads = FOUND[src]
+    new = [a for a in ads if not is_known(*a[:3])]
+    n, k = collections.Counter(a[0] for a in ads), collections.Counter(a[0] for a in new)
+    say(src, f"TRACKED {len(ads)}, NOT YET IN CARWATCH {len(new)}; without Civic/Yaris/Mini: {sum(a[0] not in cc.ALLOW_AUTO for a in ads)} and {sum(a[0] not in cc.ALLOW_AUTO for a in new)}")
+    say(src, "family: (found, new, CarWatch has)", {f: (n[f], k[f], own[f]) for f in sorted(n, key=lambda f: -k[f])})
+
+
 def socarrao():
     src, s = "SOCARRAO", requests.Session()
-    for path in ("chevrolet/opala", "honda/civic", "honda/civic?page=2", "honda/civic?pagina=2", "honda/civic/2"):
-        r, t = get(s, "https://www.socarrao.com.br/" + path, 2)
-        m = re.search(r'(?is)<script[^>]+id="__NUXT_DATA__"[^>]*>(.*?)</script>', t)
-        d = devalue(m[1]) if m else {}
-        hit = [v for v in ((d or {}).get("data") or {}).values() if isinstance(v, dict) and "results" in v]
-        say(src, r.status_code, path, "lists", len(hit))
-        for v in hit:
-            res = v["results"] or []
-            say(src, "  total", v.get("total"), "results", len(res), "ids", [x.get("id") for x in res[:4]], "filters", json.dumps(v.get("filters"), ensure_ascii=False)[:160])
-            dump(src, "socarrao_" + re.sub(r"\W+", "_", path), res[:12])
+    paths = """bmw/m3 bmw/m5 bmw/330i bmw/325i bmw/328i bmw/135i bmw/m2 bmw/z3 bmw/z4 audi/tt nissan/350z nissan/370z honda/prelude honda/s2000 hyundai/genesis mazda/mx-5 mazda/rx-8
+        porsche/boxster mitsubishi/lancer mitsubishi/3000gt subaru/impreza subaru/wrx toyota/supra ford/mustang ford/escort ford/maverick chevrolet/camaro chevrolet/corvette chevrolet/kadett
+        chevrolet/omega chevrolet/opala chevrolet/chevette chevrolet/monza volkswagen/sp2 fiat/tempra fiat/marea fiat/500 fiat/bravo citroen/ds3 puma/gt dodge/dart dodge/charger mini/cooper
+        volkswagen/golf fiat/punto""".split()
+    for path in paths:
+        got, total, page = 0, 1, 1
+        while got < total and page <= (8 if path.split("/")[1] in ("golf", "punto") else 3):
+            r, t = get(s, f"https://www.socarrao.com.br/{path}" + (f"?pagina={page}" if page > 1 else ""), 1)
+            m = re.search(r'(?is)<script[^>]+id="__NUXT_DATA__"[^>]*>(.*?)</script>', t)
+            hit = [v for v in ((devalue(m[1]) or {}).get("data") or {}).values() if isinstance(v, dict) and "results" in v] if m and r.status_code == 200 else []
+            res = (hit[0].get("results") or []) if hit else []
+            total = (hit[0].get("total") or 0) if hit else 0
+            if page == 1:
+                say(src, path, r.status_code, total)
+            if not res:
+                break
+            got += len(res)
+            page += 1
+            for x in res:
+                gear, ver = (x.get("transmission") or {}).get("name") or "", (x.get("version") or {}).get("name") or ""
+                title = f'{x["modelYear"]} {x["brand"]["name"]} {x["model"]["name"]} {ver}'
+                fam = tracked(title, x["modelYear"], (x.get("bodywork") or {}).get("name") or "")
+                if fam and (not cc.is_auto_gear(gear) or fam in cc.ALLOW_AUTO):
+                    FOUND[src].append([fam, x["modelYear"], x.get("km") or 0, (x.get("priceInfo") or {}).get("price"), x["location"]["city"]["name"], f'{x["id"]} {title} {gear}'])
+    report(src)
+
+
+def usados():
+    src, s, urls = "USADOSBR", requests.Session(), []
+    for i in (1, 2, 3):
+        r, t = get(s, f"https://images.usadosbr.com/media/xml/sitemap-anuncios-{i}.xml")
+        for u in re.findall(r"<loc>\s*(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?\s*</loc>", t):
+            p = u.split(".com/")[1].split("/")
+            m = re.match(r"(\d{4})-", p[4]) if p[0] == "carros-e-utilitarios" and len(p) >= 5 else None
+            fam = tracked(f"{m[1]} {p[1]} {p[2]} {p[3]}".replace("-", " "), int(m[1]), p[3].replace("-", " ")) if m else None
+            if fam and fam not in ("FB", "FA5", "YARIS_S") and not cc.is_auto_gear(p[3].replace("-", " ")):
+                urls.append(u)
+    say(src, "rare ads to open", len(urls))
+    gone = kept = 0
+    for u in urls[:230]:
+        r, t = get(s, u, .7)
+        m = re.search(r'(?is)<script[^>]+id="__NEXT_DATA__"[^>]*>(.*?)</script>', t)
+        v = ((json.loads(m[1])["props"]["pageProps"].get("details") or {}).get("vehicle") or {}) if m and r.status_code == 200 else {}
+        if not v or v.get("status") != "active":
+            gone += 1
+            continue
+        kept += 1
+        title = f'{v["yearMod"]} {v["version"]["model"]["brand"]["name"]} {v["version"]["model"]["name"]} {v["version"]["name"]}'
+        fam = tracked(title, v["yearMod"], (v.get("style") or {}).get("name") or "")
+        gear = (v.get("shifter") or {}).get("name") or ""
+        if fam and (not cc.is_auto_gear(gear) or fam in cc.ALLOW_AUTO):
+            FOUND[src].append([fam, v["yearMod"], v.get("km") or 0, v.get("value"), v["advertiser"]["city"]["name"], u.split("utilitarios/")[1] + " " + gear])
+    say(src, "still for sale", kept, "gone", gone)
+    report(src)
+
+
+def canada():
+    src, s = "CANADA", requests.Session()
+    for urls in (["https://sapi.craigslist.org/web/v8/postings/search/full?batch=25-0-360-0-0&cc=CA&lang=en&searchPath=cta&query=miata"],
+                 ["https://www.usedvictoria.com/robots.txt", "https://www.usedvictoria.com/cars"], ["https://classifieds.castanet.net/robots.txt", "https://classifieds.castanet.net/cat/vehicles/cars/"],
+                 ["https://www.lespac.com/robots.txt", "https://www.lespac.com/quebec/vehicules-autos_b111g27325k1R2.jsa"], ["https://www.carfax.ca/robots.txt", "https://www.carfax.ca/used-cars"],
+                 ["https://www.clutch.ca/robots.txt", "https://www.clutch.ca/cars"], ["https://www.ebay.ca/robots.txt", "https://www.ebay.ca/b/Cars-Trucks/6001"],
+                 ["https://classiccars.com/robots.txt", "https://classiccars.com/listings/find/all-years/mazda/miata?country=canada"], ["https://www.hemmings.com/robots.txt"],
+                 ["https://carsandbids.com/robots.txt", "https://carsandbids.com/sitemap.xml"], ["https://www.autohebdo.net/robots.txt"]):
+        for u in urls:
+            try:
+                r = s.get(u, headers={**HEAD, "Accept-Language": "en-CA,en;q=0.9"}, timeout=30)
+            except requests.RequestException as e:
+                say(src, u, type(e).__name__)
+                break
+            title = re.search(r"<title[^>]*>(.*?)</title>", r.text, re.S)
+            body = re.sub(r"\s+", " ", r.text[:1200 if "sapi" in u else 160]) if "robots" not in u else " | ".join(x.strip() for x in r.text.splitlines() if re.match(r"(?i)sitemap|allow: /[.a]", x))[:500]
+            say(src, r.status_code, len(r.content), u, r.headers.get("server"), title[1].strip()[:80] if title else "", "| prices", len(re.findall(r"\$\s?\d{1,3},\d{3}", r.text)), "|", body)
+            if r.status_code in (401, 403, 406, 429, 503):
+                break
+            time.sleep(1.5)
 
 
 def guard(fn):
@@ -145,9 +184,17 @@ def guard(fn):
         say(fn.__name__.upper(), "STOPPED", type(e).__name__, str(e)[:200])
 
 
-ts = [threading.Thread(target=guard, args=(f,)) for f in (webmotors, usados, socarrao)]
+ts = [threading.Thread(target=guard, args=(f,)) for f in (usados, socarrao, canada)]
 [t.start() for t in ts]
 [t.join() for t in ts]
+cnm_new = [a for src in FOUND for a in FOUND[src] if not is_known(*a[:3])]
+seen, both = set(), 0
+for a in cnm_new:
+    k = (a[0], a[1], a[2])
+    both += k in seen
+    seen.add(k)
+say("TOGETHER", "cars CarWatch doesn't have:", len(seen), "| on both sites:", both, "| without Civic/Yaris/Mini:", sum(k[0] not in cc.ALLOW_AUTO for k in seen))
+dump("TOGETHER", "found", dict(FOUND))
 for k, lines in LOG.items():
     print("=====" + k)
     print("\n".join(lines))
