@@ -2132,6 +2132,7 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
             json.dump(adescs, f, ensure_ascii=False, separators=(",", ":"))
         with open(amore_path, "w", encoding="utf-8") as f:
             json.dump(amore, f, ensure_ascii=False, separators=(",", ":"))
+    return model
 
 
 def app_rules():
@@ -2424,7 +2425,8 @@ def run(args):
         path, (n_active, n_gone, n_emb, n_form) = write_workbook(all_rows, today, run_info)
         print(f"workbook: {os.path.basename(path)} | photos embedded {n_emb} / formula {n_form}")
     if args.export_json:
-        export_json(all_rows, args.export_json, run_info, stats if sess is not None else None, comps)
+        ALERT_MODEL.clear()
+        ALERT_MODEL.update(export_json(all_rows, args.export_json, run_info, stats if sess is not None else None, comps))
         print("web data:", args.export_json)
     if sess is not None and os.environ.get("CARWATCH_ALERTS") == "1":
         sent, topics = phone_alerts(sess, all_rows, today.isoformat())

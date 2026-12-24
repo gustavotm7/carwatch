@@ -155,3 +155,24 @@ def test_sold_text_dropped_after_14_days():
             {"status": "active", "desc": "text", "last_seen": "2026-11-01"}]
     assert cc.drop_sold_text(rows, today) == 1
     assert [r["desc"] for r in rows] == ["", "text", "text"]
+
+
+def test_alerts_say_how_good_the_price_is(monkeypatch):
+    """The best prices first: a phone message shows six cars, and a great one is often gone in two weeks."""
+    cc = load("ca")
+    today = "2026-12-24"
+    model = cc.fit_prices(market("Z350", 60, 20000))
+    f = fair_of(cc, model, car(0, "Z350", 1, 100500, 2006))
+    ad = lambda i, k, **kw: car(i, "Z350", f * k, 100500 + i, 2006, first_seen=today, last_seen=today, place=f"T{i}, ON", source="kijiji", name="Z33 350Z", listing_id=f"kijiji:{i}", **kw)
+    rows = [ad(1, 1.3), ad(2, 1.0), ad(3, 0.86), ad(4, 0.93), ad(5, 0.4), ad(6, 0.5, red_flags="Goes to auction")] + [car(50 + i, "Z350", 1, first_seen="2026-11-01", status="gone", source="kijiji") for i in range(9)]
+    lines = [line for _, _, line in cc.alert_events(rows, today)]
+    assert len(lines) == 6 and not any("fair" in x for x in lines)                      # no fit yet: as before
+    monkeypatch.setattr(cc, "ALERT_MODEL", cc.ALERT_MODEL)
+    cc.ALERT_MODEL.update(model)
+    try:
+        ev = cc.alert_events(rows, today)
+    finally:
+        cc.ALERT_MODEL.clear()
+    assert [r["listing_id"] for _, r, _ in ev][:2] == ["kijiji:3", "kijiji:4"] and ev[-1][1]["listing_id"] == "kijiji:1"
+    assert "(great price, 1" in ev[0][2] and "% under fair)" in ev[0][2] and "(good price, " in ev[1][2]
+    assert "be careful" in next(x for _, r, x in ev if r["listing_id"] == "kijiji:5") and "fair" not in next(x for _, r, x in ev if r["listing_id"] == "kijiji:6")

@@ -418,6 +418,15 @@ def deal_of(vs, spread):
             else "high" if vs > -c["great"] else "over")
 
 
+def label_of(model, r):
+    """(label, share under the national fair price) of one ad; (None, 0.0) when there is no telling."""
+    lf = log_fair(model, 0.0, r) if model else None
+    if lf is None or NO_VERDICT.search(r.get("red_flags") or ""):
+        return None, 0.0
+    vs = 1 - (cash_price(r) or float(r["price"])) / math.exp(lf)
+    return deal_of(vs, spread_of(model, r)), vs
+
+
 PACE_DAYS, PACE_ADS = 14, 25
 
 
@@ -458,5 +467,5 @@ def model_export(m):
     return [round(m[0], 5), round(m[1], 5), round(m[2], 5), m[3], round(m[4], 4), round(m[5], 4), m[6]]
 
 
-__all__ = ["CONDITION", "FIT_ERR", "GEARBOX_LABEL", "VADJ", "VERSIONS", "area_of", "cash_price", "condition_of", "deal_cuts", "fair_rows", "fit_prices", "log_fair",
+__all__ = ["CONDITION", "FIT_ERR", "GEARBOX_LABEL", "VADJ", "VERSIONS", "area_of", "cash_price", "condition_of", "deal_cuts", "fair_rows", "fit_prices", "label_of", "log_fair",
            "log_fair_base", "mkey", "model_export", "pace", "score_rows", "spread_of", "state_level", "version_of"]

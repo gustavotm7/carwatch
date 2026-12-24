@@ -44,9 +44,21 @@ def _money_fmt():
     return br, sym, (lambda v: sym + (f"{int(v):,}".replace(",", "." if br else ",")))
 
 
+ALERT_MODEL = {}                                   # today's fair-price fit, once the run has one: the alerts then say how good a price is
+DEAL_WORDS = {"great": ("great price", "\u00f3timo pre\u00e7o"), "good": ("good price", "bom pre\u00e7o"), "sus": ("be careful", "cuidado")}
+
+
+def deal_words(r, br):
+    """(where it goes in the message, " (great price, 22% under fair)")."""
+    label, vs = cc.label_of(ALERT_MODEL, r)
+    if label not in DEAL_WORDS:
+        return {"high": 3, "over": 3}.get(label, 2), ""
+    return {"great": 0, "good": 1, "sus": 2}[label], f' ({DEAL_WORDS[label][br]}, {round(vs * 100)}% {"abaixo do justo" if br else "under fair"})'
+
+
 def alert_events(rows, today):
-    """[(model topic, row, line)] for today's new ads and price cuts; the same car on two sites counts once, and one
-    taken down and posted again is news only if it got cheaper."""
+    """[(model topic, row, line)] for today's new ads and price cuts, the best prices first (a great one is often gone in
+    two weeks); the same car on two sites counts once, and one taken down and posted again is news only if it got cheaper."""
     where = topic_of_family()
     cap = cc.MAX_PRICE.get(cc.COUNTRY["country"], 10 ** 7)
     br, sym, money = _money_fmt()
@@ -74,8 +86,9 @@ def alert_events(rows, today):
         else:
             continue
         seen.add(dup)
-        out.append((where[r["family"]], r, line))
-    return out
+        rank, words = deal_words(r, br)
+        out.append((rank, where[r["family"]], r, line + words))
+    return [e[1:] for e in sorted(out, key=lambda e: e[0])]
 
 
 def ntfy_send(sess, topic, body, title="CarWatch"):
@@ -317,4 +330,4 @@ def owner_alarm(sess, problems):
                      title=f"CarWatch {cc.COUNTRY['country']}: {n} problem{'s' if n > 1 else ''} in today's run")
 
 
-__all__ = ["BUSY_MIN", "NTFY", "OWNER_TOPIC", "_fits", "_money_fmt", "alert_events", "alert_topic", "health_problems", "load_watches", "ntfy_send", "owner_alarm", "phone_alerts", "search_history", "topic_of_family", "watch_alerts", "weekly_summary", "write_health"]
+__all__ = ["ALERT_MODEL", "BUSY_MIN", "NTFY", "OWNER_TOPIC", "_fits", "_money_fmt", "alert_events", "alert_topic", "health_problems", "load_watches", "ntfy_send", "owner_alarm", "phone_alerts", "search_history", "topic_of_family", "watch_alerts", "weekly_summary", "write_health"]

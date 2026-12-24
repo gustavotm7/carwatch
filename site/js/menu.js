@@ -126,7 +126,7 @@ function menuSheet() {
       ajustado por km, ano, versão, carroceria conversível ou não e por como o carro é vendido (repasse, leilão). Quanto abaixo dele vale um ponto depende do modelo:
       cerca de 3% onde carros iguais pedem quase o mesmo, até 8% onde os preços variam muito. Em modelos com poucos carros anunciados, o preço pesa menos.</p>
     <p>Preço local: com uma cidade escolhida em Localização, o preço justo é ajustado ao nível de preços da área.
-      Ele vem de todos os carros no raio, manuais e automáticos, comparados pelo mesmo modelo, km e ano. Com poucos carros
+      Ele vem dos carros no raio, comparados pelo mesmo modelo, km e ano, com os carros do dia a dia separados dos esportivos e clássicos. Com poucos carros
       na área, pesa mais a média do estado e da região. A nota, o % e a ordem passam a usar esse preço local.</p>
     ${AUTO ? `<p>Automáticos: cada carro é comparado só com automáticos do mesmo modelo e não perde pontos pelo câmbio.
       Alertas e pontos positivos de embreagem não valem para automáticos; os de câmbio (revisado, com tranco ou patinando) valem.</p>`
@@ -141,6 +141,8 @@ function menuSheet() {
     <p>Every car starts at ${DATA.score.base} of 10. The fair price is estimated from the other cars of the same model,
       adjusted for km, year, version, convertible or not and how the car is sold (as-is, rebuilt). How far under it is worth a point depends on the model:
       about 3% where alike cars all ask about the same, up to 8% where prices are all over the place. For models with only a few cars listed, the price counts less.</p>
+    <p>Local price: with a town picked under Location, the fair price moves to the price level around it, worked out from the cars there, commuters apart from
+      enthusiast cars (an old Civic asks about 13% less in Quebec, an M3 about 4%). With few cars nearby it leans on the province. The score, the % and the order then use it.</p>
     <p>Gearbox: a doubtful manual costs up to a point. Red flags from the ad text take points off (a rebuilt title costs 3);
       good signs such as rod bearings done add up to ${DATA.score.green_cap}.</p>
     ${COUNTRY === "CA" ? `<p>Sold prices from Bring a Trailer show in each car's details but don't change the score: they are US auction results,

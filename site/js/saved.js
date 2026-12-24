@@ -90,5 +90,6 @@ function aboutSheet() {
     <p>${L("Scores and fair prices are estimates from asking prices, not appraisals, and flags only catch what the seller wrote. Always inspect the car and its papers before paying.",
            "Notas e preços justos são estimativas a partir dos preços pedidos, não avaliações, e os alertas só pegam o que o vendedor escreveu. Sempre vistorie o carro e os documentos antes de pagar.")}</p>
     <p>${L("There is no account. Your saved ads, filters and towns stay on this phone.", "Não há cadastro. Anúncios salvos, filtros e cidades ficam só neste aparelho.")}
-      <a href="privacy.html" target="_blank" rel="noopener">${L("Privacy", "Privacidade")}</a></p>`, L("About", "Sobre"));
+      <a href="privacy.html" target="_blank" rel="noopener">${L("Privacy", "Privacidade")}</a></p>
+    <p class="fine">${L("Canadian towns: GeoNames, CC BY 4.0.", "Municípios: IBGE.")}</p>`, L("About", "Sobre"));
 }
