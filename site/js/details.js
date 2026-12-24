@@ -105,12 +105,16 @@ function goneTxt(g) {                         // "gone Nov 3 after 20 days"
 const DESC = {};
 const MUTE = () => L("The seller wrote nothing about the car: ask about accidents, repairs and papers.", "O vendedor não escreveu nada sobre o carro: pergunte sobre batidas, leilão, revisões e documentos.");
 const descHTML = t => `<div class="desc">${esc(t)}${t.length >= 690 ? "…" : ""}</div>`;
-function descInto(c) {
-  const file = DATA.desc_file, box = () => document.getElementById("descBox");
-  if (!file || !box()) return;
+function descOf(c) {                             // a promise of the ad's text
+  const file = DATA.desc_file;
+  if (c.desc || !file) return Promise.resolve(c.desc || "");
   DESC[file] ??= fetch("data/" + file + "?" + String(DATA.updated || "").slice(0, 16), {cache: "no-cache"})
     .then(r => r.ok ? r.json() : {}).catch(() => { delete DESC[file]; return {}; });
-  DESC[file].then(m => { const el = box(); if (el && el.dataset.car === c.id && m[c.id]) el.outerHTML = descHTML(m[c.id]); });
+  return DESC[file].then(m => m[c.id] || "");
+}
+function descInto(c) {
+  const box = () => document.getElementById("descBox");
+  if (box()) descOf(c).then(t => { const el = box(); if (el && el.dataset.car === c.id && t) el.outerHTML = descHTML(t); });
 }
 function detailSheet(c) {
   const g = GB()[c.trans] || GB().u, site = SITES[c.source] || {label: c.source}, ext = c.mine || c.shared;
@@ -125,6 +129,7 @@ function detailSheet(c) {
     <h2 class="dh">${c.year ?? ""} ${esc(brandOf(c.name))} <span class="pill">${esc(c.name)}</span></h2>
     <p class="sub"><b class="dp">${money(c.price)}</b> ${esc([c.km != null ? kmFull(c.km) : "", c.trim, BD()[c.body], g.label, placeTxt(c.place)].filter(Boolean).join(" · "))}</p>
     ${verdictHTML(c)}
+    ${c.red.includes("Goes to auction") ? "" : `<button type="button" class="secondary" data-msg="${esc(c.id)}">${L("Write to the seller", "Escrever para o vendedor")}</button>`}
     ${compareStrip(c)}
     ${ext ? `<p class="extnote">${c.shared ? L(`Shared with the group on ${fmtDate(c.first_seen)}.`, `Compartilhado no grupo em ${fmtDate(c.first_seen)}.`)
       : L(`Saved on this phone on ${fmtDate(c.first_seen)}.`, `Salvo neste aparelho em ${fmtDate(c.first_seen)}.`)}${c.km_guess ? " " + L("Km not given: the typical km for the year is used.", "Km não informada: usada a km típica do ano.") : ""}</p>` : ""}
@@ -161,6 +166,7 @@ function detailSheet(c) {
       <dt>Km</dt><dd>${c.km != null ? kmFull(c.km) : L("n/a", "n/d")}</dd>
       <dt>${L("Body", "Carroceria")}</dt><dd>${BD()[c.body] || L("n/a", "n/d")}</dd>
       <dt>${L("Location", "Localização")}</dt><dd>${esc(placeTxt(c.place) || L("n/a", "n/d"))}</dd>
+      ${c.seller ? `<dt>${L("Seller", "Vendedor")}</dt><dd>${c.seller === "p" ? L("Private", "Particular") : L("Dealer (tax is added to the price)", "Loja")}</dd>` : ""}
       <dt>${L("Listed on", "Site")}</dt><dd>${esc(site.label)}${c.listed ? `, ${fmtDate(c.listed)}` : ""}${(c.also || []).map(a =>
         `<br>${L("Also on", "Também no")} ${esc((SITES[a.source] || {label: a.source}).label)}: ${money(a.price)}${a.price === c.price ? "" : a.price > c.price
           ? L(` (${money(a.price - c.price)} more)`, ` (${money(a.price - c.price)} a mais)`) : ""}`).join("")}</dd>

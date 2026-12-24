@@ -261,6 +261,86 @@ const tests = {
       await p.done();
     }
   },
+  async "a message for the seller: in their language, with what the ad leaves open, ready to copy or send"() {
+    const brz = d => { const c = d.cars.find(c => c.family === "ZC6" && c.trans === "m" && c.km && c.fair && c.photos.length);
+      Object.assign(c, {year: 2014, place: "Laval, QC", seller: "d", trim: "Sport-tech", red: ["Modified"], green: [], score: 10, price: 11480, km: 107769, days: 5}); delete c.facts; delete c.doubt; return c; };
+    const id = brz(data("cars.json")).id;
+    const p = await phone({json: {"cars.json": d => { const c = brz(d); d.cars = [c, ...d.cars.filter(x => x !== c)]; }, "cars_desc.json": d => ({...d, [id]: "Super propre. Appelez Marc au (514) 555-0148."})}, permissions: ["clipboard-read", "clipboard-write"]});
+    await p.evaluate(i => openCar(i), id); await settle(p);
+    await p.click("#sheet [data-msg]"); await settle(p);
+    const text = () => p.locator("#msgTxt").inputValue();
+    assert.match(await text(), /^Bonjour! Votre Subaru BRZ Sport-tech 2014 \(107\s769 km, 11\s480 \$\) est-elle toujours à vendre\?/);
+    assert.match(await text(), /Le prix de 11\s480 \$ comprend-il tous les frais[^]*CARFAX[^]*Quelles pièces ne sont pas d'origine/);
+    await p.click("[data-msglang=en]");
+    assert.match(await text(), /^Hi! Is your 2014 Subaru BRZ Sport-tech \(107,769 km, \$11,480\) still for sale\?/);
+    assert.match(await text(), /tracked or drifted[^]*Which parts are aftermarket/);                  // the BRZ's own question, and this ad's
+    const first = p.locator("[data-ask]").first(), q = await first.innerText();
+    await first.click();
+    assert.ok(!(await text()).includes(q), "a question taken off stays in the message");
+    await p.click("[data-ask=offer]");
+    assert.match(await text(), /would you take \$1\d,\d{3}\?/);
+    await p.locator("#msgTxt").evaluate(t => { t.value += " PS: evenings are best."; });
+    await p.waitForSelector("#msgSend");                                                              // the number came from the ad's text
+    assert.match(await p.locator("#msgSend").innerText(), /514-555-0148/);
+    await p.evaluate(() => document.querySelector("#msgSend").addEventListener("click", e => { window.sent = e.currentTarget.href; e.preventDefault(); }));
+    await p.click("#msgSend");
+    assert.match(decodeURIComponent(await p.evaluate("sent")), /^sms:\+15145550148\?body=Hi! Is your 2014[^]*PS: evenings are best\.$/);
+    await p.click("#msgCopy");
+    assert.match(await p.evaluate("navigator.clipboard.readText()"), /PS: evenings are best\.$/);
+    await p.done();
+
+    const b = await phone({country: "BR", json: {"cars_br.json": d => { const c = d.cars.find(c => c.family === "PUNTO_TJET" && c.fair); Object.assign(c, {id: "napista:x1", desc: "Aceito troca. Zap (21) 96895-0237", red: ["Needs a trade-in"], green: []}); d.cars = [c, ...d.cars.filter(x => x !== c)]; }}});
+    await b.evaluate(() => sellerSheet(carById("napista:x1"))); await settle(b);
+    const t = await b.locator("#msgTxt").inputValue();
+    assert.match(t, /^Olá! O Fiat Punto T-Jet \d{4} \([\d.]+ km, R\$\s[\d.]+\) ainda está à venda\?[^]*valor total à vista, sem troca[^]*laudo cautelar[^]*turbina[^]*quando posso ir ver\?/);
+    await b.waitForFunction(() => /96895-0237/.test(document.querySelector("#msgSend")?.textContent || ""));
+    await b.evaluate(() => document.querySelector("#msgSend").addEventListener("click", e => { window.sent = e.currentTarget.href; e.preventDefault(); }));
+    await b.click("#msgSend");
+    assert.match(await b.evaluate("sent"), /^https:\/\/wa\.me\/5521968950237\?text=Ol%C3%A1/);
+    await b.done();
+  },
+  async "every tracked model has a question of its own for the seller, and a name the seller knows"() {
+    for (const [country, langs, none] of [["CA", ["en", "fr"], ["YARIS_S"]], ["BR", ["pt"], ["YARIS_S", "ELISE_S2"]]]) {
+      const p = await phone({country});
+      const {bare, odd} = await p.evaluate(([langs, none]) => {
+        const all = [...new Map(allNames().map(n => [n.family, n])).values()], years = n => Array.from({length: n.years[1] - n.years[0] + 1}, (_, i) => n.years[0] + i);
+        return {bare: all.filter(n => !none.includes(n.family) && langs.some(l => !years(n).some(year => modelAsks({family: n.family, year, trans: "m"}, l).length))).map(n => n.name),
+          odd: allNames().map(n => carWords({name: n.name, trim: ""})).filter(w => /\b(?:E\d\d|F\d\d|Mk\d|9[89]\d|S197|S550|Z[CDN]\d|A[78]0|gen|undefined)\b|\(|\//.test(w) || /^(\S+) \1\b/.test(w))};
+      }, [langs, none]);
+      assert.deepEqual(bare, [], `${country}: no question`);
+      assert.deepEqual(odd, [], `${country}: odd names`);
+      await p.done();
+    }
+  },
+  async "saved cars side by side: the best numbers marked, cars swapped in and out"() {
+    const cars = data("cars.json").cars.filter(c => c.km && c.fair && !c.red.length).slice(0, 5);
+    const p = await phone({store: {"cw-saved-CA": JSON.stringify(cars.map(c => ({id: c.id, at: "2026-12-01", name: c.name, year: c.year, price: c.price, km: c.km, trans: c.trans, photo: "", url: c.url})))}});
+    await p.click("#tabSaved"); await p.click("[data-compare]"); await settle(p);
+    assert.equal(await p.locator(".cmp thead th").count(), 4);
+    assert.equal(await p.locator(".cmp-pick .chip").count(), 5);
+    const price = await p.locator(".cmp tbody tr").first().locator("td.best").innerText();
+    const four = cars.slice(0, 4).map(c => c.facts?.cash || c.price);
+    assert.equal(+price.replace(/\D/g, ""), Math.min(...four));
+    await p.locator(".cmp-pick .chip").nth(4).click();                      // a fifth takes the oldest pick's place
+    assert.equal(await p.locator(".cmp thead th").count(), 4);
+    assert.deepEqual(await p.evaluate("CMP"), cars.slice(1).map(c => c.id));
+    for (let i = 1; i <= 3; i++) await p.locator(".cmp-pick .chip").nth(i).click();
+    assert.equal(await p.locator(".cmp thead th").count(), 2, "never fewer than two");
+    await p.locator(".cmp thead button").first().click(); await settle(p);
+    assert.match(await sheetText(p), /fair price/i);
+    await p.done();
+  },
+  async "cars near a Canadian town: picked from the list, with the distance on each card"() {
+    const p = await phone({json: {"cars.json": d => { d.cars.forEach((c, i) => { c.geo = i < 3 ? [45.42 + i / 10, -75.7] : [49.26, -123.1]; }); }}});
+    await p.click("#locEdit"); await p.waitForFunction(() => document.querySelectorAll("#townList option").length > 2000);
+    await p.fill("#townIn", "ottawa, on"); await p.click("#townAdd"); await settle(p);
+    await p.click("#sheet [data-close]"); await settle(p);
+    assert.match(await p.locator(".listbar .count").innerText(), /^3 of [\d,]+ cars within 100 km of Ottawa, ON$/);
+    assert.match(await p.locator("#list .card").first().innerText(), /\d+ km/);
+    await p.reload(); await p.waitForSelector("#list .card");
+    assert.match(await p.locator(".locrow").innerText(), /Ottawa, ON/);
+    await p.done();
+  },
   async "the owner's tools are not in everyone's menu"() {
     for (const [url, there] of [["", false], ["?owner=1", true]]) {
       const p = await phone({url});

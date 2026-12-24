@@ -52,7 +52,8 @@ function savedView() {
     <p>${L("Tap the heart on a car to keep it here. CarWatch follows its price and tells you when it is gone.",
            "Toque no coração de um carro para guardá-lo aqui. O CarWatch acompanha o preço e avisa quando sair do ar.")}</p>
     <button type="button" data-tab="list">${L("Browse cars", "Ver carros")}</button></div>`;
-  return part(L("Saved ads", "Anúncios salvos"), list.map(row).join(""))
+  const compare = cmpCars().length > 1 ? `<button type="button" class="secondary cmp-open" data-compare>${L("Compare side by side", "Comparar lado a lado")}</button>` : "";
+  return part(L("Saved ads", "Anúncios salvos"), (list.length ? compare : "") + list.map(row).join(""))
     + part(L("Ads you added", "Anúncios que você adicionou"), added.map(c => card(c)).join(""))
     + part(L("From your group", "Do seu grupo"), group.filter(c => !c.mine).map(c => card(c)).join(""));
 }

@@ -13,6 +13,9 @@ document.addEventListener("click", e => {
   if (t.closest("[data-close]") || t.id === "scrim") return closeSheet();
   const sv = t.closest("[data-save]");
   if (sv) return toggleSave(sv.dataset.save);
+  const ms = t.closest("[data-msg]");
+  if (ms) { const c = carById(ms.dataset.msg); return c && sellerSheet(c); }
+  if (t.closest("[data-compare]")) return compareSheet();
   const sh = t.closest("[data-share]");
   if (sh) { const c = carById(sh.dataset.share); return c && shareCar(c); }
   const tb = t.closest("[data-tab]");
