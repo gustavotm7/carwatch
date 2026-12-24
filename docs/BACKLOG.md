@@ -9,8 +9,10 @@ The order of work is in `docs/MVP_PLAN.md`; this is everything else.
 - **The target purchase** the tool should serve: car, budget, date. It decides which alarms and views matter most.
 - **Brazil's commuter automatics** (FA5 / FB Civic, Yaris sedan): keep or drop? They are about 75% of Brazil's data
   (and most of `cars_br_auto.json`).
-- **More Brazilian sites for classics** (iCarros, Chaves na Mão, UsadosBR, SóCarrão): read them only if they answer
-  without a bot challenge.
+- **OLX, Mercado Livre and Marketplace from the phone.** They only open to a person's own browser. A small reader run by
+  hand on a search page (a bookmark in Chrome, or a userscript in Firefox) could send every ad on it to CarWatch, with
+  price and km, and the same for Webmotors' prices. Needs one try on Gustavo's phone per site. Mercado Livre's alert e-mails
+  could then come in by themselves through a Google script.
 
 ## Car lists
 
@@ -31,6 +33,9 @@ The order of work is in `docs/MVP_PLAN.md`; this is everything else.
   `match` / `none` rules and use them in the app.
 
 ## Collector
+
+- **SóCarrão's big model pages** (Gol, Uno, Corsa, Ka, Sandero, 208: 7 to 28 pages of 55 ads each) are not read for their
+  few GTI, Turbo, GSi, Sport, R.S. and GT cars; the other sites cover those. Read them weekly if the cars matter.
 
 - **The Windows workbook** (`cw_excel.py`, photo downloads, `--done-file`: about 700 lines) only serves CarWatch.xlsm,
   which is not in the repository. If nobody uses it any more, delete it.

@@ -30,7 +30,7 @@ async function phone({country = "CA", json = {}, photo = () => true, sw = "block
   p.on("pageerror", e => p.errors.push(e.message));
   await ctx.route(u => u.origin !== base, r => r.request().resourceType() !== "image" ? r.abort()
     : photo(r.request().url()) ? r.fulfill({contentType: "image/gif", body: GIF}) : r.fulfill({status: 404, contentType: "application/xml", body: "<Error/>"}));
-  for (const f in json) await ctx.route(u => u.pathname === "/data/" + f, r => { const d = data(f); r.fulfill({json: json[f](d) || d}); });
+  for (const f in json) await ctx.route(u => u.pathname === "/data/" + f, r => { const d = fs.existsSync(path.join(SITE, "data", f)) ? data(f) : {}; r.fulfill({json: json[f](d) || d}); });
   await p.goto(base + "/" + url);
   await p.waitForSelector("#list .card, #list .empty");
   p.done = async () => { assert.deepEqual(p.errors, [], "page errors"); await ctx.close(); };
@@ -110,6 +110,27 @@ const tests = {
     assert.match(await p.locator("#toast").innerText(), /Saved/);
     await p.reload(); await p.waitForSelector("#list .card"); await p.click("#tabSaved");
     assert.equal(await p.locator("#list .card").getAttribute("data-id"), id);
+    await p.done();
+  },
+  async "Webmotors' cars are counted for the car in view and open in a sheet, new ones first"() {
+    const [a, b] = data("cars_br.json").names.map(n => n.name), ad = (id, name, year, first, updated, trans = "m") =>
+      ({id, name, family: "X", year, version: "4.1 SS " + id, trans, path: "x/" + id, updated, first});
+    const p = await phone({country: "BR", json: {"cars_br.json": d => { d.index_file = "cars_br_index.json"; }, "cars_br_index.json": () =>
+      ({read: "2026-12-26", since: "2026-12-24", base: "https://www.webmotors.com.br/comprar/", ads: [ad("1", a, 1990, "", "2026-12-20"), ad("2", a, 1988, "2026-12-26", "2026-12-26"),
+        ad("3", b, 1995, "", "2026-07-01"), ad("4", b, 2012, "", "2026-12-25", "a")]})}});
+    await p.waitForSelector(".wm");
+    assert.match(await p.locator(".wm").innerText(), /3 carros no Webmotors, 1 novo\. O preço está no anúncio/);
+    await p.evaluate(n => { state.names = [n]; render(); }, a);
+    assert.match(await p.locator(".wm").innerText(), new RegExp("2 .+ no Webmotors"));
+    await p.click("#indexBtn"); await settle(p);
+    const links = p.locator("#sheet .idx a");
+    assert.deepEqual(await links.evaluateAll(l => l.map(x => x.href)), ["2", "1"].map(i => "https://www.webmotors.com.br/comprar/x/" + i));
+    assert.match(await links.first().innerText(), /1988[\s\S]*4\.1 SS 2[\s\S]*novo[\s\S]*hoje/);
+    assert.match(await links.last().innerText(), /há 6 dias/);
+    assert.ok((await links.first().boundingBox()).height >= 44);
+    await p.click("#sheet [data-close]"); await settle(p);
+    await p.evaluate(() => { state.names = []; state.yearFrom = 1994; render(); });
+    assert.match(await p.locator(".wm").innerText(), /^1 /);
     await p.done();
   },
   async "a saved automatic shows and opens from the manual list"() {

@@ -139,4 +139,4 @@ def export_index(path):
 
 cc.READERS["webmotors"] = webmotors
 
-__all__ = ["INDEX_DAYS", "export_index", "index_lines", "load_index", "read_address", "take_index", "update_index", "version_text", "version_words", "webmotors"]
+__all__ = ["AUTO_WORDS", "INDEX_DAYS", "export_index", "index_lines", "load_index", "read_address", "take_index", "update_index", "version_text", "version_words", "webmotors"]

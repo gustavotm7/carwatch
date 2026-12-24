@@ -51,11 +51,13 @@ def alert_events(rows, today):
     cap = cc.MAX_PRICE.get(cc.COUNTRY["country"], 10 ** 7)
     br, sym, money = _money_fmt()
     out, seen, same = [], set(), cc.same_cars(rows)
-    began = {}                                           # the day CarWatch started reading each site
+    ads = {}                                             # site -> [its ads, those first seen today]
     for r in rows:
-        began[r["source"]] = min(r["first_seen"] or "9999", began.get(r["source"], "9999"))
+        n = ads.setdefault(r["source"], [0, 0])
+        n[0] += 1
+        n[1] += r["first_seen"] == today
     for r in rows:
-        if began[r["source"]] == today:                  # its first day: every ad would look new
+        if ads[r["source"]][0] == ads[r["source"]][1] >= 10:     # the site's first day: every ad would look new
             continue
         if r["status"] != "active" or not r["price"] or int(r["price"]) > cap or r["family"] not in where:
             continue

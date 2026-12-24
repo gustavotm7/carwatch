@@ -57,6 +57,11 @@ def nice(text):
     return " ".join(w if len(w) <= 3 or re.search(r"[\d/.]", w) or not w.isupper() else w.capitalize() for w in str(text).split())
 
 
+def gear(text):
+    """These sites write 'Mec\u00e2nico' for manual; the collector's gearbox rule reads 'Manual'."""
+    return "Manual" if re.search(r"mec[a\u00e2]nic|manual", str(text or ""), re.I) else str(text or "")
+
+
 def locs(text):
     """The addresses in a sitemap."""
     return [unescape(u) for u in re.findall(r"<loc>\s*(?:<!\[CDATA\[)?\s*(.*?)\s*(?:\]\]>)?\s*</loc>", text or "", re.S)]
@@ -91,7 +96,7 @@ def chavesnamao(site, base):
         for x in data["results"]:
             loc = x.get("location") or {}
             out.append(ad(x["id"], x["url"], x.get("year"), nice(f'{x.get("year") or ""} {x.get("brand") or ""} {x.get("model") or ""} {x.get("version") or ""}'),
-                          gear=x.get("transmission") or "", price=cc.to_int(x.get("priceBRL")), km=cc.to_int(x.get("kmDriven")),
+                          gear=gear(x.get("transmission")), price=cc.to_int(x.get("priceBRL")), km=cc.to_int(x.get("kmDriven")),
                           place=cc._place(loc.get("city"), loc.get("state")), photos=[CNM_PHOTO + x["imageUrl"]] if x.get("imageUrl") else [],
                           one_photo=True))
         pages = (data.get("pagination") or {}).get("totalPages") or 0
@@ -108,8 +113,9 @@ def chavesnamao_ad(html):
     info = {"desc": _text(m[2]) if m else "", "images": [CNM_PHOTO + p for p in photos]}
     when = re.search(r'"datePublished":\s*"(\d{4}-\d\d-\d\d)', html)
     body = re.search(r"Carroceria\s*\n\s*([^\n]{3,20})", cc.html_text(html))
+    box = re.search(r'"vehicleTransmission":\s*"([^"]+)"', html)
     return {**info, **({"image": info["images"][0]} if photos else {}), **({"listed": when[1]} if when else {}),
-            **({"body_raw": body[1]} if body else {})}
+            **({"body_raw": body[1]} if body else {}), **({"trans_field": gear(box[1])} if box else {})}
 
 
 # --------------------------------------------------------------------------------------------
@@ -160,7 +166,7 @@ def socarrao(site, base):
             name = lambda k: (x.get(k) or {}).get("name") or ""
             loc = x.get("location") or {}
             out.append(ad(x["id"], urls.get(str(x["id"]), ""), x.get("modelYear"),
-                          f'{x.get("modelYear") or ""} {name("brand")} {name("model")} {name("version")}', gear=name("transmission"),
+                          f'{x.get("modelYear") or ""} {name("brand")} {name("model")} {name("version")}', gear=gear(name("transmission")),
                           price=cc.to_int((x.get("priceInfo") or {}).get("price")), km=cc.to_int(x.get("km")), body_raw=name("bodywork"),
                           place=cc._place((loc.get("city") or {}).get("name"), (loc.get("state") or {}).get("uf")), photos=x.get("vehicleImages") or []))
         page += 1
@@ -174,7 +180,7 @@ def socarrao_ad(html):
     if v:
         info.update(title=f'{v.get("modelYear") or ""} {v.get("brandName") or ""} {v.get("modelName") or ""} {v.get("versionName") or ""}'.strip(),
                     price=cc.to_int((v.get("price") or {}).get("amount")), km=cc.to_int(v.get("mileage")), year=cc.to_int(v.get("modelYear")),
-                    trans_field=v.get("gear") or "", body_raw=v.get("bodyType") or "", place=cc._place(v.get("cityName"), v.get("uf")),
+                    trans_field=gear(v.get("gear")), body_raw=v.get("bodyType") or "", place=cc._place(v.get("cityName"), v.get("uf")),
                     desc=v.get("description") or "", listed=str(v.get("createdAt") or "")[:10],
                     images=[p for p in v.get("photos") or [] if isinstance(p, str)])
         if info["images"]:
@@ -199,9 +205,9 @@ def usadosbr(site, base):
             m = USA_AD.search(url)
             if not m or m[1] not in makes:
                 continue
-            title = f"{m[5]} {m[1]} {m[2]} {m[3]}".replace("-", " ")
-            ident = cc.identify(title, "", int(m[5]), m[3].replace("-", " "))[1]
-            if ident and ident[0] not in cc.DAILY and not cc.is_auto_gear(m[3].replace("-", " ")):
+            title, version = f"{m[5]} {m[1]} {m[2]} {m[3]}".replace("-", " "), m[3].replace("-", " ")
+            ident = cc.identify(title, "", int(m[5]), version)[1]
+            if ident and ident[0] not in cc.DAILY and (ident[0] in cc.ALLOW_AUTO or not cc.AUTO_WORDS.search(version)):
                 out.append({**ad(m[0].split("utilitarios/")[1], url, m[5], title), "address_only": True})
     if not out:
         raise ValueError("no ads in the lists")
@@ -217,7 +223,7 @@ def usadosbr_ad(html):
     mod = ver.get("model") or {}
     info = {"title": f'{v.get("yearMod") or ""} {(mod.get("brand") or {}).get("name") or ""} {mod.get("name") or ""} {ver.get("name") or ""}'.strip(),
             "price": cc.to_int(v.get("value")), "km": cc.to_int(v.get("km")), "year": cc.to_int(v.get("yearMod")),
-            "trans_field": (v.get("shifter") or {}).get("name") or "", "body_raw": (v.get("style") or {}).get("name") or "",
+            "trans_field": gear((v.get("shifter") or {}).get("name")), "body_raw": (v.get("style") or {}).get("name") or "",
             "place": cc._place(city.get("name"), (city.get("state") or {}).get("abbrev")), "status": v.get("status") or "",
             "desc": v.get("comments") or "", "images": [USA_PHOTO + p["name"] for p in v.get("images") or [] if p.get("name")]}
     if info["images"]:

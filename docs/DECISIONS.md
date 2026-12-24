@@ -4,10 +4,11 @@ What was decided and why, newest first. Change a rule here before changing the c
 
 ## Rules that hold everywhere
 
-- **No getting around bot protection.** CarWatch reads only sites that answer a plain request. OLX, Webmotors,
-  Mercado Livre and Facebook Marketplace stay one-tap search links, and their ads come in only when a person pastes or
-  shares them (**Check an ad**). A site that answers 403 is reported, not worked around: no scraping services, no
-  browser automation, no rotating addresses. The health check's "refused" alarm exists to make this visible.
+- **No getting around bot protection.** CarWatch reads only what answers a plain request. OLX, Mercado Livre,
+  Facebook Marketplace and Webmotors' own pages stay one-tap search links, and their ads come in only when a person
+  pastes or shares them (**Check an ad**). A site that answers 403 is reported, not worked around: no scraping services,
+  no browser automation, no rotating addresses. The health check's "refused" alarm exists to make this visible. What a
+  site itself publishes for other software (an index, an endpoint) is a front door, not a way around (24 Dec).
 - **No manufacturer logos.** The app groups models by brand name, in text.
 - **Metric units, power in cv.** Generations are named by chassis code (AP1, E46, R56).
 - **Brazil is manual-only**, with these exceptions behind the app's Manual/Automatic button (`allow_auto`): the FA5
@@ -39,6 +40,23 @@ What was decided and why, newest first. Change a rule here before changing the c
 
 ## How the sites behave (learned the hard way)
 
+- **What each site answers GitHub's servers** (24 Dec probes, one ordinary request each):
+  - *Open, and read since:* Chaves na Mão (robots.txt invites software to `/api/mcp`, no key), SóCarrão, UsadosBR,
+    Craigslist.
+  - *Half open:* Webmotors. Its pages answer 403 (PerimeterX, which people report also refusing home connections and
+    paid proxies), but robots.txt lists an index of every ad, rewritten daily about 09:00 UTC. No price in it.
+  - *Closed:* OLX (Cloudflare 403, robots.txt included), iCarros (403), Mercado Livre (a check page; its search API
+    answers 403 even with a key), Facebook Marketplace (login page), CarGurus.ca (406), CarPages (403), Carfax.ca
+    (403), eBay.ca (403).
+- **Official assistants' apps:** OLX and Webmotors both have a ChatGPT app (May and August 2026). Fine for a question by
+  hand; no published address for other software was found. CarGurus' own endpoint covers the US only.
+- **Alerts the closed sites offer:** Mercado Livre sends e-mail for a saved car search; OLX only notifies in its phone
+  app; Marketplace can notify by push and, if switched on, by e-mail.
+- **Chaves na Mão, SóCarrão** write "Mecânico" for manual. A removed ad is a 200 "Página não encontrada" on the first,
+  another status on the second; UsadosBR sends it to a search page; Craigslist answers 404.
+- **Craigslist** fills a small city's results with nearby ones, US cities included, and its search date is the last
+  renewal: the day an ad went up is only on its page.
+
 - **NaPista:** an unknown model address quietly returns the whole brand's results. Its search results carry one photo
   per ad (21 Dec probe); its ad pages carry them all. A taken-down ad's page answers 410 and its photos 404 at once.
 - **Mobiauto blocks some countries.** From Canada its site is blank and its photos fail (22 Dec, screenshots from
@@ -59,6 +77,23 @@ What was decided and why, newest first. Change a rule here before changing the c
   are mostly the sold ones. The safety check counts every ad confirmed that day, or it would block real removals.
 - **GitHub's schedule:** the cron is 09:17 UTC, but GitHub often starts it hours late (it skipped 1 Dec entirely);
   hence the watchdog. Sites this workspace can't reach are probed on GitHub with `probes/site_probe.py` (the probe workflow).
+
+## 24 December 2026 (sites that weren't read)
+
+- **CarWatch is Gustavo's own tool to look for cars, not a product.** It is on GitHub and public only because that is
+  free and simple. The store plan (`MVP_PLAN.md`) and the public version wait.
+- **New sites by what they add, measured first.** Run through CarWatch's own rules and compared by model, year and km
+  with the cars it had: Chaves na Mão, SóCarrão and UsadosBR add 194 enthusiast cars to 438 (the everyday Civics and
+  Yaris left out), all with a price. Commuters are not taken from them: the older sites have thousands.
+- **Webmotors' cars stay apart.** An address says what the car is, not what it costs, so they get no score, no place in
+  the list and no part in the fair price. On 23 Dec: 451 manual enthusiast cars updated in the last six months, more than
+  the list had. Ads untouched for longer are left out: some in the index date from 2006.
+- **The new sites are read side by side**, a thread and a pace for each, while NaPista and Mobiauto are read: they add
+  little to a run that was already near its limit. Search data leads and confirms; each new ad's page is opened once for
+  its text and photos.
+- **One car, any number of sites.** The cheapest ad leads and the others sit under it. When Mobiauto leads and another
+  site has photos, those show: Mobiauto's don't load from Canada (159 cards on that day's list).
+- **A site's first day is not news:** its ads don't go out as phone alerts.
 
 ## 23 December 2026 (towards an MVP: docs/MVP_PLAN.md)
 

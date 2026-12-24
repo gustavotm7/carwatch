@@ -39,11 +39,12 @@ def read(app, name):
 def test_only_permitted_sites(app):
     for f in (app / "data").glob("*.json"):
         text = f.read_text(encoding="utf-8").lower()
-        assert not any(h in text for h in ("kijiji.ca", "mobiauto.com.br")), f.name
+        assert not any(h in text for h in ("kijiji.ca", "mobiauto.com.br", "craigslist.org", "chavesnamao.com.br", "socarrao.com.br", "usadosbr.com")), f.name
     ca, br = read(app, "cars.json"), read(app, "cars_br.json")
     assert len(ca["cars"]) > 300 and len(br["cars"]) > 300
     assert {c["source"] for c in ca["cars"]} == {"autotrader"} and not ca["comps"]
     assert {c["source"] for c in br["cars"]} == {"napista"}
+    assert not br.get("index_file") and not list((app / "data").glob("*_index.json"))              # Webmotors' ads
     for d in (ca, br, read(app, ca["auto_file"]), read(app, br["auto_file"])):
         for k in ("desc_file", "photos_file"):
             assert (app / "data" / d[k]).exists()

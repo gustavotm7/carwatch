@@ -36,7 +36,7 @@ function sortHTML() {                           // Score | Price, plus the order
 }
 function othersHTML() {                         // sites that can't be read: search them, or paste one of their ads
   const links = (DATA.links || []).length;
-  return `<div class="others"><span>${links ? L("<b>OLX, Webmotors, Mercado Livre and Marketplace</b> aren't read automatically.", "<b>OLX, Webmotors, Mercado Livre e Marketplace</b> não são lidos automaticamente.")
+  return indexHTML() + `<div class="others"><span>${links ? L("<b>OLX, Mercado Livre and Marketplace</b> aren't read automatically.", "<b>OLX, Mercado Livre e Marketplace</b> não são lidos automaticamente.")
       : L("<b>Marketplace and other sites</b> aren't read automatically.", "<b>Marketplace e outros sites</b> não são lidos automaticamente.")}</span><span class="ob">${links
       ? `<button id="othersBtn" type="button">${L("Search them", "Pesquisar")}</button>` : ""}<button id="evalBtn" type="button">${L("Check an ad", "Avaliar anúncio")}</button></span></div>`;
 }

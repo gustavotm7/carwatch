@@ -32,6 +32,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .others button{min-height:42px}
 .others .ob{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .others .ob button{margin-left:0}
+.others.wm{margin-bottom:0}
+.idx{border-top:1px solid var(--line)}
+.idx summary{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;list-style:none}
+.idx summary::-webkit-details-marker{display:none}
+.idx summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 auto;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.idx[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.idx small,.idx .n{color:var(--muted)}
+.idx .nw{font:600 11px/1.5 var(--sans);border-radius:999px;padding:1px 7px;background:#e9eef5;color:#10151c}
+.idx ul{list-style:none;margin:0 0 8px;padding:0}
+.idx a{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--text);text-decoration:none;font-size:15px}
+.idx a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idx a small{margin-left:auto;white-space:nowrap}
 #sheet .sub a,#sheet p a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
 .tag.grp{background:#dfe8ff;color:#122046}
 .evpaste{display:flex;gap:8px;align-items:stretch;margin:4px 0 6px}

@@ -25,7 +25,10 @@ PERMITTED = {}
 CONTACTS_OUT = [("O texto aparece como o vendedor escreveu.", "Telefones e e-mails escritos no texto são retirados."),
                 ("The text appears as the seller wrote it.", "Phone numbers and e-mails written in the text are taken out.")]
 HOSTS = {"napista": "napista.com.br", "mobiauto": "mobiauto.com.br", "autotrader": "autotrader.ca", "kijiji": "kijiji.ca",
-         "carpages": "carpages.ca", "bat": "bringatrailer.com"}
+         "carpages": "carpages.ca", "bat": "bringatrailer.com", "chavesnamao": "chavesnamao.com.br", "socarrao": "socarrao.com.br",
+         "usadosbr": "usadosbr.com", "craigslist": "craigslist.org"}
+# files in the data folders that hold one site's data: left out without its permission ("webmotors": its ad index)
+FILES = {"comps_": "bat", "webmotors.json": "webmotors"}
 COUNTRIES = {"ca": ("cars_config.json", "data", "cars", ["--skip-sources", "carpages"]),
              "br": ("cars_config_br.json", "data_br", "cars_br", [])}
 EMAIL = r"[\w.+-]+@[\w-]+\.[\w.]*\w"
@@ -53,7 +56,7 @@ def rebuild(cc, site, tmp):
     data = os.path.join(tmp, folder)
     os.makedirs(data)
     for f in glob.glob(os.path.join(src, "*")):    # sold prices, exchange rates
-        if os.path.isfile(f) and not os.path.basename(f).startswith(("car_listings_", "collector_log") + (() if "bat" in PERMITTED else ("comps_",))):
+        if os.path.isfile(f) and not os.path.basename(f).startswith(("car_listings_", "collector_log", *(k for k, s in FILES.items() if s not in PERMITTED))):
             shutil.copy(f, data)
     base = os.path.join(data, os.path.basename(snap))
     with open(base, "w", newline="", encoding="utf-8") as f:
