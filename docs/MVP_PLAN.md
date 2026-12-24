@@ -1,5 +1,7 @@
 # CarWatch MVP plan
 
+**Waiting since 24 December:** CarWatch is for Gustavo's own use, not a product. Kept for if that changes.
+
 23 December 2026. Goal: put CarWatch in the hands of 12 to 20 real people through the Play Store's closed test, and
 learn whether it helps them buy a car.
 

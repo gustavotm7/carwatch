@@ -104,6 +104,9 @@ GONE_RECHECK_DAYS = 7                              # keep re-checking 'gone' ads
 # Searches come from cars_config.json (per car, per site). Extra searches can be added here as (source, url).
 EXTRA_SEARCHES = []
 SEARCHES = []                                       # filled by load_config()
+SIDE = {"chavesnamao", "socarrao", "usadosbr", "craigslist", "webmotors"}   # sites read by cw_sites.py, alongside the others
+SIDE_SEARCHES = []                                  # their searches, also from the config
+DAILY = set()                                       # families the config calls daily drivers
 
 # Score settings: written to the Summary tab every day. Change them HERE to make a change stick.
 SCORE = {
@@ -138,6 +141,7 @@ LINK_RE = {
     "napista": re.compile(r"(?:https?://napista\.com\.br)?(/anuncios/(" + UUID + r"))"),
     "mobiauto": re.compile(r"(?:https?://www\.mobiauto\.com\.br)?(/comprar/carros/[a-z0-9\-]+/[a-z0-9\-]+/[a-z0-9\-]+/"
                            r"\d{4}/[a-z0-9\-]+/detalhes/(\d{5,10}))"),
+    "socarrao": re.compile(r"(?:https?://www\.socarrao\.com\.br)?(/[a-z]{2}/[a-z0-9\-]+/[a-z0-9\-]+/[a-z0-9\-]+/(\d{2,10}))\b"),
 }
 HOSTS = {"autotrader": "https://www.autotrader.ca", "kijiji": "https://www.kijiji.ca",
          "carpages": "https://www.carpages.ca", "napista": "https://napista.com.br",
@@ -155,6 +159,8 @@ def id_key(row):
     lid = row["listing_id"]
     if row["source"] == "carpages":
         return lid.rsplit("-", 1)[-1]
+    if row["source"] == "chavesnamao":
+        return "id-" + lid.split(":")[-1]
     return lid.split(":")[-1]
 
 
@@ -170,7 +176,7 @@ COMPS = {}             # family -> sold-price settings (Bring a Trailer page ids
 
 def load_config(path=None):
     """Read cars_config.json (next to the script, or one folder up) and fill the car rules."""
-    global MODELS, SEARCHES
+    global MODELS, SEARCHES, SIDE_SEARCHES
     cands = [path] if path else [os.path.join(HERE, "cars_config.json"), os.path.join(HERE, "..", "cars_config.json")]
     cfg_path = next((c for c in cands if c and os.path.exists(c)), None)
     if not cfg_path:
@@ -184,8 +190,8 @@ def load_config(path=None):
                            "links": [{"site": s, "url": u} for s, u in m.get("links", [])],
                            "links_auto": [{"site": s, "url": u} for s, u in m.get("links_auto", [])]}
                           for m in MODELS if m.get("links") or m.get("links_auto")])
-    FAMILY_STYLE.clear(); TRIMS.clear(); NEEDS_TEXT_CONFIRM.clear(); COMPS.clear(); ALLOW_AUTO.clear(); SPLITS.clear(); GEN_BODY.clear()
-    searches = []
+    FAMILY_STYLE.clear(); TRIMS.clear(); NEEDS_TEXT_CONFIRM.clear(); COMPS.clear(); ALLOW_AUTO.clear(); SPLITS.clear(); GEN_BODY.clear(); DAILY.clear()
+    searches, side = [], []
     for m in MODELS:
         gens = []
         for g in m["generations"]:
@@ -208,6 +214,8 @@ def load_config(path=None):
                 NEEDS_TEXT_CONFIRM.add(g["family"])
             if g.get("allow_auto"):
                 ALLOW_AUTO.add(g["family"])
+            if g.get("daily"):
+                DAILY.add(g["family"])
             if g.get("body"):
                 GEN_BODY[g["family"]] = g["body"]
             if g.get("comps"):
@@ -215,9 +223,10 @@ def load_config(path=None):
                 c["years"] = [min(c["years"][0], g["years"][0]), max(c["years"][1], g["years"][1])]
         for src, urls in (m.get("searches") or {}).items():
             for u in urls:
-                if (src, u) not in searches:
-                    searches.append((src, u))
+                if (src, u) not in searches + side:
+                    (side if src in SIDE else searches).append((src, u))
     SEARCHES = searches + [s for s in EXTRA_SEARCHES if s not in searches]
+    SIDE_SEARCHES = side + [(src, u) for src, urls in (cfg.get("sites") or {}).items() for u in urls]   # whole-site lists, not per car
     return cfg_path
 
 
@@ -684,6 +693,12 @@ def parse_listing(html):
         info.update(br_ad(pp))
     except Exception:
         pass
+    side = {}
+    try:                                                # Chaves na Mao, SoCarrao, UsadosBR, Craigslist
+        side = side_ad(html)
+        info.update(side)
+    except Exception:
+        pass
     if "listed" not in info:                            # Kijiji: date the ad was posted (sortingDate moves on bumps)
         m = re.search(r'"activationDate"\s*:\s*"(\d{4}-\d{2}-\d{2})', html)
         if m:
@@ -691,10 +706,10 @@ def parse_listing(html):
     page_title = re.search(r"(?is)<title[^>]*>(.*?)</title>", html)
     page_title = unescape(re.sub(r"\s+", " ", page_title.group(1))).strip() if page_title else ""
     if page_title and not re.search(r"\b(19[89]\d|20[0-3]\d)\b", info.get("title") or ""):
-        info["title"] = page_title.split("|")[0].strip() or info.get("title")   # Autotrader: "2008 BMW M3 | $ ..."
+        info["title"] = side.get("title") or page_title.split("|")[0].strip() or info.get("title")   # Autotrader: "2008 BMW M3 | $ ..."
     og = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', html, re.I) or \
         re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image', html, re.I)
-    if og and re.search(r"\.(jpe?g|png|webp)|/images/", og.group(1), re.I):
+    if og and not side.get("image") and re.search(r"\.(jpe?g|png|webp)|/images/", og.group(1), re.I):
         info["image"] = unescape(og.group(1))         # Kijiji: JSON-LD 'image' can be the ad's own address
 
     text = html_text(html)
@@ -742,6 +757,8 @@ def parse_listing(html):
                 info["desc"] = json.loads('"' + max(cands, key=len) + '"')
             except ValueError:
                 info["desc"] = max(cands, key=len)
+    if re.match(r"(Encontre n|N)o Chaves na M\u00e3o", info.get("desc") or ""):
+        info["desc"] = ""                               # the site's own sentence, not the seller's text
     if not info.get("image"):
         m = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', html, re.I) or \
             re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image', html, re.I)
@@ -845,14 +862,23 @@ def is_auto_gear(gear):
 
 
 def resync_families(rows):
-    """A generation renamed or re-cut in the config (NSX 91-01 became NA1 / NA2): saved ads move to the new one."""
-    n = 0
+    """Saved ads follow the car list: a generation renamed or re-cut (NSX 91-01 became NA1 / NA2), or an ad its model
+    now rules out by a word and another model claims (a Mini 'Cooper 1.6 S' is a Cooper S, not a Cooper 1.6)."""
+    n, model_of = 0, {}
+    for m in MODELS:
+        for g in m["generations"]:
+            for fam in [g["family"]] + [sp["family"] for sp in g.get("split", [])]:
+                model_of.setdefault(fam, m)
     for r in rows:
-        if not r["family"] or r["family"] in FAMILY_STYLE or not str(r["year"]).isdigit():
+        if not r["family"] or not str(r["year"]).isdigit():
             continue
         slug = r["url"].rsplit("/", 2)[-2] if r["source"] == "kijiji" else r["url"].rsplit("/", 1)[-1]
+        if r["family"] in FAMILY_STYLE:
+            text = _norm(f'{r["note"]} {slug}')
+            if not any(re.search(rx, text) for rx in model_of.get(r["family"], {}).get("none", [])):
+                continue
         key = detect_key(r["note"], slug, int(r["year"]))
-        if not key:
+        if not key or key is model_of.get(r["family"]):
             continue
         try:
             r["family"], r["gen"], r["name"] = classify(key, int(r["year"]), r["body"] or "unk", f'{r["note"]} {slug}')
@@ -978,7 +1004,8 @@ def set_photos(row, photos, complete=True):
 
 
 GONE_TEXT = re.compile(r"no longer available|has been sold|listing (?:has )?(?:expired|been removed)|"
-                       r"ad (?:is no longer|has been deleted)|n.est plus disponible|annonce (?:a expir|est expir)", re.I)
+                       r"ad (?:is no longer|has been deleted)|n.est plus disponible|annonce (?:a expir|est expir)|"
+                       r"P\u00e1gina n\u00e3o encontrada|posting has (?:been deleted|expired)", re.I)
 
 
 def check_listing(sess, row):
@@ -994,7 +1021,7 @@ def check_listing(sess, row):
     if row["source"] == "autotrader":
         if row["listing_id"] not in final:
             return "gone", "redirected to a search page (ad removed)"
-    elif row["source"] in ("kijiji", "carpages", "napista") and id_key(row) not in final:
+    elif row["source"] in ("kijiji", "carpages", "napista", "chavesnamao", "socarrao", "usadosbr") and id_key(row) not in final:
         return "gone", "redirected away from the ad"
     elif row["source"] == "mobiauto" and f"/detalhes/{id_key(row)}" not in final:
         return "gone", "redirected away from the ad"
@@ -1113,7 +1140,7 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
             outcome, res = "ok", {"price": seen["price"], "km": seen["km"] if (seen.get("km") or 0) >= 500 else None,
                                   "_search": True}
             if seen.get("photos") and not row.get("photo_more"):
-                set_photos(row, seen["photos"], complete=row["source"] != "napista")
+                set_photos(row, seen["photos"], complete=row["source"] != "napista" and not seen.get("one_photo"))
             stats["seen_in_search"] = stats.get("seen_in_search", 0) + 1
             seen_by[row["source"]] = seen_by.get(row["source"], 0) + 1
         elif (st == "active" and row["listing_id"] in SEARCH_LISTED and row.get("verified")
@@ -1326,7 +1353,7 @@ def read_photos(sess, rows, today):
     """Galleries for ads confirmed from search data and not opened since the gallery came in: their pages, a few
     hundred a run, newest first, with the time left once re-checks and new ads are done. A page read once is not
     read again for this."""
-    todo = [r for r in rows if r["status"] == "active" and r["source"] in JSON_SEARCH and not r.get("photo_more")
+    todo = [r for r in rows if r["status"] == "active" and r["source"] in JSON_SEARCH | SIDE and not r.get("photo_more")
             and (r.get("page_read") or "") < GALLERY_DAY]
     todo.sort(key=lambda r: r["first_seen"], reverse=True)
     n = 0
@@ -1366,6 +1393,13 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
             continue
         info = parse_listing(r.text)
         slug = url.rsplit("/", 1)[-1] if source != "kijiji" else url.rsplit("/", 2)[-2]
+        if source in SIDE:                               # the search data leads; the page adds the text and the photos
+            it, slug = SEARCH_SEEN.get(lid) or {}, ""
+            info.update({k: it[k] for k in ("title", "year", "price", "km") if it.get(k)},
+                        **{k: info.get(k) or it.get(k, "") for k in ("body_raw", "listed")},
+                        # a Chaves na Mao page also states the site's own town; Craigslist's page is the more exact
+                        place=info.get("place") if source == "craigslist" and info.get("place") else it.get("place") or info.get("place", ""),
+                        trans_field=it.get("gear") or info.get("trans_field", ""))
         key, ident, why = identify(info.get("title", ""), slug, info.get("year"), info.get("body_raw", ""))
         reason = ""
         if not key:
@@ -1421,14 +1455,14 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
         if it.get("listed") and "2000-01-01" <= it["listed"] <= today:
             row["listed"] = it["listed"]
         row["trim"] = trim_of(fam, it["title"]) or ""
-        set_photos(row, it.get("photos") or [], complete=it["source"] != "napista")
+        set_photos(row, it.get("photos") or [], complete=it["source"] != "napista" and not it.get("one_photo"))
         hist_add(row, today, row["price"])
         added.append(row)
         n_auto += 1
     stats["new_auto"] = n_auto
     # what is left of today's page budget: read ads added from search data (description, flags, true gearbox)
     budget = max(0, max_new - opened)
-    todo = [r for r in rows + added if r["status"] == "active" and r["source"] in JSON_SEARCH
+    todo = [r for r in rows + added if r["status"] == "active" and r["source"] in JSON_SEARCH | SIDE
             and not r.get("page_read") and not r.get("desc")]
     todo.sort(key=lambda r: r["first_seen"], reverse=True)
     n_read = 0
@@ -1982,9 +2016,10 @@ def drop_reposts(cars):
 
 
 def merge_same_car(cars):
-    """One car listed on two sites (a dealer on Autotrader and Kijiji) becomes one entry: the cheaper ad leads and
-    the other is kept under 'also'. Same generation, year, gearbox and town, and either the same price with km
-    within 1.5 % (300 km), or a price within 5 % with the exact same, non-round km. Closest pairs are matched first."""
+    """One car listed on several sites (a dealer on Autotrader and Kijiji) becomes one entry: the cheapest ad leads and
+    the others are kept under 'also'. Same generation, year, gearbox and town, and either the same price with km
+    within 1.5 % (300 km), or a price within 5 % with the exact same, non-round km. Closest pairs are matched first,
+    and a car takes one ad per site: two on the same site are two cars, or a repost (drop_reposts)."""
     by = {}
     for i, c in enumerate(cars):
         by.setdefault((c["family"], c["year"], c["trans"]), []).append(i)
@@ -2005,30 +2040,36 @@ def merge_same_car(cars):
                     ok = not x["km"] and not y["km"] and x["price"] == y["price"]
                 if ok:
                     pairs.append((abs(x["price"] - y["price"]) / max(x["price"], 1), abs((x["km"] or 0) - (y["km"] or 0)), a, b))
-    lead, taken = {}, set()
+    group = {}                                           # ad -> the ads of its car
     for _, _, a, b in sorted(pairs):
-        if a in taken or b in taken:
+        ga, gb = group.get(a, {a}), group.get(b, {b})
+        if ga is gb or {cars[i]["source"] for i in ga} & {cars[i]["source"] for i in gb}:
             continue
-        x, y = cars[a], cars[b]
-        keep, drop = (a, b) if (x["price"], x["first_seen"]) <= (y["price"], y["first_seen"]) else (b, a)
-        taken |= {a, b}
-        lead[keep] = drop
-    out, dropped = [], set(lead.values())
+        both = ga | gb
+        group.update((i, both) for i in both)
+    out = []
     for i, c in enumerate(cars):
-        if i in dropped:
+        ads = sorted(group.get(i, {i}), key=lambda j: (cars[j]["price"], cars[j]["first_seen"], j))
+        if ads[0] != i:
             continue
-        if i in lead:
-            o = cars[lead[i]]
-            c["also"] = [{"id": o["id"], "source": o["source"], "url": o["url"], "price": o["price"]}]
+        others = [cars[j] for j in ads[1:]]
+        if others:
+            c["also"] = [{"id": o["id"], "source": o["source"], "url": o["url"], "price": o["price"]} for o in others]
+        for o in others:
             if o.get("since") and o["since"] < min(c.get("since") or "9999", c["listed"] or "9999", c["first_seen"]):
                 c.update({k: o[k] for k in ("since", "since_on", "days", "days_src")},
                          first_seen=min(c["first_seen"], o["first_seen"]))
             if c.get("was") or o.get("was"):
                 c["was"] = list(dict.fromkeys(c.get("was", []) + o.get("was", [])))
-            if not c["photos"] and o["photos"]:
-                c["photos"] = o["photos"]
             if not c.get("desc") and o.get("desc"):
                 c["desc"] = o["desc"]
+        if not c["photos"] or c["source"] == "mobiauto":     # Mobiauto's photos don't load from some countries (Canada)
+            o = next((o for o in others if o["photos"] and o["source"] != "mobiauto"), None) or \
+                next((o for o in others if o["photos"] and not c["photos"]), None)
+            if o:
+                c["photos"] = o["photos"]
+                if o.get("_more") or c["source"] == "mobiauto":
+                    c["_more"] = o.get("_more", "")
         out.append(c)
     return out
 
@@ -2147,6 +2188,7 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         "auto_file": os.path.basename(auto_path) if autos else None, "auto_count": len(autos),
         "desc_file": os.path.basename(desc_path),       # ad texts: loaded when a car's details open
         "photos_file": os.path.basename(more_path),     # every ad's other photos: loaded after the list shows
+        "index_file": export_index(path),               # cars known only by their address (Webmotors), or None
         "comps": comp_list,
         "sold_bands": sold_bands(comps, today) if comps else {},
         "sold_hist": sold_history(comps) if comps else {},
@@ -2162,6 +2204,8 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     with open(desc_path, "w", encoding="utf-8") as f:
         json.dump(descs, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(os.path.dirname(os.path.abspath(path)), f'rules_{COUNTRY["country"].lower()}.json'), "w", encoding="utf-8") as f:
+        json.dump(app_rules(), f, ensure_ascii=False, separators=(",", ":"))
     with open(more_path, "w", encoding="utf-8") as f:
         json.dump(more, f, ensure_ascii=False, separators=(",", ":"))
     if autos or os.path.exists(auto_path):
@@ -2179,6 +2223,16 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
             json.dump(adescs, f, ensure_ascii=False, separators=(",", ":"))
         with open(amore_path, "w", encoding="utf-8") as f:
             json.dump(amore, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def app_rules():
+    """The car list's rules for telling which car an ad is, for the app's ad reader (site/js/identify.js)."""
+    keep = lambda **kw: {k: v for k, v in kw.items() if v}
+    one = lambda g, **kw: keep(family=g["family"], name=g["name"], body=g.get("body"), **kw)
+    return [keep(make=(m.get("make") or "").lower(), match=m.get("match"), none=m.get("none"), none_body=m.get("none_body"), bodies=m.get("bodies"),
+                 gens=[one(g, years=g["years"], by_body=g.get("name_by_body"), code=g.get("code"), need=g.get("need"), bodies=g.get("bodies"),
+                           split=[one({**{k: v for k, v in g.items() if k == "body"}, **sp}, match=sp["match"]) for sp in g.get("split", [])])
+                       for g in m["generations"]]) for m in MODELS]
 
 
 def split_more(cars):
@@ -2295,6 +2349,7 @@ def run(args):
     skip = {x.strip() for x in (args.skip_sources or "").split(",") if x.strip()}
     if skip:
         SEARCHES[:] = [x for x in SEARCHES if x[0] not in skip]
+        SIDE_SEARCHES[:] = [x for x in SIDE_SEARCHES if x[0] not in skip]
         SKIP_SOURCES.update(skip)
     today = dt.date.today()
     prev_path = latest_snapshot()
@@ -2342,7 +2397,10 @@ def run(args):
     new_rows = []
     if sess is not None:
         t0 = time.time()
-        found = search_ids(sess, {r["listing_id"] for r in rows}, stats)    # searches first: their data
+        side = read_sites()                              # in the background, while the older sites are read
+        known = {r["listing_id"] for r in rows}
+        found = search_ids(sess, known, stats)           # searches first: their data
+        take_sites(side, known, found, stats)
         t1 = time.time()
         refresh_existing(sess, rows, today.isoformat(), stats, new_waiting=bool(found))
         t2 = time.time()
@@ -2403,6 +2461,8 @@ def run(args):
             run_info.append("Minutes: searches {}, re-checks {}, new ads {}".format(*stats["minutes"]))
         if stats.get("late") or time_up():
             run_info.append(f"Out of time: {stats.get('late', 0)} ads not re-checked; the next run carries on")
+        if "index" in stats:
+            run_info.append(f"Webmotors index: {stats['index']} tracked cars, {stats['index_new']} of them new today")
         if stats.get("new_auto") or stats.get("details_read") or stats.get("seen_in_search"):
             run_info.append(f"Brazil: {stats.get('seen_in_search', 0)} ads confirmed from search pages (not opened), "
                             f"{stats.get('new_auto', 0)} automatics added from search data, "
@@ -2417,7 +2477,7 @@ def run(args):
         for source, base, n in stats["searches"]:
             if n == "resting":
                 continue
-            if n == 0 and source in JSON_SEARCH:          # NaPista/Mobiauto pages that exist: simply none for sale today
+            if n == 0 and source in JSON_SEARCH | SIDE:   # pages that exist: simply none for sale today
                 run_info.append(f"   {n!s:>8} ads  {base}  (none for sale today)")
                 continue
             flag = "  <-- check this search" if (n == 0 or isinstance(n, str)) else ""
@@ -2470,6 +2530,8 @@ def run(args):
 from cw_fipe import *      # noqa: E402,F401,F403  FIPE reference prices (Brazil)
 from cw_comps import *     # noqa: E402,F401,F403  Bring a Trailer sold prices
 from cw_relist import *    # noqa: E402,F401,F403  cars taken down and posted again
+from cw_sites import *     # noqa: E402,F401,F403  Chaves na Mao, SoCarrao, UsadosBR, Craigslist
+from cw_index import *     # noqa: E402,F401,F403  Webmotors' index of ad addresses
 from cw_alerts import *    # noqa: E402,F401,F403  phone alerts, watch lists, health check, owner alarm
 from cw_excel import *     # noqa: E402,F401,F403  the Excel workbook
 

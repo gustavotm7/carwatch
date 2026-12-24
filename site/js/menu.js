@@ -134,8 +134,8 @@ function menuSheet() {
       e não perdem pontos pelo câmbio.</p>`}
     <p>Alertas no texto do anúncio tiram pontos (leilão ou sinistro tira ${num(Math.abs(DATA.score.red["Accident mentioned"] ?? 1))} ${Math.abs(DATA.score.red["Accident mentioned"] ?? 1) > 1 ? "pontos" : "ponto"});
       pontos positivos, como revisões comprovadas, somam até ${num(DATA.score.green_cap)} pontos.</p>
-    <p>A lista vem do NaPista e do Mobiauto. OLX, Webmotors e Mercado Livre bloqueiam a leitura automática: pesquise neles
-      pelo botão "Pesquisar" no topo da lista.</p>
+    <p>A lista vem do NaPista, Mobiauto, Chaves na Mão, SóCarrão e UsadosBR. Do Webmotors, o CarWatch só sabe quais carros
+      estão à venda, sem preço. OLX e Mercado Livre bloqueiam a leitura automática: pesquise neles pelo botão "Pesquisar" na lista.</p>
     <p class="none">Os alertas só pegam o que o vendedor escreveu. Peça um laudo cautelar e uma vistoria antes de comprar.</p>` : `
     <h2>How the score works</h2>
     <p>Every car starts at ${DATA.score.base} of 10. The fair price is estimated from the other cars of the same model,
@@ -145,8 +145,8 @@ function menuSheet() {
       good signs such as rod bearings done add up to ${DATA.score.green_cap}.</p>
     ${COUNTRY === "CA" ? `<p>Sold prices from Bring a Trailer show in each car's details but don't change the score: they are US auction results,
       a different market from Canadian asking prices. Use them as a check on the fair price.</p>` :
-      `<p>In Brazil the list comes from NaPista and Mobiauto. OLX, Webmotors and Mercado Livre block automated reading, so check
-      them with the search buttons at the top of the list.</p>`}
+      `<p>In Brazil the list comes from NaPista, Mobiauto, Chaves na Mão, SóCarrão and UsadosBR. From Webmotors, CarWatch only knows
+      which cars are for sale, without prices. OLX and Mercado Livre block automated reading, so check them with the Search button in the list.</p>`}
     <p class="none">Flags only catch what the seller wrote. Get a history report and an inspection before you buy.</p>`, L("How the score works", "Como a nota funciona"));
 }
 

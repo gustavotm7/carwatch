@@ -97,6 +97,7 @@ document.addEventListener("click", e => {
   if (chip) { pkToggle(chip.dataset.name); return render(); }
   if (t.id === "clearAll") { Object.assign(state, DEFAULT_STATE); return render(); }
   if (t.closest("#othersBtn")) return linksSheet();
+  if (t.closest("#indexBtn")) return indexSheet();
   if (t.closest("#evalBtn")) return evalSheet();
   if (t.closest("#locEdit") || t.closest("#locEdit2") || t.closest("#locPin")) return locSheet();
   const lb = t.closest("[data-loc]");
@@ -177,6 +178,8 @@ function boot() {
       SHARED_VER++;
       render();
       loadMorePhotos();
+      loadIndex();
+      loadRules();
       if (lsGet("cw-new", 0) && !INCOMING.car && !INCOMING.share && !INCOMING.invite) { lsSet("cw-new", 0); welcomeSheet(); }
       handleIncoming();
       loadFeed();

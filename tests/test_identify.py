@@ -3,6 +3,7 @@ generation from each country's latest snapshot (what the collector decided then 
 import csv
 import glob
 import os
+import re
 
 import pytest
 
@@ -58,6 +59,9 @@ HAND = {
         ("MINI COOPER John Works 1.6 Aut.", 2013, "", ("R56_JCW", "R56", "hatch")),   # FIPE's naming
         ("Mini John Cooper Works 1.6 Turbo", 2012, "Hatch", ("R56_JCW", "R56", "hatch")),
         ("Mini Cooper JCW Cabrio", 2012, "Conversível", ("R56_JCW", "R57", "conv")),
+        ("Mini Cooper 1.6 S", 2013, "", ("R56_S", "R56", "hatch")),                         # Chaves na Mao, UsadosBR
+        ("mini cooper 1 6 s cabrio", 2012, "", ("R56_S", "R57", "conv")),                   # UsadosBR's address
+        ("mini cooper 1.6 cabrio 16v 211cv", 2012, "", ("R56_JCW", "R57", "conv")),         # Webmotors: only the JCW has 211 cv
         ("Mini Cooper S JCW GP", 2013, "", None),                                 # the GP is a collector car apart
         ("Honda Civic Si 2.0 16V", 2008, "Sedã", ("FA5_SI", "FA5", "sedan")),
         ("Honda Civic LXS 1.8", 2009, "Sedã", ("FA5", "FA5", "sedan")),
@@ -90,6 +94,10 @@ def test_hand_picked(country, title, year, body, want):
 KNOWN_MOVED = {
     "br": {"FB_SI"},      # 2014-2015 Civic Si coupes saved as FB_SI before FG4_SI took them (resync keeps both)
 }
+# Single ads a new rule moves on purpose, until the next run saves them where they belong: (family, title, new family)
+MOVING = {
+    "br": [("R56_COOPER", re.compile(r"Cooper 1\.6 S\b"), "R56_S")],     # 24 Dec 2026: Mobiauto's "Cooper 1.6 S Exclusive"
+}
 
 
 def real_cases():
@@ -116,7 +124,16 @@ def test_real_ads(country, row):
     slug = row["url"].rsplit("/", 2)[-2] if row["source"] == "kijiji" else row["url"].rsplit("/", 1)[-1]
     title = row["note"].split("; ")[0]
     got = ident(cc, title, slug, int(row["year"]), row["body"], row.get("trim") or "")
-    assert got is not None and got[:2] == (row["family"], row["gen"]), title
+    want = next((new for fam, rx, new in MOVING.get(country, ()) if fam == row["family"] and rx.search(title)), row["family"])
+    assert got is not None and got[:2] == (want, row["gen"]), title
+
+
+def test_a_saved_ad_follows_a_changed_rule():
+    """Only when its model now rules it out and another claims it: a Cooper S filed as a Cooper 1.6."""
+    cc = load("br")
+    ad = lambda note, fam: {"family": fam, "gen": "R56", "name": "x", "year": "2013", "body": "hatch", "source": "mobiauto", "url": "https://x/a/1", "note": note}
+    rows = [ad("2013 MINI Cooper 1.6 S Exclusive (Aut) 2p Hatch", "R56_COOPER"), ad("2013 MINI Cooper 1.6 (Aut) 2p Hatch", "R56_COOPER"), ad("2013 MINI Cooper S 1.6", "R56_S")]
+    assert cc.resync_families(rows) == 1 and [r["family"] for r in rows] == ["R56_S", "R56_COOPER", "R56_S"] and rows[0]["name"] == "R56 Cooper S"
 
 
 def ld_page(name, year, km, price, trans, body):

@@ -1,23 +1,16 @@
 name: probe
-# One-off questions about a site, answered from GitHub's servers (probes/site_probe.py)
-on:
-  workflow_dispatch:
-  push:
-    branches: [carwatch-test]
-    paths: ["probes/site_probe.py"]
+# Questions to the sites, answered from GitHub's servers (probes/site_probe.py). By hand only, on any branch; nothing is
+# saved: the answers are in the run's log.
+on: workflow_dispatch
 permissions:
-  contents: write
+  contents: read
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install requests
+      - run: pip install requests openpyxl
       - run: python probes/site_probe.py
-      - run: |
-          git config user.name "carwatch-bot"; git config user.email "carwatch-bot@users.noreply.github.com"
-          git add probes/results.json && git diff --cached --quiet && exit 0
-          git commit -qm "Probe results" && git pull -q --rebase && git push -q

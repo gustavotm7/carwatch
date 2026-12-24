@@ -1,10 +1,13 @@
 {
-  "_about": "Brazil car list for CarWatch (same format as cars_config.json). NaPista and Mobiauto are read every day; OLX, Webmotors and Mercado Livre block automated reading, so 'links' (manual) and 'links_auto' (automatic, FB Civic and Yaris sedan) give one-tap searches to check by hand.",
+  "_about": "Brazil car list for CarWatch (same format as cars_config.json). NaPista, Mobiauto, Chaves na Mao, SoCarrao and UsadosBR are read every day, and Webmotors' index of ad addresses; OLX, Mercado Livre and Webmotors' own pages block automated reading, so 'links' (manual) and 'links_auto' (automatic, FB Civic and Yaris sedan) give one-tap searches to check by hand.",
   "country": "BR",
   "currency": "BRL",
   "_automatics": "Only generations with allow_auto keep automatic cars (FB Civic, Yaris sedan); every other car is manual only.",
   "_split": "split: a trim with its own chip and its own fair price (FA5 Civic Si apart from the regular FA5 Civic).",
   "_fipe": "fipe: how to find the FIPE reference price of each car: brand, a regex on the FIPE model name, whether the ad's version (LXR, XLS...) must appear in it, and how the brand marks automatics when it doesn't say Aut. Fetched within the free API limit and cached in data_br/fipe_cache.json.",
+  "_sites": "sites: lists of the whole site rather than one car (cw_sites.py): UsadosBR's published ads, and Webmotors' index of ad addresses, which has no prices (cw_index.py).",
+  "sites": {"usadosbr": ["https://images.usadosbr.com/media/xml/sitemap-anuncios.xml"],
+            "webmotors": ["https://www.webmotors.com.br/sitemap/v2/sitemaps-DA-index.xml"]},
   "models": [
     {"enabled": true, "model": "M3", "brand": "BMW", "make": "bmw", "match": ["\\bm3\\b"], "none": ["\\bx[1-7]\\b|m35i|m340i|replica|clone|tribute|\\bm3 ?(look|style|kit|bumpers?|front|rear|mirrors?|wheels?|rims?|seats?|steering|badges?|body)\\b|\\b3(18|20|23|25|28|30|35)(i|is|ic|ci|xi|d|e)?\\b"],
      "bodies": ["coupe", "conv", "sedan"],
@@ -21,7 +24,9 @@
         "desc": "BMW E90 / E92 / E93 M3 2008-2013", "trims": [["\\bgts\\b", "GTS"], ["\\bcrt\\b", "CRT"], ["\\bzcp\\b|competition", "Competition (ZCP)"]]}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/bmw/series-3-m3"],
-                  "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/bmw/m3"]},
+                  "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/bmw/m3"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=BMW&transmission=manual"],
+                  "socarrao": ["https://www.socarrao.com.br/bmw/m3"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/bmw/m3?gb=1"],
                ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/bmw/m3/cambio.manual"],
                ["Mercado Livre", "https://lista.mercadolivre.com.br/bmw-m3-manual"]]},
@@ -32,7 +37,8 @@
        {"family": "E60M5", "fipe": {"brand": "BMW", "match": "^M5 5\\.0", "versions": false}, "years": [2005, 2010], "name": "E60 M5", "color": "#B7A6FE", "smg_risk": true, "desc": "BMW E60 M5 2005-2010"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/bmw/series-5-m5"],
-                  "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/bmw/m5"]},
+                  "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/bmw/m5"],
+                  "socarrao": ["https://www.socarrao.com.br/bmw/m5"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=bmw%20m5&gb=1"],
                ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/bmw/m5/cambio.manual"],
                ["Mercado Livre", "https://lista.mercadolivre.com.br/bmw-m5-manual"]]},
@@ -45,7 +51,8 @@
         "desc": "BMW E46 330i / 330Ci 2000-2006", "trims": [["zhp|performance", "ZHP"], ["motorsport|m ?sport", "M Sport"]]}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/bmw/series-3/manual"],
-                  "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/bmw/330i"]},
+                  "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/bmw/330i"],
+                  "socarrao": ["https://www.socarrao.com.br/bmw/330i"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=bmw%20330i&gb=1"],
                ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/bmw/330i/cambio.manual"],
                ["Mercado Livre", "https://lista.mercadolivre.com.br/bmw-330i-manual"]]},
@@ -63,7 +70,8 @@
         "trims": [["nismo", "NISMO"], ["35th", "35th Anniversary"], ["roadster", "Roadster"]]}
      ],
      "searches": {"mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/nissan/370z",
-                               "https://www.mobiauto.com.br/comprar/carros-usados/brasil/nissan/350z"]},
+                               "https://www.mobiauto.com.br/comprar/carros-usados/brasil/nissan/350z"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Nissan&model=350Z"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=nissan%20350z&gb=1"],
                ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/nissan/350z/cambio.manual"],
                ["Mercado Livre", "https://lista.mercadolivre.com.br/nissan-350z-manual"]]},
@@ -73,7 +81,8 @@
        {"family": "Z370", "years": [2009, 2020], "name": "Z34 370Z", "color": "#35A7C9", "smg_risk": false, "desc": "Nissan 370Z (Z34) 2009-2020",
         "trims": [["nismo", "NISMO"], ["roadster", "Roadster"]]}
      ],
-     "searches": {"mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/nissan/370z"]},
+     "searches": {"mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/nissan/370z"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Nissan&model=370Z"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=nissan%20370z&gb=1"],
                ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/nissan/370z/cambio.manual"],
                ["Mercado Livre", "https://lista.mercadolivre.com.br/nissan-370z-manual"]]},
@@ -98,7 +107,9 @@
         "split": [{"match": "\\bsi\\b", "family": "FB_SI", "daily": false, "name": "FB Civic Si", "color": "#D96899", "allow_auto": false, "body": "coupe",
                    "desc": "Honda Civic Si 9th gen (2.4, manual); sold in Brazil as a coupe only", "trims": [["\\bsi\\b", "Si"]]}]}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/honda/civic/2007/manual", "https://napista.com.br/busca/honda/civic/2008/manual", "https://napista.com.br/busca/honda/civic/2009/manual", "https://napista.com.br/busca/honda/civic/2010/manual", "https://napista.com.br/busca/honda/civic/2011/manual", "https://napista.com.br/busca/honda/civic/2012/manual", "https://napista.com.br/busca/honda/civic/2013/manual", "https://napista.com.br/busca/honda/civic/2014/manual", "https://napista.com.br/busca/honda/civic/2015/manual", "https://napista.com.br/busca/honda/civic/2016/manual", "https://napista.com.br/busca/honda/civic/2012", "https://napista.com.br/busca/honda/civic/2013", "https://napista.com.br/busca/honda/civic/2014", "https://napista.com.br/busca/honda/civic/2015", "https://napista.com.br/busca/honda/civic/2016", "https://napista.com.br/busca/honda/civic/si"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2008/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2010/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2012/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2014/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2016/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2007/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2008/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2009/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2010/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2011/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2012/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2013/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2014/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2015/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2016/s/cambio-automatico"]},
+     "searches": {"napista": ["https://napista.com.br/busca/honda/civic/2007/manual", "https://napista.com.br/busca/honda/civic/2008/manual", "https://napista.com.br/busca/honda/civic/2009/manual", "https://napista.com.br/busca/honda/civic/2010/manual", "https://napista.com.br/busca/honda/civic/2011/manual", "https://napista.com.br/busca/honda/civic/2012/manual", "https://napista.com.br/busca/honda/civic/2013/manual", "https://napista.com.br/busca/honda/civic/2014/manual", "https://napista.com.br/busca/honda/civic/2015/manual", "https://napista.com.br/busca/honda/civic/2016/manual", "https://napista.com.br/busca/honda/civic/2012", "https://napista.com.br/busca/honda/civic/2013", "https://napista.com.br/busca/honda/civic/2014", "https://napista.com.br/busca/honda/civic/2015", "https://napista.com.br/busca/honda/civic/2016", "https://napista.com.br/busca/honda/civic/si"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2008/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2010/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2012/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2014/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2016/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2007/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2008/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2009/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2010/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2011/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2012/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2013/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2014/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2015/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2016/s/cambio-automatico"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Honda&model=Civic&transmission=manual&minYear=2006&maxYear=2021"],
+                  "socarrao": ["https://www.socarrao.com.br/honda/civic"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/honda/civic?gb=1"],
                ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/honda/civic/de.2007/cambio.manual"],
                ["Mercado Livre", "https://lista.mercadolivre.com.br/honda-civic-manual"]],
@@ -139,7 +150,8 @@
        {"family": "S2K_AP2", "years": [2004, 2009], "name": "AP2 S2000", "color": "#EE8AB3", "smg_risk": false, "desc": "Honda S2000 AP2 2004-2009 (F22C1)",
         "trims": [["\\bcr\\b|club racer", "CR"]]}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/honda/s2000"]},
+     "searches": {"napista": ["https://napista.com.br/busca/honda/s2000"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Honda&model=S2000"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=honda%20s2000"],
                ["Mercado Livre", "https://lista.mercadolivre.com.br/honda-s2000"]]},
 
@@ -152,7 +164,8 @@
         "desc": "Hyundai Genesis Coupe BK2 2013-2016 (2.0T 274 cv, 3.8 V6 348 cv)", "trims": [["3\\.8|\\bv6\\b", "3.8 V6"], ["2\\.0", "2.0T"]]}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/hyundai/genesis"],
-                  "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/hyundai/genesis"]},
+                  "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/hyundai/genesis"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Hyundai&model=Genesis"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=hyundai%20genesis%20coupe&gb=1"],
                ["Mercado Livre", "https://lista.mercadolivre.com.br/hyundai-genesis-coupe-manual"]]},
 
@@ -182,7 +195,8 @@
         "trims": [["\\bsz ?r\\b", "SZ-R"], ["\\bsz\\b", "SZ"], ["\\bna ?t\\b", "NA-T"], ["\\brz ?s\\b", "RZ-S"], ["\\brz\\b", "RZ"], ["\\bgz\\b", "GZ"], ["twin ?turbo|\\btt\\b|2jz ?gte|\\bturbo\\b", "Turbo"]],
         "split": [{"match": "^(?!.*(non[ -]?turbo|\\bna[ -]?t\\b|n/a\\b|\\bsz\\b|\\bsz[ -]?r\\b|2jz[ -]?ge\\b)).*(twin[ -]?turbo|\\btt\\b|2jz[ -]?gte|\\bturbo\\b|\\brz\\b|\\brz[ -]?s\\b|\\bgz\\b)", "family": "A80_TT", "name": "A80 Supra Turbo", "color": "#BCAB12", "desc": "Toyota Supra A80 Turbo, 2JZ-GTE sequential twin turbo (280 cv JDM, 324 cv US)", "trims": [["\\brz ?s\\b", "RZ-S"], ["\\brz\\b", "RZ"], ["\\bgz\\b", "GZ"], [".", "Turbo"]]}]}
      ],
-     "searches": {"mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/toyota/supra"]},
+     "searches": {"mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/toyota/supra"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Toyota&model=Supra"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=toyota%20supra"], ["Mercado Livre", "https://lista.mercadolivre.com.br/toyota-supra"]]},
 
     {"enabled": true, "model": "RX-7", "brand": "Mazda", "match": ["\\brx ?7\\b"],
@@ -296,7 +310,9 @@
        {"family": "MX5_ND", "years": [2016, 2026], "name": "ND MX-5", "color": "#D97C50", "smg_risk": false, "code": "\\bnd[12]?\\b|\\brf\\b|4th gen|fourth gen",
         "desc": "Mazda MX-5 ND 2016-: 2.0 Skyactiv (157 cv, 184 cv from 2019); RF targa"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/mazda/mx-5"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/mazda/mx-5"]},
+     "searches": {"napista": ["https://napista.com.br/busca/mazda/mx-5"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/mazda/mx-5"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Mazda"],
+                  "socarrao": ["https://www.socarrao.com.br/mazda/mx-5"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=mazda%20mx-5&gb=1"], ["Mercado Livre", "https://lista.mercadolivre.com.br/mazda-mx5"]]},
 
     {"enabled": true, "model": "Z3 M / Z4 M", "brand": "BMW", "recheck": true, "match": ["\\bz ?[34] ?m\\b|\\bm ?(roadster|coup[eé]?)\\b"], "none": ["m ?sport|m ?package|m ?pkg|m ?tech|m ?aero|m ?wheels?\\b|m ?style|sdrive|\\bm ?40 ?i\\b|\\be89\\b|\\bg29\\b|1 ?series|\\b1 ?m\\b|\\be82\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -317,7 +333,8 @@
         "bodies": ["coupe"],
         "desc": "BMW Z4 M Coupe (E86) 2006-2008, S54 3.2 (335 cv North America), 6-speed manual only"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/bmw/z3", "https://napista.com.br/busca/bmw/z4"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/bmw/z3", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/bmw/z4"]},
+     "searches": {"napista": ["https://napista.com.br/busca/bmw/z3", "https://napista.com.br/busca/bmw/z4"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/bmw/z3", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/bmw/z4"],
+                  "socarrao": ["https://www.socarrao.com.br/bmw/z3-roadster", "https://www.socarrao.com.br/bmw/z4"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=bmw%20z3%20m"], ["OLX Z4 M", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=bmw%20z4%20m"], ["Mercado Livre", "https://lista.mercadolivre.com.br/bmw-z3-m"]]},
 
     {"enabled": true, "model": "Boxster", "brand": "Porsche", "recheck": true, "match": ["\\bboxs?ter\\b"], "none": ["\\b981\\b|\\b718\\b|cayman|\\bgts\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -332,7 +349,9 @@
         "trims": [["\\b987\\.?2\\b|\\b2\\.9\\b", "987.2"], ["design ?edition", "Design Edition"], ["black ?edition", "Black Edition"]],
         "split": [{"match": "\\bspyder\\b", "family": "B987SP", "name": "987 Boxster Spyder", "color": "#C3A36E", "desc": "Porsche Boxster Spyder 2011-2012, 3.4 (320 cv), lighter, with a manual roof", "trims": [[".", "Spyder"]]}, {"match": "box(s)?ter[ -]?s\\b|\\b3\\.[24]\\b|\\brs[ -]?60\\b", "family": "B987S", "name": "987 Boxster S", "color": "#C3A36E", "desc": "Porsche Boxster S 987 2005-2012: 3.2 (280-295 cv); 987.2 from 2009 with the 3.4 (310 cv)", "trims": [["rs ?60", "RS 60 Spyder"], ["\\b987\\.?2\\b|\\b3\\.4\\b", "987.2"], ["design ?edition", "Design Edition"], ["black ?edition", "Black Edition"], [".", "S"]]}]}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/porsche/boxster"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/porsche/boxster"]},
+     "searches": {"napista": ["https://napista.com.br/busca/porsche/boxster"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/porsche/boxster"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Porsche&model=Boxster"],
+                  "socarrao": ["https://www.socarrao.com.br/porsche/boxster"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=porsche%20boxster&gb=1"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/porsche/boxster/cambio.manual"], ["Mercado Livre", "https://lista.mercadolivre.com.br/porsche-boxster-manual"]]},
 
     {"enabled": true, "model": "Integra Type R", "brand": "Honda", "recheck": true, "match": ["\\bintegra\\b", "type ?r\\b|\\bitr\\b"], "none": ["\\bdc5\\b|type ?s\\b|replica|clone|tribute|conver(sion|ted)|(type ?r|itr) ?(look|style|kit|seats?|wheels?|rims?|front|swap|badges?)|\\bgs ?r\\b|\\bls\\b|\\brs\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -386,7 +405,9 @@
         {"family": "BB1", "years": [1992, 1996], "name": "BB1 Prelude", "color": "#FFABCB", "smg_risk": false, "code": "\\bbb[1-4]\\b|4th gen|fourth gen",
          "desc": "Honda Prelude 4th gen (BB1-BB4) 1992-1996, 2.2 VTEC H22 in the VTEC / SR-V"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/honda/prelude"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/prelude"]},
+     "searches": {"napista": ["https://napista.com.br/busca/honda/prelude"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/prelude"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Honda&model=Prelude"],
+                  "socarrao": ["https://www.socarrao.com.br/honda/prelude"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=honda%20prelude"], ["Mercado Livre", "https://lista.mercadolivre.com.br/honda-prelude"]]},
 
     {"enabled": true, "model": "300ZX", "brand": "Nissan", "recheck": true, "match": ["\\b300 ?zx\\b|\\bfairlady ?z\\b"], "none": ["\\bz31\\b|\\b280 ?zx\\b|\\b350 ?z\\b|\\b370 ?z\\b|\\bz3[34]\\b|\\bs30\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -397,7 +418,8 @@
         "trims": [["convertible|cabrio|roadster", "Convertible"], ["2 ?\\+ ?2|2 ?by ?2|\\b2x2\\b", "2+2"], ["t ?tops?\\b|t ?bar", "T-top"], ["slick ?top", "Slicktop"], ["commemorative|50th", "Commemorative Edition"]],
         "split": [{"match": "^(?!.*(non[ -]?turbo|\\bn/?a\\b|naturally aspirated|vg30de\\b)).*(twin[ -]?turbo|\\btt\\b|vg30dett|\\bturbo\\b)", "family": "Z32_TT", "name": "Z32 300ZX Twin Turbo", "color": "#04B1DA", "body": "coupe", "desc": "Nissan 300ZX Twin Turbo (Z32) 1990-1996, VG30DETT 304 cv (280 cv in Japan), coupe only", "trims": [["2 ?\\+ ?2|2 ?by ?2", "2+2"], ["t ?tops?\\b|t ?bar", "T-top"], ["slick ?top", "Slicktop"], ["commemorative|50th", "Commemorative Edition"], [".", "Twin Turbo"]]}]}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/nissan/300zx"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/nissan/300zx"]},
+     "searches": {"napista": ["https://napista.com.br/busca/nissan/300zx"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/nissan/300zx"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Nissan&model=300ZX"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=nissan%20300zx"], ["Mercado Livre", "https://lista.mercadolivre.com.br/nissan-300zx"]]},
 
     {"enabled": true, "model": "3000GT VR-4", "brand": "Mitsubishi", "recheck": true, "match": ["\\b3000 ?gt\\b|\\bgto\\b", "\\bvr ?4\\b|twin ?turbo|\\btt\\b|\\bmr\\b"], "none": ["pontiac|holden|monaro|\\bls[12]\\b|\\bsl\\b|\\bsr\\b|non ?turbo|stealth|galant|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -407,7 +429,8 @@
         "desc": "Mitsubishi 3000GT VR-4 (GTO Twin Turbo in Japan) Z16A 1991-1999: 6G72 3.0 twin turbo, AWD, four-wheel steering; 304 cv with the 5-speed to 1993, 324 cv with the Getrag 6-speed from 1994",
         "trims": [["spyder", "Spyder"], ["\\bgto\\b", "GTO (Japan)"], ["\\bmr\\b", "MR"], ["6 ?(speed|spd)|\\b6mt\\b", "6-speed"], ["5 ?(speed|spd)|\\b5mt\\b", "5-speed"]]}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/mitsubishi/3000gt"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/mitsubishi/3000gt"]},
+     "searches": {"napista": ["https://napista.com.br/busca/mitsubishi/3000gt"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/mitsubishi/3000gt"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Mitsubishi&model=3000GT"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=mitsubishi%203000gt"], ["Mercado Livre", "https://lista.mercadolivre.com.br/mitsubishi-3000gt"]]},
 
     {"enabled": true, "model": "Lancer Evolution", "brand": "Mitsubishi", "recheck": true, "match": ["\\bevo(lution)?\\b|\\blancer\\b.*\\b(gsr|mr|final ?edition)\\b|gr201023va2936", "lancer|mitsubishi|\\bevo(lution)? ?(viii|ix|x|8|9|10)\\b"], "none": ["huracan|lamborghini|\\bevo(lution)? ?(vii|vi|v|iv|iii|ii|i|[1-7])\\b|ralliart|sportback|\\bgts\\b|\\bes\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -423,7 +446,9 @@
         "desc": "Mitsubishi Lancer Evolution X CZ4A 2008-2015 (Japan from 2007), 4B11 2.0 turbo 295 cv; GSR with the 5-speed manual, MR mostly with the TC-SST twin-clutch",
         "trims": [["final ?edition", "Final Edition"], ["\\bmr\\b", "MR"], ["\\bgsr\\b", "GSR"], ["\\bse\\b", "SE"]]}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/mitsubishi/lancer/evolution"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/mitsubishi/lancer-evolution"]},
+     "searches": {"napista": ["https://napista.com.br/busca/mitsubishi/lancer/evolution"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/mitsubishi/lancer-evolution"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Mitsubishi&model=Lancer&transmission=manual"],
+                  "socarrao": ["https://www.socarrao.com.br/mitsubishi/lancer"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=lancer%20evolution&gb=1"], ["Mercado Livre", "https://lista.mercadolivre.com.br/mitsubishi-lancer-evolution-manual"]]},
 
     {"enabled": true, "model": "Impreza WRX STI", "brand": "Subaru", "recheck": true, "match": ["\\bsti\\b", "wrx|impreza|subaru"], "none": ["\\bvab?\\b|\\bgc8\\b|\\bgf8\\b|sti ?(look|style|wheels?|rims?|seats?|front|wing|spoiler|bumper|badges?)|\\bswap(ped)?\\b|scion|toyota|\\bfr ?s\\b|\\bbrz\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -438,7 +463,9 @@
         "desc": "Subaru Impreza WRX STI GR hatchback (2008-2014) and GV sedan (2011-2014), EJ257 2.5 turbo 309 cv, 6-speed",
         "trims": [["spec ?c", "Spec C"], ["launch ?edition", "Launch Edition"], ["special ?edition", "Special Edition"], ["limited|\\bltd\\b", "Limited"], ["sport ?tech", "Sport-tech"], ["\\bs206\\b", "S206"]]}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/subaru/impreza", "https://napista.com.br/busca/subaru/wrx"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/subaru/wrx"]},
+     "searches": {"napista": ["https://napista.com.br/busca/subaru/impreza", "https://napista.com.br/busca/subaru/wrx"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/subaru/wrx"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Subaru&transmission=manual"],
+                  "socarrao": ["https://www.socarrao.com.br/subaru/impreza"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=subaru%20impreza%20wrx%20sti&gb=1"], ["Mercado Livre", "https://lista.mercadolivre.com.br/subaru-impreza-wrx-sti"]]},
 
     {"enabled": true, "model": "Chaser", "brand": "Toyota", "recheck": true, "match": ["\\bchaser\\b"], "none": ["\\bjzx ?(8\\d|9\\d|11\\d)\\b|\\bx ?(80|90|110)\\b|\\bgx ?\\d+|\\bsx ?\\d+|\\blx ?\\d+|verossa|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -565,7 +592,8 @@
         "desc": "BMW 335i E92 coupe and E93 convertible 2012-2013 (the 2012-2013 sedan is the F30, not tracked)",
         "trims": [["335 ?is\\b", "335is"], ["m ?sport", "M Sport"], ["premium", "Premium"]]}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/bmw/series-3/manual"]},
+     "searches": {"napista": ["https://napista.com.br/busca/bmw/series-3/manual"],
+                  "socarrao": ["https://www.socarrao.com.br/bmw/335i"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=bmw%20335i&gb=1"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/bmw/335i/cambio.manual"], ["Mercado Livre", "https://lista.mercadolivre.com.br/bmw-335i-manual"]]},
 
     {"enabled": true, "model": "M2", "brand": "BMW", "recheck": true, "match": ["\\bm ?2\\b", "bmw|\\bf87\\b|competition|\\bcs\\b|coup"], "none": ["\\bg87\\b|\\bm ?235|\\bm ?240|\\bm2 ?(pro|max|ultra|ssd)\\b|macbook|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -577,7 +605,8 @@
         "desc": "BMW M2 Competition F87 2019-2021, S55 3.0 twin turbo 410 cv (from the M4); 6-speed manual or M DCT",
         "split": [{"match": "\\bcs\\b", "family": "M2CS_F87", "name": "F87 M2 CS", "color": "#8C75DB", "desc": "BMW M2 CS F87 2020-2021, S55 450 cv, carbon roof and bonnet; limited run", "trims": [[".", "CS"]]}]}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/bmw/m2"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/bmw/m2"]},
+     "searches": {"napista": ["https://napista.com.br/busca/bmw/m2"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/bmw/m2"],
+                  "socarrao": ["https://www.socarrao.com.br/bmw/m2"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=bmw%20m2&gb=1"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/bmw/m2/cambio.manual"], ["Mercado Livre", "https://lista.mercadolivre.com.br/bmw-m2-manual"]]},
 
     {"enabled": true, "model": "Mustang GT", "brand": "Ford", "recheck": true, "match": ["\\bmustang\\b", "\\bgt\\b"], "none": ["shelby|\\bgt ?350|\\bgt ?500|\\bmach ?(1|e)\\b|\\bboss\\b|\\bcobra\\b|roush|saleen|steeda|hennessey|\\bv6\\b|eco ?boost|\\b2\\.3\\b|\\b3\\.7\\b|\\b4\\.0\\b|\\bgt ?(look|style|kit|wheels?|rims?|badges?)\\b|\\bgt ?h\\b|\\bgt ?40\\b|dark ?horse|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -593,7 +622,9 @@
         "desc": "Ford Mustang GT S550 2015-2023, 5.0 Coyote V8: 441 cv 2015-2017, 466 cv from 2018; 6-speed manual (MT82, revised MT82-D4 from 2018)",
         "trims": [["california ?special|\\bgt ?cs\\b", "California Special"], ["premium", "Premium"], ["performance ?pack(age)? ?2|\\bpp ?2\\b", "Performance Pack 2"], ["performance ?pack|\\bpp ?1?\\b", "Performance Pack"], ["\\bbullitt\\b", "Bullitt"], ["50 ?(th|years)", "50 Years"]]}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/ford/mustang"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/mustang"]},
+     "searches": {"napista": ["https://napista.com.br/busca/ford/mustang"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/mustang"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Ford&model=Mustang"],
+                  "socarrao": ["https://www.socarrao.com.br/ford/mustang"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=ford%20mustang%20gt&gb=1"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/ford/mustang/cambio.manual"], ["Mercado Livre", "https://lista.mercadolivre.com.br/ford-mustang-gt-manual"]]},
 
     {"enabled": true, "model": "Camaro SS", "brand": "Chevrolet", "recheck": true, "match": ["\\bcamaro\\b", "\\b[12]?ss[12]?\\b|\\b1le\\b|\\bls3\\b|\\b6\\.2\\b"], "none": ["\\bzl ?1\\b|\\bz ?28\\b|\\b[123]lt\\b|\\blt[123]?\\b|\\b[12]ls\\b|\\bls\\b|\\bv6\\b|\\b3\\.6\\b|\\bcopo\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -603,7 +634,9 @@
         "desc": "Chevrolet Camaro SS fifth generation 2010-2015, 6.2 LS3 V8 432 cv with the Tremec TR6060 6-speed (the automatics had the 406 cv L99); 1LE track package 2013-2015",
         "trims": [["\\b2ss\\b|\\bss ?2\\b", "2SS"], ["\\b1ss\\b|\\bss ?1\\b", "1SS"], ["\\b1le\\b", "1LE"], ["45th", "45th Anniversary"], ["transformers", "Transformers"], ["indy|pace ?car", "Indy 500"], ["\\brs\\b", "RS"], ["synergy", "Synergy"]]}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/camaro"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/camaro"]},
+     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/camaro"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/camaro"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Camaro"],
+                  "socarrao": ["https://www.socarrao.com.br/chevrolet/camaro"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=chevrolet%20camaro%20ss&gb=1"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/chevrolet/camaro/cambio.manual"], ["Mercado Livre", "https://lista.mercadolivre.com.br/chevrolet-camaro-ss-manual"]]},
 
     {"enabled": true, "model": "Corvette", "brand": "Chevrolet", "recheck": true, "match": ["\\bcorvette\\b|\\bvette\\b"], "none": ["\\bc[12348]\\b|sting ?ray|\\b(z ?06|zr ?1) ?(look|style|wheels?|rims?|kit)\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -618,7 +651,9 @@
         "trims": [["grand ?sport|\\bgs\\b", "Grand Sport"], ["\\bz ?51\\b", "Z51"], ["\\b[34]lt\\b", "3LT/4LT"], ["\\b[12]lt\\b", "1LT/2LT"], ["\\b427\\b", "427 Convertible"], ["60th", "60th Anniversary"], ["targa", "Targa"]],
         "split": [{"match": "\\bzr[ -]?1\\b|\\b3zr\\b", "family": "C6ZR1", "name": "C6 Corvette ZR1", "color": "#78AB49", "body": "coupe", "desc": "Chevrolet Corvette ZR1 C6 2009-2013, LS9 6.2 supercharged V8 647 cv", "trims": [["\\b3zr\\b", "3ZR"], [".", "ZR1"]]}, {"match": "\\bz[ -]?06\\b", "family": "C6Z06", "name": "C6 Corvette Z06", "color": "#78AB49", "body": "coupe", "desc": "Chevrolet Corvette Z06 C6 2006-2013, LS7 7.0 V8 512 cv, aluminium frame", "trims": [["carbon", "Carbon Limited Edition"], ["\\b3lz\\b", "3LZ"], ["\\b2lz\\b", "2LZ"], ["\\b1lz\\b", "1LZ"], [".", "Z06"]]}]}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/corvette"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/corvette"]},
+     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/corvette"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/corvette"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Corvette"],
+                  "socarrao": ["https://www.socarrao.com.br/chevrolet/corvette"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=chevrolet%20corvette&gb=1"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/chevrolet/corvette/cambio.manual"], ["Mercado Livre", "https://lista.mercadolivre.com.br/chevrolet-corvette-manual"]]},
 
     {"enabled": true, "model": "GTO", "brand": "Pontiac", "recheck": true, "match": ["\\bgto\\b"], "none": ["mitsubishi|\\bvr ?4\\b|\\b3000 ?gt\\b|monaro|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -642,7 +677,8 @@
        {"family": "GOL_GTI3", "fipe": {"brand": "VW", "match": "^Gol GTi 2000 16V", "versions": false}, "years": [2000, 2001], "name": "G3 Gol GTI", "color": "#83B4E7", "smg_risk": false, "code": "\\bg3\\b",
         "desc": "VW Gol GTI G3 2000-2001, 2.0 16V (153 cv)"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/volkswagen/gol/gti"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1989/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1990/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1991/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1992/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1995/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1996/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1997/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1998/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1999/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-2000/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-2001/s/cambio-manual"]},
+     "searches": {"napista": ["https://napista.com.br/busca/volkswagen/gol/gti"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1989/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1990/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1991/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1992/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1995/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1996/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1997/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1998/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1999/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-2000/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-2001/s/cambio-manual"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Volkswagen&model=Gol&transmission=manual&minYear=1987&maxYear=2001"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=gol%20gti"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/volkswagen/gol/gti"], ["Mercado Livre", "https://lista.mercadolivre.com.br/gol-gti"]]},
 
     {"enabled": true, "model": "Gol GTS", "brand": "Volkswagen", "recheck": true, "match": ["\\bgol\\b", "\\bgts\\b"], "none": ["saveiro|parati|voyage|\\bgti\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -660,7 +696,9 @@
        {"family": "GOLF4_GTI", "fipe": {"brand": "VW", "match": "^Golf GTi? 1\\.8 (Turbo|Mi.*Turbo)", "versions": false}, "years": [1999, 2008], "name": "Mk4 Golf GTI", "color": "#89BAED", "smg_risk": false, "code": "\\bmk ?4\\b|\\bmk ?iv\\b|1\\.8 ?t",
         "desc": "VW Golf GTI Mk4 (built in Brazil) 1999-2008, 1.8 20V turbo (180 cv; 193 cv on high-octane fuel from 2007)"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/volkswagen/golf/gti"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2000/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2001/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2002/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2003/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2004/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2005/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2006/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2007/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2008/s/cambio-manual"]},
+     "searches": {"napista": ["https://napista.com.br/busca/volkswagen/golf/gti"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2000/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2001/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2002/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2003/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2004/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2005/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2006/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2007/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2008/s/cambio-manual"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Volkswagen&model=Golf&transmission=manual&minYear=1999&maxYear=2008"],
+                  "socarrao": ["https://www.socarrao.com.br/volkswagen/golf"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=golf%20gti%20manual"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/volkswagen/golf/gti"], ["Mercado Livre", "https://lista.mercadolivre.com.br/golf-gti-manual"]]},
 
     {"enabled": true, "model": "Escort XR3", "brand": "Ford", "recheck": true, "match": ["\\bescort\\b", "\\bxr ?3\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -671,7 +709,9 @@
        {"family": "XR3_MK5", "fipe": {"brand": "Ford", "match": "^Escort XR3 2\\.0i", "versions": false}, "years": [1993, 1996], "name": "Mk5 Escort XR3", "color": "#9EC6E3", "smg_risk": false,
         "desc": "Ford Escort XR3 1993-1996, 2.0 (Autolatina AP); convertible"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/ford/escort/xr3"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1983/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1984/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1985/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1986/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1987/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1988/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1989/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1990/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1991/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1992/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1995/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1996/s/cambio-manual"]},
+     "searches": {"napista": ["https://napista.com.br/busca/ford/escort/xr3"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1983/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1984/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1985/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1986/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1987/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1988/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1989/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1990/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1991/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1992/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1995/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1996/s/cambio-manual"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Ford&model=Escort&maxYear=1996"],
+                  "socarrao": ["https://www.socarrao.com.br/ford/escort"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=escort%20xr3"], ["Mercado Livre", "https://lista.mercadolivre.com.br/escort-xr3"]]},
 
     {"enabled": true, "model": "Kadett GSi", "brand": "Chevrolet", "recheck": true, "match": ["\\bkadett\\b", "\\bgsi\\b"], "none": ["ipanema|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -680,7 +720,9 @@
        {"family": "KADETT_GSI", "fipe": {"brand": "GM", "match": "^Kadett GSi", "versions": false}, "years": [1991, 1995], "name": "Kadett GSi", "color": "#A4D27F", "smg_risk": false,
         "desc": "Chevrolet Kadett GSi 1991-1995, 2.0 with fuel injection (121 cv), Recaro seats, digital dash; convertible"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/kadett/gsi"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1991/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1992/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1995/s/cambio-manual"]},
+     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/kadett/gsi"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1991/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1992/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1995/s/cambio-manual"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Kadett"],
+                  "socarrao": ["https://www.socarrao.com.br/chevrolet/kadett"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=kadett%20gsi"], ["Mercado Livre", "https://lista.mercadolivre.com.br/kadett-gsi"]]},
 
     {"enabled": true, "model": "Vectra GSi", "brand": "Chevrolet", "recheck": true, "match": ["\\bvectra\\b", "\\bgsi\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -689,7 +731,8 @@
        {"family": "VECTRA_GSI", "fipe": {"brand": "GM", "match": "^Vectra GSi", "versions": false}, "years": [1993, 1996], "name": "Vectra A GSi", "color": "#9CC977", "smg_risk": false,
         "desc": "Chevrolet Vectra GSi 1993-1996, 2.0 16V (150 cv)"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/vectra/gsi"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/vectra/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/vectra/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/vectra/ano-1995/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/vectra/ano-1996/s/cambio-manual"]},
+     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/vectra/gsi"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/vectra/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/vectra/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/vectra/ano-1995/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/vectra/ano-1996/s/cambio-manual"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Vectra&maxYear=1997"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=vectra%20gsi"], ["Mercado Livre", "https://lista.mercadolivre.com.br/vectra-gsi"]]},
 
     {"enabled": true, "model": "Omega", "brand": "Chevrolet", "recheck": true, "match": ["\\bomega\\b"], "none": ["suprema|\\bgls\\b ?2\\.[02]|\\b2\\.[02]\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -698,7 +741,9 @@
        {"family": "OMEGA_A", "fipe": {"brand": "GM", "match": "^Omega (CD|GLS|GL|Diamond)", "versions": false}, "years": [1992, 1998], "name": "Omega A (6 cyl)", "color": "#A0CD7B", "smg_risk": false,
         "desc": "Chevrolet Omega 1992-1998 (Brazilian-built): 3.0 then 4.1 straight-six (CD, GLS)"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/omega"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/omega/s/cambio-manual"]},
+     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/omega"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/omega/s/cambio-manual"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Omega&maxYear=1998"],
+                  "socarrao": ["https://www.socarrao.com.br/chevrolet/omega"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=omega%20cd"], ["Mercado Livre", "https://lista.mercadolivre.com.br/chevrolet-omega-cd"]]},
 
     {"enabled": true, "model": "Opala", "brand": "Chevrolet", "recheck": true, "match": ["\\bopala\\b"], "none": ["caravan|\\bmini ?opala\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -708,7 +753,9 @@
         "split": [{"match": "\\bss\\b|\\bss ?[46]\\b", "family": "OPALA_SS", "name": "Opala SS", "color": "#9CD06E", "desc": "Chevrolet Opala SS, the sporty version (six-cylinder 4.1 SS6 most wanted)"}],
         "desc": "Chevrolet Opala 1969-1992: four or six cylinders (4.1 '250'); SS, Comodoro, Diplomata"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/opala"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/opala"]},
+     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/opala"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/opala"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Opala"],
+                  "socarrao": ["https://www.socarrao.com.br/chevrolet/opala"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=opala"], ["Mercado Livre", "https://lista.mercadolivre.com.br/chevrolet-opala"]]},
 
     {"enabled": true, "model": "Chevette", "brand": "Chevrolet", "recheck": true, "match": ["\\bchevette\\b"], "none": ["marajo|chevy ?500|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -717,7 +764,9 @@
        {"family": "CHEVETTE", "fipe": {"brand": "GM", "match": "^Chevette L ", "versions": false}, "years": [1973, 1994], "name": "Chevette", "color": "#ACDA87", "smg_risk": false,
         "desc": "Chevrolet Chevette 1973-1994, rear-wheel drive 1.4 / 1.6"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/chevette"]},
+     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/chevette"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Chevette"],
+                  "socarrao": ["https://www.socarrao.com.br/chevrolet/chevette"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=chevette"], ["Mercado Livre", "https://lista.mercadolivre.com.br/chevrolet-chevette"]]},
 
     {"enabled": true, "model": "Uno Turbo", "brand": "Fiat", "recheck": true, "match": ["\\buno\\b", "\\bturbo\\b"], "none": ["\\bmille\\b ?(fire|way)?$|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -726,7 +775,8 @@
        {"family": "UNO_TURBO", "fipe": {"brand": "Fiat", "match": "^Uno Turbo", "versions": false}, "years": [1994, 1996], "name": "Uno Turbo i.e.", "color": "#FDA8AE", "smg_risk": false,
         "desc": "Fiat Uno Turbo i.e. 1994-1996, 1.4 turbo (118 cv): Brazil's first factory turbo"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/fiat/uno/1994", "https://napista.com.br/busca/fiat/uno/1995", "https://napista.com.br/busca/fiat/uno/1996"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/uno/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/uno/ano-1995/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/uno/ano-1996/s/cambio-manual"]},
+     "searches": {"napista": ["https://napista.com.br/busca/fiat/uno/1994", "https://napista.com.br/busca/fiat/uno/1995", "https://napista.com.br/busca/fiat/uno/1996"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/uno/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/uno/ano-1995/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/uno/ano-1996/s/cambio-manual"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Fiat&model=Uno&minYear=1994&maxYear=1996"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=uno%20turbo"], ["Mercado Livre", "https://lista.mercadolivre.com.br/uno-turbo"]]},
 
     {"enabled": true, "model": "Tempra Turbo", "brand": "Fiat", "recheck": true, "match": ["\\btempra\\b", "\\bturbo\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -735,7 +785,9 @@
        {"family": "TEMPRA_TURBO", "fipe": {"brand": "Fiat", "match": "^Tempra.*Turbo", "versions": false}, "years": [1994, 1996], "name": "Tempra Turbo", "color": "#FEB9BD", "smg_risk": false,
         "desc": "Fiat Tempra Turbo 1994-1996, 2.0 8V turbo (165 cv); two-door body unique to Brazil"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/fiat/tempra"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/tempra"]},
+     "searches": {"napista": ["https://napista.com.br/busca/fiat/tempra"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/tempra"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Fiat&model=Tempra"],
+                  "socarrao": ["https://www.socarrao.com.br/fiat/tempra"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=tempra%20turbo"], ["Mercado Livre", "https://lista.mercadolivre.com.br/tempra-turbo"]]},
 
     {"enabled": true, "model": "Marea Turbo", "brand": "Fiat", "recheck": true, "match": ["\\bmarea\\b", "\\bturbo\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -744,7 +796,9 @@
        {"family": "MAREA_TURBO", "fipe": {"brand": "Fiat", "match": "^Marea (Weekend )?Turbo", "versions": false}, "years": [1999, 2006], "name": "Marea Turbo", "color": "#FB979F", "smg_risk": false,
         "desc": "Fiat Marea Turbo and Weekend Turbo 1999-2006, 2.0 20V five-cylinder turbo (182 cv)"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/fiat/marea/manual"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/marea"]},
+     "searches": {"napista": ["https://napista.com.br/busca/fiat/marea/manual"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/marea"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Fiat&model=Marea"],
+                  "socarrao": ["https://www.socarrao.com.br/fiat/marea"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=marea%20turbo"], ["Mercado Livre", "https://lista.mercadolivre.com.br/marea-turbo"]]},
 
     {"enabled": true, "model": "Punto T-Jet", "brand": "Fiat", "recheck": true, "match": ["\\bpunto\\b", "t ?jet\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -753,7 +807,9 @@
        {"family": "PUNTO_TJET", "fipe": {"brand": "Fiat", "match": "^Punto T-JET", "versions": false}, "years": [2009, 2017], "name": "Punto T-Jet", "color": "#EF8C95", "smg_risk": false,
         "desc": "Fiat Punto T-Jet 2009-2017, 1.4 16V turbo (152 cv), 5-speed manual"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/fiat/punto/t-jet"]},
+     "searches": {"napista": ["https://napista.com.br/busca/fiat/punto/t-jet"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Fiat&model=Punto&transmission=manual&minYear=2009&maxYear=2017"],
+                  "socarrao": ["https://www.socarrao.com.br/fiat/punto"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=punto%20t-jet"], ["Mercado Livre", "https://lista.mercadolivre.com.br/punto-t-jet"]]},
 
     {"enabled": true, "model": "Sandero R.S.", "brand": "Renault", "recheck": true, "match": ["\\bsandero\\b", "\\br\\.? ?s\\b|\\brs\\b"], "none": ["stepway|gt ?line|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -762,7 +818,8 @@
        {"family": "SANDERO_RS", "fipe": {"brand": "Renault", "match": "^SANDERO RS", "versions": false}, "years": [2015, 2021], "name": "Sandero R.S. 2.0", "color": "#D2B152", "smg_risk": false,
         "desc": "Renault Sandero R.S. 2.0 2015-2021, 2.0 16V (150 cv), 6-speed manual; about 4,600 built"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/renault/sandero/rs"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/renault/sandero/s/cambio-manual"]},
+     "searches": {"napista": ["https://napista.com.br/busca/renault/sandero/rs"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/renault/sandero/s/cambio-manual"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Renault&model=Sandero&transmission=manual&minYear=2015&maxYear=2021&minPrice=55000"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=sandero%20rs"], ["Mercado Livre", "https://lista.mercadolivre.com.br/sandero-rs"]]},
 
     {"enabled": true, "model": "DS3", "brand": "Citroën", "recheck": true, "match": ["\\bds ?3\\b"], "none": ["crossback|e ?tense|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -771,7 +828,9 @@
        {"family": "DS3_THP", "fipe": {"brand": "Citroën", "match": "^DS3", "versions": false}, "years": [2012, 2016], "name": "DS3 THP", "color": "#D5A0D0", "smg_risk": false,
         "desc": "Citroën DS3 1.6 THP (165 cv), 6-speed manual"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/citroen/ds3"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/citroen/ds3"]},
+     "searches": {"napista": ["https://napista.com.br/busca/citroen/ds3"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/citroen/ds3"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Citro%C3%ABn&model=DS3"],
+                  "socarrao": ["https://www.socarrao.com.br/citroen/ds3"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=ds3%20thp"], ["Mercado Livre", "https://lista.mercadolivre.com.br/citroen-ds3"]]},
 
     {"enabled": true, "model": "Ka Sport", "brand": "Ford", "recheck": true, "match": ["\\bka\\b", "\\bsport\\b"], "none": ["\\bka ?\\+|sedan|\\bse\\b ?plus|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -789,7 +848,8 @@
        {"family": "P208_GT", "fipe": {"brand": "Peugeot", "match": "^208 GT 1\\.6 THP", "versions": false}, "years": [2015, 2019], "name": "208 GT 1.6 THP", "color": "#7DC3C2", "smg_risk": false,
         "desc": "Peugeot 208 GT, 1.6 THP turbo, 6-speed manual"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/peugeot/208/2015/manual", "https://napista.com.br/busca/peugeot/208/2016/manual", "https://napista.com.br/busca/peugeot/208/2017/manual", "https://napista.com.br/busca/peugeot/208/2018/manual", "https://napista.com.br/busca/peugeot/208/2019/manual"]},
+     "searches": {"napista": ["https://napista.com.br/busca/peugeot/208/2015/manual", "https://napista.com.br/busca/peugeot/208/2016/manual", "https://napista.com.br/busca/peugeot/208/2017/manual", "https://napista.com.br/busca/peugeot/208/2018/manual", "https://napista.com.br/busca/peugeot/208/2019/manual"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Peugeot&model=208&transmission=manual&minYear=2015&maxYear=2019"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=208%20gt%20thp"], ["Mercado Livre", "https://lista.mercadolivre.com.br/peugeot-208-gt"]]},
 
     {"enabled": true, "model": "500 Abarth", "brand": "Fiat", "recheck": true, "match": ["\\b500\\b", "\\babarth\\b"], "none": ["pulse|fastback|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -798,7 +858,8 @@
        {"family": "F500_ABARTH", "fipe": {"brand": "Fiat", "match": "^500 ABARTH", "versions": false}, "years": [2014, 2019], "name": "500 Abarth", "color": "#D87880", "smg_risk": false,
         "desc": "Fiat 500 Abarth, 1.4 turbo MultiAir, 5-speed manual"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/fiat/500"]},
+     "searches": {"napista": ["https://napista.com.br/busca/fiat/500"],
+                  "socarrao": ["https://www.socarrao.com.br/fiat/500"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=500%20abarth"], ["Mercado Livre", "https://lista.mercadolivre.com.br/fiat-500-abarth"]]},
 
     {"enabled": true, "model": "Puma GT", "brand": "Puma", "recheck": true, "match": ["\\bpuma\\b"], "none": ["\\bgtb\\b|caminh|\\bmoto\\b|tenis|\\bp ?0?18\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -807,7 +868,8 @@
        {"family": "PUMA_GT", "years": [1968, 1985], "name": "Puma GTE / GTS", "color": "#99C191", "smg_risk": false,
         "desc": "Puma GT (VW air-cooled): GTE coupe and GTS convertible, later GTI and GTC"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/puma"]},
+     "searches": {"napista": ["https://napista.com.br/busca/puma"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Puma"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=puma%20gte"], ["Mercado Livre", "https://lista.mercadolivre.com.br/puma-gts"]]},
 
     {"enabled": true, "model": "3 Series (E36)", "brand": "BMW", "recheck": true, "match": ["\\b3(18|20|23|25|28) ?(i|is|ia|ti)\\b|\\be36\\b|\\bserie ?3\\b"], "none": ["\\bm3\\b|\\be46\\b|\\be90\\b|\\be30\\b|\\bz3\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -816,7 +878,8 @@
        {"family": "E36_3", "years": [1992, 1998], "name": "E36 3 Series", "color": "#CCC2FF", "smg_risk": false, "code": "\\be36\\b",
         "desc": "BMW 3 Series E36 1992-1998 (not M3): 318i/is/ti, 320i, 325i, 328i"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/bmw/series-3/manual"]},
+     "searches": {"napista": ["https://napista.com.br/busca/bmw/series-3/manual"],
+                  "socarrao": ["https://www.socarrao.com.br/bmw/318i", "https://www.socarrao.com.br/bmw/323ci", "https://www.socarrao.com.br/bmw/325i", "https://www.socarrao.com.br/bmw/328i"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=bmw%20e36"], ["Mercado Livre", "https://lista.mercadolivre.com.br/bmw-e36"]]},
 
     {"enabled": true, "model": "Impreza WRX", "brand": "Subaru", "recheck": true, "match": ["\\bwrx\\b"], "none": ["\\bsti\\b|\\bs ?ti\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -834,7 +897,9 @@
        {"family": "TT_8N", "fipe": {"brand": "Audi", "match": "^TT (Roadster )?1\\.8 TB", "versions": false}, "years": [2000, 2006], "name": "8N TT 1.8T", "color": "#9BCAD2", "smg_risk": false, "code": "\\b8n\\b",
         "desc": "Audi TT (8N) 2000-2006, 1.8 20V turbo (180-225 cv); quattro 225 with 6-speed manual"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/audi/tt"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/audi/tt"]},
+     "searches": {"napista": ["https://napista.com.br/busca/audi/tt"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/audi/tt"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Audi&model=TT&maxYear=2010"],
+                  "socarrao": ["https://www.socarrao.com.br/audi/tt"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=audi%20tt%201.8"], ["Mercado Livre", "https://lista.mercadolivre.com.br/audi-tt-1.8"]]},
 
     {"enabled": true, "model": "Maverick", "brand": "Ford", "recheck": true, "match": ["\\bmaverick\\b"], "none": ["lariat|hybrid|tremor|\\bxlt\\b|\\bfx4\\b|\\b20(2[2-9])\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -844,7 +909,9 @@
         "trims": [["\\bgt\\b", "GT"], ["v8|\\b302\\b|5\\.0|4\\.9", "V8"]],
         "desc": "Ford Maverick 1973-1979: 3.0 / 4.1 six or 5.0 302 V8; GT coupe"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/ford/maverick/1973", "https://napista.com.br/busca/ford/maverick/1974", "https://napista.com.br/busca/ford/maverick/1975", "https://napista.com.br/busca/ford/maverick/1976", "https://napista.com.br/busca/ford/maverick/1977", "https://napista.com.br/busca/ford/maverick/1978", "https://napista.com.br/busca/ford/maverick/1979"]},
+     "searches": {"napista": ["https://napista.com.br/busca/ford/maverick/1973", "https://napista.com.br/busca/ford/maverick/1974", "https://napista.com.br/busca/ford/maverick/1975", "https://napista.com.br/busca/ford/maverick/1976", "https://napista.com.br/busca/ford/maverick/1977", "https://napista.com.br/busca/ford/maverick/1978", "https://napista.com.br/busca/ford/maverick/1979"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Ford&model=Maverick&maxYear=1980"],
+                  "socarrao": ["https://www.socarrao.com.br/ford/maverick"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=maverick%20v8"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/ford/maverick"], ["Mercado Livre", "https://lista.mercadolivre.com.br/maverick-v8"]]},
 
     {"enabled": true, "model": "Dart / Charger", "brand": "Dodge", "recheck": true, "match": ["\\bdart\\b|\\bcharger\\b"], "none": ["\\br\\.?7\\b|hemi|\\bsxt\\b|scat|daytona|\\b20[0-2]\\d\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -854,7 +921,8 @@
         "trims": [["r/?t", "Charger R/T"], ["\\bls\\b", "Charger LS"], ["gran ?(coupe|cupe|sedan)", "Gran"]],
         "desc": "Dodge Dart and Charger built in Brazil 1969-1981, 5.2 318 V8 (198-215 cv)"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/dodge/charger", "https://napista.com.br/busca/dodge/dart"]},
+     "searches": {"napista": ["https://napista.com.br/busca/dodge/charger", "https://napista.com.br/busca/dodge/dart"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Dodge&maxYear=1985"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=dodge%20charger%20rt"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/dodge/dart"], ["Mercado Livre", "https://lista.mercadolivre.com.br/dodge-charger-rt"]]},
 
     {"enabled": true, "model": "SP2", "brand": "Volkswagen", "recheck": true, "match": ["\\bsp ?2\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -863,7 +931,8 @@
        {"family": "SP2", "years": [1972, 1976], "name": "SP2", "color": "#A9D2FE", "smg_risk": false,
         "desc": "VW SP2 1972-1976, air-cooled flat-four, Brazilian-designed coupe"}
      ],
-     "searches": {"mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/sp2"]},
+     "searches": {"mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/sp2"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Volkswagen&model=SP2"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=vw%20sp2"], ["Mercado Livre", "https://lista.mercadolivre.com.br/vw-sp2"]]},
 
     {"enabled": true, "model": "Monza", "brand": "Chevrolet", "recheck": true, "match": ["\\bmonza\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -873,7 +942,9 @@
         "trims": [["\\bs/?r\\b", "S/R"], ["classic", "Classic"], ["\\bgls\\b", "GLS"]],
         "desc": "Chevrolet Monza 1982-1996: 1.6, 1.8 and 2.0 (S/R, Classic, GLS)"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/monza"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/monza"]},
+     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/monza"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/monza"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Monza"],
+                  "socarrao": ["https://www.socarrao.com.br/chevrolet/monza"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=monza%20sr"], ["Mercado Livre", "https://lista.mercadolivre.com.br/monza"]]},
 
     {"enabled": true, "model": "Corsa GSi", "brand": "Chevrolet", "recheck": true, "match": ["\\bcorsa\\b", "\\bgsi\\b"], "none_desc": ["corsa (wind|super|wagon|sedan)|motor 1\\.[04]\\b|\\b1\\.0 (a gasolina|8v|mpfi)"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -882,7 +953,8 @@
        {"family": "CORSA_GSI", "fipe": {"brand": "GM", "match": "^Corsa GSi", "versions": false}, "years": [1994, 1997], "name": "Corsa GSi", "color": "#98C573", "smg_risk": false,
         "desc": "Chevrolet Corsa GSi 1994-1997, 1.6 16V (108 cv)"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/corsa/1995", "https://napista.com.br/busca/chevrolet/corsa/1996", "https://napista.com.br/busca/chevrolet/corsa/1997"]},
+     "searches": {"napista": ["https://napista.com.br/busca/chevrolet/corsa/1995", "https://napista.com.br/busca/chevrolet/corsa/1996", "https://napista.com.br/busca/chevrolet/corsa/1997"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Corsa&transmission=manual&minYear=1994&maxYear=1997"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=corsa%20gsi"], ["Mercado Livre", "https://lista.mercadolivre.com.br/corsa-gsi"]]},
 
     {"enabled": true, "model": "Bravo T-Jet", "brand": "Fiat", "recheck": true, "match": ["\\bbravo\\b", "t ?-?jet"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -891,21 +963,25 @@
        {"family": "BRAVO_TJET", "fipe": {"brand": "Fiat", "match": "^Bravo T-JET", "versions": false}, "years": [2011, 2016], "name": "Bravo T-Jet", "color": "#E3828A", "smg_risk": false,
         "desc": "Fiat Bravo T-Jet 2011-2016, 1.4 16V turbo (152 cv), 6-speed manual"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/fiat/bravo"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/bravo/s/cambio-manual"]},
+     "searches": {"napista": ["https://napista.com.br/busca/fiat/bravo"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/bravo/s/cambio-manual"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Fiat&model=Bravo"],
+                  "socarrao": ["https://www.socarrao.com.br/fiat/bravo"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=bravo%20t-jet"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/fiat/bravo/1.4-16v-t-jet-gasolina-4p-manual"], ["Mercado Livre", "https://lista.mercadolivre.com.br/bravo-t-jet"]]},
-    {"enabled": true, "model": "Cooper 1.6", "brand": "MINI", "recheck": true, "match": ["\\bmini\\b", "\\bcooper\\b"], "none": ["\\bcooper ?-?s\\b|\\bjcw\\b|john ?cooper|works|\\bone\\b|turbo|\\bsd\\b|\\bcooper ?d\\b|diesel|countryman|clubman|paceman|roadster|\\bcoupe\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+    {"enabled": true, "model": "Cooper 1.6", "brand": "MINI", "recheck": true, "match": ["\\bmini\\b", "\\bcooper\\b"], "none": ["\\bcooper ?-?s\\b|\\b1[. ]6 s\\b|\\b211 ?cv\\b|\\bjcw\\b|john ?cooper|works|\\bone\\b|turbo|\\bsd\\b|\\bcooper ?d\\b|diesel|country|\\ball ?4\\b|clubman|paceman|roadster|\\bcoup[eé]|\\bcup[eê]|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch", "conv"],
      "generations": [
        {"family": "R56_COOPER", "fipe": {"brand": "MINI", "match": "^COOPER (Cabrio |Cabriolet |Conv\\. )?1\\.6", "versions": false}, "years": [2011, 2013], "name": "R56 Cooper 1.6", "name_by_body": {"hatch": "R56 Cooper 1.6", "conv": "R57 Cooper 1.6 Cabrio"}, "color": "#7EB6E0", "smg_risk": false, "allow_auto": true, "code": "\\br5[67]\\b",
         "desc": "MINI Cooper 2011-2013 (R56 hatch, R57 convertible), 1.6 16V N16 naturally aspirated (122 cv), 6-speed manual or 6-speed automatic; not the Cooper S or JCW (turbo)"}
      ],
-     "searches": {"napista": ["https://napista.com.br/busca/mini/cooper/2011", "https://napista.com.br/busca/mini/cooper/2012", "https://napista.com.br/busca/mini/cooper/2013"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2011/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2012/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2013/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2011/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2012/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2013/s/cambio-automatico"]},
+     "searches": {"napista": ["https://napista.com.br/busca/mini/cooper/2011", "https://napista.com.br/busca/mini/cooper/2012", "https://napista.com.br/busca/mini/cooper/2013"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2011/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2012/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2013/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2011/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2012/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2013/s/cambio-automatico"],
+                  "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Mini&model=Cooper&minYear=2011&maxYear=2013"],
+                  "socarrao": ["https://www.socarrao.com.br/mini/cooper"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=mini%20cooper%20manual"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/mini/cooper"], ["Mercado Livre", "https://lista.mercadolivre.com.br/mini-cooper-manual"]],
      "links_auto": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=mini%20cooper%20automatico"], ["Webmotors", "https://www.webmotors.com.br/carros-usados/estoque/mini/cooper"], ["Mercado Livre", "https://lista.mercadolivre.com.br/mini-cooper-automatico"]]},
-    {"enabled": true, "model": "Cooper S / JCW", "brand": "MINI", "recheck": true, "match": ["\\bmini\\b", "\\bcooper ?s\\b|\\bjcw\\b|\\bjohn\\b|\\bworks\\b"], "none": ["countryman|clubman|paceman|roadster|\\bcoupe\\b|\\bcup[eê]\\b|\\bone\\b|\\bgp\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+    {"enabled": true, "model": "Cooper S / JCW", "brand": "MINI", "recheck": true, "match": ["\\bmini\\b", "\\bcooper ?s\\b|\\b1[. ]6 s\\b|\\b211 ?cv\\b|\\bjcw\\b|\\bjohn\\b|\\bworks\\b"], "none": ["country|\\ball ?4\\b|clubman|paceman|roadster|\\bcoup[eé]|\\bcup[eê]\\b|\\bone\\b|\\bgp\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch", "conv"],
      "generations": [
-       {"family": "R56_JCW", "need": "\\bjcw\\b|\\bjohn\\b|\\bworks\\b", "fipe": {"brand": "MINI", "match": "^COOPER (Cabrio )?John Works 1\\.6", "versions": false}, "years": [2011, 2013], "name": "R56 John Cooper Works", "name_by_body": {"hatch": "R56 John Cooper Works", "conv": "R57 John Cooper Works Cabrio"}, "short": "R56 JCW", "color": "#D9534F", "smg_risk": false, "allow_auto": true,
+       {"family": "R56_JCW", "need": "\\bjcw\\b|\\bjohn\\b|\\bworks\\b|\\b211 ?cv\\b", "fipe": {"brand": "MINI", "match": "^COOPER (Cabrio )?John Works 1\\.6", "versions": false}, "years": [2011, 2013], "name": "R56 John Cooper Works", "name_by_body": {"hatch": "R56 John Cooper Works", "conv": "R57 John Cooper Works Cabrio"}, "short": "R56 JCW", "color": "#D9534F", "smg_risk": false, "allow_auto": true,
         "desc": "MINI John Cooper Works 2011-2013 (R56 hatch, R57 convertible), 1.6 turbo N18 (211 cv), 6-speed manual or automatic"},
        {"family": "R56_S", "fipe": {"brand": "MINI", "match": "^COOPER (Cabrio )?S 1\\.6", "versions": false}, "years": [2011, 2013], "name": "R56 Cooper S", "name_by_body": {"hatch": "R56 Cooper S", "conv": "R57 Cooper S Cabrio"}, "color": "#4F8FCB", "smg_risk": false, "allow_auto": true,
         "desc": "MINI Cooper S 2011-2013 (R56 hatch, R57 convertible), 1.6 turbo N18 (184 cv), 6-speed manual or automatic; not the 2007-2010 N14"}

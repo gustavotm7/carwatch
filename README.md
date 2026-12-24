@@ -49,7 +49,10 @@ Edit `cars_config.json` and push (the GitHub web editor works). Copy a block und
 | `body` | Optional, per generation: the only body it came in (MR2 Spyder: `conv`) |
 | `bodies` (per generation) | Optional: the only bodies a generation takes, so a model splits by body (Z3 M Roadster / Coupe) or drops a body for some years (the 2012–13 335i sedan is an F30) |
 | `recheck` | `true` on the models of a new batch: ads rejected before it whose address names one are opened once more |
-| `searches` | Search pages read every day, per site |
+| `searches` | Search pages read every day, per site. Chaves na Mão's carry the search as `brand`, `model`, `transmission`, `minYear`, `maxYear`, `minPrice` |
+
+`sites`, above `models`, holds lists that cover a whole site rather than one car: Craigslist's cities in Canada; UsadosBR's
+ads and Webmotors' index in Brazil. Canada reads **Autotrader**, **Kijiji** and **Craigslist**.
 
 ## Brazil
 
@@ -58,8 +61,11 @@ filters per country). The Brazil store is in Brazilian Portuguese, numbers and d
 English. The data stays in English inside (flag names, gearbox codes), and the app translates it on screen
 (`L(en, pt)` and `FLAG_PT` in `site/js/core.js`). In Brazil the serious flag is "Leilão ou sinistro". The Brazil list comes from `cars_config_br.json`, same format as `cars_config.json`:
 
-- Read every day: **NaPista** and **Mobiauto** (data in `data_br/`, app data in `site/data/cars_br.json`).
-- **OLX and Webmotors** block automated reading, so each car has one-tap search links (`links` in the config),
+- Read every day: **NaPista**, **Mobiauto**, **Chaves na Mão**, **SóCarrão** and **UsadosBR** (data in `data_br/`, app
+  data in `site/data/cars_br.json`).
+- **Webmotors** blocks automated reading but publishes the address of every ad. CarWatch keeps the tracked cars
+  (`data_br/webmotors.json`) and shows them apart, without a price or a score: "453 carros no Webmotors" after the first cars.
+- **OLX and Mercado Livre** block automated reading, so each car has one-tap search links (`links` in the config),
   shown after the first cars of the Brazil list and in the menu.
 - Prices in R$. The score works the same way, against the other Brazilian cars of the same model.
 - Manual only, except the FA5 and FB Civic (not the Si), the Yaris sedan and the R56/R57 Mini Cooper 1.6, Cooper S and John Cooper Works (`allow_auto` in the config): their automatics are
@@ -67,7 +73,7 @@ English. The data stays in English inside (flag names, gearbox codes), and the a
 - The FA5 and FB Civic Si are their own cars (`split` in the config): own chip and own fair price. Brazil only
   had the FB Si as a coupe, so Brazil's FB Civic Si list is coupes; Canada's is the Si sedan.
 - Most of the enthusiast cars (S2000, NSX, Genesis Coupe, the Japanese imports, the American V8s, the BMW Z and 1 Series
-  cars) are rare in Brazil with a manual gearbox: few ads on NaPista and Mobiauto, and no FIPE price. Their OLX,
+  cars) are rare in Brazil with a manual gearbox: few ads on the sites read, and no FIPE price. Their OLX,
   Webmotors and Mercado Livre links are in the list, and the ad reader recognizes them.
 - On NaPista and Mobiauto, ads seen in the day's searches are confirmed from the search data without opening
   them; automatics are added from the search data and their pages read later for the description.
@@ -117,6 +123,8 @@ update**. When the list is not empty, the run sends **one** ntfy message to the 
 `python -m pytest` from the repository root (needs `pytest`, `requests`, `openpyxl`, and Node for the page check).
 They run offline in about two minutes, before every collection:
 
+- the app's ad reader against the collector: both must name the same car for every saved ad (`tests/test_app_rules.py`);
+- each site's reader on answers built the way the site builds them (`tests/test_sites.py`);
 - ad titles against the generation they should land in: hand-picked cases, then up to four real ads per generation
   from each country's latest snapshot, through `identify()`, the same step the collector uses for a new ad;
 - the car lists: every pattern compiles, families are unique (one family may span two year ranges with one
@@ -136,8 +144,9 @@ open items in `docs/BACKLOG.md`.
 
 - `collector/car_collector.py` – checks ads, finds new ones, scores them, exports the app's data (also runs on
   Windows; see the Excel version). Parts of it live in `cw_fipe.py` (FIPE), `cw_comps.py` (Bring a Trailer),
-  `cw_relist.py` (cars posted again), `cw_alerts.py` (phone alerts, watch lists, health check) and `cw_excel.py` (the
-  workbook); they share its state as `cc.<name>`, so copy all six files together.
+  `cw_relist.py` (cars posted again), `cw_sites.py` (Chaves na Mão, SóCarrão, UsadosBR, Craigslist), `cw_index.py`
+  (Webmotors' index), `cw_alerts.py` (phone alerts, watch lists, health check) and `cw_excel.py` (the
+  workbook); they share its state as `cc.<name>`, so copy all eight files together.
 - `data/`, `data_br/` – daily snapshots (last 8 kept). Each listing carries its price history (`price_hist`) and the
   date the ad went up on the site (`listed`), and up to 12 photos (`photo_id`, then `photo_more`, packed as the part
   of each address that differs); an ad sold or removed more than 14 days ago loses its text and extra photos (its
@@ -225,10 +234,10 @@ months in the cache, and FIPE, fair and asking prices for the most common years 
 
 ### Ads from other sites, and the group
 
-OLX, Mercado Livre, Webmotors and Facebook Marketplace block automated reading, so CarWatch doesn't collect them.
+OLX, Mercado Livre, Webmotors and Facebook Marketplace block automated reading, so CarWatch doesn't collect their prices.
 Instead, **Check an ad** (the note after the first cars, or the menu) takes any ad's link or text: on Android, once CarWatch is
 installed, share an ad from those apps and pick CarWatch (`share_target` in `site/manifest.webmanifest`). It reads the
-site, model, year, km, price, version, gearbox and town it can find, you fix the rest, and it shows the same verdict,
+site, model, year, km, price, version, gearbox and town it can find (the model by the collector's own rules, `site/js/identify.js`), you fix the rest, and it shows the same verdict,
 fair price and score as any other car, priced where the car is. **Save to my list** keeps it on that phone; **Send to
 the group** puts it in a Google Sheet that everyone invited to the group sees in their list (`apps-script/`, set up
 once: see `apps-script/README.md`). An ad already in the list opens its details instead. `site/sw.js` keeps the last

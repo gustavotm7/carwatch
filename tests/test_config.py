@@ -9,7 +9,10 @@ from conftest import COUNTRIES, ROOT, load
 
 GUIDES = os.path.join(ROOT, "site", "data", "guides.json")
 SEARCH_HOSTS = {"autotrader": "www.autotrader.ca", "kijiji": "www.kijiji.ca", "carpages": "www.carpages.ca",
-                "napista": "napista.com.br", "mobiauto": "www.mobiauto.com.br"}
+                "napista": "napista.com.br", "mobiauto": "www.mobiauto.com.br", "chavesnamao": "www.chavesnamao.com.br",
+                "socarrao": "www.socarrao.com.br"}
+SITE_LISTS = {"usadosbr": r"https://images\.usadosbr\.com/\S+\.xml", "webmotors": r"https://www\.webmotors\.com\.br/sitemap/\S+\.xml",
+              "craigslist": r"https://[a-z]+\.craigslist\.org/search/cta\?auto_transmission=1#\d+"}
 LINK_HOSTS = re.compile(r"(^|\.)(autotrader\.ca|kijiji\.ca|carpages\.ca|facebook\.com|olx\.com\.br|webmotors\.com\.br|"
                         r"mercadolivre\.com\.br|napista\.com\.br|mobiauto\.com\.br|icarros\.com\.br)$")
 
@@ -113,3 +116,6 @@ def test_config_loads(country):
     cc = load(country)
     assert cc.MODELS and cc.SEARCHES
     assert {s for s, _ in cc.SEARCHES} <= set(cc.LINK_RE)
+    assert {s for s, _ in cc.SIDE_SEARCHES} <= set(cc.READERS) & set(cc.SIDE) and len(set(cc.SIDE_SEARCHES)) == len(cc.SIDE_SEARCHES)
+    for site, urls in config(country)["sites"].items():
+        assert urls and all(re.fullmatch(SITE_LISTS[site], u) for u in urls), site

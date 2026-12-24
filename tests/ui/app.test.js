@@ -30,7 +30,7 @@ async function phone({country = "CA", json = {}, photo = () => true, sw = "block
   p.on("pageerror", e => p.errors.push(e.message));
   await ctx.route(u => u.origin !== base, r => r.request().resourceType() !== "image" ? r.abort()
     : photo(r.request().url()) ? r.fulfill({contentType: "image/gif", body: GIF}) : r.fulfill({status: 404, contentType: "application/xml", body: "<Error/>"}));
-  for (const f in json) await ctx.route(u => u.pathname === "/data/" + f, r => { const d = data(f); r.fulfill({json: json[f](d) || d}); });
+  for (const f in json) await ctx.route(u => u.pathname === "/data/" + f, r => { const d = fs.existsSync(path.join(SITE, "data", f)) ? data(f) : {}; r.fulfill({json: json[f](d) || d}); });
   await p.goto(base + "/" + url);
   await p.waitForSelector("#list .card, #list .empty");
   p.done = async () => { assert.deepEqual(p.errors, [], "page errors"); await ctx.close(); };
@@ -110,6 +110,67 @@ const tests = {
     assert.match(await p.locator("#toast").innerText(), /Saved/);
     await p.reload(); await p.waitForSelector("#list .card"); await p.click("#tabSaved");
     assert.equal(await p.locator("#list .card").getAttribute("data-id"), id);
+    await p.done();
+  },
+  async "an ad pasted or shared is told by the collector's rules, however each site words it"() {
+    const ads = {BR: [
+      ["Vw - Volkswagen Gol GTI 2.0 1994", "Olha o que encontrei na OLX: https://sp.olx.com.br/regiao-de-campinas/autos-e-pecas/carros-vans-e-utilitarios/volkswagen-gol-gti-2-0-1994-1234567890", "", ["G1 Gol GTI", 1994, null, null, "m"]],
+      ["", "Gol GTI 1994 com peças originais\nR$ 139.900\n1994\n98.000 km\nManual\nCampinas - SP", "", ["G1 Gol GTI", 1994, 139900, 98000, "m"]],
+      ["", "Chevrolet\nOpala\n4.1 Diplomata SE 12V\n1989/1990 • 87.000 km\nR$ 89.900\nAr condicionado automático\nChevette 1990 R$ 20.000", "", ["Opala", 1990, 89900, 87000, "m"]],
+      ["", "https://www.webmotors.com.br/comprar/chevrolet/omega/41-sfi-cd-12v-gasolina-4p-manual/4-portas/1994-1995/82100001", "", ["Omega A (6 cyl)", 1995, null, null, "m"]],
+      ["", "https://www.webmotors.com.br/comprar/chevrolet/omega/20-mpfi-gls-8v-gasolina-4p-manual/4-portas/1994-1995/82100002", "", ["", 1995, null, null, "m"]],     // a four-cylinder: not the car
+      ["Honda Civic 2.0 SI 16V", "R$ 74.900 · 2008 · 120 mil km", "https://www.facebook.com/marketplace/item/1234567890/", ["FA5 Civic Si", 2008, 74900, 120000, "m"]],
+      ["Mini Cooper 1.6 S 2012 automático", "R$ 79,9 mil", "", ["R56 Cooper S", 2012, 79900, null, "a"]],
+      ["", "Ford Maverick GT V8 302 1974 R$ 185.000", "", ["Maverick", 1974, 185000, null, "m"]], ["Fiat Toro 2022", "R$ 120.000", "", ["", 2022, 120000, null, "m"]]],
+    CA: [["", "2008 BMW M3 6-speed manual $38,900 145,000 km https://www.kijiji.ca/v-cars-trucks/ottawa-on/2008-bmw-m3-e92/1700000000", "", ["E92 M3", 2008, 38900, 145000, "m"]],
+      ["", "https://www.craigslist.org/view/d/kitchener-1988-bmw-m3/3NE6cX1sW5dF3udxuLs9bA", "", ["E30 M3", 1988, null, null, "m"]],
+      ["2006 Honda S2000", "CA$32.5k · 98,000 km", "https://www.facebook.com/marketplace/item/99887766/", ["AP2 S2000", 2006, 32500, 98000, "m"]]]};
+    for (const country in ads) {
+      const p = await phone({country});
+      await p.waitForFunction("RULES");
+      for (const [title, text, url, want] of ads[country])
+        assert.deepEqual(await p.evaluate(a => { const r = parseAd(...a); return [r.name, r.year, r.price, r.km, r.gear]; }, [title, text, url]), want, title || text);
+      await p.done();
+    }
+  },
+  async "an ad shared from another app opens with its car, price and verdict filled in"() {
+    const q = new URLSearchParams({title: "Chevrolet Opala Comodoro 1988", text: "R$ 45.000 90.000 km https://www.webmotors.com.br/comprar/chevrolet/opala/41-comodoro-sle-12v-gasolina-4p-manual/4-portas/1988/46587433"});
+    const p = await phone({country: "BR", url: "?" + q});
+    await p.waitForSelector("#evOut .verdict, #evOut > *"); await settle(p);
+    assert.deepEqual(await p.evaluate(() => [EV.name, EV.year, EV.price, EV.km, EV.site]), ["Opala", 1988, 45000, 90000, "webmotors"]);
+    assert.match(await p.locator("#evOut").innerText(), /Proponha|Preço justo|justo/i);
+    await p.done();
+  },
+  async "a car on four sites: a short label on its card, every ad in its details"() {
+    let id;
+    const p = await phone({country: "BR", json: {"cars_br.json": d => {
+      const c = d.cars.find(c => c.source === "napista" && !c.also); id = c.id;
+      d.cars = [c]; c.also = ["mobiauto", "chavesnamao", "socarrao"].map((s, i) => ({id: s + ":1", source: s, url: "https://x.test/" + s, price: c.price + 100 * i}));
+    }}});
+    assert.match(await p.locator("#list .card .src").innerText(), /^NaPista \+ 3 sites$/);
+    await p.evaluate(i => openCar(i), id); await settle(p);
+    assert.deepEqual(await p.locator("#sheet a.secondary").evaluateAll(l => l.map(a => a.textContent)), ["Mesmo carro no Mobiauto", "Mesmo carro no Chaves na Mão", "Mesmo carro no SóCarrão"]);
+    await p.done();
+  },
+  async "Webmotors' cars are counted for the car in view and open in a sheet, new ones first"() {
+    const [a, b] = data("cars_br.json").names.map(n => n.name), ad = (id, name, year, first, updated, trans = "m") =>
+      ({id, name, family: "X", year, version: "4.1 SS " + id, trans, path: "x/" + id, updated, first});
+    const p = await phone({country: "BR", json: {"cars_br.json": d => { d.index_file = "cars_br_index.json"; }, "cars_br_index.json": () =>
+      ({read: "2026-12-26", since: "2026-12-24", base: "https://www.webmotors.com.br/comprar/", ads: [ad("1", a, 1990, "", "2026-12-20"), ad("2", a, 1988, "2026-12-26", "2026-12-26"),
+        ad("3", b, 1995, "", "2026-07-01"), ad("4", b, 2012, "", "2026-12-25", "a")]})}});
+    await p.waitForSelector(".wm");
+    assert.match(await p.locator(".wm").innerText(), /3 carros no Webmotors, 1 novo\. O preço está no anúncio/);
+    await p.evaluate(n => { state.names = [n]; render(); }, a);
+    assert.match(await p.locator(".wm").innerText(), new RegExp("2 .+ no Webmotors"));
+    await p.click("#indexBtn"); await settle(p);
+    const links = p.locator("#sheet .idx a");
+    assert.deepEqual(await links.evaluateAll(l => l.map(x => x.href)), ["2", "1"].map(i => "https://www.webmotors.com.br/comprar/x/" + i));
+    assert.match(await links.first().innerText(), /1988[\s\S]*4\.1 SS 2[\s\S]*novo[\s\S]*hoje/);
+    assert.match(await links.last().innerText(), /há 6 dias/);
+    assert.ok((await links.first().boundingBox()).height >= 44);
+    await p.click("#sheet [data-close]"); await settle(p);
+    await p.evaluate(() => { state.names = []; state.yearFrom = 1994; render(); });
+    assert.match(await p.locator(".wm").innerText(), /^1 /);
     await p.done();
   },
   async "a saved automatic shows and opens from the manual list"() {

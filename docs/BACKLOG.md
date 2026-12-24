@@ -9,8 +9,13 @@ The order of work is in `docs/MVP_PLAN.md`; this is everything else.
 - **The target purchase** the tool should serve: car, budget, date. It decides which alarms and views matter most.
 - **Brazil's commuter automatics** (FA5 / FB Civic, Yaris sedan): keep or drop? They are about 75% of Brazil's data
   (and most of `cars_br_auto.json`).
-- **More Brazilian sites for classics** (iCarros, Chaves na Mão, UsadosBR, SóCarrão): read them only if they answer
-  without a bot challenge.
+- **Mercado Livre and Marketplace by their own alerts.** Both can e-mail the new ads of a saved car search (Marketplace
+  once e-mail is switched on in its settings). A small Google script in Gustavo's account could read those e-mails and add
+  the ads to the group's sheet, which the app already shows with a score. Needs one real e-mail from each to know what it
+  holds. OLX only notifies in its app: share the ad to CarWatch from there.
+- **A reader for a whole search page.** On a computer, one click on a bookmark could send every ad of an OLX, Mercado Livre,
+  Marketplace or Webmotors search to CarWatch, prices included. On a phone it is clumsy: their links open their own apps,
+  and Chrome runs a bookmark only from the address bar.
 
 ## Car lists
 
@@ -26,11 +31,11 @@ The order of work is in `docs/MVP_PLAN.md`; this is everything else.
   lists have one); add it.
 - **JCW on the sites.** The Cooper S and JCW are read from the Cooper searches; if NaPista or Mobiauto list the JCW as
   a model of its own, add that search.
-- **Ad reader (pasted ads).** `MODEL_RX` in `site/js/evaluate.js` now knows the R56 Minis, but not other newer cars (Cooper S
-  R53 in Canada, Bravo T-Jet, Corsa GSi and others), so a pasted ad for them isn't recognized. Better: export the collector's
-  `match` / `none` rules and use them in the app.
 
 ## Collector
+
+- **SóCarrão's big model pages** (Gol, Uno, Corsa, Ka, Sandero, 208: 7 to 28 pages of 55 ads each) are not read for their
+  few GTI, Turbo, GSi, Sport, R.S. and GT cars; the other sites cover those. Read them weekly if the cars matter.
 
 - **The Windows workbook** (`cw_excel.py`, photo downloads, `--done-file`: about 700 lines) only serves CarWatch.xlsm,
   which is not in the repository. If nobody uses it any more, delete it.
