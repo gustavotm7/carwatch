@@ -117,7 +117,7 @@ def fake_run(country, tmp_path, mode):
     return log, out, before_active, lost
 
 
-REASON = re.compile(r"names another (?:car|version)|wanted ad|a part, not a car|automatic in a manual-only generation")
+REASON = re.compile(r"not one of the cars on the list|names another (?:car|version)|wanted ad|a part, not a car|automatic in a manual-only generation")
 
 
 def test_fake_web_empty_pages(country, tmp_path):

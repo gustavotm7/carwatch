@@ -346,3 +346,17 @@ def test_a_saved_ad_filed_under_the_wrong_car_moves(cc):
     assert cc.resync_families([row, mine]) == 1
     cc.apply_split(row)
     assert row["name"] == "986 Boxster S" and mine["family"] == "S2K_AP1"
+
+
+def test_a_gt3_is_not_a_carrera(cc, monkeypatch):
+    """Autotrader calls every one of them "2007 Porsche 911": a GT3 RS at $899,800 set the Carreras' price."""
+    p911 = "https://www.autotrader.ca/cars/porsche/911/tr_manual"
+    ad = lambda n, year, text, code="va4559mt15310": {**at_ad(n, model="911", make="Porsche", year=year, price=60000 + n, km=60000 + n, text=text), "url": f"https://www.autotrader.ca/offers/porsche-911-gasoline-cat_ma57gr100070{code}-{UID.format(n)}"}
+    ads = [ad(1, 2007, "Clean Carrera, all serviced."), ad(2, 2011, "One of the greatest analog cars.", "va2965mt15311tr482106"), ad(3, 2007, "Very rare.", "va274mt15310"),
+           ad(4, 2003, "2003 Porsche 911 GT3 Clubsport (996). Collector quality."), ad(5, 2001, "Porsche 911 Carrera 4 décapotable 2001 (996). Habillée comme une 911 Turbo.")]
+    _, _, new = run(cc, monkeypatch, {"body=2": at_page([]), "/911/": at_page(ads)}, searches=[("autotrader", p911)], max_new=0)
+    rows = list(new.values())
+    cc.drop_by_text(rows)
+    assert [int(r["listing_id"][:8]) for r in rows if r["status"] == "active"] == [1, 5]
+    saved = {**new[UID.format(1)], "url": ads[2]["url"], "status": "active"}                       # taken in before the rule was there
+    assert [w for _, w in cc.drop_by_text([saved])] == ["not one of the cars on the list"]

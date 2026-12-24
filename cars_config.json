@@ -384,11 +384,11 @@
         {"family": "B986", "years": [1997, 2004], "name": "986 Boxster", "color": "#E3CAA2", "smg_risk": false, "code": "\\b986\\b",
          "desc": "Porsche Boxster 986 1997-2004: 2.5 (204 cv), 2.7 (220-228 cv) from 2000",
          "trims": [["\\b2[.,]7\\b", "2.7"], ["\\b2[.,]5\\b", "2.5"]],
-         "split": [{"match": "box(s)?ter[ -]?s\\b|\\b3[.,]2 ?l?\\b|mt3650\\b", "family": "B986S", "name": "986 Boxster S", "color": "#D9B982", "desc": "Porsche Boxster S 986 2000-2004, 3.2 (253-264 cv), 6-speed", "trims": [["550", "550 Spyder Anniversary"], [".", "S"]]}]},
+         "split": [{"match": "box(s)?ter[ -]?s\\b|\\broadster s\\b|\\b3[.,]2 ?l?\\b|mt3650\\b", "family": "B986S", "name": "986 Boxster S", "color": "#D9B982", "desc": "Porsche Boxster S 986 2000-2004, 3.2 (253-264 cv), 6-speed", "trims": [["550", "550 Spyder Anniversary"], [".", "S"]]}]},
         {"family": "B987", "years": [2005, 2012], "name": "987 Boxster", "color": "#CCB48D", "smg_risk": false, "code": "\\b987(\\.?[12])?\\b",
          "desc": "Porsche Boxster 987 2005-2012: 2.7 (240-245 cv); 987.2 from 2009 with the 2.9 (255 cv)",
          "trims": [["\\b987\\.?2\\b|\\b2\\.9\\b", "987.2"], ["design ?edition", "Design Edition"], ["black ?edition", "Black Edition"]],
-         "split": [{"match": "\\bspyder\\b", "family": "B987SP", "name": "987 Boxster Spyder", "color": "#C3A36E", "desc": "Porsche Boxster Spyder 2011-2012, 3.4 (320 cv), lighter, with a manual roof", "trims": [[".", "Spyder"]]}, {"match": "box(s)?ter[ -]?s\\b|\\b3[.,][24] ?l?\\b|\\brs[ -]?60\\b|mt3650\\b", "family": "B987S", "name": "987 Boxster S", "color": "#C3A36E", "desc": "Porsche Boxster S 987 2005-2012: 3.2 (280-295 cv); 987.2 from 2009 with the 3.4 (310 cv)", "trims": [["rs ?60", "RS 60 Spyder"], ["\\b987\\.?2\\b|\\b3\\.4\\b", "987.2"], ["design ?edition", "Design Edition"], ["black ?edition", "Black Edition"], [".", "S"]]}]}
+         "split": [{"match": "\\bspyder\\b", "family": "B987SP", "name": "987 Boxster Spyder", "color": "#C3A36E", "desc": "Porsche Boxster Spyder 2011-2012, 3.4 (320 cv), lighter, with a manual roof", "trims": [[".", "Spyder"]]}, {"match": "box(s)?ter[ -]?s\\b|\\broadster s\\b|\\b3[.,][24] ?l?\\b|\\brs[ -]?60\\b|mt3650\\b", "family": "B987S", "name": "987 Boxster S", "color": "#C3A36E", "desc": "Porsche Boxster S 987 2005-2012: 3.2 (280-295 cv); 987.2 from 2009 with the 3.4 (310 cv)", "trims": [["rs ?60", "RS 60 Spyder"], ["\\b987\\.?2\\b|\\b3\\.4\\b", "987.2"], ["design ?edition", "Design Edition"], ["black ?edition", "Black Edition"], [".", "S"]]}]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/porsche/boxster/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/porsche-boxster-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/porsche-boxster-s-manual/k0c174l0"]}
     },
@@ -784,27 +784,28 @@
       "bodies": ["coupe"],
       "generations": [
         {"family": "C987", "years": [2006, 2012], "name": "987 Cayman", "color": "#B79F78", "smg_risk": false, "code": "\\b987(\\.?[12])?\\b",
-         "split": [{"match": "cayman[ -]?s\\b|\\b3[.,]4 ?l?\\b|\\bcayman r\\b|mt3805\\b", "family": "C987S", "name": "987 Cayman S", "color": "#AD8E59", "trims": [["cayman ?r\\b", "R"], ["\\b987[ .]?2\\b", "987.2"]],
+         "split": [{"match": "cayman[ -]?s\\b|\\b3[.,]4 ?l?\\b|\\bcayman r\\b|\\bcpe s\\b|mt3805\\b|va2284\\b", "family": "C987S", "name": "987 Cayman S", "color": "#AD8E59", "trims": [["cayman ?r\\b|va2284", "R"], ["\\b987[ .]?2\\b", "987.2"]],
          "desc": "Porsche Cayman S 987 2006-2012, 3.4 (295-320 cv); Cayman R 2011-2012"}],
          "desc": "Porsche Cayman 987 2006-2012: 2.7 (245 cv), 2.9 from 2009 (265 cv)"},
         {"family": "C981", "years": [2013, 2016], "name": "981 Cayman", "color": "#AC956E", "smg_risk": false, "code": "\\b981\\b",
-         "split": [{"match": "cayman[ -]?s\\b|\\bgts\\b|\\bgt ?4\\b|\\b3[.,][48] ?l?\\b|mt3805\\b|mt10742\\b", "family": "C981S", "name": "981 Cayman S / GTS / GT4", "color": "#A3844F", "trims": [["\\bgt ?4\\b", "GT4"], ["\\bgts\\b|mt10742", "GTS"], [".", "S"]],
+         "split": [{"match": "cayman[ -]?s\\b|\\bgts\\b|\\bgt ?4\\b|\\b3[.,][48] ?l?\\b|mt3805\\b|mt10742\\b|va1815", "family": "C981S", "name": "981 Cayman S / GTS / GT4", "color": "#A3844F", "trims": [["\\bgt ?4\\b|va1815", "GT4"], ["\\bgts\\b|mt10742", "GTS"], [".", "S"]],
          "desc": "Porsche Cayman S 981 (3.4, 325 cv), GTS (340 cv) and GT4 (3.8, 385 cv)"}],
          "desc": "Porsche Cayman 981 2013-2016, 2.7 (275 cv)"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/porsche/cayman/tr_manual"]}
     },
     {
-      "enabled": true, "model": "911 Carrera", "brand": "Porsche", "recheck": true, "match": ["\\b911\\b|\\bcarrera\\b"], "none": ["\\bturbo\\b|\\bgt ?[23]\\b|\\bgts\\b|\\b99[123]\\b|\\b964\\b|\\b930\\b|\\bsc\\b|cayman|boxster|carrera ?gt\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+      "enabled": true, "model": "911 Carrera", "brand": "Porsche", "recheck": true, "match": ["\\b911\\b|\\bcarrera\\b"], "none": ["\\bturbo\\b|\\bgt ?[23]\\b|\\bgts\\b|va274(?:mt|\\b)|va2965(?:mt|\\b)|\\b99[123]\\b|\\b964\\b|\\b930\\b|\\bsc\\b|cayman|boxster|carrera ?gt\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
       "bodies": ["coupe", "conv"],
       "generations": [
         {"family": "P996", "years": [1999, 2004], "name": "996 Carrera", "color": "#D8BF97", "smg_risk": false, "code": "\\b996\\b",
-         "trims": [["\\bc?4 ?s\\b", "4S"], ["carrera ?4\\b|\\bc4\\b", "4"], ["40th", "40th Anniversary"]],
+         "trims": [["\\bc?4 ?s\\b", "4S"], ["carrera ?4\\b|\\bc4\\b", "4"], ["40th|1963 units|40 ?jahre", "40th Anniversary"]], "trims2": [["\\btarga\\b", "Targa"]],
+         "none_text": "\\b(?:porsche|(?:19|20)\\d\\d) (?:911|996|997)(?: \\w+){0,2} (?:gt ?[23]|turbo)\\b",
          "desc": "Porsche 911 Carrera (996) 1999-2004, 3.4 then 3.6 flat-six (300-320 cv); Carrera 4 and 4S"},
         {"family": "P997", "years": [2005, 2012], "name": "997 Carrera", "color": "#C2AA82", "smg_risk": false, "code": "\\b997(\\.?[12])?\\b",
          "split": [{"match": "carrera ?4?s\\b|\\bc4s\\b|\\b3[.,]8 ?l?\\b|tr48210[02]\\b", "family": "P997S", "name": "997 Carrera S", "color": "#B89963", "trims": [["\\bc?4 ?s\\b|tr482102", "4S"], [".", "S"]],
          "desc": "Porsche 911 Carrera S (997) 3.8 (355-385 cv); Carrera 4S"}],
-         "trims": [["carrera ?4\\b|\\bc4\\b|tr482103", "4"]],
+         "trims": [["carrera ?4\\b|\\bc4\\b|tr482103", "4"]], "trims2": [["\\btarga\\b", "Targa"]], "none_text": "\\b(?:porsche|(?:19|20)\\d\\d) (?:911|996|997)(?: \\w+){0,2} (?:gt ?[23]|turbo)\\b",
          "desc": "Porsche 911 Carrera (997) 2005-2012, 3.6 (325-345 cv); 997.2 from 2009"}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/porsche/911/tr_manual"]}

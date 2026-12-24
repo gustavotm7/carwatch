@@ -871,18 +871,23 @@ def drop_by_text(rows):
     in the whole text, 'none_text' where the seller names the car, at its start. A version that belongs to a tracked
     model goes back to it: a "Civic Si" described as an LXS is an LXS. 'other_models': the maker's other cars, which count
     only when the text doesn't name this one (a Chevette with Monza pistons is a Chevette). -> [(row, why)]."""
-    pats = {}
+    pats, owners = {}, {}
     for m in MODELS:
         for g in m["generations"]:
             for x in [g] + g.get("split", []):
                 pats[x["family"]] = (m, m.get("none_desc") or [], x.get("none_text"), g if x is not g else None)
+                owners.setdefault(x["family"], []).append(m)
     out = []
     for r in rows:
         if r["status"] not in ("active", "unverified") or r["family"] not in pats:
             continue
         model, whole, start, parent = pats[r["family"]]
         title, why = r["note"].split("; gone ")[0], ""
-        if r["source"] in ("kijiji", "craigslist"):
+        slug = ad_slug(r["source"], r["url"]) if r.get("url") else ""
+        name = _norm(f"{title} ; {slug}")                # a rule that came later: a 911 whose address says GT3
+        if all(any(re.search(rx, name) for rx in m.get("none", [])) for m in owners[r["family"]]) and str(r["year"]).isdigit() and not detect_key(title, slug, int(r["year"])):
+            why = "not one of the cars on the list"
+        if not why and r["source"] in ("kijiji", "craigslist"):
             why = not_a_car(title, r.get("desc"))
         text = plain(seller_text(r.get("desc")))
         if not why and text and any(re.search(x, _norm(text)) for x in whole):
