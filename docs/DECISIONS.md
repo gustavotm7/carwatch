@@ -94,6 +94,11 @@ What was decided and why, newest first. Change a rule here before changing the c
 - **One car, any number of sites.** The cheapest ad leads and the others sit under it. When Mobiauto leads and another
   site has photos, those show: Mobiauto's don't load from Canada (159 cards on that day's list).
 - **A site's first day is not news:** its ads don't go out as phone alerts.
+- **One set of rules for which car an ad is.** The app's ad reader had its own list, which knew none of the Brazilian
+  classics and no car before 1980: of Webmotors' 507 cars it recognized 94. The collector now writes its rules for the app
+  (`data/rules_*.json`), `site/js/identify.js` applies the same steps, and a test compares both on every saved ad.
+- **Saved ads follow a changed rule** when their model now rules them out by a word and another model claims them. The
+  first case: Mobiauto's "Cooper 1.6 S Exclusive" is a Cooper S, and five were priced as a Cooper 1.6.
 
 ## 23 December 2026 (towards an MVP: docs/MVP_PLAN.md)
 

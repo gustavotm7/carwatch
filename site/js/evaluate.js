@@ -7,47 +7,6 @@ const SITE_OF = [[/(^|\.)olx\.com\.br$/, "olx"], [/(^|\.)mercadoli[vb]re\.com(\.
   [/(^|\.)icarros\.com\.br$/, "icarros"], [/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "marketplace"], [/(^|\.)kijiji\.ca$/, "kijiji"],
   [/(^|\.)autotrader\.ca$/, "autotrader"], [/(^|\.)carpages\.ca$/, "carpages"], [/(^|\.)napista\.com\.br$/, "napista"], [/(^|\.)mobiauto\.com\.br$/, "mobiauto"],
   [/(^|\.)chavesnamao\.com\.br$/, "chavesnamao"], [/(^|\.)socarrao\.com\.br$/, "socarrao"], [/(^|\.)usadosbr\.com$/, "usadosbr"], [/(^|\.)craigslist\.org$/, "craigslist"]];
-const MODEL_RX = [["FK8", /\bcivic\b.*(type.?r\b|\bfk8\b)|\bfk8\b/], ["EP3", /\bcivic\b.*\b(si.?r|ep3)\b|\bep3\b/],
-  ["FA5_SI", /\bcivic\b.*\bsi\b|\bsi\b.*\bcivic\b/], ["FB_SI", /\bcivic\b.*\bsi\b|\bsi\b.*\bcivic\b/],
-  ["FA5", /\bcivic\b/], ["FB", /\bcivic\b/], ["YARIS_S", /\byaris\b/],
-  ["R56_JCW", /\bmini\b.*\b(jcw|john|works)\b/], ["R56_S", /\bmini\b.*\bcooper s\b/],
-  ["R56_COOPER", /\bmini\b.*\bcooper\b(?!.*\b(s|sd|d|jcw|works|countryman|clubman|paceman|roadster|coupe)\b)/],
-  ["S2K_AP1", /\bs ?2000\b/], ["S2K_AP2", /\bs ?2000\b/], ["GC_BK1", /\bgenesis\b.*\bcoup|\bcoup.*\bgenesis\b/], ["GC_BK2", /\bgenesis\b.*\bcoup|\bcoup.*\bgenesis\b/],
-  ["NSX_NA1", /\bnsx\b/], ["NSX_NA2", /\bnsx\b/], ["NSX_NA2F", /\bnsx\b/],
-  ["A80_TT", /\bsupra\b.*(twin.?turbo|\btt\b|2jz.?gte|\bturbo\b|\brz\b|\bgz\b)|(twin.?turbo|2jz.?gte|\bturbo\b).*\bsupra\b/], ["A80", /\bsupra\b/],
-  ["A70_TT", /\bsupra\b.*(turbo|7m.?gte|1jz)|(turbo|7m.?gte).*\bsupra\b/], ["A70", /\bsupra\b/],
-  ["RX7_FC_T2", /\brx.?7\b.*(turbo|\btii\b)|(turbo|\btii\b).*\brx.?7\b/], ["RX7_FB", /\brx.?7\b/], ["RX7_FC", /\brx.?7\b/], ["RX7_FD", /\brx.?7\b/],
-  ["RX8", /\brx.?8\b/],
-  ["GTR_R32", /\bgt.?r\b.*(skyline|\br3[234]\b)|(skyline|\br3[234]\b).*\bgt.?r\b/], ["GTR_R33", /\bgt.?r\b.*(skyline|\br3[234]\b)|(skyline|\br3[234]\b).*\bgt.?r\b/],
-  ["GTR_R34", /\bgt.?r\b.*(skyline|\br3[234]\b)|(skyline|\br3[234]\b).*\bgt.?r\b/],
-  ["MR2_SW20T", /\bmr.?2\b.*\bturbo\b|\bturbo\b.*\bmr.?2\b/], ["MR2_ZZW30", /\bmr.?2\b.*spyder|spyder.*\bmr.?2\b|\bmr.?s\b/],
-  ["MR2_AW11", /\bmr.?2\b/], ["MR2_SW20", /\bmr.?2\b/], ["MR2_ZZW30", /\bmr.?2\b/],
-  ["AE86", /\bae.?86\b|trueno|levin|corolla.*\b(gt.?s|sr.?5)\b/],
-  ["S10", /\bs[iy]lvia\b/], ["S110", /\bs[iy]lvia\b/], ["S12", /\bs[iy]lvia\b/], ["S13", /\bs[iy]lvia\b/], ["S14", /\bs[iy]lvia\b/], ["S15", /\bs[iy]lvia\b/],
-  ["E30M3", /\bm3\b/], ["E36M3", /\bm3\b/], ["E46M3", /\bm3\b/], ["E9XM3", /\bm3\b/], ["E39M5", /\bm5\b/], ["E60M5", /\bm5\b/],
-  ["E91", /\b(wagon|touring|sport ?wagon|perua)\b/], ["E46_330", /\b330 ?c?i?\b/], ["Z350", /\b350 ?z\b/], ["Z370", /\b370 ?z\b/],
-  ["MX5_NB_MS", /\b(mx.?5|miata)\b.*mazda.?speed|mazda.?speed.*\b(mx.?5|miata)\b/],
-  ["MX5_NA", /\b(mx.?5|miata|eunos)\b/], ["MX5_NB", /\b(mx.?5|miata)\b/], ["MX5_NC", /\b(mx.?5|miata)\b/],
-  ["Z3M_C", /\b(z.?3.?m|m)\b.?coup/], ["Z4M_C", /\b(z.?4.?m|m)\b.?coup/], ["Z3M_R", /\bz.?3.?m\b|\bm.?roadster\b/], ["Z4M_R", /\bz.?4.?m\b|\bm.?roadster\b/],
-  ["B987SP", /\bboxs?ter\b.*\bspyder\b/], ["B986S", /\bboxs?ter.?s\b/], ["B987S", /\bboxs?ter.?s\b/], ["B986", /\bboxs?ter\b/], ["B987", /\bboxs?ter\b/],
-  ["ITR_DC2", /\bintegra\b.*(type.?r\b|\bitr\b)|\bitr\b/], ["RSX_S", /\brsx\b.*type.?s\b|\brsx.?s\b/],
-  ["BB6_SH", /\bprelude\b.*(type.?sh|\bsh\b)/], ["BB6", /\bprelude\b/],
-  ["Z32_TT", /\b(300.?zx|fairlady.?z)\b.*(twin.?turbo|\btt\b|\bturbo\b)|twin.?turbo.*\b300.?zx\b/], ["Z32", /\b300.?zx\b|\bfairlady.?z\b/],
-  ["VR4", /\b3000.?gt\b.*\bvr.?4\b|\bvr.?4\b.*\b3000.?gt\b|mitsubishi.?gto\b/],
-  ["EVOX", /\bevo(lution)?.?(x|10)\b/], ["EVO9", /\bevo(lution)?.?(ix|9)\b/], ["EVO8", /\bevo(lution)?.?(viii|8)\b/],
-  ["EVO8", /\blancer.?evo/], ["EVO9", /\blancer.?evo/], ["EVOX", /\blancer.?evo/],
-  ["STI_GD", /\b(wrx|impreza|subaru)\b.*\bsti\b|\bsti\b.*\b(wrx|impreza)\b/], ["STI_GR", /\b(wrx|impreza|subaru)\b.*\bsti\b|\bsti\b.*\b(wrx|impreza)\b/],
-  ["JZX100", /\bchaser\b/], ["S13_240", /\b240.?sx\b/], ["S14_240", /\b240.?sx\b/], ["RPS13", /\b180.?sx\b/],
-  ["ZN6", /\b(toyota|scion|gt).?86\b|\bfr.?s\b/], ["ZC6", /\bbrz\b/],
-  ["S30_240", /\b240.?z\b/], ["S30_260", /\b260.?z\b/], ["S30_280", /\b280.?z\b/],
-  ["G35C", /\bg.?35\b/], ["G37C", /\bg.?37s?\b|\bq.?60\b/],
-  ["E82_1M", /\bbmw\b.*\b1.?m\b|\b1.?series.?m\b|\b1m.?coup/], ["E82_135", /\b135.?is?\b/], ["E9X_335", /\b335.?is?\b/],
-  ["M2CS_F87", /\bm2\b.*\bcs\b/], ["M2_F87", /\bm2\b/], ["M2C_F87", /\bm2\b/],
-  ["S197_46", /\bmustang\b.*\bgt\b|\bgt\b.*\bmustang\b/], ["S197_50", /\bmustang\b.*\bgt\b|\bgt\b.*\bmustang\b/], ["S550", /\bmustang\b.*\bgt\b|\bgt\b.*\bmustang\b/],
-  ["CAM5_SS", /\bcamaro\b/],
-  ["C6ZR1", /\bzr.?1\b/], ["C5Z06", /\b(corvette|vette)\b.*\bz.?06\b|\bz.?06\b.*\bcorvette\b/], ["C6Z06", /\b(corvette|vette)\b.*\bz.?06\b|\bz.?06\b.*\bcorvette\b/],
-  ["C5", /\b(corvette|vette)\b/], ["C6", /\b(corvette|vette)\b/], ["GTO_LS1", /\bgto\b/], ["GTO_LS2", /\bgto\b/]];
-const plain = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const hashId = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return "sh" + h.toString(36).padStart(7, "0"); };
 function cleanUrl(u) {                           // the same ad shared twice gives the same address: no tracking, no anchor
   try {
@@ -85,6 +44,34 @@ function findTown(raw, ufHint) {                 // "Campinas - SP" / "Campinas,
   }
   return best ? {name: best.t[0] + ", " + best.t[1], geo: [best.t[2], best.t[3]]} : null;
 }
+// The part of an ad's address that describes the car, as words. Webmotors and Mercado Livre drop the engine size's dot
+// (41-diplomata), which some cars are told apart by.
+const PATH_NOISE = /^(autos-e-pecas|carros-vans-e-utilitarios|carros-e-utilitarios|v-cars-trucks|carros?|comprar|offers|anuncios?|item|marketplace|detalhes|view|d|\d{5,}|\d-portas|id-\d+|a[bclmp]|b[ac]|ce|df|es|go|m[abgst]|n[bls]|on|p[abeir]|qc|r[jnors]|s[cekp]|to)$/;   // states and provinces, not the Ka or the TT
+function pathWords(host, path) {
+  return path.split("/").filter(x => x && !PATH_NOISE.test(x))
+    .map(x => /webmotors|mercadoli[vb]re/.test(host) ? x.replace(/(^|-)([1-7])(\d)(?=[a-z]?-)/, "$1$2.$3") : x).join(" ").replace(/[_-]+/g, " ");
+}
+// The car: from the title, the address, then the text from the top, one to four lines at a time (a page copied whole
+// has the model and the version on separate lines, and other people's ads further down).
+function whichCar(title, slug, text, year, body) {
+  const parts = text.split(/\n+|[|•·;]|\.\s|\s[-–]\s/).map(x => x.trim()).filter(Boolean).slice(0, 80);
+  const tries = [title, slug, title && slug ? title + " " + slug : ""];
+  for (let i = 0; i < parts.length; i++) for (let n = 1; n <= 4 && i + n <= parts.length; n++) tries.push(parts.slice(i, i + n).join(" "));
+  // The rules turn away parts and wanted ads by their words, but whoever checks an ad here has a car in front of them
+  // ("Gol GTI com peças originais"): without those words, if nothing fits with them
+  for (const clean of [t => t, t => plain(t).replace(SHOP_WORDS, " ")])
+    for (const t of tries) { const car = t && t.length < 240 && identify(clean(t), "", year, body); if (car) return car; }
+  return null;
+}
+const SHOP_WORDS = /\b(pecas?|sucata|parts?|parting( out)?|wanted|wtb|buying|compro|procuro|shell|roller|rolling chassis)\b/g;
+// what sounds like a gearbox and isn't, as in the collector's classify_trans
+const NOT_GEAR = /manual (e|do|da|de) (chave|propriet\w*|dono|instru\w*|revis\w*)|manuais|(piloto|ar[ -]condicionado|ar digital|climatizador|far(ol|ois)|vidros?|retrovisor(es)?) (eletric[oa]s? )?automatic[oa]s?/g;
+function priceOf(prose, br) {                    // R$ 139.900 or R$ 65 mil; $38,900 or $32.5k
+  const m = prose.match(br ? /R\$\s?(\d{1,3}(?:\.\d{3})+|\d{4,})(?:,\d{2})?/i : /\$\s?(\d{1,3}(?:,\d{3})+|\d{4,})(?:\.\d{2})?/);
+  const k = !m && prose.match(br ? /R\$\s?(\d{1,3}(?:[.,]\d)?)\s?mil\b/i : /\$\s?(\d{1,3}(?:\.\d)?)\s?k\b/i);
+  return m ? +m[1].replace(/[.,]/g, "") : k ? Math.round(parseFloat(k[1].replace(",", ".")) * 1000) : null;
+}
+const gearOf = t => /\b(manual|mec|mecanico)\b/.test(t) ? "m" : /\b(aut|automatic[oa]?|automatizad[oa]|cvt|tiptronic|steptronic|dct)\b/.test(t) ? "a" : "";
 function parseAd(title, text, url) {             // what an ad's link and text say: site, model, year, km, price, version, gearbox
   const raw = [title, text, url].filter(Boolean).join(" ");
   const link = (String(url || "").match(/https?:\/\/[^\s"'<>]+/i) || raw.match(/https?:\/\/[^\s"'<>]+/i) || [])[0] || "";
@@ -98,21 +85,21 @@ function parseAd(title, text, url) {             // what an ad's link and text s
   let year = null;
   const pair = plain(prose + " " + path).match(/\b((?:19|20)\d\d) ?[\/-] ?((?:19|20)\d\d)\b/);         // "2014/2015": model year
   if (pair && +pair[2] - +pair[1] >= 0 && +pair[2] - +pair[1] <= 1) year = +pair[2];
-  else year = [...words.matchAll(/\b(19[89]\d|20[0-3]\d)\b/g)].map(m => +m[1]).find(v => v >= y0 && v <= y1) || null;
+  else year = [...words.matchAll(/\b(19[5-9]\d|20[0-3]\d)\b/g)].map(m => +m[1]).find(v => v >= y0 && v <= y1) || null;
   const br = (country || COUNTRY) === "BR";
-  const pm = prose.match(br ? /R\$\s?(\d{1,3}(?:\.\d{3})+|\d{4,})(?:,\d{2})?/i : /\$\s?(\d{1,3}(?:,\d{3})+|\d{4,})(?:\.\d{2})?/);
-  const price = pm ? +pm[1].replace(/[.,]/g, "") : null;
+  const price = priceOf(prose, br);
   const kmM = words.match(/\b(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?) ?(mil|k)? ?(km|kms|quilometros)\b/);
   let km = kmM ? (kmM[2] ? parseFloat(kmM[1].replace(",", ".")) * 1000 : +kmM[1].replace(/[.,]/g, "")) : null;
   if (!(km > 0 && km < 1e6)) km = null;
-  const names = allNames(), fit = n => !year || (year >= n.years[0] && year <= n.years[1]);
-  const fam = (MODEL_RX.find(([f, rx]) => rx.test(words) && names.some(n => n.family === f && fit(n))) || [])[0];
   const body = /\b(conversivel|cabrio|cabriolet|convertible|roadster)\b/.test(words) ? "conv" : /\b(sedan|seda|4p|4 portas)\b/.test(words) ? "sedan"
     : /\b(coupe|cupe|2p|2 portas)\b/.test(words) ? "coupe" : /\b(wagon|touring|perua)\b/.test(words) ? "wagon"
     : /\b(hatch|hatchback|liftback|fastback|3p|5p|3 portas|5 portas)\b/.test(words) ? "hatch" : "";
-  const cands = names.filter(n => n.family === fam && fit(n));
-  const name = (cands.find(n => body && bodiesOf(n.name)[0] === body) || cands[0] || {}).name || "";
-  const gear = /\b(aut|automatico|automatica|automatic|cvt)\b/.test(words) ? "a" : /\b(manual|mec|mecanico)\b/.test(words) ? "m" : (AUTO ? "a" : "m");
+  const slug = pathWords(host, path), said = String(title || "").replace(/https?:\/\/\S+/g, " ");
+  const car = whichCar(said, slug, [text, url].filter(Boolean).join("\n").replace(/https?:\/\/\S+/g, " "), year, body);
+  const fam = car?.family, name = car?.name || "";
+  const tale = words.replace(NOT_GEAR, " ");
+  const gear = gearOf(plain(slug)) || gearOf(plain(said)) || (tale.match(/\b(?:cambio|transmissao|transmission):? *(manual|mec|aut|cvt)/) || []).slice(1).map(g => /^m/.test(g) ? "m" : "a")[0]
+    || (/\b(aut|automatico|automatica|automatic|cvt)\b/.test(tale) ? "a" : /\b(manual|mec|mecanico)\b/.test(tale) ? "m" : AUTO ? "a" : "m");
   const mk = fam ? fam + (gear === "a" ? "|auto" : "") : "";
   const version = Object.keys((DATA.score.versions || {})[mk] || {}).sort((a, b) => b.length - a.length)
     .find(v => new RegExp("(^|[^a-z0-9])" + plain(v).replace(/[^a-z0-9]+/g, " ") + "([^a-z0-9]|$)").test(words)) || "";
@@ -120,7 +107,7 @@ function parseAd(title, text, url) {             // what an ad's link and text s
   const kj = path.match(/^\/v-[^/]+\/([a-z-]+)-([a-z]{2})\//);                  // Kijiji: /v-cars-trucks/kingston-on/...
   const town = kj ? {name: kj[1].split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" ") + ", " + kj[2].toUpperCase(), geo: null} : null;
   const short = String(title || prose).replace(/\s+/g, " ").trim().slice(0, 140);
-  return {url: link, site, host, country, title: short, year, km, price, name, gear, version, body: body && name && bodiesOf(name).includes(body) ? body : "",
+  return {url: link, site, host, country, title: short, year, km, price, name, gear, version, body: name ? [car.body, body].find(b => bodiesOf(name).includes(b)) || "" : "",
           town, ufHint, raw: prose};
 }
 
@@ -314,9 +301,11 @@ function paintEval(msg = "", show = false) {
     const go = () => {
       const v = $("#evPaste").value;
       if (!v.trim()) return;
-      const a = parseAd("", v, ""), hit = listedCar(a.url);
-      if (hit) return detailSheet(hit);
-      evalSheet({...EV, ...Object.fromEntries(Object.entries(a).filter(([, x]) => x)), id: a.url ? hashId(cleanUrl(a.url) || a.url) : EV.id});
+      loadRules().then(() => {
+        const a = parseAd("", v, ""), hit = listedCar(a.url);
+        if (hit) return detailSheet(hit);
+        evalSheet({...EV, ...Object.fromEntries(Object.entries(a).filter(([, x]) => x)), id: a.url ? hashId(cleanUrl(a.url) || a.url) : EV.id});
+      });
     };
     $("#evPaste").onpaste = () => setTimeout(go, 0);
     $("#evRead").onclick = go;
@@ -475,6 +464,12 @@ function handleIncoming() {
     return;
   }
   if (!INCOMING.share) return;
+  if (RULES?.country !== COUNTRY && !INCOMING.tried) {                          // what tells the car: once, then without
+    INCOMING.tried = true;
+    const want = COUNTRY;
+    return void loadRules().then(() => want === COUNTRY && handleIncoming());
+  }
+  INCOMING.tried = false;
   const s = INCOMING.share, a = parseAd(s.title, s.text, s.url);
   if (a.country && a.country !== COUNTRY) return switchCountry();     // the store of that site; boot() comes back here
   INCOMING.share = null;

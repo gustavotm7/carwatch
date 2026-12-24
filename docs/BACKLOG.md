@@ -9,10 +9,13 @@ The order of work is in `docs/MVP_PLAN.md`; this is everything else.
 - **The target purchase** the tool should serve: car, budget, date. It decides which alarms and views matter most.
 - **Brazil's commuter automatics** (FA5 / FB Civic, Yaris sedan): keep or drop? They are about 75% of Brazil's data
   (and most of `cars_br_auto.json`).
-- **OLX, Mercado Livre and Marketplace from the phone.** They only open to a person's own browser. A small reader run by
-  hand on a search page (a bookmark in Chrome, or a userscript in Firefox) could send every ad on it to CarWatch, with
-  price and km, and the same for Webmotors' prices. Needs one try on Gustavo's phone per site. Mercado Livre's alert e-mails
-  could then come in by themselves through a Google script.
+- **Mercado Livre and Marketplace by their own alerts.** Both can e-mail the new ads of a saved car search (Marketplace
+  once e-mail is switched on in its settings). A small Google script in Gustavo's account could read those e-mails and add
+  the ads to the group's sheet, which the app already shows with a score. Needs one real e-mail from each to know what it
+  holds. OLX only notifies in its app: share the ad to CarWatch from there.
+- **A reader for a whole search page.** On a computer, one click on a bookmark could send every ad of an OLX, Mercado Livre,
+  Marketplace or Webmotors search to CarWatch, prices included. On a phone it is clumsy: their links open their own apps,
+  and Chrome runs a bookmark only from the address bar.
 
 ## Car lists
 
@@ -28,9 +31,6 @@ The order of work is in `docs/MVP_PLAN.md`; this is everything else.
   lists have one); add it.
 - **JCW on the sites.** The Cooper S and JCW are read from the Cooper searches; if NaPista or Mobiauto list the JCW as
   a model of its own, add that search.
-- **Ad reader (pasted ads).** `MODEL_RX` in `site/js/evaluate.js` now knows the R56 Minis, but not other newer cars (Cooper S
-  R53 in Canada, Bravo T-Jet, Corsa GSi and others), so a pasted ad for them isn't recognized. Better: export the collector's
-  `match` / `none` rules and use them in the app.
 
 ## Collector
 

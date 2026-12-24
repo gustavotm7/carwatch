@@ -123,6 +123,8 @@ update**. When the list is not empty, the run sends **one** ntfy message to the 
 `python -m pytest` from the repository root (needs `pytest`, `requests`, `openpyxl`, and Node for the page check).
 They run offline in about two minutes, before every collection:
 
+- the app's ad reader against the collector: both must name the same car for every saved ad (`tests/test_app_rules.py`);
+- each site's reader on answers built the way the site builds them (`tests/test_sites.py`);
 - ad titles against the generation they should land in: hand-picked cases, then up to four real ads per generation
   from each country's latest snapshot, through `identify()`, the same step the collector uses for a new ad;
 - the car lists: every pattern compiles, families are unique (one family may span two year ranges with one
@@ -235,7 +237,7 @@ months in the cache, and FIPE, fair and asking prices for the most common years 
 OLX, Mercado Livre, Webmotors and Facebook Marketplace block automated reading, so CarWatch doesn't collect their prices.
 Instead, **Check an ad** (the note after the first cars, or the menu) takes any ad's link or text: on Android, once CarWatch is
 installed, share an ad from those apps and pick CarWatch (`share_target` in `site/manifest.webmanifest`). It reads the
-site, model, year, km, price, version, gearbox and town it can find, you fix the rest, and it shows the same verdict,
+site, model, year, km, price, version, gearbox and town it can find (the model by the collector's own rules, `site/js/identify.js`), you fix the rest, and it shows the same verdict,
 fair price and score as any other car, priced where the car is. **Save to my list** keeps it on that phone; **Send to
 the group** puts it in a Google Sheet that everyone invited to the group sees in their list (`apps-script/`, set up
 once: see `apps-script/README.md`). An ad already in the list opens its details instead. `site/sw.js` keeps the last

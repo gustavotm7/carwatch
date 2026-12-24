@@ -27,7 +27,7 @@ def timed(name, fn):                                       # how long each site 
 
 
 cc.READERS.update({k: timed(k, f) for k, f in cc.READERS.items()})
-OPEN = int(os.environ.get("PROBE_OPEN", "64"))            # new ads opened per country
+OPEN = int(os.environ.get("PROBE_OPEN", "42"))            # new ads opened per country
 for country, config, data in (("br", "cars_config_br.json", "data_br"), ("ca", "cars_config.json", "data")):
     cc.load_config(os.path.join(ROOT, config))
     cc.DATA_DIR = os.path.join(ROOT, data)
@@ -66,6 +66,15 @@ for country, config, data in (("br", "cars_config_br.json", "data_br"), ("ca", "
     for s in sorted({r["source"] for r in ok}):
         for r in [r for r in ok if r["source"] == s][:9]:
             print("   ", {k: (v if len(v) < 90 else v[:90] + "...") for k, v in r.items() if v and k not in ("verified", "first_seen", "last_seen", "price_hist", "page_read", "status", "gen", "photo_more", "flags_read")})
+    photos = collections.defaultdict(list)                 # as the app asks for them: no Referer, a browser's name
+    for r in ok:
+        if len(photos[r["source"]]) < 6:
+            photos[r["source"]] += [p for p in [r["photo_id"], *cc.unpack_photos(r["photo_more"])[:1]] if p]
+    for src, urls in photos.items():
+        for u in urls[:4]:
+            q = cc.requests.get(u, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile"}, timeout=30)
+            print("  photo", src, q.status_code, q.headers.get("content-type"), len(q.content), u[-70:])
+            time.sleep(.5)
     st, res = collections.Counter(), []
     for r in [r for r in ok][::7][:12]:                    # reading the same ads again must find them for sale
         o, info = cc.check_listing(sess, r)

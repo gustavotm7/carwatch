@@ -179,6 +179,7 @@ function boot() {
       render();
       loadMorePhotos();
       loadIndex();
+      loadRules();
       if (lsGet("cw-new", 0) && !INCOMING.car && !INCOMING.share && !INCOMING.invite) { lsSet("cw-new", 0); welcomeSheet(); }
       handleIncoming();
       loadFeed();

@@ -2204,6 +2204,8 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     with open(desc_path, "w", encoding="utf-8") as f:
         json.dump(descs, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(os.path.dirname(os.path.abspath(path)), f'rules_{COUNTRY["country"].lower()}.json'), "w", encoding="utf-8") as f:
+        json.dump(app_rules(), f, ensure_ascii=False, separators=(",", ":"))
     with open(more_path, "w", encoding="utf-8") as f:
         json.dump(more, f, ensure_ascii=False, separators=(",", ":"))
     if autos or os.path.exists(auto_path):
@@ -2221,6 +2223,16 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
             json.dump(adescs, f, ensure_ascii=False, separators=(",", ":"))
         with open(amore_path, "w", encoding="utf-8") as f:
             json.dump(amore, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def app_rules():
+    """The car list's rules for telling which car an ad is, for the app's ad reader (site/js/identify.js)."""
+    keep = lambda **kw: {k: v for k, v in kw.items() if v}
+    one = lambda g, **kw: keep(family=g["family"], name=g["name"], body=g.get("body"), **kw)
+    return [keep(make=(m.get("make") or "").lower(), match=m.get("match"), none=m.get("none"), none_body=m.get("none_body"), bodies=m.get("bodies"),
+                 gens=[one(g, years=g["years"], by_body=g.get("name_by_body"), code=g.get("code"), need=g.get("need"), bodies=g.get("bodies"),
+                           split=[one({**{k: v for k, v in g.items() if k == "body"}, **sp}, match=sp["match"]) for sp in g.get("split", [])])
+                       for g in m["generations"]]) for m in MODELS]
 
 
 def split_more(cars):
