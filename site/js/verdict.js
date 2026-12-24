@@ -129,6 +129,7 @@ const FLAG_TIP = {
                           "O preço é de versão comum e o texto não confirma esta: lojas costumam escolher a versão errada no site. Peça foto do documento antes de ir ver."],
   "Odometer in miles": ["The ad gives its miles as km: converted here.", "O anúncio mostra milhas como km: convertido aqui."],
 };
+const condTxt = c => [...c.red, ...c.green].filter(f => DATA.score.cond?.[f]).map(flagTxt).join(", ");   // what sets this car's price apart
 function verdictHTML(c) {
   const o = offerFor(c);
   if (c.red.includes("Down payment not in price")) return `<section class="verdict v-sus"><div class="v-head"><b>${L("Price incomplete", "Preço incompleto")}</b></div>
@@ -163,8 +164,8 @@ function verdictHTML(c) {
     : L(`The text still says ${money(F.says)}: confirm the price.`, `O texto fala em ${money(F.says)}: confirme o preço.`));
   if (F.trade) why.push(L(`With a trade-in the price is ${money(F.trade)}.`, `Dando um carro na troca, o preço é ${money(F.trade)}.`));
   if (F.cert) why.push(L(`The safety certificate costs ${money(F.cert)} more.`, `O certificado de segurança custa mais ${money(F.cert)}.`));
-  if (c.cond) why.push(L(`Cars sold this way (${c.red.filter(f => DATA.score.cond?.[f]).map(flagTxt).join(", ")}) ask about ${Math.round(-c.cond * 100)}% less: the fair price already counts that.`,
-                         `Carros assim (${c.red.filter(f => DATA.score.cond?.[f]).map(flagTxt).join(", ")}) pedem cerca de ${Math.round(-c.cond * 100)}% a menos: o preço justo já considera isso.`));
+  if (c.cond) why.push(L(`Cars sold this way (${condTxt(c)}) ask about ${Math.round(Math.abs(c.cond) * 100)}% ${c.cond < 0 ? "less" : "more"}: the fair price already counts that.`,
+                         `Carros assim (${condTxt(c)}) pedem cerca de ${Math.round(Math.abs(c.cond) * 100)}% a ${c.cond < 0 ? "menos" : "mais"}: o preço justo já considera isso.`));
   for (const f of c.red) if (FLAG_TIP[f]) why.push(`<b class="tip">${L("Watch out", "Atenção")}:</b> ${L(...FLAG_TIP[f])}`);
   if (["great", "sus"].includes(k) && c.days > 120) why.push(L(`At this price for ${c.days} days and still unsold: ask what is wrong with it.`, `Está há ${c.days} dias por este preço e não vendeu: pergunte qual é o problema.`));
   const P = c.days > 30 ? null : DATA.score.pace;                      // how soon ads with this label leave the market

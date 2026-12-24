@@ -29,7 +29,8 @@ NOT_ALIKE = re.compile(r"Rebuilt|Salvage|Mileage looks wrong|Engine trouble|Down
 NO_VERDICT = re.compile(r"Mileage looks wrong|Down payment|Price hidden|Goes to auction")
 # What sellers knock off for how a car is sold, as a log price: where it starts from, before the day's ads are counted
 CONDITION = {"Rebuilt title": -0.28, "Salvage title": -0.40, "Engine trouble": -0.80, "Needs work": -0.22, "Failed inspection": -0.15, "Theft record": -0.12,
-             "Sold as-is": -0.08, "Accident mentioned": -0.05, "Needs a trade-in": -0.06, "Old ad": -0.05, "Rust": -0.05, "Safety extra": -0.03}
+             "Sold as-is": -0.08, "Accident mentioned": -0.05, "Needs a trade-in": -0.06, "Old ad": -0.05, "Rust": -0.05, "Safety extra": -0.03,
+             "Collector plate": 0.20}      # Brazil's "placa preta", for certified originals: 40 of 170 classics, asking about 25% more (24 Dec 2026)
 K_COND = 6.0            # ... which counts as this many ads
 
 
@@ -66,6 +67,11 @@ def clamp(x, lo, hi):
 
 def _flags(r):
     return [f for f in (r.get("red_flags") or "").split("; ") if f]
+
+
+def reasons(r):
+    """What moves this car's price besides its model, year, km and version."""
+    return [f for f in _flags(r) + (r.get("green_flags") or "").split("; ") if f in CONDITION]
 
 
 def fair_rows(rows, today=None):
@@ -193,13 +199,13 @@ def fit_prices(rows):
         AREAS = {kind: {"uf": {uf: [v, 0] for uf, v in lv.items()}} for kind, lv in states.items()}
         gaps = {}
         for r in alike + flagged:
-            here = [f for f in _flags(r) if f in CONDITION]
+            here = reasons(r)
             g = _gap(model, r, cond=False) if len(here) == 1 else None      # one reason at a time
             if g is not None:
                 gaps.setdefault(here[0], []).append(g)
         for f, start in CONDITION.items():
             v = gaps.get(f, [])
-            COND[f] = min(0.0, (K_COND * start + len(v) * (med(v) or 0.0)) / (K_COND + len(v)))
+            COND[f] = (min if start < 0 else max)(0.0, (K_COND * start + len(v) * (med(v) or 0.0)) / (K_COND + len(v)))
     VERSIONS.clear()
     VERSIONS.update({k: {v: [round(lv, 4), n] for v, (lv, n) in vs.items()} for k, vs in vers.items() if len(vs) >= 2 and sum(n for _, n in vs.values()) >= 4})
     FIT_ERR.clear()
@@ -222,9 +228,9 @@ def fit_prices(rows):
 
 
 def condition_of(r):
-    """What the way this car is sold takes off its price (log): the strongest reasons, not a pile of them."""
-    v = sorted(COND.get(f, 0.0) for f in _flags(r) if f in CONDITION)
-    return max(-1.2, sum(x / 2 ** i for i, x in enumerate(v))) if v else 0.0
+    """What the way this car is sold does to its price (log): the strongest reasons against it, not a pile of them."""
+    v = sorted(COND.get(f, 0.0) for f in reasons(r))
+    return max(-1.2, sum(x / 2 ** i for i, x in enumerate(v) if x < 0)) + sum(x for x in v if x > 0) if v else 0.0
 
 
 def log_fair_base(model, r):
@@ -366,15 +372,15 @@ def score_rows(active, model=None):
             if fair:
                 vs = 1 - (cash_price(r) or float(r["price"])) / fair
                 o.update(fair=int(fair), vs_fair=round(vs, 4))
-                if condition_of(r) < -0.005:
+                if abs(condition_of(r)) > 0.005:
                     o["cond"] = round(math.exp(condition_of(r)) - 1, 3)
                 cuts = deal_cuts(m[7])
                 if not NO_VERDICT.search(r.get("red_flags") or ""):
                     value = price_part(vs, cuts) / point_size(m[7]) * o["conf"]
-                if vs >= cuts["great"] and value > 0:
+                if vs >= cuts["great"]:
                     if unconfirmed(r):                   # dealers pick the wrong version: it is priced like the ordinary one
                         o["doubt"], red, value = True, red + ["Version unconfirmed"], value / 2
-                    elif days_up(r) > STALE_DAYS:        # a bargain nobody took in half a year: something is wrong with it
+                    elif value > 0 and days_up(r) > STALE_DAYS:        # a bargain nobody took in half a year: something is wrong with it
                         value /= 2
         pts = (cc.SCORE["base"] + value + cc.SCORE["gearbox"].get(GEARBOX_LABEL.get(r["trans"], ""), 0.0)
                + sum(cc.SCORE["red"].get(f, 0.0) for f in red) + min(cc.SCORE["green_cap"], sum(cc.SCORE["green"].get(f, 0.0) for f in green)))
@@ -385,7 +391,7 @@ def score_rows(active, model=None):
     typical = med([m[7] for k, m in model.items() if not k.endswith("|auto") and m[3] >= 6]) or SIG
     r3 = lambda x: None if x is None else round(x, 3)
     return out, {"sd": round(typical, 3), "pct_per_point": point_size(typical), "deal": deal_cuts(typical), "versions": VERSIONS,
-                 "cond": {f: round(math.exp(v) - 1, 3) for f, v in COND.items() if v < -0.005},
+                 "cond": {f: round(math.exp(v) - 1, 3) for f, v in COND.items() if abs(v) > 0.005},
                  "families": {k: {"n": m[3], "pp": point_size(m[7]), "deal": list(deal_cuts(m[7]).values()), **({"err": round(err[k], 3)} if k in err else {})}
                               for k, m in model.items()},
                  # the typical model's miss: median over manual models (automatics apart, as the app shows them)

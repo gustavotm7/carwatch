@@ -37,7 +37,7 @@ const FLAG_PT = {
   "Gearbox problem": "Problema no câmbio", "Clutch slipping": "Embreagem patinando", "Engine trouble": "Problema no motor", "Rust": "Ferrugem",
   "Failed inspection": "Laudo reprovado", "Theft record": "Passagem por roubo ou furto", "Gas conversion": "Kit gás (GNV)", "Needs a trade-in": "Só com troca",
   "Down payment not in price": "Preço sem a entrada", "Old ad": "Anúncio antigo", "Safety extra": "Certificado à parte", "Odometer in miles": "Hodômetro em milhas", "Version unconfirmed": "Confirmar versão", "Goes to auction": "Vai a leilão",
-  "Inspection approved": "Laudo aprovado", "Safety included": "Certificado incluso", "No rust stated": "Sem ferrugem",
+  "Inspection approved": "Laudo aprovado", "Safety included": "Certificado incluso", "Collector plate": "Placa preta", "No rust stated": "Sem ferrugem",
 };
 const flagTxt = f => esc(PT() ? FLAG_PT[f] || f : f);
 let AUTO = false, MAN_DATA = null, AUTO_DATA = null;     // gearbox mode: always starts on manual, never saved

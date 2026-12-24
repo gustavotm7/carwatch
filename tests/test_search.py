@@ -300,3 +300,49 @@ def test_each_kind_of_car_has_its_own_provincial_level(cc):
     assert lv("daily", "BC") - lv("daily", "QC") > .24 and .04 < lv("fun", "BC") - lv("fun", "QC") < .12
     assert abs(lv("fun", "ON")) < .03 and cc.AREAS["fun"]["uf"]["ON"][1] == 120
     assert cc.area_of({"place": "City of Toronto, Toronto (GTA)"}) == "ON" and cc.area_of({"place": "LONGUEUIL"}) == "QC" and cc.area_of({"place": "Nowhere"}) is None
+
+
+def test_mobiauto_stops_at_its_own_count(monkeypatch, tmp_path):
+    """Past the real results Mobiauto goes on with similar cars: 54 manual Civics of 2014, and 330 other ads."""
+    cc = load("br")
+    monkeypatch.setattr(cc.time, "sleep", lambda s: None)
+    monkeypatch.setattr(cc, "DEADLINE", [0.0])
+    monkeypatch.setattr(cc, "DATA_DIR", str(tmp_path))
+    base = "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2014/s/cambio-manual"
+    deal = lambda n: {"id": n, "trim": {"model": {"year": 2014, "name": "Civic"}, "make": {"name": "Honda"}, "name": "LXS 1.8", "transmission": {"name": "Manual"}, "bodystyle": {"name": "Sedan"}},
+                      "price": 65000, "km": 100000 + n, "dealer": {"location": {"city": "Campinas", "state": "SP"}}, "images": []}
+    page = lambda i: '<script id="__NEXT_DATA__" type="application/json">' + json.dumps({"props": {"pageProps": {"deals": {"numResults": 54, "results": [deal(100 * i + k) for k in range(24)]}}}}) + "</script>" \
+        + "".join(f'<a href="/comprar/carros/sp-campinas/honda/civic/2014/lxs/detalhes/{100000 + 100 * i + k}">' for k in range(24))
+    monkeypatch.setattr(cc, "SEARCHES", [("mobiauto", base)])
+    web = Web({rf"pagina-{i}/": page(i) for i in range(2, 30)} | {"/ano-2014/s/": page(1)})
+    cc.search_ids(web, set(), new_stats())
+    assert len(web.asked) == 4                                               # 54 ads: three pages, and one more
+    cc = load("br")
+    assert sum("renault/sandero/ano-" in u for s, u in cc.SEARCHES if s == "mobiauto") == 7
+
+
+@pytest.mark.parametrize("text, flag", [
+    ("Original senior owner, never winter driven (engine needs work) low mileage", "Engine trouble"),
+    ("Runs and drives but it cannot build boost, the turbo seals have failed.", "Engine trouble"),
+    ("Not inspected needs body work. 5 speed manual.", "Needs work"),
+    ("The A/C doesn't work but otherwise no major issues", "Needs work"),
+    ("L'air climatisé ne fonctionne pas.", "Needs work"),
+    ("Belle occasion, petit travaux mécanique à effectuer.", "Needs work"),
+    ("IMPORTANT : l'embrayage (clutch) est à changer.", "Clutch slipping"),
+])
+def test_faults_that_slipped_through(cc, text, flag):
+    assert flag in cc.flags_of(text)[0].split("; ")
+
+
+@pytest.mark.parametrize("text", ["No engine trouble, everything works.", "New clutch, does not need any work.", "A/C works well, no leaks.", "Embrayage neuf 2025, rien à faire."])
+def test_faults_that_are_not_there(cc, text):
+    assert cc.flags_of(text)[0] == ""
+
+
+def test_a_saved_ad_filed_under_the_wrong_car_moves(cc):
+    row = {**{c: "" for c in cc.COLS}, "listing_id": "kijiji:9", "source": "kijiji", "family": "S2K_AP1", "gen": "AP1", "name": "AP1 S2000", "body": "conv", "year": "2000", "status": "active",
+           "note": "2000 PORSCHE BOXSTER * S * CONVERTIBLE * S", "url": "https://www.kijiji.ca/v-cars-trucks/ottawa/2000-porsche-boxster-s-convertible-s/9"}
+    mine = {**row, "listing_id": "kijiji:10", "note": "Red, garage kept", "url": "https://www.kijiji.ca/v-cars-trucks/ottawa/red-garage-kept/10"}       # an old note that names no car stays where it was
+    assert cc.resync_families([row, mine]) == 1
+    cc.apply_split(row)
+    assert row["name"] == "986 Boxster S" and mine["family"] == "S2K_AP1"

@@ -42,13 +42,13 @@ def seller_text(desc):
 
 # ---------- "no accidents", "sem leilao": a word said in the negative ----------
 NEGATOR = re.compile(
-    r"\b(?:no|non|zero|without|free of|free from|nor|none|nothing|except|never|not|isn'?t|hasn'?t|haven'?t|doesn'?t|minimal|very little|almost no|clean"
+    r"\b(?:no|non|zero|without|free of|free from|nor|none|nothing|except|never|not(?! (?:inspected|certified|safetied|e-?tested))|isn'?t|hasn'?t|haven'?t|doesn'?t|minimal|very little|almost no|clean"
     r"|nao (?:possui|tem|consta|constam|ha|teve|houve|foi|e|eh|sao|(?:se trata|trata-?se)(?: de(?: um)? (?:veiculo|carro)s?)?|vendemos|trabalhamos|trabalhos|trabalha|compramos|pegamos|aceitamos|temos)(?: com)?"
     r"|nao|naot|sem|nunca|nem|nenhum\w*|jamais|livre de|isent[oa] de|zero|combat\w*"
     r"|pas|aucune?s?|sans|ni|tres peu)\b"
     # ... with nothing in between that starts another statement
     r"(?:(?!\b(?:has|have|had|but|needs?|some|minor|will|is|are|was|possui|consta|tem|mas|porem|apenas|mais|presence|un peu|had an?)\b"
-    r"|(?<!ou )(?<!nem )(?<!de )\bcom\b)[^.;|!?\u2022*\u2705]){0,85}$")
+    r"|(?<!ou )(?<!nem )(?<!de )\bcom\b)[^.;|!?\u2022*\u2705()]){0,85}$")
 FIXED = re.compile(r"[^.;|!?]{0,45}\b(?:swapped|replaced|rebuilt|fixed|repaired|resolved|trocad[oa]|consertad[oa]|remplace)\b")
 
 
@@ -86,12 +86,14 @@ RED = {
         r"|\b(?:engine|motor|bottom end[^.;|]{0,15}) (?:requires?|needs?|needing) (?:to be )?(?:a |an |some )?(?:full |complete )?(?:rebuil|replac|work|repair|new)"
         r"|\bneeds? (?:a |an )?(?:new |full |complete |rotary )*(?:engine|motor|rebuild)\b|\b(?:but|has|is a|crank) no[ -]start|\bwon'?t (?:start|run)|\b(?:does not|doesn'?t|not|non|stopped|not currently) (?:run\b|running|start\b|starting)"
         r"|\boverheated and|\b(?:as a|is a|only a|good|great|for a) parts car\b|\b(?:good|great|solid|only) (?:car )?for parts\b|\bpour (?:les )?pieces\b"
+        r"|\bturbos? (?:seals? )?(?:have |has |is |are |a |est )?(?:failed|blown|gone|shot|finie?|saute)\b|\b(?:cannot|can'?t|won'?t|does not|doesn'?t|not) build(?:ing)? (?:any )?boost"
         r"|\bmotor (?:batendo|fundido|travado|fumando|com barulho)|\bnao liga\b|\bpara retifica|\bmoteur (?:saute|fini|a refaire)",
     "Needs work":
         r"\bneeds? (?:some |a bit of |a little |minor |major |new |an? |to be |front |rear )*(?:[\w/-]+ ){0,2}?(?:work|tlc|repairs?|repaired|fixed|clutch|trans(?:mission)?|paint(?:ing)?|windshield|brakes?|rotors?|bearings?|fuel pump|tires|diagnos\w*|reconditioning)\b"
         r"|\b(?:will|may|might) (?:require|need) (?:some |a |an )?(?:[\w-]+ ){0,3}(?:work|repairs?|brakes?)|(?<!for )(?<!for a )(?<!or a )\bproject car\b|\b(?:this|summer|unfinished|honest) project\b"
         r"|\bmechanic'?s special|\bfixer|\bcheck engine(?: light)?(?! warranty| light warranty)|\bprecisa (?:de (?:reparo|reforma|manuten|pintura|servico|retoque|polimento)|fazer|reform|trocar (?!de carro|o carro|seu))|\bpara reforma\b|\b(?:a|para) (?:reformar|restaurar)\b|\bdetalhes (?:esteticos )?a (?:serem|fazer)"
-        r"|\bbesoin (?:de|d')(?: |)(?:quelques )?(?:reparation|travaux|peinture|amour|freins)",
+        r"|\bbesoin (?:de|d')(?: |)(?:quelques |un )?(?:reparation|travaux|peinture|amour|freins|align)|\btravaux? (?:\w+ ){0,2}a (?:effectuer|faire|prevoir)"
+        r"|\b(?:window|a/c|ac|heater|heat|radio|sunroof|abs|fenetre|clim\w*|chauffage|toit|serrure|lock)\b[^.;|]{0,30}(?:\bnot work|\bdoes(?: not|n'?t) work|\bne fonctionne)",
     "Rust": r"(?<!anti )(?<!anti-)(?<!rotor )(?<!rotors )\b(?:rust(?:y|ed|ing)?|corrosion)\b(?![ -]*(?:free|proof|protect|check|inhibit|coat|prevent|preven))|\brouille\w*|\bferrugem|\brocker panels? (?:replaced|need|rot)|\bneed rocker panels",
     "Sold as-is":
         r"\b(?:sold|sell(?:ing)?|sale|offered|available|advertised|asking|firm|price[ds]?|vehicle|car|condition|this is an)\b[^.;|]{0,14}\bas[ -]is\b(?! (?:the|regularly|though|with))"
@@ -105,7 +107,8 @@ RED = {
     "Gearbox problem":
         r"\bcambio (?:dando |com |da )?(?:trancos?|solavancos?)|\bcambio (?:patinando|arranhando|com (?:defeito|problema|barulho|ruido))|\bmarchas? (?:escapando|arranhando)|\b(?:defeito|problema) no cambio"
         r"|\b(?:transmission|gearbox) (?:is |has )?(?:slipping|slips|problem|issue|needs|grind)|\b(?:slipping|harsh) (?:shifts?|shifting)|\bgrinds? (?:into|in|going into) (?:\w+ )?gear",
-    "Clutch slipping": r"\bembreagem (?:patinando|alta|no fim|ruim|batendo)|\bclutch (?:is )?slipping|\bslipping clutch|\bclutch (?:is )?(?:worn|on its way out|needs)",
+    "Clutch slipping": r"\bembreagem (?:patinando|alta|no fim|ruim|batendo)|\bclutch (?:is )?slipping|\bslipping clutch|\bclutch (?:is )?(?:worn|on its way out|needs)"
+                       r"|\bembrayage\b[^.;|]{0,22}\b(?:a (?:changer|remplacer|refaire)|glisse|patine|finie?)\b",
     "Down payment not in price":
         r"\bvalor(?:es)?[^.;|!]{0,50}(?:referente|refere-?se|relativo)[^.;|!]{0,60}financ[^.;|!]{0,45}entrada|\bnao (?:se )?refere-?se a(?:o)? (?:preco|valor) a vista",
     "Needs a trade-in": r"\b(?:valor|preco)[^.;|!]{0,80}\bcom (?:seu )?usado na troca",
@@ -128,6 +131,7 @@ GREEN = {
     "Winter stored": r"\bnever (?:been )?(?:seen|driven in) (?:a |the )?(?:winter|snow)|\bno winters?\b|\bwinter stored|\bstored (?:for the |in |indoors? )*(?:the )?winters?|\bsummer (?:car|only|driven)|\bnever winter[ -]driven|\bjamais (?:\w+ ){0,3}hiver|\bremisee? l.hiver|\bentrepose",
     "No rust stated": r"\b(?:no|zero|0|without(?: any)?|not a spec of|free of(?: any)?|absolutely no|aucune|pas de|sans|sem) (?:sign of |signs of )?(?:rust|rouille|ferrugem)\b|\brust[ -]?free\b",
     "Inspection approved": r"\b(?:laudo|vistoria|pericia|cautelar)(?: cautelar| veicular| pericial)?(?: \d+%)?(?: foi| esta)? aprovad|\bcautelar (?:100% )?(?:aprovad|ok)|\bpericiado e aprovado",
+    "Collector plate": r"\bplacas? (?:pretas?|de colec\w*|colec\w*)\b|\bveiculo de colecao\b",
     "Safety included": r"\b(?:price |prices )?includ\w* (?:a |the |ontario |full |new )*(?:safety|certification)|\bsafety (?:certif\w* |inspection )?(?:is |was )?(?:included|done|passed)|\b(?:comes?|sold|fully|being sold|ontario|safety)[ -](?:safety )?certified\b(?! pre| for an)"
                        r"|\bsafetied\b|\bfresh (?:ontario )?safety|\bnew mvi\b|\binspecte (?:saaq|et pret)",
 }
@@ -152,6 +156,8 @@ def flags_of(text):
     if "Engine trouble" in red and "Needs work" in red:
         red.remove("Needs work")                         # the engine is the work
     green = [k for k in cc.SCORE["green"] if k in GREEN and re.search(GREEN[k], t)]
+    if "Collector plate" in green and not said(GREEN["Collector plate"], t):
+        green.remove("Collector plate")
     if "Safety included" in green and ("Sold as-is" in red or "Safety extra" in red):
         green.remove("Safety included")
     if "No accidents stated" in green and "Accident mentioned" in red:

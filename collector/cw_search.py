@@ -129,6 +129,13 @@ def guess_listed(order, dates, today):
 MOBI_IMG = "https://image1.mobiauto.com.br/images/api/images/v1.0/{}/transform/fl_progressive,f_webp,q_70,w_1080"
 
 
+def br_pages(source, html):
+    """The pages a Mobiauto search really has, and one more (its order moves between pages): past them it goes on with
+    "similar" cars, 385 ads for the 54 manual Civics of 2014. None: until a page brings nothing new."""
+    n = cc.to_int((next_data(html).get("deals") or {}).get("numResults")) if source == "mobiauto" else None
+    return n // 24 + 2 if n else None
+
+
 def br_search_items(source, html):
     """Ads in a NaPista / Mobiauto search page (main results only), with what a card needs."""
     pp, out = next_data(html), []
@@ -161,4 +168,4 @@ def br_search_items(source, html):
     return out
 
 
-__all__ = ["GUESS", "ITEMS", "MOBI_IMG", "PAGES", "WHOLE", "autotrader_items", "br_search_items", "guess_listed", "info_of", "kijiji_items", "same_opening", "vin_mark"]
+__all__ = ["GUESS", "ITEMS", "MOBI_IMG", "PAGES", "WHOLE", "autotrader_items", "br_pages", "br_search_items", "guess_listed", "info_of", "kijiji_items", "same_opening", "vin_mark"]

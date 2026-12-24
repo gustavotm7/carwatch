@@ -65,6 +65,19 @@ def test_an_as_is_car_is_compared_with_as_is_cars():
     assert info["cond"]["Sold as-is"] == scores["x:901"]["cond"]
 
 
+def test_a_collector_plate_is_compared_with_collector_plates():
+    """"Placa preta": a certified original asks a quarter more, and an ordinary Opala isn't cheap because of it."""
+    cc = load("br")
+    assert "Collector plate" in cc.flags_of("Opala Diplomata 1990, placa preta, todo original")[1]
+    assert "Collector plate" not in cc.flags_of("Opala Diplomata 1990, não possui placa preta")[1]
+    cars = market("OPALA", 60, 60000, noise=0.1) + market("OPALA", 20, 78000, seed=3, start=100, noise=0.1, green_flags="Collector plate")
+    model = cc.fit_prices(cars)
+    plain, plate = car(900, "OPALA", 60000, 100000, 2006), car(901, "OPALA", 60000, 100000, 2006, green_flags="Collector plate")
+    assert 1.15 < fair_of(cc, model, plate) / fair_of(cc, model, plain) < 1.35
+    scores, info = cc.score_rows([plain, plate], model)
+    assert scores["x:901"]["cond"] > 0.15 and info["cond"]["Collector plate"] == scores["x:901"]["cond"]
+
+
 def test_what_is_not_a_price_like_the_others_stays_out():
     cc = load("br")
     clean = market("FA5", 40, 50000)

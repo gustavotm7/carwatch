@@ -123,7 +123,7 @@ SCORE = {
             "Old ad": -0.5, "Safety extra": -0.25, "Version unconfirmed": -1.0},
     "green": {"Rod bearings done": 1.0, "Subframe reinforced": 0.5, "VANOS/timing done": 0.5,
               "Clutch done": 0.5, "Gearbox serviced": 0.5, "Service records": 0.5, "No accidents stated": 0.5,
-              "One owner": 0.5, "Winter stored": 0.5, "No rust stated": 0.25, "Inspection approved": 0.25, "Safety included": 0.25},
+              "One owner": 0.5, "Winter stored": 0.5, "No rust stated": 0.25, "Inspection approved": 0.25, "Safety included": 0.25, "Collector plate": 0.25},
     "green_cap": 2.0,
 }
 
@@ -811,9 +811,10 @@ def resync_families(rows):
         if not r["family"] or not str(r["year"]).isdigit():
             continue
         slug = ad_slug(r["source"], r["url"])
-        if r["family"] in FAMILY_STYLE:
-            text = _norm(f'{r["note"]} {slug}')
-            if not any(re.search(rx, text) for rx in model_of.get(r["family"], {}).get("none", [])):
+        own = model_of.get(r["family"], {})
+        if r["family"] in FAMILY_STYLE:                  # still its model? ("... BOXSTER S" + "2000-porsche" was once an S2000)
+            text = _norm(f'{r["note"]} ; {slug}')
+            if all(re.search(rx, text) for rx in own.get("match", [])) and not any(re.search(rx, text) for rx in own.get("none", [])):
                 continue
         key = detect_key(r["note"], slug, int(r["year"]))
         if not key or key is model_of.get(r["family"]):
@@ -1315,7 +1316,7 @@ def search_ids(sess, known, stats):
         rx = LINK_RE[source]
         seen_here, status, read, pages, body = set(), None, False, None, bodies_apart(sess, base)
         for i in range(PAGES_JSON if source in JSON_SEARCH else PAGES.get(source, PAGES_PER_SEARCH)):
-            if time_up() or i >= (pages or PAGES_PER_SEARCH) and source not in JSON_SEARCH:
+            if time_up() or i >= (pages or (PAGES_JSON if source in JSON_SEARCH else PAGES_PER_SEARCH)):
                 break
             r = fetch(sess, page_url(source, base, i))
             if (i == 0 and r is not None and source in JSON_SEARCH
@@ -1354,6 +1355,7 @@ def search_ids(sess, known, stats):
                 if not fresh:
                     break                                # last page (or paging not supported)
                 seen_here |= fresh
+                pages = pages or br_pages(source, r.text)
                 for it in items:
                     lid = make_id(source, it["key"])
                     url = page_ids.get(lid) or (f"{HOSTS[source]}/anuncios/{it['key']}" if source == "napista" else None)
