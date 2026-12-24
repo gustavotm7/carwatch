@@ -308,6 +308,7 @@ const tests = {
           odd: allNames().map(n => carWords({name: n.name, trim: ""})).filter(w => /\b(?:E\d\d|F\d\d|Mk\d|9[89]\d|S197|S550|Z[CDN]\d|A[78]0|gen|undefined)\b|\(|\//.test(w) || /^(\S+) \1\b/.test(w))};
       }, [langs, none]);
       assert.deepEqual(bare, [], `${country}: no question`);
+      if (country === "CA") assert.deepEqual(await p.evaluate(() => [["Modified"], []].map(red => questionsFor({...DATA.cars[0], family: "WRX_VA", trans: "m", red, green: []}, "en").filter(x => /stock|aftermarket/.test(x.q)).length)), [1, 1]);   // asked once, not twice
       assert.deepEqual(odd, [], `${country}: odd names`);
       await p.done();
     }

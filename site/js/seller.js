@@ -112,7 +112,7 @@ function questionsFor(c, lang) {
   else ask(true, br ? (green.has("Inspection approved") ? "Pode me mandar o laudo cautelar?" : green.has("No accidents stated") ? "Posso fazer um laudo cautelar antes de fechar?" : "Tem passagem por leilão, sinistro ou batida? Aceita laudo cautelar?")
     : green.has("No accidents stated") ? T("Could you send me the CARFAX?", "Pourriez-vous m'envoyer le rapport CARFAX?")
     : T("Has it had any accidents or claims? Could you send me the CARFAX?", "A-t-elle eu des accidents ou des réclamations? Pourriez-vous m'envoyer le rapport CARFAX?"));
-  const own = modelAsks(c, lang), rustAsked = own.some(q => /rust|rouille|ferrugem/i.test(q));
+  const own = modelAsks(c, lang).map(q => red.has("Modified") ? q.replace(/^(?:Is it stock(?: or tuned)?|Est-elle d'origine(?: ou reprogrammée)?)\? /, "") : q), rustAsked = own.some(q => /rust|rouille|ferrugem/i.test(q));
   own.forEach((q, i) => ask(!i || out.length < 5, q));
   if (red.has("Modified")) ask(true, T("Which parts are aftermarket, who fitted them, and do the original parts come with it?",
     "Quelles pièces ne sont pas d'origine, qui les a posées, et les pièces d'origine sont-elles incluses?", "O que foi modificado, quem fez, e as peças originais vão junto? Está legalizado no documento?"));
