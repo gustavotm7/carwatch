@@ -34,6 +34,7 @@ def collector_says(cc, *ad):
     return got and list(got)
 
 
+@pytest.mark.saved_ads
 @pytest.mark.skipif(not NODE, reason="node is not installed")
 def test_both_readers_agree(country, tmp_path):
     cc = load(country)

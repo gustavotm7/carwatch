@@ -146,6 +146,10 @@ What was decided and why, newest first. Change a rule here before changing the c
   rule (Civic Si, STI, Type R) get a second look.
 - **A sold car comes back only when its own page opens.** NaPista's search pages can be weeks old: on 24 Dec they brought back 80
   cars whose pages answer "gone".
+- **Yesterday's ads can't stop today's update.** Two tests compare the rules with the ads the last run saved (`saved_ads`). They
+  must pass after a push; on the daily run, where the code hasn't changed, they only warn. One read the saved ads without
+  their text and would have stopped every update from 25 Dec on. Before a merge, all tests also run on the data the next
+  run would save, not only on today's.
 - **A cheap "Civic Si 1.5" in Brazil is probably an EXL.** Far under FIPE and with a silent text, it is marked and doesn't count
   for the Si's fair price: the only real one looked 70% too dear.
 
