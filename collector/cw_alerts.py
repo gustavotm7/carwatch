@@ -51,7 +51,12 @@ def alert_events(rows, today):
     cap = cc.MAX_PRICE.get(cc.COUNTRY["country"], 10 ** 7)
     br, sym, money = _money_fmt()
     out, seen, same = [], set(), cc.same_cars(rows)
+    began = {}                                           # the day CarWatch started reading each site
     for r in rows:
+        began[r["source"]] = min(r["first_seen"] or "9999", began.get(r["source"], "9999"))
+    for r in rows:
+        if began[r["source"]] == today:                  # its first day: every ad would look new
+            continue
         if r["status"] != "active" or not r["price"] or int(r["price"]) > cap or r["family"] not in where:
             continue
         dup = (r["family"], r["year"], r["km"], r["price"])      # the same car on two sites: one line
@@ -95,6 +100,8 @@ def phone_alerts(sess, rows, today):
     br = cc.COUNTRY["country"] == "BR"
     events = {}
     for topic, _, line in alert_events(rows, today):
+        events.setdefault(topic, []).append(line)
+    for topic, line in cc.index_lines(today) if br else []:   # Webmotors' new ads: no price, so after the others
         events.setdefault(topic, []).append(line)
     sent = 0
     for topic, lines in sorted(events.items()):

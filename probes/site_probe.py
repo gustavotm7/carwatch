@@ -1,143 +1,61 @@
 """Questions to sites the development workspace can't reach, answered from GitHub's servers (the "probe" workflow, by
-hand on the branch). Now: sample pages to write the readers
-from, and what Craigslist has in Canada.
-
-Ads go through the collector's own rules (identify, the gearbox rule). Nothing is stored; the answers are in the log."""
-import base64
+hand on the branch). Now: a dry run of the new sites through the collector's own steps. Nothing is saved; the numbers
+and a sample of what they gave are in the run's log."""
 import collections
-import csv
-import glob
-import gzip
-import json
+import datetime as dt
 import os
-import re
 import sys
-import threading
+import tempfile
 import time
-import unicodedata
-
-import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "collector"))
 import car_collector as cc  # noqa: E402
 
-cc.load_config(os.path.join(ROOT, "cars_config_br.json"))
-HEAD = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) personal-car-watch/2.0", "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.7"}
-have = [r for r in csv.DictReader(open(sorted(glob.glob(os.path.join(ROOT, "data_br", "car_listings_*.csv")))[-1], encoding="utf-8-sig"))
-        if r["status"] == "active"]
-own = collections.Counter(r["family"] for r in have)
-LOG = collections.defaultdict(list)
-
-
-def say(src, *a):
-    LOG[src].append(" ".join(str(x) for x in a))
-
-
-def dump(src, name, data):
-    b = base64.b64encode(gzip.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode())).decode()
-    for i in range(0, len(b), 6000):
-        say(src, f"B64 {name} {b[i:i + 6000]}")
-
-
-def get(s, url, pause=1.5):
-    r = s.get(url, headers=HEAD, timeout=60)
-    time.sleep(pause)
-    if r.status_code in (401, 403, 429, 503):
-        raise RuntimeError(f"HTTP {r.status_code} {url}")
-    raw = gzip.decompress(r.content) if r.content[:2] == b"\x1f\x8b" else r.content
-    return r, raw.decode("utf-8", "replace")
-
-
-def tracked(title, year, body=""):
-    ident = cc.identify(title, "", year, body)[1]
-    return ident[0] if ident else None
-
-
-def plain(x):
-    return re.sub(r"[^a-z]", "", unicodedata.normalize("NFD", x.lower()))
-
-
-def devalue(raw):
-    """Nuxt's payload: a flat list whose items point at each other by position."""
-    a, memo = json.loads(raw), {}
-
-    def h(i):
-        if not isinstance(i, int) or i < 0:
-            return None
-        if i in memo:
-            return memo[i]
-        v = a[i]
-        if isinstance(v, dict):
-            memo[i] = o = {}
-            o.update({k: h(x) for k, x in v.items()})
-        elif isinstance(v, list):
-            if v and isinstance(v[0], str):
-                return h(v[1]) if len(v) == 2 and isinstance(v[1], int) else None
-            memo[i] = o = []
-            o.extend(h(x) for x in v)
-        else:
-            memo[i] = v
-        return memo[i]
-    return h(0)
-
-
-def slim(t):
-    t = re.sub(r"(?is)<(style|svg|noscript)[^>]*>.*?</\1>", "", t)
-    return re.sub(r"(?is)<script(?![^>]*(?:ld\+json|__NUXT_DATA__|__NEXT_DATA__))[^>]*>.*?</script>", lambda m: m[0] if "self.__next_f" in m[0] else "", t)
-
-
-def page(src, s, name, url, pause=1.5):
-    r = s.get(url, headers=HEAD, timeout=60)
-    time.sleep(pause)
-    t = slim(r.text)
-    title = re.search(r"<title[^>]*>(.*?)</title>", r.text, re.S)
-    say(src, r.status_code, name, url, "->" if r.url != url else "", r.url if r.url != url else "", len(r.text), len(t), title[1].strip()[:90] if title else "")
-    dump(src, name, {"url": url, "final": r.url, "status": r.status_code, "html": t})
-    return r.text
-
-
-def craigslist():
-    src, s = "CRAIGSLIST", requests.Session()
-    r = s.get("https://reference.craigslist.org/Areas", headers=HEAD, timeout=60)
-    say(src, "areas", r.status_code, len(r.content))
-    ca = [a for a in (r.json() if r.ok else []) if a.get("Country") == "CA"]
-    say(src, len(ca), [(a.get("AreaID"), a.get("Hostname"), a.get("Region")) for a in ca])
-    q = "https://sapi.craigslist.org/web/v8/postings/search/full?batch=16-0-360-0-0&cc=CA&lang=en&searchPath=cta&auto_transmission=1"
-    d = s.get(q, headers=HEAD, timeout=60).json()["data"]
-    it = next(x for x in d["items"] if "S2000" in x[-1] or "Miata" in x[-1] or "Mazda" in x[-1])
-    slug = next(x[1] for x in it if isinstance(x, list) and x[0] == 6)
-    tok = next(x[1] for x in it if isinstance(x, list) and x[0] == 13)
-    pid = d["decode"]["minPostingId"] + it[0]
-    say(src, it[-1], pid, slug, tok)
-    for name, u in (("cl_ad", f"https://www.craigslist.org/view/d/{slug}/{tok}"), ("cl_ad_old", f"https://vancouver.craigslist.org/van/cto/d/{slug}/{pid}.html"),
-                    ("cl_gone", f"https://www.craigslist.org/view/d/{slug}/{tok[:-3]}abc")):
-        page(src, s, name, u)
-    img = next(x[1] for x in it if isinstance(x, list) and x[0] == 4).split(":")[-1]
-    r = s.get(f"https://images.craigslist.org/{img}_600x450.jpg", headers=HEAD, timeout=30)
-    say(src, "photo", r.status_code, r.headers.get("content-type"), len(r.content))
-
-
-def socarrao():
-    src, s = "SOCARRAO", requests.Session()
-    r, t = get(s, "https://www.socarrao.com.br/sc-sitemap-prod/sitemap-index.xml")
-    say(src, re.findall(r"<loc>(.*?)</loc>", t)[:12])
-    r, t = get(s, "https://www.socarrao.com.br/sc-sitemap-prod/sitemap-carros/sitemap-modelos.xml")
-    say(src, sorted({"/".join(u.split("/")[3:]) for u in re.findall(r"<loc>(.*?)</loc>", t)
-                     if re.search(r"/(bmw|mini|puma|dodge|nissan|mazda|subaru|audi|porsche|honda|hyundai|mitsubishi|citroen|volkswagen|fiat|chevrolet|ford|renault|peugeot|toyota)/", u)})[:900])
-
-
-def guard(fn):
-    try:
-        fn()
-    except Exception as e:  # noqa: BLE001
-        say(fn.__name__.upper(), "STOPPED", type(e).__name__, str(e)[:200])
-
-
-ts = [threading.Thread(target=guard, args=(f,)) for f in (socarrao, craigslist)]
-[t.start() for t in ts]
-[t.join() for t in ts]
-for k, lines in LOG.items():
-    print("=====" + k)
-    print("\n".join(lines))
+today = dt.date.today().isoformat()
+OPEN = int(os.environ.get("PROBE_OPEN", "110"))            # new ads opened per country
+for country, config, data in (("br", "cars_config_br.json", "data_br"), ("ca", "cars_config.json", "data")):
+    cc.load_config(os.path.join(ROOT, config))
+    cc.DATA_DIR = os.path.join(ROOT, data)
+    rows = cc.load_rows(cc.latest_snapshot())
+    cc.DATA_DIR = tempfile.mkdtemp()                       # the index file goes here, not into the repository
+    known = {r["listing_id"] for r in rows}
+    sess = cc.requests.Session()
+    sess.headers.update({"User-Agent": cc.UA, "Accept-Language": "en-CA,en;q=0.8,fr-CA;q=0.5"})
+    stats, found = {"searches": []}, {}
+    cc.SEARCH_SEEN.clear(), cc.AUTO_FOUND.clear(), cc.SEARCH_LISTED.clear(), cc.REFUSED.clear()
+    t = time.time()
+    cc.take_sites(cc.read_sites(), known, found, stats)
+    print(f"===== {country}: read in {time.time() - t:.0f} s; refused: {cc.REFUSED}; index: {stats.get('index')}")
+    by = collections.defaultdict(list)
+    for s, b, n in stats["searches"]:
+        by[s].append((b.split("//")[1].split("/", 1)[1][-46:], n))
+    for s, v in by.items():
+        print(" ", s, len(v), "searches,", sum(n for _, n in v if isinstance(n, int)), "ads; not read:", [x for x in v if not isinstance(x[1], int)])
+        print("    ", v if len(v) < 45 else v[:45])
+    n_new = collections.Counter(v[0] for v in found.values())
+    print("  tracked in the search data", len(cc.SEARCH_SEEN), "| on UsadosBR's lists", len(cc.SEARCH_LISTED), "| new", dict(n_new), "| automatics", len(cc.AUTO_FOUND), "| other cars", stats.get("prefiltered"))
+    pick, left = {}, collections.Counter()
+    for lid, v in found.items():                           # a fair share of each site
+        if left[v[0]] < OPEN // len(n_new):
+            left[v[0]] += 1
+            pick[lid] = v
+    t = time.time()
+    got = cc.discover_new(sess, rows, today, stats, OPEN, pick)
+    ok = [r for r in got if r["status"] == "active"]
+    print(f"  opened {len(pick)} in {time.time() - t:.0f} s: {len(ok)} kept, rejected:",
+          collections.Counter(r["note"].split(" (")[0].split(" #")[0][:60] for r in got if r["status"] == "skip").most_common(8))
+    for f in ("km", "price", "place", "photo_id", "photo_more", "desc", "listed", "trim", "red_flags"):
+        print("   ", f, {s: f'{sum(bool(r[f]) for r in ok if r["source"] == s)}/{sum(r["source"] == s for r in ok)}' for s in sorted({r["source"] for r in ok})})
+    for s in sorted({r["source"] for r in ok}):
+        for r in [r for r in ok if r["source"] == s][:9]:
+            print("   ", {k: (v if len(v) < 90 else v[:90] + "...") for k, v in r.items() if v and k not in ("verified", "first_seen", "last_seen", "price_hist", "page_read", "status", "gen", "photo_more", "flags_read")})
+    st, res = collections.Counter(), []
+    for r in [r for r in ok][::7][:12]:                    # reading the same ads again must find them for sale
+        o, info = cc.check_listing(sess, r)
+        st[(r["source"], o, "" if o == "ok" else info)] += 1
+    print("  read again:", dict(st))
+    if country == "br":
+        idx = cc.load_index()
+        print("  index sample", idx["ads"][::max(1, len(idx.get("ads", [1])) // 12)][:12] if idx.get("ads") else idx)
 print("=====END")

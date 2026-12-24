@@ -10,6 +10,7 @@
     "trims: [regex, label] pairs, first match wins.",
     "comps: optional, sold prices from Bring a Trailer. bat = id(s) of the model's results page (open e.g. bringatrailer.com/bmw/e46-m3/ and find keyword_pages in the page source); match = regex the auction title must contain; body = body when the title does not say.",
     "searches: search pages to read every day, per site.",
+    "sites (below): Craigslist, one search per city for every manual car; the number after # is the city's area on Craigslist.",
     "none_body: regexes on the body the listing page states (Coupe, Hatchback...): a match drops the ad.",
     "split: optional, a version priced on its own with its own chip (FA5 Civic Si): match on the title or trim, family, name, color; body forces the body (Brazil's FB Civic Si was only a coupe).",
     "code: optional regex for the chassis code in an ad's title (S13, FD, R34): it picks that generation even a year outside its range.",
@@ -21,6 +22,20 @@
     "need on a generation: a word the ad must have to count as that generation (the Civic Si coupes need 'Si', so a base coupe is skipped).",
     "daily: true on a generation: a daily driver, not an enthusiast car (FB Civic, Yaris sedan). The app lists it under Daily drivers and keeps it out of the enthusiast picks."
   ],
+  "sites": {"craigslist": ["https://vancouver.craigslist.org/search/cta?auto_transmission=1#16", "https://abbotsford.craigslist.org/search/cta?auto_transmission=1#471",
+                           "https://victoria.craigslist.org/search/cta?auto_transmission=1#177", "https://nanaimo.craigslist.org/search/cta?auto_transmission=1#382",
+                           "https://comoxvalley.craigslist.org/search/cta?auto_transmission=1#473", "https://kelowna.craigslist.org/search/cta?auto_transmission=1#380",
+                           "https://kamloops.craigslist.org/search/cta?auto_transmission=1#381", "https://calgary.craigslist.org/search/cta?auto_transmission=1#77",
+                           "https://edmonton.craigslist.org/search/cta?auto_transmission=1#78", "https://reddeer.craigslist.org/search/cta?auto_transmission=1#475",
+                           "https://lethbridge.craigslist.org/search/cta?auto_transmission=1#476", "https://saskatoon.craigslist.org/search/cta?auto_transmission=1#176",
+                           "https://regina.craigslist.org/search/cta?auto_transmission=1#478", "https://winnipeg.craigslist.org/search/cta?auto_transmission=1#79",
+                           "https://toronto.craigslist.org/search/cta?auto_transmission=1#25", "https://hamilton.craigslist.org/search/cta?auto_transmission=1#213",
+                           "https://kitchener.craigslist.org/search/cta?auto_transmission=1#214", "https://londonon.craigslist.org/search/cta?auto_transmission=1#234",
+                           "https://niagara.craigslist.org/search/cta?auto_transmission=1#386", "https://barrie.craigslist.org/search/cta?auto_transmission=1#389",
+                           "https://windsor.craigslist.org/search/cta?auto_transmission=1#235", "https://kingston.craigslist.org/search/cta?auto_transmission=1#385",
+                           "https://ottawa.craigslist.org/search/cta?auto_transmission=1#76", "https://montreal.craigslist.org/search/cta?auto_transmission=1#49",
+                           "https://quebec.craigslist.org/search/cta?auto_transmission=1#175", "https://halifax.craigslist.org/search/cta?auto_transmission=1#174",
+                           "https://newbrunswick.craigslist.org/search/cta?auto_transmission=1#379"]},
   "models": [
     {
       "enabled": true, "model": "M3", "brand": "BMW", "make": "bmw", "match": ["\\bm3\\b"], "none": ["replica|clone|tribute|\\bm3 ?(look|style|kit|bumpers?|front|rear|mirrors?|wheels?|rims?|seats?|steering|badges?|body)\\b|\\b3(18|20|23|25|28|30|35)(i|is|ic|ci|xi|d|e)?\\b"], "bodies": ["coupe", "conv", "sedan"],
