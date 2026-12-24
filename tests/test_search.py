@@ -280,3 +280,23 @@ def test_one_car_on_two_sites_with_other_words(cc):
     b = car("kijiji", 39785, "Low mileage and in excellent condition. New Michelin Pilot tires with about 500 KM.", "Bridgewater, NS")
     assert len(cc.merge_same_car([dict(a), dict(b)])) == 1
     assert len(cc.merge_same_car([dict(a), dict(b, desc="Mint, one owner, never seen snow, all records since new and two sets of wheels.")])) == 2
+
+
+# ---- price levels by province ----
+def test_each_kind_of_car_has_its_own_provincial_level(cc):
+    """The same commuter Civic asks 16% less in Quebec; an M3 there asks 4% less. One level for both got both wrong."""
+    import math
+    import random
+    rnd, rows = random.Random(4), []
+    for fam, base, off, name in (("FB", 11000, {"QC": -.16, "BC": .15, "ON": 0}, "FB Civic"), ("WRX_VA", 21000, {"QC": -.04, "BC": .04, "ON": 0}, "VA WRX")):
+        for i in range(240):
+            uf = ("ON", "ON", "QC", "BC")[i % 4]
+            km, year = rnd.randrange(60, 180) * 1000 + rnd.randrange(1, 999), rnd.randrange(2013, 2016) if fam == "FB" else rnd.randrange(2016, 2021)
+            price = base * math.exp(-.025 * (km / 1e4 - 10) + .06 * (year - 2015) + off[uf] + rnd.gauss(0, .06))
+            rows.append({**{c: "" for c in cc.COLS}, "listing_id": f"{fam}{i}", "source": "autotrader", "family": fam, "name": name, "year": str(year), "km": str(km), "price": str(int(price)), "trans": "m", "body": "sedan",
+                         "status": "active", "first_seen": "2026-12-01", "last_seen": TODAY, "place": {"ON": "Ottawa, ON", "QC": "Laval, QC", "BC": "Victoria, BC"}[uf]})
+    cc.fit_prices(cc.fair_rows(rows, dt.date(2026, 12, 24)))
+    lv = lambda kind, uf: cc.AREAS[kind]["uf"][uf][0]
+    assert lv("daily", "BC") - lv("daily", "QC") > .24 and .04 < lv("fun", "BC") - lv("fun", "QC") < .12
+    assert abs(lv("fun", "ON")) < .03 and cc.AREAS["fun"]["uf"]["ON"][1] == 120
+    assert cc.area_of({"place": "City of Toronto, Toronto (GTA)"}) == "ON" and cc.area_of({"place": "LONGUEUIL"}) == "QC" and cc.area_of({"place": "Nowhere"}) is None

@@ -243,7 +243,7 @@ function yearSteps(cars, mk) {
 }
 
 function guideCard(name, cars, mk) {             // the plain-language buying guide for one model
-  const D = dealCuts(mk), lv = LOCAL ? LOCAL.lv : 0, m = DATA.market?.[mk]?.model;
+  const D = dealCuts(mk), lv = localLv(mk), m = DATA.market?.[mk]?.model;
   if (!cars.length || !m) return "";
   const S = yearSteps(cars, mk) || {steps: [], best: [], jumps: [], ys: []};
   const buy = [];
@@ -254,9 +254,9 @@ function guideCard(name, cars, mk) {             // the plain-language buying gu
         `<b>${s.y}</b> custa só ${pctSmall(s.step)} a mais que ${s.from}: bom custo-benefício por um carro mais novo.`)));
   S.jumps.forEach(s => buy.push(L(`<b>${s.y}</b> costs ${pctAbs(s.step)} more than ${s.from}: a ${s.from} saves the most.`,
                                   `<b>${s.y}</b> custa ${pctAbs(s.step)} a mais que ${s.from}: um ${s.from} economiza mais.`)));
-  const V = (DATA.score.versions || {})[mk];
-  if (V) {
-    const vs = Object.entries(V).sort((a, b) => a[1][0] - b[1][0]), lo = vs[0], hi = vs[vs.length - 1], top = vs.slice().sort((a, b) => b[1][1] - a[1][1])[0];
+  const V = Object.entries((DATA.score.versions || {})[mk] || {}).filter(([, [, n]]) => n >= 3);      // one Hikari Edition says little
+  if (V.length > 1) {
+    const vs = V.sort((a, b) => a[1][0] - b[1][0]), lo = vs[0], hi = vs[vs.length - 1], top = vs.slice().sort((a, b) => b[1][1] - a[1][1])[0];
     buy.push(L(`Versions: <b>${esc(hi[0])}</b> costs about ${pctAbs(Math.exp(hi[1][0] - lo[1][0]) - 1)} more than <b>${esc(lo[0])}</b>; ${esc(top[0])} is the most common.`,
                `Versões: <b>${esc(hi[0])}</b> custa cerca de ${pctAbs(Math.exp(hi[1][0] - lo[1][0]) - 1)} a mais que <b>${esc(lo[0])}</b>; ${esc(top[0])} é a mais comum.`));
   }

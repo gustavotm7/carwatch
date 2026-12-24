@@ -16,14 +16,14 @@ function pricePart(vs, mk) {                   // same as the collector: a price
   return vs < s ? vs : Math.max(0, s - (vs - s) * 3);
 }
 function applyLoc(cars) {                     // cars within the selected town's radius, with local fair price, % and score
-  LOCAL = LOC.active ? areaLevel(LOC.active, LOC.radius) : null;
+  setLocal();
   if (!LOC.active) return cars;
   for (const c of cars) c._dist = c.geo ? kmBetween(LOC.active.geo, c.geo) : null;
   const near = cars.filter(c => c._dist != null && c._dist <= (LOC.radius || 1));
   if (LOCAL) {
     for (const c of near) {
       const mk = mkOfCar(c);
-      c._lf = c.fair ? Math.round(c.fair * Math.exp(LOCAL.lv) / 100) * 100 : null;
+      c._lf = c.fair ? Math.round(c.fair * Math.exp(localLv(mk)) / 100) * 100 : null;
       c._lvs = c._lf ? 1 - payOf(c) / c._lf : null;
       c._ls = c._lvs != null && c.sr != null && c.vs_fair != null && !noDeal(c)
         ? Math.round(Math.max(0, Math.min(10, c.sr + (pricePart(c._lvs, mk) - pricePart(c.vs_fair, mk)) / pointOf(mk) * (c.conf ?? 1))) * 10) / 10 : c.score;
@@ -41,7 +41,6 @@ function locRowHTML() {                         // Anywhere / favourite towns / 
       ${LOC.active && !isFav ? `<button class="loc" data-loc="${esc(LOC.active.name)}" type="button" aria-pressed="true">${esc(LOC.active.name)}<span class="r">${radiusTxt(LOC.radius)}</span></button>` : ""}
       <button class="loc edit" id="locEdit" type="button">${LOC.favs.length ? L("Edit", "Editar") : L("Choose a city", "Escolher cidade")}</button></div>`;
 }
-const basisTxt = () => `${L("based on", "base")}: ${nf(LOCAL.n)} ${L(LOCAL.n === 1 ? "car" : "cars", LOCAL.n === 1 ? "carro" : "carros")}${LOCAL.few ? L(` + the ${LOCAL.uf} average`, ` + média de ${LOCAL.uf}`) : ""}`;
 // The public list opens on the enthusiast cars; the commuters (FA5 and FB Civic, Yaris) are one tap away.
 const isDaily = c => DATA.names.some(n => n.daily && n.name === c.name);
 const canSplit = () => PUBLIC && !AUTO && !effNames().length && !selBrands().length;

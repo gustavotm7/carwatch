@@ -216,7 +216,7 @@ function evalOut() {
   const notes = [];
   if (c.km_guess) notes.push(L(`Km not given: using the typical km for a ${c.year} (${kmFmt(c.km)}).`, `Km não informada: usei a km típica de um ${c.year} (${kmFmt(c.km)}).`));
   let show = c;
-  const a = EV.town?.geo ? areaLevel(EV.town, LOC.radius) : null;
+  const a = EV.town?.geo ? areaLevel(EV.town, LOC.radius, kindOf(n.family)) : null;
   if (a && Math.abs(a.lv) > .001) {              // priced where the car is, not where you are
     const lf = Math.round(c.fair * Math.exp(a.lv) / 100) * 100;
     show = {...c, fair: lf, vs_fair: 1 - c.price / lf};

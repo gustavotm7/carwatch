@@ -48,13 +48,13 @@ function dealTxt(vs) {
 }
 
 // KPI tiles
-function locCard(here, total, what) {             // what the location filter is doing, and a wider radius when it's thin
+function locCard(here, total, what, cars) {             // what the location filter is doing, and a wider radius when it's thin
   const next = RADII.find(r => r > (LOC.radius || 0));
   const thinTxt = here < 5 && next ? `<button class="linkbtn" type="button" data-radius="${next}">${L(`Widen to ${next} km`, `Ampliar para ${next} km`)}</button>` : "";
   return `<section class="ana loc-card"><h2>${L("Near", "Perto de")} ${esc(LOC.active.name)}</h2>
     <p class="sub">${LOC.radius ? L(`Within ${LOC.radius} km`, `Até ${LOC.radius} km`) : L("That town only", "Só a cidade")}: ${nf(here)} ${L("of", "de")} ${nf(total)} ${what}.
       ${here < 5 ? L(" Few ads here: the charts show the rest of Canada in grey for comparison.", " Poucos anúncios aqui: os gráficos mostram o resto do Brasil em cinza para comparar.") : ""}</p>
-    ${LOCAL ? `<p><b>${L("Prices here", "Preços aqui")}: ${levelTxt(LOCAL.lv)}</b> (${basisTxt()}, ${L("same model, km and year", "mesmo modelo, km e ano")}).
+    ${LOCAL ? `<p><b>${L("Prices here", "Preços aqui")}: ${localTxt(cars)}</b>, ${L("same model, km and year", "mesmo modelo, km e ano")}.
       ${L("Fair prices, % and scores below use the local level.", "Preço justo, % e notas abaixo usam o nível local.")}</p>` : ""}${thinTxt}</section>`;
 }
 function kpis(cars, nat) {                       // nat: every car of the model in Brazil, when cars are the local ones
@@ -101,7 +101,7 @@ function scatter(cars, mk, here) {               // here: the local cars (colour
   ANA.scatter = [...back, ...front].map(c => ({id: c.id, x: X(c.km), y: Y(c.price), front: !hereIds || hereIds.has(c.id)}));
   const m = DATA.market?.[mk]?.model, yr = Math.round(medv(years));
   const convShare = pts.filter(c => c.body === "conv").length / pts.length;
-  const lv = here && LOCAL ? LOCAL.lv : 0;
+  const lv = here ? localLv(mk) : 0;
   let fair = "", band = "";
   const byDeal = (state.scatCol || "deal") === "deal";
   if (m) {
@@ -148,8 +148,8 @@ function movers(cars, mk) {
   lines.push(L(`<b>Each year newer: ${pctTxt(yr, 1)}</b> (about ${money(Math.abs(yr * p))})`,
                `<b>Cada ano mais novo: ${pctTxt(yr, 1)}</b> (cerca de ${money(Math.abs(yr * p))})`));
   if (LOC.active && LOCAL)
-    lines.push(L(`<b>Near ${esc(LOC.active.name)}:</b> ${levelTxt(LOCAL.lv)} for the same car`,
-                 `<b>Perto de ${esc(LOC.active.name)}:</b> ${levelTxt(LOCAL.lv)} para o mesmo carro`));
+    lines.push(L(`<b>Near ${esc(LOC.active.name)}:</b> ${levelTxt(localLv(mk))} for the same car`,
+                 `<b>Perto de ${esc(LOC.active.name)}:</b> ${levelTxt(localLv(mk))} para o mesmo carro`));
   if (Math.abs(convOf(m)) > .005 && cars.some(c => c.body === "conv") && cars.some(c => c.body !== "conv"))
     lines.push(L(`<b>Convertible: ${pctTxt(Math.exp(convOf(m)) - 1, 1)}</b> against a fixed roof`,
                  `<b>Conversível: ${pctTxt(Math.exp(convOf(m)) - 1, 1)}</b> em relação ao teto fixo`));
@@ -310,10 +310,11 @@ function leftMarket(cars, mk) {
                             `${Math.round(g.cut_share * 100)}% tinham baixado o preço antes${g.cut != null ? `, em mediana ${pctTxt(g.cut, 1)}` : ""}.`)}</p>` : ""}`;
 }
 
-// Price level by state for this model (Brazil): diverging bars around the national fair price
+// Price level by state or province for this model: diverging bars around the national fair price
 const locUf = () => LOC.active ? LOC.active.name.split(",").pop().trim().toUpperCase() : null;   // state of the selected town
 const REGION_NAME = {N: ["the North", "Norte"], NE: ["the Northeast", "Nordeste"], CO: ["the Centre-West", "Centro-Oeste"],
-                     SE: ["the Southeast", "Sudeste"], S: ["the South", "Sul"]};
+                     SE: ["the Southeast", "Sudeste"], S: ["the South", "Sul"],
+                     W: ["the West"], P: ["the Prairies"], ON: ["Ontario"], QC: ["Quebec"], AT: ["the Atlantic provinces"]};
 function divBars(rows, label, mark) {            // rows: [name, value (fraction) or null, n]; mark: a row name to point out
   if (!rows.length) return "";
   const W = 340, RH = 26, PL = 78, PR = 48, H = rows.length * RH + 6;
@@ -330,16 +331,16 @@ function divBars(rows, label, mark) {            // rows: [name, value (fraction
       <i style="background:${VIZ.red};border-radius:2px;margin-left:8px"></i>${L("more expensive", "mais caro")}</div>`;
 }
 function byState(cars, name) {
-  if (!DATA.areas) return "";
-  const g = {};
-  cars.forEach(c => { const uf = (c.place || "").split(",").pop().trim(); if (uf && c.vs_fair != null) (g[uf] = g[uf] || []).push(-c.vs_fair); });   // price / fair - 1
+  const A = areasOf(kindOf(mkOf(name))), g = {};
+  if (!A) return "";
+  cars.forEach(c => { const uf = (c.place || "").split(",").pop().trim(); if (A.uf[uf] && c.vs_fair != null) (g[uf] = g[uf] || []).push(-c.vs_fair); });   // price / fair - 1
   const rows = Object.entries(g).filter(([, v]) => v.length >= 5).map(([uf, v]) => [uf, medv(v), v.length]).sort((a, b) => b[2] - a[2]).slice(0, 10);
   const uf0 = locUf();
   let note = "";
   if (uf0 && !rows.some(r => r[0] === uf0)) {    // the selected town's state is always shown, even with few ads
     const v = g[uf0] || [];
     rows.push([uf0, v.length ? medv(v) : null, v.length]);
-    const lvAll = DATA.areas.uf[uf0];
+    const lvAll = A.uf[uf0];
     note = v.length >= 5 ? "" : v.length
       ? L(`${uf0}: only ${v.length} ${v.length === 1 ? "ad" : "ads"} of this model, so its figure is rough.`,
           `${uf0}: só ${v.length} ${v.length === 1 ? "anúncio" : "anúncios"} deste modelo, então o valor é aproximado.`)
@@ -348,10 +349,10 @@ function byState(cars, name) {
                                           ` Considerando todos os modelos, os preços em ${uf0} estão ${levelTxt(lvAll[0])}.`);
   }
   if (rows.length < 2 && !uf0) return "";
-  return anaSection(L("By state", "Por estado"), L("Median asking price against the national fair price, same year and km. States with 5+ ads; the number is how many.",
+  return anaSection(L("By province", "Por estado"), L("Median asking price against the national fair price, same year and km. Provinces with 5+ ads; the number is how many.",
       "Preço pedido mediano em relação ao preço justo do Brasil, mesmo ano e km. Estados com 5+ anúncios; o número é quantos.")
-      + (uf0 ? L(` ◂ marks ${uf0}, the selected town's state.`, ` ◂ marca ${uf0}, o estado da cidade escolhida.`) : ""),
-    divBars(rows, L("Price by state", "Preço por estado"), uf0) + (note ? `<p>${note}</p>` : ""));
+      + (uf0 ? L(` ◂ marks ${uf0}, the selected town's province.`, ` ◂ marca ${uf0}, o estado da cidade escolhida.`) : ""),
+    divBars(rows, L("Price by province", "Preço por estado"), uf0) + (note ? `<p>${note}</p>` : ""));
 }
 
 function bestDeals(cars, name) {                  // uses the local score and % while a town is selected
@@ -379,7 +380,7 @@ function overview(near) {                         // near: cars within the selec
       <td>${cs.length ? kShort(medv(cs.map(c => c.price))) : "–"}</td><td>${days.length ? Math.round(medv(days)) : "–"}</td>
       ${near ? "" : `<td>${cs.length ? Math.round(cut / cs.length * 100) + "%" : "–"}</td>`}</tr>`;
   }).join("");
-  let html = near ? locCard(near.length, DATA.cars.length, AUTO ? L("automatic cars", "carros automáticos") : L("cars", "carros")) : "";
+  let html = near ? locCard(near.length, DATA.cars.length, AUTO ? L("automatic cars", "carros automáticos") : L("cars", "carros"), scope.length ? scope : DATA.cars) : "";
   html += guideOverview(scope) + budgetCard(scope, "");
   html += anaSection(brand ? L(`${brand} models`, `Modelos ${brand}`) : L("All models", "Todos os modelos"), L("Tap a model for its full analysis.", "Toque num modelo para ver a análise completa."),
     `<table class="otab"><thead><tr><th>${L("Model", "Modelo")}</th><th>${near ? L("Here", "Aqui") : L("Ads", "Anúncios")}</th>
@@ -389,17 +390,18 @@ function overview(near) {                         // near: cars within the selec
                                 "Preço pedido mediano e dias anunciado dos anúncios daqui (dias: só anúncios com data no site).")
        : `${L("Median asking price and median days listed (ads with a site date only). Cut price: share of ads that lowered their price since",
               "Preço pedido mediano e dias anunciado (mediana, só anúncios com data no site). Baixaram: parte dos anúncios que reduziram o preço desde")} ${sinceTxt()}.`}</p>`);
-  const A = DATA.areas;
+  const kind = AUTO ? "daily" : state.tileKind || "fun", A = areasOf(kind);
   if (A) {
-    const uf0 = locUf();
+    const uf0 = locUf(), both = !AUTO && !DATA.areas.uf && DATA.areas.daily && DATA.areas.fun;
     const st = Object.entries(A.uf).filter(([uf, [, n]]) => n >= 10 || uf === uf0).map(([uf, [lv, n]]) => [uf, Math.exp(lv) - 1, n]).sort((a, b) => a[1] - b[1]);
     const few = uf0 && A.uf[uf0] && A.uf[uf0][1] < 10 ? (r => `<p>${L(`${uf0}: only ${A.uf[uf0][1]} ads, so its level leans on the average of ${r[0]}.`,
         `${uf0}: só ${A.uf[uf0][1]} anúncios, então o nível também usa a média do ${r[1]}.`)}</p>`)(REGION_NAME[(A.region_of || {})[uf0]] || ["its region", "região"]) : "";
-    html += anaSection(L("Price level by state", "Nível de preço por estado"),
-      L("All models, manual and automatic, against the national fair price for the same model, km and year. Dashed: under 10 ads.",
-        "Todos os modelos, manuais e automáticos, em relação ao preço justo do Brasil para o mesmo modelo, km e ano. Tracejado: menos de 10 anúncios.")
-        + (uf0 ? L(` ◂ marks ${uf0}, the selected town's state.`, ` ◂ marca ${uf0}, o estado da cidade escolhida.`) : ""),
-      tileMap(A, uf0) + few);
+    html += anaSection(L("Price level by province", "Nível de preço por estado"),
+      L("Against the national fair price for the same model, km and year. Dashed: under 10 ads.",
+        "Em relação ao preço justo do Brasil para o mesmo modelo, km e ano. Tracejado: menos de 10 anúncios.")
+        + (uf0 ? L(` ◂ marks ${uf0}, the selected town's province.`, ` ◂ marca ${uf0}, o estado da cidade escolhida.`) : ""),
+      (both ? `<div class="minisw" role="group" aria-label="${L("Kind of car", "Tipo de carro")}">${["fun", "daily"].map(k =>
+        `<button type="button" data-tilekind="${k}" aria-pressed="${k === kind}">${KIND_TXT[k]()}</button>`).join("")}</div>` : "") + tileMap(A, uf0) + few);
   }
   return html;
 }
@@ -459,15 +461,18 @@ function versionLadder(mk, cars) {
                        "Barra: quanto custa a mais que a versão mais barata, com o mesmo ano e km. À esquerda: quantos anúncios. À direita: preço pedido mediano.")}</p>`;
 }
 
-// Brazil as a grid of equal tiles, coloured by each state's price level
+// The country as a grid of equal tiles, coloured by each state's or province's price level
+const CA_TILES = {YT: [0, 0], NT: [1, 0], NU: [2, 0], BC: [0, 1], AB: [1, 1], SK: [2, 1], MB: [3, 1], ON: [4, 1], QC: [5, 1], NL: [6, 1], NB: [5, 2], PE: [6, 2], NS: [6, 3]};
 const BR_TILES = {RR: [1, 0], AP: [3, 0], AM: [1, 1], PA: [2, 1], MA: [3, 1], CE: [4, 1], RN: [5, 1], AC: [0, 2], RO: [1, 2], TO: [2, 2],
   PI: [3, 2], PE: [4, 2], PB: [5, 2], MT: [1, 3], GO: [2, 3], BA: [3, 3], SE: [4, 3], AL: [5, 3], MS: [1, 4], DF: [2, 4], MG: [3, 4],
   ES: [4, 4], PR: [1, 5], SP: [2, 5], RJ: [3, 5], SC: [1, 6], RS: [1, 7]};
 function tileMap(A, mark) {
-  const W = 340, cols = 6, gap = 4, tw = (W - gap * (cols - 1)) / cols, th = 40, H = 8 * (th + gap);
+  const T = PT() ? BR_TILES : CA_TILES, at = Object.values(T), cols = 1 + Math.max(...at.map(p => p[0])), lines = 1 + Math.max(...at.map(p => p[1]));
+  const W = 340, gap = 4, tw = (W - gap * (cols - 1)) / cols, th = 40, H = lines * (th + gap);
+  ANA.area = A;
   const fill = v => v <= -.05 ? "#2a78d6" : v <= -.02 ? "rgba(57,135,229,.5)" : v < .02 ? "#4a525e" : v < .05 ? "rgba(230,103,103,.55)" : "#d2564f";
   ANA.tiles = {};
-  const tiles = Object.entries(BR_TILES).map(([uf, [cx, cy]]) => {
+  const tiles = Object.entries(T).map(([uf, [cx, cy]]) => {
     const [lv, n] = A.uf[uf] || [0, 0], v = Math.exp(lv) - 1, x = cx * (tw + gap), y = cy * (th + gap), few = n < 10;
     ANA.tiles[uf] = [v, n];
     return `<g data-tile="${uf}" style="cursor:pointer">
@@ -476,13 +481,13 @@ function tileMap(A, mark) {
       <text x="${(x + tw / 2).toFixed(1)}" y="${y + 17}" text-anchor="middle" class="vl">${uf}</text>
       <text x="${(x + tw / 2).toFixed(1)}" y="${y + 31}" text-anchor="middle" style="fill:var(--text)">${n ? pctTxt(v) : "–"}</text></g>`;
   }).join("");
-  return `<svg class="viz" id="tiles" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L("Price level by state", "Nível de preço por estado")}">${tiles}</svg>
+  return `<svg class="viz" id="tiles" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L("Price level by province", "Nível de preço por estado")}">${tiles}</svg>
     <div class="legend"><i style="background:#2a78d6;border-radius:2px"></i>${L("cheaper", "mais barato")}<i style="background:#4a525e;border-radius:2px;margin-left:8px"></i>${L("about average", "na média")}
       <i style="background:#d2564f;border-radius:2px;margin-left:8px"></i>${L("more expensive", "mais caro")}<i style="border:1px dashed var(--muted);margin-left:8px"></i>${L("under 10 ads", "menos de 10 anúncios")}</div>
-    <div class="readout" id="tileOut">${L("Tap a state for details.", "Toque num estado para ver detalhes.")}</div>`;
+    <div class="readout" id="tileOut">${L("Tap a province for details.", "Toque num estado para ver detalhes.")}</div>`;
 }
 function tileTap(uf) {
-  const [v, n] = ANA.tiles[uf] || [0, 0], A = DATA.areas, reg = REGION_NAME[(A.region_of || {})[uf]] || ["its region", "região"];
+  const [v, n] = ANA.tiles[uf] || [0, 0], A = ANA.area || {}, reg = REGION_NAME[(A.region_of || {})[uf]] || ["its region", "região"];
   $("#tileOut").innerHTML = `<span><b>${uf}</b>: ${levelTxt(Math.log(1 + v))}, ${L("based on", "base")}: ${nf(n)} ${L(n === 1 ? "ad" : "ads", n === 1 ? "anúncio" : "anúncios")}${n < 10 ? L(`, so it leans on the average of ${reg[0]}`, `, então usa também a média do ${reg[1]}`) : ""}.</span>`;
 }
 
@@ -508,7 +513,7 @@ function fairBreakdown(c) {
   if (!DATA.market?.[mk]?.model || !c.year || !c.fair) return "";
   const tk = typicalKm(c.name, c.year) || c.km, km = c.km || tk, conv = c.body === "conv";
   const base = fairAt(mk, c.year, tk, null, conv), withKm = fairAt(mk, c.year, km, null, conv), withVer = fairAt(mk, c.year, km, verOf(c), conv);
-  const lv = LOCAL && c._lf ? LOCAL.lv : 0, asSold = withVer * (1 + (c.cond || 0)), fin = asSold * Math.exp(lv);
+  const lv = LOCAL && c._lf ? localLv(mk) : 0, asSold = withVer * (1 + (c.cond || 0)), fin = asSold * Math.exp(lv);
   const d = v => `${v >= 0 ? "+" : "−"}${money(Math.abs(Math.round(v / 100) * 100))}`;
   const rows = [[L(`${esc(c.name)} ${c.year}${c.trans === "a" ? " automatic" : ""}, typical ${kmFmt(Math.round(tk / 1000) * 1000)}`, `${esc(c.name)} ${c.year}${c.trans === "a" ? " automático" : ""}, ${kmFmt(Math.round(tk / 1000) * 1000)} típicos`), money(Math.round(base / 100) * 100)],
     [L(`This car's km (${kmFmt(km)})`, `Km deste carro (${kmFmt(km)})`), d(withKm - base)],
@@ -624,7 +629,7 @@ function parseBudget(s) {                        // "70 mil", "70k", "70.000", "
 function budgetFit(name, B) {
   const mk = mkOf(name), m = DATA.market?.[mk]?.model;
   if (!m) return [];
-  const cs = DATA.cars.filter(c => c.name === name && c.year), lv = LOCAL ? LOCAL.lv : 0;
+  const cs = DATA.cars.filter(c => c.name === name && c.year), lv = localLv(mk);
   const conv = cs.filter(c => c.body === "conv").length > cs.length / 2;
   const V = (DATA.score.versions || {})[mk];
   return (V ? Object.keys(V) : [null]).map(v => {
@@ -696,7 +701,7 @@ function pricesView() {
   const use = here || cars;
   const gear = AUTO ? L(" (automatic)", " (automático)") : "";
   const brT = here ? L(" (Canada)", " (Brasil)") : "";
-  return (here ? locCard(here.length, cars.length, name) : "") + guideCard(name, use, mk) + budgetCard(use, name) + kpis(use, here ? cars : null)
+  return (here ? locCard(here.length, cars.length, name, cars) : "") + guideCard(name, use, mk) + budgetCard(use, name) + kpis(use, here ? cars : null)
     + fipeSection(use)
     + anaSection(L("Price against km", "Preço por km") + gear, here ? L("Each dot is an ad: the ones here in colour, the rest of Canada in grey. The line is the local fair price the score uses.",
         "Cada ponto é um anúncio: os daqui em cor, o resto do Brasil em cinza. A linha é o preço justo local que a nota usa.")

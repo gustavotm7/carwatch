@@ -34,6 +34,8 @@ document.addEventListener("click", e => {
   if (tile) return tileTap(tile.dataset.tile);
   const sc = t.closest("[data-scatcol]");
   if (sc) { state.scatCol = sc.dataset.scatcol; return render(); }
+  const tk = t.closest("[data-tilekind]");
+  if (tk) { state.tileKind = tk.dataset.tilekind; return render(); }
   const fb = t.closest("[data-fbin]");
   if (fb) return fipeTap(+fb.dataset.fbin);
   const bud = t.closest("[data-bud]");

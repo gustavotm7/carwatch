@@ -111,7 +111,7 @@ SIDE = {"chavesnamao", "socarrao", "usadosbr", "craigslist", "webmotors"}   # si
 SIDE_SEARCHES = []                                  # their searches, also from the config
 DAILY = set()                                       # families the config calls daily drivers
 CONFIRM = {}                                        # family -> what its text says when it really is that version ('confirm' in the config)
-AREAS = {}                                          # Brazil's price levels by state and town, set by fit_prices (cw_price.py)
+AREAS = {}                                          # price levels by state or province and town, set by fit_prices (cw_price.py)
 
 # Score settings: written to the Summary tab every day. Change them HERE to make a change stick.
 SCORE = {
@@ -1717,6 +1717,7 @@ def more_photos_big(row):
 
 GEO = {}                                           # "city|UF" (no accents, lower case) -> (lat, lon), of the country loaded
 FSA = {}                                           # Canada: the first half of a postal code -> (lat, lon)
+TOWN_UF = {}                                       # Canada: town alone -> its province (the biggest town of that name)
 GEO_OF = [""]                                      # the country GEO holds
 
 
@@ -1734,7 +1735,7 @@ def load_geo():
     cc = COUNTRY["country"]
     if GEO_OF[0] == cc:
         return
-    GEO.clear(); FSA.clear()
+    GEO.clear(); FSA.clear(); TOWN_UF.clear()
     GEO_OF[0], here = cc, os.path.dirname(os.path.abspath(__file__))
     path = os.path.join(here, f"geo_{cc.lower()}.csv")
     if os.path.exists(path):
@@ -1745,6 +1746,7 @@ def load_geo():
                     GEO.setdefault(geo_key(name, r["uf"]), at)
                     if cc == "CA":                       # older ads name the town alone ("CALGARY")
                         GEO.setdefault(geo_key(name), at)
+                        TOWN_UF.setdefault(geo_key(name), r["uf"])
     path = os.path.join(here, "fsa_ca.csv")
     if cc == "CA" and os.path.exists(path):
         with open(path, newline="", encoding="utf-8") as f:
@@ -1759,6 +1761,12 @@ def geo_ca(city, uf, postal=""):
     if town and area and (math.dist(town, area) > 0.25 or postal[1:2] == "0"):
         area = None
     return area or town
+
+
+def province_of(place):
+    """The province of an ad that names only the town, the way older ones do."""
+    load_geo()
+    return TOWN_UF.get(geo_key(re.split(r" / |,", place or "")[0]))
 
 
 def geo_row(r):
@@ -1820,13 +1828,11 @@ def market_stats(rows, model, today, same):
     days = [start + dt.timedelta(days=7 * k) for k in range((today - start).days // 7 + 1)]
     if days[-1] < today:
         days.append(today)
-    area = (AREAS or {}).get("uf", {})
-
     def idx(r, price):                                   # asking price / fair price (national, state-corrected)
         lf = log_fair(model, 0.0, r)
         if lf is None:
             return None
-        return price / math.exp(lf + (area.get(area_of(r), [0.0])[0] if area else 0.0))
+        return price / math.exp(lf + state_level(r))
 
     def price_on(r, day):
         pts = [(d(x), p) for x, p in hist_points(r.get("price_hist"))]

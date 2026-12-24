@@ -220,7 +220,7 @@ function locSheet(msg = "") {
     <h3>${L("Distance", "Distância")}</h3><div class="opt-group">${RADII.map(r =>
       `<button class="opt" data-radius="${r}" type="button" aria-pressed="${LOC.radius === r}">${r ? r + " km" : L("Town only", "Só a cidade")}</button>`).join("")}</div>
     <h3>${L("Favourites", "Favoritas")}</h3>
-    ${LOC.favs.length ? `<ul class="favs">${LOC.favs.map((f, i) => `<li><span>${esc(f.name)}${(a => a ? `<small>${L("Prices", "Preços")}: ${levelTxt(a.lv)}</small>` : "")(areaLevel(f, LOC.radius))}</span>
+    ${LOC.favs.length ? `<ul class="favs">${LOC.favs.map((f, i) => `<li><span>${esc(f.name)}${(a => a ? `<small>${L("Prices", "Preços")}: ${levelTxt(a.lv)}</small>` : "")(areaLevel(f, LOC.radius, AUTO ? "daily" : "fun"))}</span>
       <button data-usefav="${i}" type="button">${LOC.active?.name === f.name ? L("In use", "Em uso") : L("Use", "Usar")}</button>
       <button data-delfav="${i}" type="button" aria-label="${L("Remove", "Remover")} ${esc(f.name)}">${L("Remove", "Remover")}</button></li>`).join("")}</ul>`
       : `<p class="none">${L("No favourites yet.", "Nenhuma favorita ainda.")}</p>`}

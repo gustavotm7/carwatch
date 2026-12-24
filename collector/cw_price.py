@@ -12,6 +12,7 @@ model's average. Odd ads (typos, wrecks) weigh next to nothing. Measured on enth
 from __future__ import annotations
 
 import datetime as dt
+import functools
 import math
 import re
 
@@ -162,16 +163,19 @@ def fit_prices(rows):
             (flagged if NOT_ALIKE.search(r.get("red_flags") or "") else alike).append(r)
     for r in alike:
         by.setdefault(mkey(r), []).append(r)
-    br = cc.COUNTRY["country"] == "BR"
-    if br:
-        cc.load_geo()
-    pooled, states = dict(POOLED), {}
+    cc.load_geo()
+    pooled, states = dict(POOLED), {}                    # states: {kind: {state: level}}, commuters apart from the others
+    kinds = {}
+    for r in alike:
+        if area_of(r):
+            kinds.setdefault(kind_of(r), []).append(r)
     COND.clear()
     COND.update(CONDITION)
     model, vers, misses = {}, {}, {}
     for turn in range(4):
         for k, rs in by.items():
-            offs = [states.get(area_of(r), 0.0) + condition_of(r) for r in rs]
+            here = states.get(kind_of(rs[0]), {})
+            offs = [here.get(area_of(r), 0.0) + condition_of(r) for r in rs]
             model[k], vers[k], misses[k] = _fit_model(rs, offs, pooled)
         VADJ.clear()
         VADJ.update({(k, v): lv for k, vs in vers.items() for v, (lv, n) in vs.items()})
@@ -184,9 +188,9 @@ def fit_prices(rows):
             both = [(n, m[4]) for n, m, two in big if two]
             if both:
                 pooled["conv"] = sum(n * c for n, c in both) / sum(n for n, _ in both)
-        if br:
-            states = area_levels([(area_of(r), clamp(_gap(model, r, state=False), -AREA_CLIP, AREA_CLIP)) for r in alike if area_of(r)])[0]
-            AREAS = {"uf": {uf: [v, 0] for uf, v in states.items()}}
+        for kind, rs in kinds.items():
+            states[kind] = area_levels([(area_of(r), clamp(_gap(model, r, state=False), -AREA_CLIP, AREA_CLIP)) for r in rs])[0]
+        AREAS = {kind: {"uf": {uf: [v, 0] for uf, v in lv.items()}} for kind, lv in states.items()}
         gaps = {}
         for r in alike + flagged:
             here = [f for f in _flags(r) if f in CONDITION]
@@ -201,18 +205,18 @@ def fit_prices(rows):
     FIT_ERR.clear()
     FIT_ERR.update(families={k: med([abs(math.exp(e) - 1) for e in v]) for k, v in misses.items() if len(v) >= 3})
     AREAS = {}
-    if br:
-        g = [(r, clamp(_gap(model, r, state=False), -AREA_CLIP, AREA_CLIP)) for r in alike if area_of(r) and r["status"] == "active"]
+    for kind, rs in kinds.items():
+        g = [(r, clamp(_gap(model, r, state=False), -AREA_CLIP, AREA_CLIP)) for r in rs if r["status"] == "active"]
         lv, reg, n_st, n_rg = area_levels([(area_of(r), e) for r, e in g], normalize=False)
         towns = {}
         for r, e in g:
-            geo = cc.geo_of(r["place"])
+            geo = cc.geo_row(r)
             if geo:
                 s = towns.setdefault(geo, [0, 0.0])
                 s[0] += 1
                 s[1] += e
-        AREAS = {"k": K_AREA, "uf": {uf: [round(v, 4), n_st[uf]] for uf, v in lv.items()}, "reg": {k: [round(v, 4), n_rg[k]] for k, v in reg.items()},
-                 "region_of": REGION_OF, "towns": [[la, lo, n, round(s, 3)] for (la, lo), (n, s) in sorted(towns.items())]}
+        AREAS[kind] = {"k": K_AREA, "uf": {uf: [round(v, 4), n_st[uf]] for uf, v in lv.items()}, "reg": {k: [round(v, 4), n_rg[k]] for k, v in reg.items()},
+                 "region_of": region_of(), "towns": [[la, lo, n, round(s, 3)] for (la, lo), (n, s) in sorted(towns.items())]}
     cc.AREAS = AREAS
     return model
 
@@ -247,7 +251,7 @@ def _gap(model, r, state=True, cond=True):
     b = log_fair(model, 0.0, r)
     if b is None:
         return None
-    return math.log(float(r["price"])) - b - (AREAS.get("uf", {}).get(area_of(r), [0.0])[0] if state else 0.0) + (0.0 if cond else condition_of(r))
+    return math.log(float(r["price"])) - b - (state_level(r) if state else 0.0) + (0.0 if cond else condition_of(r))
 
 
 def spread_of(model, r):
@@ -266,36 +270,59 @@ def version_of(r):
 
 
 # --------------------------------------------------------------------------------------------
-# Regional price levels (Brazil): how far each state's asking prices sit from the national fair price,
-# for the same model, km and year. The app uses them for a local fair price around a chosen town.
+# Regional price levels: how far each state's or province's asking prices sit from the national fair price, for the
+# same model, km and year (24 Dec 2026: Quebec 7% under, British Columbia 7% over). The app uses them for a local fair
+# price around a chosen town.
 # --------------------------------------------------------------------------------------------
-REGION_OF = {uf: g for g, s in {"N": "AC AM AP PA RO RR TO", "NE": "AL BA CE MA PB PE PI RN SE",
-                                "CO": "DF GO MS MT", "SE": "ES MG RJ SP", "S": "PR RS SC"}.items() for uf in s.split()}
+REGIONS = {"BR": {"N": "AC AM AP PA RO RR TO", "NE": "AL BA CE MA PB PE PI RN SE", "CO": "DF GO MS MT", "SE": "ES MG RJ SP", "S": "PR RS SC"},
+           "CA": {"W": "BC AB YT NT NU", "P": "SK MB", "ON": "ON", "QC": "QC", "AT": "NB NS PE NL"}}
+REGIONS = {c: {uf: g for g, s in rs.items() for uf in s.split()} for c, rs in REGIONS.items()}
 K_AREA = 10.0          # a place with few cars leans on the wider area as if it had this many cars at its level
 AREA_CLIP = 0.25       # one car moves a price level by at most 25% (typos, odd ads)
 
 
+def kind_of(r):
+    """A commuter Civic asks 16% less in Quebec than in Ontario, an M3 4% less: each kind has its own price levels."""
+    return "daily" if r["family"] in cc.DAILY else "fun"
+
+
+def state_level(r):
+    """The level (log) of the state or province the car is in, against the national fair price."""
+    return AREAS.get(kind_of(r), {}).get("uf", {}).get(area_of(r), [0.0])[0]
+
+
+def region_of():
+    return REGIONS[cc.COUNTRY["country"]]
+
+
+@functools.lru_cache(maxsize=8192)
+def _area(country, place):
+    uf = place.rpartition(",")[2].strip().upper()
+    if uf in REGIONS[country]:
+        return uf
+    return cc.province_of(place) if country == "CA" else None       # "City of Toronto, Toronto (GTA)"
+
+
 def area_of(r):
-    if cc.COUNTRY["country"] != "BR":
-        return None
-    uf = (r.get("place") or "").rpartition(",")[2].strip().upper()
-    return uf if uf in REGION_OF else None
+    return _area(cc.COUNTRY["country"], r.get("place") or "")
 
 
 def area_levels(gaps, normalize=True):
     """gaps: [(state, log gap)]. Region level = sum / (n + K): few cars -> near 0 (national).
     State level shrinks the same way toward its region. normalize: the median well-measured state = 0."""
-    st, rg = {}, {}
+    st, rg, regions = {}, {}, region_of()
     for uf, e in gaps:
-        for d, k in ((st, uf), (rg, REGION_OF[uf])):
+        for d, k in ((st, uf), (rg, regions[uf])):
             s = d.setdefault(k, [0.0, 0])
             s[0] += e
             s[1] += 1
-    reg = {g: rg.get(g, [0.0, 0])[0] / (rg.get(g, [0.0, 0])[1] + K_AREA) for g in sorted(set(REGION_OF.values()))}
-    lv = {uf: (st.get(uf, [0.0, 0])[0] + K_AREA * reg[REGION_OF[uf]]) / (st.get(uf, [0.0, 0])[1] + K_AREA)
-          for uf in REGION_OF}
+    reg = {g: rg.get(g, [0.0, 0])[0] / (rg.get(g, [0.0, 0])[1] + K_AREA) for g in sorted(set(regions.values()))}
+    lv = {uf: (st.get(uf, [0.0, 0])[0] + K_AREA * reg[regions[uf]]) / (st.get(uf, [0.0, 0])[1] + K_AREA)
+          for uf in regions}
     off = 0.0
-    if normalize:
+    if normalize and cc.COUNTRY["country"] == "CA":      # five provinces hold nearly every ad: the average ad is at 0
+        off = sum(lv[uf] * n for uf, (_, n) in st.items()) / max(1, sum(n for _, n in st.values()))
+    elif normalize:
         off = med([lv[uf] for uf in lv if st.get(uf, [0, 0])[1] >= 10]) or 0.0
     return ({uf: v - off for uf, v in lv.items()}, {g: v - off for g, v in reg.items()},
             {uf: st.get(uf, [0, 0])[1] for uf in lv}, {g: rg.get(g, [0, 0])[1] for g in reg})
@@ -408,7 +435,7 @@ def pace(rows, model, same, today):
         first = (cc.hist_points(r.get("price_hist")) or [(0, int(r["price"] or 0))])[0][1]
         if lf is None or not first:
             continue
-        s = n.setdefault(deal_of(1 - first / math.exp(lf + AREAS.get("uf", {}).get(area_of(r), [0.0])[0]), spread_of(model, r)), [0, 0])
+        s = n.setdefault(deal_of(1 - first / math.exp(lf + state_level(r)), spread_of(model, r)), [0, 0])
         s[0] += 1
         s[1] += left and up <= PACE_DAYS
     return {k: round(e / t, 2) for k, (t, e) in n.items() if t >= PACE_ADS}
@@ -426,4 +453,4 @@ def model_export(m):
 
 
 __all__ = ["CONDITION", "FIT_ERR", "GEARBOX_LABEL", "VADJ", "VERSIONS", "area_of", "cash_price", "condition_of", "deal_cuts", "fair_rows", "fit_prices", "log_fair",
-           "log_fair_base", "mkey", "model_export", "pace", "score_rows", "spread_of", "version_of"]
+           "log_fair_base", "mkey", "model_export", "pace", "score_rows", "spread_of", "state_level", "version_of"]

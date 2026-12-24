@@ -66,8 +66,12 @@ const locLabel = () => !LOC.active ? "" : LOC.radius
 const radiusTxt = r => r ? r + " km" : L("town only", "só a cidade");
 // Local price level: how far asking prices around a town sit from the national fair price (same model, km, year),
 // from every car in the radius, manual and automatic. Few cars: leans on the state level (already shrunk to its region).
-function areaLevel(town, radius) {
-  const A = DATA && DATA.areas;
+// Each kind of car has its own levels (24 Dec 2026: a commuter Civic asks 16% less in Quebec, an enthusiast car 4%).
+const dailyFams = () => DATA._daily ??= new Set((DATA.names_all || DATA.names).filter(n => n.daily).map(n => n.family));
+const kindOf = fam => dailyFams().has(String(fam || "").split("|")[0]) ? "daily" : "fun";
+const areasOf = kind => { const A = DATA?.areas; return !A ? null : A.uf ? A : A[kind] || null; };      // A.uf: a list saved before the two kinds
+function areaLevel(town, radius, kind = "fun") {
+  const A = areasOf(kind);
   if (!A || !town) return null;
   const uf = town.name.split(",").pop().trim().toUpperCase();
   const st = A.uf[uf] ? A.uf[uf][0] : (A.reg[(A.region_of || {})[uf]] || [0])[0];
@@ -81,7 +85,18 @@ function levelTxt(lv) {                        // "2% above the national average
   return p > 0 ? L(`${r}% above the national average`, `${r}% acima da média do Brasil`)
                : L(`${r}% below the national average`, `${r}% abaixo da média do Brasil`);
 }
-let LOCAL = null;                              // {lv, n, uf, few} while a town is selected and the data has levels
+let LOCAL = null;                              // {fun: {lv, n, uf, few}, daily: ...} while a town is selected and the data has levels
+function setLocal() {
+  const [fun, daily] = LOC.active ? ["fun", "daily"].map(k => areaLevel(LOC.active, LOC.radius, k)) : [];
+  LOCAL = fun || daily ? {fun, daily} : null;
+}
+const localLv = fam => LOCAL?.[kindOf(fam)]?.lv || 0;
+const KIND_TXT = {fun: () => L("enthusiast cars", "esportivos e clássicos"), daily: () => L("commuters", "carros do dia a dia")};
+const basisTxt = a => `${L("based on", "base")}: ${nf(a.n)} ${L(a.n === 1 ? "car" : "cars", a.n === 1 ? "carro" : "carros")}${a.few ? L(` + the ${a.uf} average`, ` + média de ${a.uf}`) : ""}`;
+function localTxt(cars) {                      // "4% below the national average (based on: 120 cars)", for each kind of car in view
+  const ks = ["fun", "daily"].filter(k => LOCAL[k] && cars.some(c => kindOf(c.family) === k));
+  return ks.map(k => `${ks.length > 1 ? KIND_TXT[k]() + " " : ""}${levelTxt(LOCAL[k].lv)} (${basisTxt(LOCAL[k])})`).join("; ");
+}
 const vsOf = c => LOCAL && c._lvs != null ? c._lvs : c.vs_fair;
 const scoreOf = c => LOCAL && c._ls != null ? c._ls : c.score;
 const money = n => n == null ? "" : CUR().sym + Math.round(n).toLocaleString(CUR().locale);

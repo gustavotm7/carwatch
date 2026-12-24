@@ -330,6 +330,22 @@ const tests = {
     assert.match(await sheetText(p), /fair price/i);
     await p.done();
   },
+  async "prices by province: a commuter and an enthusiast car each use their own local level"() {
+    const lv = (qc, on) => ({k: 10, uf: {QC: [qc, 90], ON: [on, 300], BC: [-qc, 60], NL: [0, 3]}, reg: {QC: [qc, 90], ON: [on, 300]}, region_of: {QC: "QC", ON: "ON", BC: "W", NL: "AT"}, towns: [[45.5, -73.6, 80, 80 * qc]]});
+    const p = await phone({json: {"cars.json": d => { d.areas = {fun: lv(-.04, .01), daily: lv(-.15, 0)}; d.cars.forEach(c => { c.geo = [45.5, -73.6]; c.place = "Laval, QC"; }); }},
+      store: {"cw-loc-CA": JSON.stringify({favs: [{name: "Montréal, QC", geo: [45.509, -73.588]}], active: {name: "Montréal, QC", geo: [45.509, -73.588]}, radius: 50})}});
+    assert.match((await p.locator(".lvl").innerText()).replace(/\s+/g, " "), /enthusiast cars 4% below the national average .*; commuters 14% below the national average/);
+    const off = await p.evaluate(() => ["fun", "daily"].map(k => { const c = DATA.cars.find(c => c.fair > 9000 && kindOf(c.family) === k); return Math.round((c._lf / c.fair - 1) * 100); }));
+    assert.deepEqual(off, [-4, -14]);
+    await p.click("#tabPrices"); await p.waitForSelector("#tiles");
+    assert.equal(await p.locator("#tiles [data-tile]").count(), 13);
+    assert.match(await p.locator("#tiles [data-tile=QC]").innerHTML(), /−4%/);
+    await p.click("[data-tilekind=daily]");
+    assert.match(await p.locator("#tiles [data-tile=QC]").innerHTML(), /−14%/);
+    await p.click("#tiles [data-tile=NL]");
+    assert.match(await p.locator("#tileOut").innerText(), /leans on the average of the Atlantic provinces/);
+    await p.done();
+  },
   async "cars near a Canadian town: picked from the list, with the distance on each card"() {
     const p = await phone({json: {"cars.json": d => { d.cars.forEach((c, i) => { c.geo = i < 3 ? [45.42 + i / 10, -75.7] : [49.26, -123.1]; }); }}});
     await p.click("#locEdit"); await p.waitForFunction(() => document.querySelectorAll("#townList option").length > 2000);
