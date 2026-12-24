@@ -97,6 +97,13 @@ changes the collector, a car list, the site, the tests or the workflow. Its jobs
 `.github/workflows/watchdog.yml` runs every 6 hours. When the newest **update** run failed, it runs the failed jobs
 again, once. When none has finished in 30 hours and none is waiting or running, it starts one and tells the owner.
 
+Autotrader's search pages carry whole ads (price, km, year, gearbox, the seller's text, every photo), 20 to a page:
+every page is read, newest first and only for the model years on the car list, and ads are added and re-read without
+opening them (`collector/cw_search.py`). What the results don't say, the body (a convertible, a hatchback Yaris), is
+asked with the site's own filter. A new ad's page is opened once, for the day it went up, the best prices first;
+until then its age is worked out from the ads around it (`listed` ends in `~`). Kijiji's search pages confirm price
+and km; a new ad's page is opened for its whole text and photos.
+
 Crawling: a search that found nothing for 7 runs in a row rests: it is read once a week until it lists ads again (`data*/search_rest.json`). An empty search only counts toward rest when its site
 listed ads elsewhere that run, so a blocked site never sends its searches to rest.
 
@@ -144,9 +151,11 @@ open items in `docs/BACKLOG.md`.
 
 - `collector/car_collector.py` – checks ads, finds new ones, scores them, exports the app's data (also runs on
   Windows; see the Excel version). Parts of it live in `cw_fipe.py` (FIPE), `cw_comps.py` (Bring a Trailer),
-  `cw_relist.py` (cars posted again), `cw_sites.py` (Chaves na Mão, SóCarrão, UsadosBR, Craigslist), `cw_index.py`
+  `cw_relist.py` (cars posted again), `cw_search.py` (whole ads from the search pages), `cw_read.py` (what an ad's words
+  say: gearbox, warnings, wanted ads, the price behind the price), `cw_price.py` (the fair price, the labels and the
+  score), `cw_sites.py` (Chaves na Mão, SóCarrão, UsadosBR, Craigslist), `cw_index.py`
   (Webmotors' index), `cw_alerts.py` (phone alerts, watch lists, health check) and `cw_excel.py` (the
-  workbook); they share its state as `cc.<name>`, so copy all eight files together.
+  workbook); they share its state as `cc.<name>`, so copy all the files together.
 - `data/`, `data_br/` – daily snapshots (last 8 kept). Each listing carries its price history (`price_hist`) and the
   date the ad went up on the site (`listed`), and up to 12 photos (`photo_id`, then `photo_more`, packed as the part
   of each address that differs); an ad sold or removed more than 14 days ago loses its text and extra photos (its
@@ -163,26 +172,28 @@ Scores, fair prices and flags are guides, not appraisals: flags only catch what 
 Sold prices are US auction results (hammer price, before the 5% buyer's fee and import costs); they are shown
 next to each car but do not change the score.
 CarPages blocks GitHub's servers, so the cloud run reads Autotrader and Kijiji only. Kijiji's keyword searches
-return many other cars, so an address that carries a year but names none of the tracked cars is skipped without
-opening it. Each run has a time budget (`--max-minutes`: Canada 85, Brazil 110): when it runs out, the remaining
+return many other cars: what the results say about each is enough to leave those out
+without opening them. Each run has a time budget (`--max-minutes`: Canada 85, Brazil 110): when it runs out, the remaining
 ads keep their status until the next morning.
 
-### Location filter (Brazil)
+### Location filter
 
-Each car's town is matched to IBGE municipality coordinates (`collector/geo_br.csv`, 5,570 towns) when the
-JSON is exported. In the app, the row of chips above the list filters by distance from a favourite town
-(São Paulo, SP and Teresina, PI come pre-saved). Tap the pin or **Edit** to change the distance
+Brazil: each car's town is matched to IBGE municipality coordinates (`collector/geo_br.csv`, 5,570 towns) when the
+JSON is exported. Canada: Kijiji gives each ad's point, Autotrader its postal code; the towns come from GeoNames
+(`geo_ca.csv`, CC BY 4.0, by way of the geonamescache package) and the middle of each postal area from the npm package
+zipcodes (`fsa_ca.csv`, BSD). In the app, the row of chips above the list filters by distance from a favourite town
+(in Brazil, São Paulo, SP and Teresina, PI come pre-saved). Tap the pin or **Edit** to change the distance
 (town only to 400 km) or to add and remove favourites. Favourites are saved on the phone.
 
-### Local prices (Brazil)
+### Local prices
 
-Asking prices differ by region (Rio de Janeiro sits about 10% below the national level for the same model, km
-and year). The collector first measures each state's price level, shrunk toward its macro-region when a state has
-few cars, and fits the fair-price model on prices corrected for it, so the national fair price is the typical
-state's. It exports a table of towns with each town's gap to the national price (manual and automatic cars).
+Asking prices differ by region (for the same model, km and year, a commuter Civic asks 13% less in Quebec and 17% more
+in Alberta; an enthusiast car 4% less and 5% more). The collector measures each state's or province's price level,
+commuters apart from enthusiast cars, shrunk toward its region when it has few cars, and fits the fair-price model on
+prices corrected for it. It exports a table of towns with each town's gap to the national price (manual and automatic cars).
 When a town is picked in the location filter, the app works out the local level from the cars in the radius
 (leaning on the state level when there are fewer than 10) and uses the local fair price for the % badge, the score
-and sorting. The details show both prices. Settings: `K_AREA` and `AREA_CLIP` in the collector.
+and sorting. The details show both prices. Settings: `K_AREA` and `AREA_CLIP` in `cw_price.py`.
 
 ### Gearbox-aware flags
 
@@ -203,14 +214,18 @@ that left) and `b_conv`. The convertible effect is only measured when a model is
 ### Verdict and buying guide
 
 Every ad gets a price label against its fair price: Great, Good, Fair, High, Overpriced, and **Be careful** when it is
-far below (often a scam, an auction car, a write-off or a hidden fault). The cut-offs follow how spread the
-model's prices are (`deal` in the export). The fair price also counts the version (LXR, XLS, Nismo...): each
-version's level is measured per model and shrunk toward the average when few cars have it (`K_VER`).
+far below (often a scam, an auction car, a write-off or a hidden fault). The cut-offs follow how alike the
+model's prices are (`score.families[model].deal`): 8% under is a great price for a GR86 and nothing special for a Chevette.
 
-How good the fair price is: every run, each car's price is compared with the median of the other cars of its
-model (leave-one-out), and the model's figure is the median miss (`score.families[model].err`; `score.err` is the
+The fair price (`cw_price.py`) is one regression per model on the ads for sale and those that left in the last 90 days:
+km, year, version, convertible, price level of the state or province, and how the car is sold ("repasse", rebuilt,
+rust, a Brazilian collector plate). What a model's few ads can't tell leans on all models. The price that counts is the
+cash price when an ad shows one that needs the dealer's financing.
+
+How good it is: every run, each car is priced by a fit that leaves it out (`score.families[model].err`; `score.err` is the
 median over manual models, `score.err_auto` over automatic ones). A car's details show its model's figure next to
-the list's. On 21 December 2026: Canada 15%, Brazil 17%.
+the list's. On cars hidden from the fit, 24 December 2026: enthusiast cars 10% in Canada and 12% in Brazil (classics
+17 to 48%, everything else 4 to 13%), commuters 12% and 4%.
 
 The car details open with a verdict: the label on a scale, what to offer (open with, good deal at, don't pay over,
 from the price cuts seen on that model), the reasons (km against the typical km for the year, version, price cuts,
@@ -218,8 +233,13 @@ days listed, flags, FIPE) and **What to check before buying**: each model's know
 steps for the country, every item with its source (`site/data/guides.json`). Prices tab, per model: a buying guide
 (which year and version, what to pay, how to negotiate, warning signs), a budget finder (the years and versions
 that fit an amount, and the best fair-or-better ads up to it; the list link applies it as the price filter),
-the years x km grid (tap a cell for its best ads), the version ladder and, in Brazil, a state tile map. The details
+the years x km grid (tap a cell for its best ads), the version ladder and a tile map of price levels by state or province. The details
 also show similar cars for sale and how the fair price is built.
+
+**Write to the seller** (`site/js/seller.js`) fills a message with the questions the ad leaves open: the price in cash,
+the gearbox, the version, accidents, records, and the model's own weak points from its guide. English or French in
+Canada (French by default in Quebec), Portuguese in Brazil; copy it, or send it by WhatsApp or text when the ad gives a
+number. In **Saved**, **Compare side by side** puts up to four cars in one table with the best number of each line marked.
 
 ### FIPE (Brazil)
 

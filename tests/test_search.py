@@ -360,3 +360,14 @@ def test_a_gt3_is_not_a_carrera(cc, monkeypatch):
     assert [int(r["listing_id"][:8]) for r in rows if r["status"] == "active"] == [1, 5]
     saved = {**new[UID.format(1)], "url": ads[2]["url"], "status": "active"}                       # taken in before the rule was there
     assert [w for _, w in cc.drop_by_text([saved])] == ["not one of the cars on the list"]
+
+
+def test_sold_cars_and_second_posts(cc):
+    row = lambda i, note, **kw: {**{c: "" for c in cc.COLS}, "listing_id": f"craigslist:{i}", "source": "craigslist", "family": "ZD8", "name": "ZD8 BRZ", "year": "2024", "status": "active", "note": note, **kw}
+    rows = [row(1, "*SOLD* 2024 Subaru BRZ tS Manual"), row(2, "2024 Subaru BRZ sold as is"), row(3, "2024 Subaru BRZ - sale pending"), row(4, "2024 Subaru BRZ")]
+    assert [(r["listing_id"][-1], w) for r, w in cc.drop_by_text(rows)] == [("1", "already sold"), ("3", "already sold")]
+    car = lambda i, price, km=139700, place="New Westminster, BC": {"id": f"craigslist:{i}", "source": "craigslist", "family": "MS3_BL", "year": 2013, "trans": "m", "price": price, "km": km, "first_seen": "2026-12-24",
+                                                                  "place": place, "geo": None, "desc": ""}
+    assert [c["id"][-1] for c in cc.drop_reposts([car(1, 11960), car(2, 10990)])] == ["2"]                                  # one car, two prices: the cheaper post
+    assert len(cc.drop_reposts([car(1, 11960), car(2, 9000)])) == 2 and len(cc.drop_reposts([car(1, 11960, 140000), car(2, 10990, 140000)])) == 2
+    assert len(cc.drop_reposts([car(1, 11960), car(2, 10990, place="Ottawa, ON")])) == 2

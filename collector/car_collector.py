@@ -889,6 +889,8 @@ def drop_by_text(rows):
             why = "not one of the cars on the list"
         if not why and r["source"] in ("kijiji", "craigslist"):
             why = not_a_car(title, r.get("desc"))
+        if not why and ALREADY_SOLD.search(plain(f"{title} | {slug.replace('-', ' ')}")):
+            why = "already sold"
         text = plain(seller_text(r.get("desc")))
         if not why and text and any(re.search(x, _norm(text)) for x in whole):
             why = "description names another version"
@@ -1895,14 +1897,16 @@ def _same_words(a, b):
 def drop_reposts(cars):
     """A dealer group posts one car in several cities on the same site (Kijiji Toronto, Ottawa and Bedford), or twice in
     one: same site, generation, year, gearbox, price and km. A round km (104,000), which other cars share, also needs the
-    same town or the same text. The earliest post stays."""
+    same town or the same text. The earliest post stays. The same exact km in the same town at another price (within 10%)
+    is one car too: the cheaper post stays."""
     seen, keep = {}, set()
-    for c in sorted(cars, key=lambda c: (c.get("first_seen") or "", str(c["id"]))):
-        k = (c["source"], c["family"], c["year"], c["trans"], c["price"], c["km"])
+    for c in sorted(cars, key=lambda c: (c["price"], c.get("first_seen") or "", str(c["id"]))):
+        k = (c["source"], c["family"], c["year"], c["trans"], c["km"])
         if c.get("_vin") and (c["source"], c["_vin"]) in seen:
             continue
         seen.setdefault((c["source"], c.get("_vin")), []).append(c)
-        if c["km"] and any(c["km"] % 1000 != 0 or _near(c, o) or _same_words(c, o) for o in seen.get(k, [])):
+        if c["km"] and any((c["km"] % 1000 != 0 or _near(c, o) or _same_words(c, o)) if c["price"] == o["price"]
+                           else (c["km"] % 1000 != 0 or _same_words(c, o)) and c["price"] <= 1.1 * o["price"] and _near(c, o) for o in seen.get(k, [])):
             continue
         seen.setdefault(k, []).append(c)
         keep.add(id(c))
@@ -1912,7 +1916,8 @@ def drop_reposts(cars):
 def merge_same_car(cars):
     """One car listed on several sites (a dealer on Autotrader and Kijiji) becomes one entry: the cheapest ad leads and
     the others are kept under 'also'. Same generation, year, gearbox and town, and either the same price with km
-    within 1.5 % (300 km), or a price within 5 % with the exact same, non-round km. The same price and km need no town: the
+    within 1.5 % (300 km), or a price within 5 % with the exact same, non-round km; with the same km and the same text,
+    any price (sellers forget to change one site). The same price and km need no town: the
     sites name it differently ("City of Toronto, Toronto (GTA)", "VAUGHAN"); a round km then has to be a rare car's
     (Canada) or come with the same text. Closest pairs are matched first, and a car takes one ad per site: two on the same
     site are two cars, or a repost (drop_reposts)."""
@@ -1934,7 +1939,8 @@ def merge_same_car(cars):
                     if x["price"] == y["price"]:
                         ok = dk <= max(300, 0.015 * max(x["km"], y["km"]))
                     else:
-                        ok = dk == 0 and x["km"] % 1000 != 0 and abs(x["price"] - y["price"]) <= 0.05 * max(x["price"], y["price"])
+                        ok = dk == 0 and (x["km"] % 1000 != 0 and abs(x["price"] - y["price"]) <= 0.05 * max(x["price"], y["price"])
+                                          or _same_words(x, y))      # a T-Jet at R$ 64,900 on one site and 54,900 on another
                 else:
                     ok = not x["km"] and not y["km"] and x["price"] == y["price"]
                 if ok:

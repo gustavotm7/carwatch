@@ -271,6 +271,10 @@ WANTED = re.compile(r"^\W*(?:i am |i'?m |we are |hi,? )?(?:currently )?(?:lookin
 A_PART = re.compile(r"\b(?:hard ?tops?|soft ?top|engine|motor|transmission|wheels|rims|mags|jantes|seats|parts?|pieces|bumpers?|doors?|hood|fenders?|exhaust|shell|chassis)\W*(?:only|for sale|a vendre|seulement)?\W*$")
 
 
+# "*SOLD* 2024 Subaru BRZ tS", "Integra Elite A-Spec SALE PENDING": left up after the sale ("sold as is" is for sale)
+ALREADY_SOLD = re.compile(r"^\W*(?:sold|vendue?|vendid[oa])\b(?! as| with| no estado)|\b(?:sale pending|pending sale|deposit (?:taken|received)|vente en cours)\b")
+
+
 def not_a_car(title, text=""):
     """'wanted ad' / 'a part, not a car' / '': Kijiji has both among the cars."""
     t, d = plain(title), plain(seller_text(text))
@@ -349,5 +353,5 @@ def km_from_miles(text, km):
     return None
 
 
-__all__ = ["AUTO_TRIMS", "MANUAL_ONLY", "MANUAL_TRIMS", "NO_TEXT", "classify_trans", "flags_of", "gear_words", "km_from_miles", "not_a_car", "plain", "price_facts",
-           "reread_flags", "said", "seller_text"]
+__all__ = ["ALREADY_SOLD", "AUTO_TRIMS", "MANUAL_ONLY", "MANUAL_TRIMS", "NO_TEXT", "classify_trans", "flags_of", "gear_words", "km_from_miles", "not_a_car",
+           "plain", "price_facts", "reread_flags", "said", "seller_text"]

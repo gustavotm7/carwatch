@@ -252,6 +252,8 @@ def test_same_car_on_three_sites():
     # one site, one car, posted twice in the same town
     twice = [{**car("napista", 38500, km=104000), "id": f"napista:{n}"} for n in range(3)] + [{**car("napista", 38500, km=104000, place="Recife, PE"), "id": "napista:9"}]
     assert [c["id"] for c in cc.drop_reposts(twice)] == ["napista:0", "napista:9"]
+    assert len(cc.merge_same_car([car("napista", 64900, km=60000, desc=text), car("usadosbr", 54900, km=60000, desc=text)])) == 1      # one car, two prices
+    assert len(cc.merge_same_car([car("napista", 64900, km=60000, desc=text), car("usadosbr", 54900, km=60000, desc="Outro carro, de outro dono, com teto solar e bancos de couro")])) == 2
     alone = cc.merge_same_car([car("mobiauto", 80000)])[0]
     assert alone["photos"] == ["https://mobiauto/1.jpg"] and "also" not in alone
 

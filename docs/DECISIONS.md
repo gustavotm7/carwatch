@@ -100,6 +100,35 @@ What was decided and why, newest first. Change a rule here before changing the c
 - **Saved ads follow a changed rule** when their model now rules them out by a word and another model claims them. The
   first case: Mobiauto's "Cooper 1.6 S Exclusive" is a Cooper S, and five were priced as a Cooper 1.6.
 
+## 24 December 2026 (the whole market, and prices to trust)
+
+- **Every page of every Autotrader search.** Until today a run read the first three pages, 60 ads, in the site's own
+  order, which puts its "top price" ads first: 45 of 722 manual GTIs, 40 of 700 WRXs, and the cheap end of them, so the
+  fair prices came out low too. The results carry the whole ad, so reading them all takes fewer visits than opening
+  the ads did: a trial run found 1,260 more cars in 38 minutes instead of 61.
+- **The model year bounds a search, not the registration.** `fregfrom` / `fregto` (first registration, blank in
+  Canada) emptied the searches on 21 Dec; `modelyearfrom` / `modelyearto` works.
+- **Nothing is remembered about an Autotrader ad that isn't taken:** the results judge it again every day, so a changed rule
+  reaches it at once. Other sites keep their list of rejections, because looking again means opening the ad.
+- **An ad found late is not new.** One that had been up for more than a week when CarWatch first saw it gets no alert, no
+  "New" and no place among the week's arrivals, and a model's weekly chart starts again on a day that brought in many.
+- **Autotrader's titles stop at the model.** A Type S, Z06, Boxster S or GT3 is "2023 Acura Integra", "2007 Porsche 911":
+  the address (the seller's headline and the site's version codes) and the opening of the text tell them apart. A GT3 RS at
+  $899,800 was among the Carreras.
+- **How a car is sold is part of its fair price.** "Repasse" cars ask about 14% less than alike ones with a warranty: 15% under
+  the fair price was never a bargain. Measured from the ads on each run, leaning on what was found on 24 Dec. A Brazilian
+  collector plate goes the other way, about 25% more.
+- **Labels follow the model.** Fixed cut-offs called half the Chevettes bargains or overpriced and hardly any GR86. The
+  check: how soon ads leave. In Canada 62% of "great" prices were gone in two weeks, 44% of "good", 26% of "fair".
+- **Commuters and enthusiast cars have their own regional levels.** The gap between provinces is three times as wide for an old
+  Civic as for an M3; one level for both was wrong for both.
+- **A warning is only as good as its negatives.** 13 of 18 "accident" flags in Canada were "no accidents" or a collision
+  sensor. Every change to the text rules is checked by reading the ads whose flags change (tests hold the odd ones).
+- **The gearbox: words first, then the site's field, then what the car came with.** "Automatic climate control" is no gearbox, and
+  a car that never came with an automatic stays manual whatever the form says.
+- **The seller gets questions, not an opening offer.** The message asks what the ad leaves open; the offer is one tap away, better
+  made after seeing the car. CarWatch never writes to anyone by itself.
+
 ## 23 December 2026 (towards an MVP: docs/MVP_PLAN.md)
 
 - **The 7 Dec freeze is lifted for the MVP.** The target is now a closed Play Store test with real people; features
