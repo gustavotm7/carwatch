@@ -1,6 +1,6 @@
-"""Questions to sites the development workspace can't reach, answered from GitHub's servers (the "probe" workflow, by
-hand on the branch). Now: a dry run of the new sites through the collector's own steps. Nothing is saved; the numbers
-and a sample of what they gave are in the run's log."""
+"""Questions to sites the development workspace can't reach, answered from GitHub's servers (the "probe" workflow, run by
+hand on any branch). Now: a dry run of the sites in collector/cw_sites.py and Webmotors' index through the collector's
+own steps: what each lists, what a sample of new ads gives, and whether their photos load. Nothing is saved."""
 import collections
 import datetime as dt
 import os
