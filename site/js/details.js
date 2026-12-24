@@ -100,6 +100,7 @@ function goneTxt(g) {                         // "gone Nov 3 after 20 days"
 }
 // Ad texts live in their own file (data/<list>_desc.json), fetched the first time a car's details open.
 const DESC = {};
+const MUTE = () => L("The seller wrote nothing about the car: ask about accidents, repairs and papers.", "O vendedor não escreveu nada sobre o carro: pergunte sobre batidas, leilão, revisões e documentos.");
 const descHTML = t => `<div class="desc">${esc(t)}${t.length >= 690 ? "…" : ""}</div>`;
 function descInto(c) {
   const file = DATA.desc_file, box = () => document.getElementById("descBox");
@@ -131,7 +132,7 @@ function detailSheet(c) {
       "O CarWatch não lê anúncios deste site, então não há alertas automáticos: leia o anúncio com atenção.")}</p>` : `
     <h3>${L("Red flags", "Alertas")}</h3>
     ${c.red.length ? `<div class="flags">${c.red.map(f => `<span class="flag${HARD().includes(f) ? " hard" : ""}">${flagTxt(f)}</span>`).join("")}</div>`
-                   : `<p class="none">${c.flags_read ? L("None found in the ad text.", "Nenhum no texto do anúncio.") : L("Ad text not read yet.", "Texto do anúncio ainda não lido.")}</p>`}
+                   : `<p class="none">${c.mute ? MUTE() : c.flags_read ? L("None found in the ad text.", "Nenhum no texto do anúncio.") : L("Ad text not read yet.", "Texto do anúncio ainda não lido.")}</p>`}
     <h3>${L("Good signs", "Pontos positivos")}</h3>
     ${c.green.length ? `<div class="good-list">${c.green.map(f => `<span class="plus">${flagTxt(f)}</span>`).join("")}</div>`
                      : `<p class="none">${c.flags_read ? L("None mentioned.", "Nenhum mencionado.") : L("Ad text not read yet.", "Texto do anúncio ainda não lido.")}</p>`}

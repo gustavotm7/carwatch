@@ -234,11 +234,11 @@ def _quantile(v, q):
     return v[lo] + (v[min(lo + 1, len(v) - 1)] - v[lo]) * (i - lo)
 
 
-def match_comps(car, comps, model, b_conv, today):
+def match_comps(car, comps, model, today):
     """Closest manual sales of the same car; each one moved to this car's km and year with the fair-price slopes.
     -> (estimate or None, [(comp, adjusted CAD)])"""
     fam_m = model.get(car["family"])
-    bk, by = (fam_m[1], fam_m[2]) if fam_m else (0.0, 0.0)
+    bk, by, b_conv = (fam_m[1], fam_m[2], fam_m[4]) if fam_m else (0.0, 0.0, 0.0)
     try:
         year, km = int(car["year"]), int(car["km"] or 0)
     except ValueError:

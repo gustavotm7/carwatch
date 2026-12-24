@@ -59,7 +59,7 @@ const PICK_CATS = [
    test: c => c.km > 0 && c.year && c.km / Math.max(1, new Date().getFullYear() - c.year + .5) < 6000},
   {id: "deal", grp: "money", en: ["Room to negotiate", "Listed 60 days or more at a fair price or better: sellers may move."],
    pt: ["Espaço para negociar", "Anunciados há 60 dias ou mais por preço justo ou melhor: o vendedor pode ceder."],
-   test: c => c.days >= 60 && ["great", "good", "fair"].includes(dealOf(vsOf(c))), rank: c => c.days},
+   test: c => c.days >= 60 && ["great", "good", "fair"].includes(dealC(c)), rank: c => c.days},
 ];
 PICK_CATS.push(
   {id: "hothatch", grp: "type", en: ["Hot hatches", "Practical hatchbacks with real performance."], pt: ["Hot hatches", "Hatches práticos com desempenho de verdade."],
@@ -107,7 +107,7 @@ for (const k of PICK_CATS) if (PICK_MORE4[k.id] && k.fam) k.fam = [...k.fam, ...
 const PICK_GROUPS = [["today", "Today", "Hoje"], ["type", "By kind of car", "Por tipo de carro"], ["money", "Price and condition", "Preço e estado"]];
 let PICK_OPEN = new Set(["garage"]);
 function pickable(c) {
-  return c.price > 0 && (c.photos || []).length && dealOf(vsOf(c)) !== "sus" && !c.red.some(f => HARD().includes(f));
+  return c.price > 0 && (c.photos || []).length && !noDeal(c) && dealC(c) !== "sus" && !c.red.some(f => HARD().includes(f));
 }
 function topFive(cars, rank) {                   // best first, at most 2 of the same model
   const by = (rank || (c => scoreOf(c) ?? -1)), out = [], per = {};
@@ -120,7 +120,7 @@ function topFive(cars, rank) {                   // best first, at most 2 of the
   return out;
 }
 function pickWhy(c) {                            // up to three short reasons
-  const r = [], vs = vsOf(c), d = dealOf(vs), t = totalChange(c);
+  const r = [], vs = vsOf(c), d = dealC(c), t = totalChange(c);
   if (d === "great" || d === "good") r.push(dealTxt(vs));
   if (isNew(c)) r.push(L("new", "novo"));
   if (t && t.diff < 0) r.push(`${L("down", "baixou")} ${money(-t.diff)}`);

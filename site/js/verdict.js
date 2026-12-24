@@ -9,10 +9,18 @@ const DEAL_SHORT = {sus: ["Be careful", "Desconfie"], great: ["Great", "Ótimo"]
 const DEAL_ORDER = ["sus", "great", "good", "fair", "high", "over"];
 const pctSmall = x => dec(Math.abs(x * 100), Math.abs(x) < .02 ? 1 : 0) + "%";   // "0.4%", "3%": the words say the direction
 const DEAL_COL = {sus: "#9085e9", great: "#2f9c66", good: "#62b98a", fair: "#69717d", high: "#c98a45", over: "#d2645b"};
-const dealCuts = () => (DATA.score && DATA.score.deal) || {good: .03, great: .08, sus: .15};
-function dealOf(vs) {                            // vs: fraction under the fair price (negative = over)
+// What counts as good, great and too good to be true follows the model (the collector's deal_cuts): alike cars of some
+// models all ask about the same, so 8% under is a lot; others are all over the place.
+const famOf = mk => (DATA.score?.families || {})[mk] || {};
+function dealCuts(mk) {
+  const d = famOf(mk).deal;
+  return d ? {good: d[0], great: d[1], sus: d[2]} : DATA.score?.deal || {good: .03, great: .08, sus: .15};
+}
+const pointOf = mk => famOf(mk).pp || DATA.score.pct_per_point;       // share under the fair price worth one point
+const dealC = c => dealOf(vsOf(c), mkOfCar(c));   // this car's label
+function dealOf(vs, mk) {                        // vs: fraction under the fair price (negative = over); mk: the model
   if (vs == null) return null;
-  const D = dealCuts();
+  const D = dealCuts(mk);
   return vs >= D.sus ? "sus" : vs >= D.great ? "great" : vs >= D.good ? "good" : vs > -D.good ? "fair" : vs > -D.great ? "high" : "over";
 }
 const dealName = k => L(...DEAL_TXT[k]);
@@ -32,11 +40,15 @@ const verOf = c => (c.trim || "").trim().toUpperCase() || null;
 const verAdj = (mk, v) => ((DATA.score.versions || {})[mk] || {})[v]?.[0] || 0;
 const stepOf = () => COUNTRY === "BR" ? 500 : 250;
 const roundTo = (v, s = stepOf()) => Math.round(v / s) * s;
-function fairAt(mk, year, km, ver, conv, lv = 0) {  // the fair-price model for any year, km and version
+// The fair-price model (cw_price.py): level, per 10,000 km, per year, ads, convertible, curve, the curve's year. Log price.
+const convOf = m => m[4] ?? DATA.b_conv ?? 0;
+const logFair = (m, year, km, conv) => m[0] + m[1] * km / 1e4 + m[2] * (year - 2000) + (conv ? convOf(m) : 0) + (m[5] ? m[5] * ((year - m[6]) / 10) ** 2 : 0);
+function fairAt(mk, year, km, ver, conv, lv = 0) {  // for any year, km and version
   const m = DATA.market?.[mk]?.model;
-  if (!m) return null;
-  return Math.exp(m[0] + m[1] * km / 1e4 + m[2] * (year - 2000) + (conv ? DATA.b_conv || 0 : 0) + verAdj(mk, ver) + lv);
+  return m ? Math.exp(logFair(m, year, km, conv) + verAdj(mk, ver) + lv) : null;
 }
+// What you would pay in cash: some Canadian ads show the price with the dealer's financing and state the other in the text
+const payOf = c => c.facts?.cash || c.price;
 function typicalKm(name, year) {
   const same = DATA.cars.filter(c => c.name === name && c.year === year && c.km).map(c => c.km);
   return same.length >= 5 ? medv(same) : medv(DATA.cars.filter(c => c.name === name && c.km).map(c => c.km));
@@ -53,22 +65,23 @@ function roomOf(name) {                          // typical negotiating room for
 function offerFor(c) {
   const F = fairUsed(c);
   if (!F || !c.price) return null;
-  const D = dealCuts(), k = dealOf(1 - c.price / F);
+  const mk = mkOfCar(c), D = dealCuts(mk), k = dealOf(1 - payOf(c) / F, mk);
   let room = roomOf(c.name);
   if (c.days_src === "site" && c.days > 60) room += .02;              // older ads: sellers bend more
-  const base = Math.min(c.price, F);
+  const base = Math.min(payOf(c), F, c.facts?.says || Infinity);
   return {F, k, room, start: roundTo(base * (1 - room)), close: roundTo(base * (1 - room / 2)), max: roundTo(F * (1 + D.good))};
 }
 // no fair-price verdict when the price is hidden or the km can't be right (667,435 km on a Monza)
-const noDeal = c => c.red.includes("Price hidden") || c.red.includes("Mileage looks wrong");
+const NO_VERDICT = ["Price hidden", "Mileage looks wrong", "Down payment not in price"];
+const noDeal = c => c.red.some(f => NO_VERDICT.includes(f));
 function dealPill(c) {
-  const vs = vsOf(c), k = dealOf(vs);
+  const vs = vsOf(c), k = dealC(c);
   if (!k || noDeal(c)) return "";
   const pct = Math.round(Math.abs(vs) * 100);
   return `<span class="deal dl-${k}">${L(...DEAL_SHORT[k])}${pct >= 1 && k !== "fair" ? ` <b>${vs > 0 ? "−" : "+"}${pct}%</b>` : ""}</span>`;
 }
-function dealScale(vs, extra = []) {             // six equal bands, a marker for this price, ticks for other references
-  const W = 340, n = DEAL_ORDER.length, w = (W - (n - 1) * 3) / n, D = dealCuts(), k = dealOf(vs);
+function dealScale(vs, mk, extra = []) {         // six equal bands, a marker for this price, ticks for other references
+  const W = 340, n = DEAL_ORDER.length, w = (W - (n - 1) * 3) / n, D = dealCuts(mk), k = dealOf(vs, mk);
   const edges = {sus: [D.sus + .06, D.sus], great: [D.sus, D.great], good: [D.great, D.good], fair: [D.good, -D.good],
                  high: [-D.good, -D.great], over: [-D.great, -D.great - .06]};
   const xOf = v => {                             // position of a "fraction under fair" on the band scale
@@ -90,11 +103,41 @@ function dealScale(vs, extra = []) {             // six equal bands, a marker fo
     <line x1="${xOf(0).toFixed(1)}" x2="${xOf(0).toFixed(1)}" y1="12" y2="32" stroke="var(--text)" stroke-width="2"/>${ticks}
     <path d="M${x.toFixed(1)} 13 l-6 -9 h12 z" fill="var(--text)"/></svg>`;
 }
+// What each warning means for the buyer, in plain words
+const FLAG_TIP = {
+  "Rebuilt title": ["Rebuilt title: it was written off once and repaired. Harder to insure and to sell again. Have it inspected on a lift.",
+                    "Recuperado de sinistro: já teve perda total e foi reconstruído. Mais difícil de segurar e de revender. Só compre com laudo cautelar."],
+  "Salvage title": ["Salvage or total loss: an insurer wrote it off. It may not be allowed on the road as it is. Check the title before anything else.",
+                    "Perda total: a seguradora deu baixa no carro. Confira o documento antes de tudo."],
+  "Accident mentioned": ["The ad mentions an accident or damage: ask for the CARFAX and photos from before the repair.",
+                         "O anúncio cita leilão ou sinistro, o que explica parte de um preço baixo. Só compre com laudo cautelar aprovado; o seguro pode custar mais ou ser negado."],
+  "Failed inspection": ["Its inspection report failed.", "O laudo cautelar foi reprovado: peça o laudo completo e mostre a um mecânico. O seguro pode ser negado."],
+  "Theft record": ["It was stolen and recovered once: check the title and the VIN before paying.", "Tem registro de roubo ou furto: confira a baixa da ocorrência, o documento e o número do chassi antes de pagar."],
+  "Engine trouble": ["The engine has a fault: this is a project, not a car to drive home. Get a repair quote first.", "O motor tem defeito: é um projeto, não um carro para sair andando. Orce o conserto antes."],
+  "Needs work": ["Needs work: get a quote for the repairs and take it off the price.", "Precisa de reparos: faça um orçamento e desconte do preço."],
+  "Sold as-is": ["Sold as-is: no warranty, and it may not pass a safety inspection. Take a mechanic with you.",
+                 "Vendido como repasse ou no estado: sem garantia, qualquer defeito fica com você. Leve um mecânico e exija o laudo cautelar."],
+  "Safety extra": ["Sold without a safety certificate: it costs extra, and without one you can't put it on the road.", "O certificado de segurança é cobrado à parte."],
+  "Rust": ["The seller mentions rust: ask for photos of the underbody, the rocker panels and the wheel arches.", "O vendedor cita ferrugem: peça fotos do assoalho, das caixas de ar e das caixas de roda."],
+  "Gas conversion": ["Converted to natural gas.", "Tem kit gás (GNV): peça o certificado do Inmetro. Costuma desvalorizar na revenda e ocupa o porta-malas."],
+  "Modified": ["Modified: ask who did the work, for receipts, and whether the original parts come with it.", "Modificado: pergunte quem fez, peça notas e veja se as peças originais vão junto. Confira se está legalizado no documento."],
+  "Needs a trade-in": ["This price only applies with a trade-in: ask for the cash price.", "Este preço só vale dando um usado na troca: pergunte o valor à vista."],
+  "Gearbox problem": ["The seller mentions a gearbox problem: a rebuild can cost thousands.", "O vendedor cita problema no câmbio: o conserto pode custar caro. Orce antes."],
+  "Clutch slipping": ["The clutch is worn: count a replacement in your offer.", "Embreagem no fim: desconte a troca na proposta."],
+  "Old ad": ["The text is years old: ask if the car is still for sale before anything else.", "O texto é antigo: pergunte se o carro ainda está à venda antes de tudo."],
+  "Version unconfirmed": ["The price fits an ordinary version better, and the text doesn't confirm this one: ask for a photo of the papers before going to see it.",
+                          "O preço é de versão comum e o texto não confirma esta: lojas costumam escolher a versão errada no site. Peça foto do documento antes de ir ver."],
+  "Odometer in miles": ["The ad gives its miles as km: converted here.", "O anúncio mostra milhas como km: convertido aqui."],
+};
 function verdictHTML(c) {
   const o = offerFor(c);
+  if (c.red.includes("Down payment not in price")) return `<section class="verdict v-sus"><div class="v-head"><b>${L("Price incomplete", "Preço incompleto")}</b></div>
+    <p class="warnline">${L("The price in this ad leaves out a down payment: the car costs more than it shows. Ask for the full cash price first.",
+      "O valor do anúncio não inclui a entrada: o carro custa mais do que aparece. Pergunte primeiro o preço total à vista.")}</p>
+    ${o ? `<p class="fine">${L("Fair price for a car like this", "Preço justo de um carro assim")}: ${money(o.F)}.</p>` : ""}</section>`;
   if (!o || noDeal(c)) return "";
-  const vs = 1 - c.price / o.F, k = dealOf(vs), mk = mkOfCar(c), pct = Math.round(Math.abs(vs) * 100);
-  const hard = c.red.some(f => HARD().includes(f)), where = LOCAL && c._lf ? L(` near ${esc(LOC.active.name)}`, ` perto de ${esc(LOC.active.name)}`) : "";
+  const mk = mkOfCar(c), pay = payOf(c), vs = 1 - pay / o.F, k = dealOf(vs, mk), pct = Math.round(Math.abs(vs) * 100), D = dealCuts(mk);
+  const where = LOCAL && c._lf ? L(` near ${esc(LOC.active.name)}`, ` perto de ${esc(LOC.active.name)}`) : "";
   const what = esc([c.name, c.year, verOf(c) || "", c.trans === "a" ? L("automatic", "automático") : ""].filter(Boolean).join(" "));
   const why = [];
   why.push(Math.abs(vs) < .01 ? L(`At the fair price${where} for a ${what} with ${kmFmt(c.km)}.`, `No preço justo${where} para um ${what} com ${kmFmt(c.km)}.`)
@@ -108,16 +151,27 @@ function verdictHTML(c) {
   const tc = totalChange(c);
   if (tc && tc.diff < 0) why.push(L(`Price already cut by ${money(-tc.diff)} since ${fmtDate(tc.since)}: the seller is open to offers.`, `Já baixou ${money(-tc.diff)} desde ${fmtDate(tc.since)}: o vendedor está aberto a propostas.`));
   if (c.days_src === "site" && c.days > 60) why.push(L(`Listed ${c.days} days ago: more room to negotiate.`, `Anunciado há ${c.days} dias: mais margem para negociar.`));
-  if (hard) why.push(L("The ad mentions an auction or insurance write-off history, which explains part of a low price. Only buy with a full inspection report.",
-                       "O anúncio cita leilão ou sinistro, o que explica parte de um preço baixo. Só compre com laudo cautelar."));
-  const reds = c.red.filter(f => !HARD().includes(f) && f !== "Price hidden");
-  if (reds.length) why.push(L(`Watch out: ${reds.map(flagTxt).join(", ")}.`, `Atenção: ${reds.map(flagTxt).join(", ")}.`));
+  const F = c.facts || {};
+  if (F.cash) why.push(L(`The price shown is only with the dealer's financing: <b>${money(F.cash)}</b> in cash. The verdict uses the cash price.`,
+                         `O preço mostrado é só financiando com a loja: <b>${money(F.cash)}</b> à vista. A avaliação usa o preço à vista.`));
+  else if (F.cash === 0) why.push(L("The price shown may be only with the dealer's financing: ask for the cash price.", "O preço pode valer só financiando com a loja: pergunte o valor à vista."));
+  if (F.says) why.push(F.says < c.price ? L(`The seller's own text asks <b>${money(F.says)}</b>: start from that.`, `O texto do próprio anúncio pede <b>${money(F.says)}</b>: parta desse valor.`)
+    : L(`The text still says ${money(F.says)}: confirm the price.`, `O texto fala em ${money(F.says)}: confirme o preço.`));
+  if (F.trade) why.push(L(`With a trade-in the price is ${money(F.trade)}.`, `Dando um carro na troca, o preço é ${money(F.trade)}.`));
+  if (F.cert) why.push(L(`The safety certificate costs ${money(F.cert)} more.`, `O certificado de segurança custa mais ${money(F.cert)}.`));
+  if (c.cond) why.push(L(`Cars sold this way (${c.red.filter(f => DATA.score.cond?.[f]).map(flagTxt).join(", ")}) ask about ${Math.round(-c.cond * 100)}% less: the fair price already counts that.`,
+                         `Carros assim (${c.red.filter(f => DATA.score.cond?.[f]).map(flagTxt).join(", ")}) pedem cerca de ${Math.round(-c.cond * 100)}% a menos: o preço justo já considera isso.`));
+  for (const f of c.red) if (FLAG_TIP[f]) why.push(`<b class="tip">${L("Watch out", "Atenção")}:</b> ${L(...FLAG_TIP[f])}`);
+  if (["great", "sus"].includes(k) && c.days > 120) why.push(L(`At this price for ${c.days} days and still unsold: ask what is wrong with it.`, `Está há ${c.days} dias por este preço e não vendeu: pergunte qual é o problema.`));
+  const P = c.days > 30 ? null : DATA.score.pace;                      // how soon ads with this label leave the market
+  if (P?.[k] && P.fair && ["great", "good"].includes(k) && P[k] > P.fair + .04) why.push(L(`Prices like this go fast: ${Math.round(P[k] * 100)}% of these ads are gone within two weeks, against ${Math.round(P.fair * 100)}% at a fair price.`,
+    `Preço assim sai rápido: ${Math.round(P[k] * 100)}% destes anúncios somem em duas semanas, contra ${Math.round(P.fair * 100)}% dos que pedem o preço justo.`));
   if (c.green.length) why.push(L(`Good signs: ${c.green.map(flagTxt).join(", ")}.`, `Pontos positivos: ${c.green.map(flagTxt).join(", ")}.`));
   if (c.trans === "u" || c.trans === "c") why.push(L("Confirm it really is a manual before visiting.", "Confirme que é mesmo manual antes de ir ver."));
   if ((c.conf ?? 1) < .6) why.push(L("Few cars of this model for sale: the fair price is rough.", "Poucos carros deste modelo à venda: o preço justo é aproximado."));
   const fipe = fipeOf(c);
   if (fipe) {
-    const s = DATA.fipe?.series?.[c.fipe_k], mon = monShort(DATA.fipe?.month), d = c.price / fipe - 1, p = Math.round(Math.abs(d) * 100);
+    const s = DATA.fipe?.series?.[c.fipe_k], mon = monShort(DATA.fipe?.month), d = pay / fipe - 1, p = Math.round(Math.abs(d) * 100);
     why.push(L(`FIPE table${mon ? ` (${mon})` : ""}${s ? ` for ${esc(s.name)}, ${c.year}` : ""}: ${money(fipe)}. ${p < 1 ? "This ad asks about the same." : `This ad asks ${p}% ${d > 0 ? "more" : "less"}.`}`,
                `Tabela FIPE${mon ? ` (${mon})` : ""}${s ? ` para ${esc(s.name)}, ${c.year}` : ""}: ${money(fipe)}. ${p < 1 ? "Este anúncio pede praticamente o mesmo." : `Este anúncio pede ${p}% ${d > 0 ? "a mais" : "a menos"}.`}`)
       + (d > .5 ? L(" FIPE rarely reflects rare or collectible cars.", " A FIPE raramente reflete carros raros ou de coleção.") : ""));
@@ -128,11 +182,11 @@ function verdictHTML(c) {
   else if (k === "high" || k === "over") offer = `<dl class="kv"><dt>${L("Worth it at", "Vale a pena por")}</dt><dd>${L("up to", "até")} ${money(o.max)}</dd>
       <dt>${L("Open with", "Proponha")}</dt><dd>${money(o.start)}</dd></dl><p class="fine">${L("Above that, similar cars cost less: compare before visiting.", "Acima disso, carros parecidos custam menos: compare antes de ir ver.")}</p>`;
   else offer = `<dl class="kv"><dt>${L("Open with", "Proponha")}</dt><dd>${money(o.start)}</dd><dt>${L("Good deal at", "Bom fechamento")}</dt><dd>${L("up to", "até")} ${money(Math.max(o.close, o.start))}</dd>
-      <dt>${L("Don't pay over", "Não pague mais que")}</dt><dd>${money(Math.min(o.max, c.price))}</dd></dl>`;
+      <dt>${L("Don't pay over", "Não pague mais que")}</dt><dd>${money(Math.min(o.max, pay))}</dd></dl>`;
   const ticks = fipe ? [[1 - fipe / o.F, "FIPE"]] : [];
   return `<section class="verdict v-${k}">
-    <div class="v-head"><b>${dealName(k)}</b><span>${money(c.price)}${pct >= 1 ? `, ${pct}% ${vs > 0 ? L("under", "abaixo do") : L("over", "acima do")} ${L("fair", "justo")}` : ""}</span></div>
-    ${dealScale(vs, ticks)}
+    <div class="v-head"><b>${dealName(k)}</b><span>${money(pay)}${F.cash ? L(" cash", " à vista") : ""}${pct >= 1 ? `, ${pct}% ${vs > 0 ? L("under", "abaixo do") : L("over", "acima do")} ${L("fair", "justo")}` : ""}</span></div>
+    ${dealScale(vs, mk, ticks)}
     <p class="fine" style="margin-top:2px">${L("Triangle: this ad. Line: fair price", "Triângulo: este anúncio. Linha: preço justo")} ${money(o.F)}${where}.</p>
     ${offer}
     <ul class="why">${why.map(x => `<li>${x}</li>`).join("")}</ul>
@@ -173,7 +227,7 @@ function yearSteps(cars, mk) {
   const g = {};
   cars.forEach(c => {
     if (!c.year || !c.km || !c.price) return;
-    const p = c.price * Math.exp(-m[1] * (c.km - kmRef) / 1e4 - verAdj(mk, verOf(c)) - (c.body === "conv" ? DATA.b_conv || 0 : 0));
+    const p = c.price / (1 + (c.cond || 0)) * Math.exp(-m[1] * (c.km - kmRef) / 1e4 - verAdj(mk, verOf(c)) - (c.body === "conv" ? convOf(m) : 0));
     (g[c.year] = g[c.year] || []).push(p);
   });
   const ys = Object.keys(g).map(Number).filter(y => g[y].length >= 5).sort((a, b) => a - b);
@@ -185,7 +239,7 @@ function yearSteps(cars, mk) {
 }
 
 function guideCard(name, cars, mk) {             // the plain-language buying guide for one model
-  const D = dealCuts(), lv = LOCAL ? LOCAL.lv : 0, m = DATA.market?.[mk]?.model;
+  const D = dealCuts(mk), lv = LOCAL ? LOCAL.lv : 0, m = DATA.market?.[mk]?.model;
   if (!cars.length || !m) return "";
   const S = yearSteps(cars, mk) || {steps: [], best: [], jumps: [], ys: []};
   const buy = [];
@@ -225,12 +279,12 @@ function guideCard(name, cars, mk) {             // the plain-language buying gu
              `Comece cerca de ${Math.round(roomOf(name) * 100)}% abaixo do preço justo e justifique com o que o carro precisa (pneus, revisões, km).`));
   neg.push(L(`Don't pay over the top of the fair range unless the car is exceptional (full records, one owner, low km).`,
              `Não passe do topo da faixa justa, a não ser que o carro seja excepcional (revisões completas, único dono, km baixa).`));
-  const sus = cars.filter(c => dealOf(vsOf(c)) === "sus").length;
+  const sus = cars.filter(c => dealC(c) === "sus").length;
   const warn = [L(`Prices ${Math.round(D.sus * 100)}%+ under fair${sus ? ` (${sus} ${sus === 1 ? "ad" : "ads"} now)` : ""}: often a scam, an auction car, a write-off or a hidden fault. Ask why before anything else.`,
                   `Preço ${Math.round(D.sus * 100)}%+ abaixo do justo${sus ? ` (${sus} ${sus === 1 ? "anúncio" : "anúncios"} agora)` : ""}: costuma ser golpe, leilão, sinistro ou defeito escondido. Pergunte o motivo antes de tudo.`),
                 L("Never pay a deposit before seeing the car and its documents in person.", "Nunca pague sinal antes de ver o carro e os documentos pessoalmente.")];
   const counts = {};
-  cars.forEach(c => { const k = dealOf(vsOf(c)); if (k) counts[k] = (counts[k] || 0) + 1; });
+  cars.forEach(c => { const k = dealC(c); if (k) counts[k] = (counts[k] || 0) + 1; });
   const mix = ["great", "good", "fair", "high", "over"].map(k => counts[k] ? `<span class="deal dl-${k}">${L(...DEAL_SHORT[k])} <b>${counts[k]}</b></span>` : "").join("");
   const sec = (t, body) => body ? `<h3>${t}</h3>${body}` : "";
   return `<section class="ana guide"><h2>${L("Buying guide", "Guia de compra")}</h2>
@@ -246,7 +300,7 @@ function guideCard(name, cars, mk) {             // the plain-language buying gu
 }
 function guideOverview(cars) {                   // "All": where the good prices are, and the general steps
   const rows = DATA.names.map(n => {
-    const cs = cars.filter(c => c.name === n.name), good = cs.filter(c => ["great", "good"].includes(dealOf(vsOf(c)))).length;
+    const cs = cars.filter(c => c.name === n.name), good = cs.filter(c => ["great", "good"].includes(dealC(c))).length;
     return cs.length ? `<li><span class="dot" style="--c:${n.color}"></span>${esc(n.name)}: <b>${good}</b> ${L("good or great prices", "com preço bom ou ótimo")} ${L("of", "de")} ${nf(cs.length)}</li>` : "";
   }).join("");
   return `<section class="ana guide"><h2>${L("Buying guide", "Guia de compra")}</h2>

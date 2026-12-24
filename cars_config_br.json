@@ -12,7 +12,7 @@
     {"enabled": true, "model": "M3", "brand": "BMW", "make": "bmw", "match": ["\\bm3\\b"], "none": ["\\bx[1-7]\\b|m35i|m340i|replica|clone|tribute|\\bm3 ?(look|style|kit|bumpers?|front|rear|mirrors?|wheels?|rims?|seats?|steering|badges?|body)\\b|\\b3(18|20|23|25|28|30|35)(i|is|ic|ci|xi|d|e)?\\b"],
      "bodies": ["coupe", "conv", "sedan"],
      "generations": [
-       {"family": "E30M3", "years": [1986, 1991], "name": "E30 M3", "color": "#CEC5FE", "smg_risk": false, "code": "\\be30\\b",
+       {"family": "E30M3", "manual_only": true, "years": [1986, 1991], "name": "E30 M3", "color": "#CEC5FE", "smg_risk": false, "code": "\\be30\\b",
         "desc": "BMW E30 M3 1986-1991 (North America 1988-1991), S14 2.3 four, 195-200 cv; Evolution and Sport Evolution in Europe",
         "trims": [["sport ?evo|evo(lution)? ?(iii|3)\\b", "Sport Evolution"], ["evo(lution)? ?(ii|2)\\b", "Evolution II"], ["\\bevo(lution)?\\b", "Evolution"], ["europameister", "Europameister"], ["cecotto|ravaglia", "Cecotto / Ravaglia"], ["convertible|cabrio", "Convertible"]]},
        {"family": "E36M3", "fipe": {"brand": "BMW", "match": "^M3 (3\\.2 24V|(Coup|Cabrio)\\S* 3\\.0)", "versions": false}, "years": [1992, 1999], "name": "E36 M3", "color": "#C9BEFF", "smg_risk": true,
@@ -33,7 +33,7 @@
 
     {"enabled": true, "model": "M5", "brand": "BMW", "make": "bmw", "match": ["\\bm5\\b"], "bodies": ["sedan"],
      "generations": [
-       {"family": "E39M5", "fipe": {"brand": "BMW", "match": "^M5 5\\.0", "versions": false}, "years": [1999, 2003], "name": "E39 M5", "color": "#BFB0FF", "smg_risk": false, "desc": "BMW E39 M5 1999-2003"},
+       {"family": "E39M5", "manual_only": true, "fipe": {"brand": "BMW", "match": "^M5 5\\.0", "versions": false}, "years": [1999, 2003], "name": "E39 M5", "color": "#BFB0FF", "smg_risk": false, "desc": "BMW E39 M5 1999-2003"},
        {"family": "E60M5", "fipe": {"brand": "BMW", "match": "^M5 5\\.0", "versions": false}, "years": [2005, 2010], "name": "E60 M5", "color": "#B7A6FE", "smg_risk": true, "desc": "BMW E60 M5 2005-2010"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/bmw/series-5-m5"],
@@ -90,21 +90,21 @@
     {"enabled": true, "model": "Civic", "brand": "Honda", "recheck": true, "make": "honda", "match": ["\\bcivic\\b"], "none": ["\\bhatch|type ?r"],
      "bodies": ["sedan", "coupe"],
      "generations": [
-       {"family": "FA5", "bodies": ["sedan"], "daily": true, "fipe": {"brand": "Honda", "match": "^Civic Sed.*\\b(1\\.8|2\\.0)\\b", "versions": true}, "years": [2007, 2011], "name": "FA5 Civic", "color": "#EB87B0", "smg_risk": false, "allow_auto": true,
+       {"family": "FA5", "auto_trims": ["EXS"], "bodies": ["sedan"], "daily": true, "fipe": {"brand": "Honda", "match": "^Civic Sed.*\\b(1\\.8|2\\.0)\\b", "versions": true}, "years": [2007, 2011], "name": "FA5 Civic", "color": "#EB87B0", "smg_risk": false, "allow_auto": true,
         "desc": "Honda Civic 8th gen sedan 2007-2011", "trims": [["\\bsi\\b", "Si"], ["\\bexs\\b", "EXS"], ["\\blxl\\b", "LXL"], ["\\blxs\\b", "LXS"]],
-        "split": [{"match": "\\bsi\\b", "family": "FA5_SI", "allow_auto": false, "daily": false, "name": "FA5 Civic Si", "color": "#E271A1",
+        "split": [{"match": "\\bsi\\b", "in_text": "civic si\\b", "family": "FA5_SI", "confirm": "\\bsi\\b", "none_text": "\\blx[slr]\\b|\\bexs\\b|\\bexr\\b|\\b1[.,]8\\b|touring", "manual_only": true, "allow_auto": false, "daily": false, "name": "FA5 Civic Si", "color": "#E271A1",
                    "desc": "Honda Civic Si 8th gen sedan (2.0, manual)", "trims": [["\\bsi\\b", "Si"]]}]},
-       {"family": "FG4_SI", "fipe": {"brand": "Honda", "match": "^Civic Coupe Si 2\\.4", "versions": false}, "years": [2012, 2015], "name": "FG4 Civic Si coupe", "color": "#DF7CA5", "smg_risk": false, "code": "\\bfg4\\b",
+       {"family": "FG4_SI", "confirm": "\\bsi\\b", "none_text": "\\blx[slr]\\b|\\bexs\\b|\\bexr\\b|\\b1[.,]8\\b|touring", "manual_only": true, "fipe": {"brand": "Honda", "match": "^Civic Coupe Si 2\\.4", "versions": false}, "years": [2012, 2015], "name": "FG4 Civic Si coupe", "color": "#DF7CA5", "smg_risk": false, "code": "\\bfg4\\b",
         "need": "\\bsi\\b",
         "desc": "Honda Civic Si coupe (FG4) 2012-2015, 2.4 K24Z7 (204-208 cv), 6-speed manual",
         "body": "coupe"},
-       {"family": "FC3_SI", "fipe": {"brand": "Honda", "match": "^Civic Coupe Si 1\\.5", "versions": false}, "years": [2017, 2020], "name": "FC3 Civic Si coupe", "color": "#DC79A2", "smg_risk": false, "code": "\\bfc3\\b",
+       {"family": "FC3_SI", "confirm": "\\bsi\\b", "none_text": "\\blx[slr]\\b|\\bexs\\b|\\bexr\\b|\\b1[.,]8\\b|touring", "manual_only": true, "fipe": {"brand": "Honda", "match": "^Civic Coupe Si 1\\.5", "versions": false}, "years": [2017, 2020], "name": "FC3 Civic Si coupe", "color": "#DC79A2", "smg_risk": false, "code": "\\bfc3\\b",
         "need": "\\bsi\\b",
         "desc": "Honda Civic Si coupe (FC3) 2017-2020, 1.5 turbo (208 cv), 6-speed manual",
         "body": "coupe"},
-       {"family": "FB", "bodies": ["sedan"], "daily": true, "fipe": {"brand": "Honda", "match": "^Civic Sed.*\\b(1\\.8|2\\.0)\\b", "versions": true}, "years": [2012, 2016], "name": "FB Civic", "color": "#E27FA7", "smg_risk": false, "allow_auto": true,
+       {"family": "FB", "auto_trims": ["EXS", "LXR", "EXR"], "bodies": ["sedan"], "daily": true, "fipe": {"brand": "Honda", "match": "^Civic Sed.*\\b(1\\.8|2\\.0)\\b", "versions": true}, "years": [2012, 2016], "name": "FB Civic", "color": "#E27FA7", "smg_risk": false, "allow_auto": true,
         "desc": "Honda Civic 9th gen sedan 2012-2016", "trims": [["\\bsi\\b", "Si"], ["\\bexr\\b", "EXR"], ["\\blxr\\b", "LXR"], ["\\blxl\\b", "LXL"], ["\\blxs\\b", "LXS"]],
-        "split": [{"match": "\\bsi\\b", "family": "FB_SI", "daily": false, "name": "FB Civic Si", "color": "#D96899", "allow_auto": false, "body": "coupe",
+        "split": [{"match": "\\bsi\\b", "in_text": "civic si\\b", "family": "FB_SI", "confirm": "\\bsi\\b", "none_text": "\\blx[slr]\\b|\\bexs\\b|\\bexr\\b|\\b1[.,]8\\b|touring", "manual_only": true, "daily": false, "name": "FB Civic Si", "color": "#D96899", "allow_auto": false, "body": "coupe",
                    "desc": "Honda Civic Si 9th gen (2.4, manual); sold in Brazil as a coupe only", "trims": [["\\bsi\\b", "Si"]]}]}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/honda/civic/2007/manual", "https://napista.com.br/busca/honda/civic/2008/manual", "https://napista.com.br/busca/honda/civic/2009/manual", "https://napista.com.br/busca/honda/civic/2010/manual", "https://napista.com.br/busca/honda/civic/2011/manual", "https://napista.com.br/busca/honda/civic/2012/manual", "https://napista.com.br/busca/honda/civic/2013/manual", "https://napista.com.br/busca/honda/civic/2014/manual", "https://napista.com.br/busca/honda/civic/2015/manual", "https://napista.com.br/busca/honda/civic/2016/manual", "https://napista.com.br/busca/honda/civic/2012", "https://napista.com.br/busca/honda/civic/2013", "https://napista.com.br/busca/honda/civic/2014", "https://napista.com.br/busca/honda/civic/2015", "https://napista.com.br/busca/honda/civic/2016", "https://napista.com.br/busca/honda/civic/si"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2008/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2010/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2012/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2014/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2016/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2007/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2008/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2009/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2010/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2011/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2012/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2013/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2014/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2015/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/honda/civic/ano-2016/s/cambio-automatico"],
@@ -120,7 +120,7 @@
     {"enabled": true, "model": "Yaris sedan", "brand": "Toyota", "make": "toyota", "match": ["\\byaris\\b", "sedan|sed[aã]\\b|\\bsed\\b"], "none": ["hatch|cross"],
      "bodies": ["sedan"],
      "generations": [
-       {"family": "YARIS_S", "daily": true, "fipe": {"brand": "Toyota", "match": "^YARIS.*Sed", "versions": true}, "years": [2018, 2024], "name": "Yaris Sedan", "color": "#B9AA3B", "smg_risk": false, "allow_auto": true,
+       {"family": "YARIS_S", "auto_trims": ["XS", "XLS"], "daily": true, "fipe": {"brand": "Toyota", "match": "^YARIS.*Sed", "versions": true}, "years": [2018, 2024], "name": "Yaris Sedan", "color": "#B9AA3B", "smg_risk": false, "allow_auto": true,
         "desc": "Toyota Yaris sedan (Brazil) 2018-2024", "trims": [["\\bxls\\b", "XLS"], ["\\bxs\\b", "XS"], ["\\bxl\\b", "XL"], ["\\blive\\b", "Live"]]}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/toyota/yaris/manual",
@@ -146,8 +146,8 @@
 
     {"enabled": true, "model": "S2000", "brand": "Honda", "match": ["\\bs ?2000\\b"], "bodies": ["conv"],
      "generations": [
-       {"family": "S2K_AP1", "years": [1999, 2003], "name": "AP1 S2000", "color": "#FE98C1", "smg_risk": false, "desc": "Honda S2000 AP1 1999-2003 (F20C, 9,000 rpm)"},
-       {"family": "S2K_AP2", "years": [2004, 2009], "name": "AP2 S2000", "color": "#EE8AB3", "smg_risk": false, "desc": "Honda S2000 AP2 2004-2009 (F22C1)",
+       {"family": "S2K_AP1", "manual_only": true, "years": [1999, 2003], "name": "AP1 S2000", "color": "#FE98C1", "smg_risk": false, "desc": "Honda S2000 AP1 1999-2003 (F20C, 9,000 rpm)"},
+       {"family": "S2K_AP2", "manual_only": true, "years": [2004, 2009], "name": "AP2 S2000", "color": "#EE8AB3", "smg_risk": false, "desc": "Honda S2000 AP2 2004-2009 (F22C1)",
         "trims": [["\\bcr\\b|club racer", "CR"]]}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/honda/s2000"],
@@ -229,13 +229,13 @@
     {"enabled": true, "model": "Skyline GT-R", "brand": "Nissan", "match": ["\\bgt ?r\\b", "skyline|\\br3[234]\\b|bnr ?3[24]|bcnr ?33"], "none": ["\\bgts\\b|\\bgts ?t\\b|\\bgt ?t\\b|gtst|25 ?gt|gts ?4|\\bhcr ?32\\b|\\becr ?33\\b|\\ber ?34\\b|replica|clone|tribute|conver(sion|ted)|(gt ?r|gtr) ?(look|style|kit|body|front|bumper|badge)"],
      "bodies": ["coupe"],
      "generations": [
-       {"family": "GTR_R32", "years": [1989, 1994], "name": "R32 GT-R", "color": "#5CC8EA", "smg_risk": false, "code": "\\br ?32\\b|bnr ?32",
+       {"family": "GTR_R32", "manual_only": true, "years": [1989, 1994], "name": "R32 GT-R", "color": "#5CC8EA", "smg_risk": false, "code": "\\br ?32\\b|bnr ?32",
         "desc": "Nissan Skyline GT-R BNR32 1989-1994, RB26DETT twin turbo 280 cv, 5-speed, ATTESA E-TS AWD",
         "trims": [["v ?spec ?(ii|2)", "V-Spec II"], ["v ?spec", "V-Spec"], ["\\bn1\\b", "N1"], ["nismo", "Nismo"]]},
-       {"family": "GTR_R33", "years": [1995, 1998], "name": "R33 GT-R", "color": "#4CBADC", "smg_risk": false, "code": "\\br ?33\\b|bcnr ?33",
+       {"family": "GTR_R33", "manual_only": true, "years": [1995, 1998], "name": "R33 GT-R", "color": "#4CBADC", "smg_risk": false, "code": "\\br ?33\\b|bcnr ?33",
         "desc": "Nissan Skyline GT-R BCNR33 1995-1998, RB26DETT twin turbo 280 cv, 5-speed, AWD",
         "trims": [["400 ?r", "400R"], ["lm ?limited", "LM Limited"], ["v ?spec", "V-Spec"], ["\\bn1\\b", "N1"], ["autech|4 ?door", "Autech 4-door"]]},
-       {"family": "GTR_R34", "years": [1999, 2002], "name": "R34 GT-R", "color": "#46B5D7", "smg_risk": false, "code": "\\br ?34\\b|bnr ?34",
+       {"family": "GTR_R34", "manual_only": true, "years": [1999, 2002], "name": "R34 GT-R", "color": "#46B5D7", "smg_risk": false, "code": "\\br ?34\\b|bnr ?34",
         "desc": "Nissan Skyline GT-R BNR34 1999-2002, RB26DETT twin turbo 280 cv, Getrag 6-speed, AWD",
         "trims": [["v ?spec ?(ii|2) ?n(u|ü|ue)r", "V-Spec II Nür"], ["m ?spec ?n(u|ü|ue)r", "M-Spec Nür"], ["v ?spec ?(ii|2)", "V-Spec II"], ["m ?spec", "M-Spec"], ["v ?spec", "V-Spec"], ["\\bn1\\b", "N1"], ["z ?tune", "Z-tune"]]}
      ],
@@ -303,7 +303,7 @@
        {"family": "MX5_NB", "years": [1998, 2005], "name": "NB MX-5", "color": "#FA996D", "smg_risk": false, "code": "\\bnb[12]?\\b|\\bnb[68]c\\b|2nd gen|second gen|mazda ?speed",
         "desc": "Mazda MX-5 / Miata NB 1998-2005, 1.8 (142-144 cv); Mazdaspeed turbo 2004-2005",
         "trims": [["\\bls\\b", "LS"], ["shinsen", "Shinsen"], ["special ?edition|\\bse\\b", "Special Edition"], ["club ?spec", "Club Spec"], ["\\bgs\\b", "GS"], ["\\bgx\\b", "GX"]],
-        "split": [{"match": "mazda[ -]?speed|\\bmsm\\b", "family": "MX5_NB_MS", "name": "NB MX-5 Mazdaspeed", "color": "#F18450", "desc": "Mazdaspeed MX-5 / Miata NB 2004-2005, 1.8 turbo (180 cv), 6-speed", "trims": [[".", "Mazdaspeed"]]}]},
+        "split": [{"match": "mazda[ -]?speed|\\bmsm\\b", "family": "MX5_NB_MS", "manual_only": true, "name": "NB MX-5 Mazdaspeed", "color": "#F18450", "desc": "Mazdaspeed MX-5 / Miata NB 2004-2005, 1.8 turbo (180 cv), 6-speed", "trims": [[".", "Mazdaspeed"]]}]},
        {"family": "MX5_NC", "years": [2006, 2015], "name": "NC MX-5", "color": "#ED8E62", "smg_risk": false, "code": "\\bnc[123]?\\b|3rd gen|third gen|\\bprht\\b",
         "desc": "Mazda MX-5 NC 2006-2015, 2.0 MZR (168-170 cv); folding hardtop (PRHT) from 2007",
         "trims": [["\\bprht\\b|hard ?top|retractable", "PRHT"], ["grand ?touring|\\bgt\\b", "GT"], ["\\bgs\\b", "GS"], ["\\bgx\\b", "GX"], ["\\bclub\\b", "Club"], ["\\bsport\\b", "Sport"], ["touring", "Touring"]]},
@@ -318,18 +318,18 @@
     {"enabled": true, "model": "Z3 M / Z4 M", "brand": "BMW", "recheck": true, "match": ["\\bz ?[34] ?m\\b|\\bm ?(roadster|coup[eé]?)\\b"], "none": ["m ?sport|m ?package|m ?pkg|m ?tech|m ?aero|m ?wheels?\\b|m ?style|sdrive|\\bm ?40 ?i\\b|\\be89\\b|\\bg29\\b|1 ?series|\\b1 ?m\\b|\\be82\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
      "bodies": ["conv", "coupe"],
      "generations": [
-       {"family": "Z3M_R", "years": [1998, 2002], "name": "E36/7 Z3 M Roadster", "color": "#C1B4FF", "smg_risk": false, "code": "\\be36 ?/? ?7\\b|\\bz ?3 ?m ?roadster\\b",
+       {"family": "Z3M_R", "manual_only": true, "years": [1998, 2002], "name": "E36/7 Z3 M Roadster", "color": "#C1B4FF", "smg_risk": false, "code": "\\be36 ?/? ?7\\b|\\bz ?3 ?m ?roadster\\b",
         "bodies": ["conv"],
         "desc": "BMW Z3 M Roadster (E36/7) 1998-2002: S52 3.2 243 cv in North America to 2000, S54 319 cv 2001-2002; Europe S50 321 cv",
         "trims": [["\\bs54\\b", "S54"], ["\\bs52\\b", "S52"], ["\\bs50\\b", "S50"]]},
-       {"family": "Z3M_C", "years": [1998, 2002], "name": "E36/8 Z3 M Coupe", "color": "#C4B7FF", "smg_risk": false, "code": "\\be36 ?/? ?8\\b|clown ?shoe|bread ?(van|box|loaf)",
+       {"family": "Z3M_C", "manual_only": true, "years": [1998, 2002], "name": "E36/8 Z3 M Coupe", "color": "#C4B7FF", "smg_risk": false, "code": "\\be36 ?/? ?8\\b|clown ?shoe|bread ?(van|box|loaf)",
         "bodies": ["coupe"],
         "desc": "BMW Z3 M Coupe (E36/8) 1998-2002, the 'clown shoe': S52 243 cv to 2000, S54 319 cv 2001-2002 (North America)",
         "trims": [["\\bs54\\b", "S54"], ["\\bs52\\b", "S52"], ["\\bs50\\b", "S50"]]},
-       {"family": "Z4M_R", "years": [2006, 2008], "name": "E85 Z4 M Roadster", "color": "#AF9DF8", "smg_risk": false, "code": "\\be85\\b",
+       {"family": "Z4M_R", "manual_only": true, "years": [2006, 2008], "name": "E85 Z4 M Roadster", "color": "#AF9DF8", "smg_risk": false, "code": "\\be85\\b",
         "bodies": ["conv"],
         "desc": "BMW Z4 M Roadster (E85) 2006-2008, S54 3.2 (335 cv North America, 343 cv Europe), 6-speed manual only"},
-       {"family": "Z4M_C", "years": [2006, 2008], "name": "E86 Z4 M Coupe", "color": "#B2A0FB", "smg_risk": false, "code": "\\be86\\b",
+       {"family": "Z4M_C", "manual_only": true, "years": [2006, 2008], "name": "E86 Z4 M Coupe", "color": "#B2A0FB", "smg_risk": false, "code": "\\be86\\b",
         "bodies": ["coupe"],
         "desc": "BMW Z4 M Coupe (E86) 2006-2008, S54 3.2 (335 cv North America), 6-speed manual only"}
      ],
@@ -357,7 +357,7 @@
     {"enabled": true, "model": "Integra Type R", "brand": "Honda", "recheck": true, "match": ["\\bintegra\\b", "type ?r\\b|\\bitr\\b"], "none": ["\\bdc5\\b|type ?s\\b|replica|clone|tribute|conver(sion|ted)|(type ?r|itr) ?(look|style|kit|seats?|wheels?|rims?|front|swap|badges?)|\\bgs ?r\\b|\\bls\\b|\\brs\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
      "bodies": ["coupe", "sedan"],
      "generations": [
-       {"family": "ITR_DC2", "years": [1995, 2001], "name": "DC2 Integra Type R", "color": "#FEA7C9", "smg_risk": false, "code": "\\bdc2\\b|\\bdb8\\b",
+       {"family": "ITR_DC2", "manual_only": true, "years": [1995, 2001], "name": "DC2 Integra Type R", "color": "#FEA7C9", "smg_risk": false, "code": "\\bdc2\\b|\\bdb8\\b",
         "desc": "Honda / Acura Integra Type R DC2 (DB8 4-door in Japan) 1995-2001; North America 1997-1998 and 2000-2001, B18C5 198 cv (Japan 200 cv)",
         "trims": [["\\bjdm\\b|\\b9[68] ?spec\\b|\\b00 ?spec\\b", "JDM"], ["champ(ionship)? ?white", "Championship White"], ["\\bdb8\\b|sedan|4 ?door", "4-door"]]}
      ],
@@ -367,7 +367,7 @@
     {"enabled": true, "model": "RSX Type-S", "brand": "Acura", "recheck": true, "match": ["\\brsx\\b", "type ?s\\b|\\brsx ?s\\b|\\bk20a2\\b|\\bk20z1\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
      "bodies": ["coupe"],
      "generations": [
-       {"family": "RSX_S", "years": [2002, 2006], "name": "DC5 RSX Type-S", "color": "#F490B8", "smg_risk": false, "code": "\\bdc5\\b",
+       {"family": "RSX_S", "manual_only": true, "years": [2002, 2006], "name": "DC5 RSX Type-S", "color": "#F490B8", "smg_risk": false, "code": "\\bdc5\\b",
         "desc": "Acura RSX Type-S DC5 2002-2006, K20A2 2.0 with the 6-speed (203 cv; 213 cv 2005-2006 with the K20Z1)",
         "trims": [["a ?spec", "A-Spec"]]}
      ],
@@ -377,7 +377,7 @@
     {"enabled": true, "model": "Civic SiR", "brand": "Honda", "recheck": true, "match": ["\\bcivic\\b", "\\bsi ?r\\b|\\bep3\\b|\\bsi\\b"], "none": ["sedan|coup[eé]?\\b|\\bcpe\\b|\\b2 ?(dr|door)\\b|\\b4 ?(dr|door|portes)\\b|\\bdx\\b|\\blx\\b|\\bex\\b|\\bse\\b|type ?r|\\bem[12]\\b|\\bes[12]\\b|\\bep[12]\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "EP3", "years": [2002, 2005], "name": "EP3 Civic SiR", "color": "#FB95BE", "smg_risk": false, "code": "\\bep3\\b",
+       {"family": "EP3", "manual_only": true, "years": [2002, 2005], "name": "EP3 Civic SiR", "color": "#FB95BE", "smg_risk": false, "code": "\\bep3\\b",
         "desc": "Honda Civic SiR (Si in the US) EP3 2002-2005, 3-door built in Swindon, K20A3 2.0 162 cv, 5-speed"}
      ],
      "searches": {},
@@ -386,7 +386,7 @@
     {"enabled": true, "model": "Civic Type R", "brand": "Honda", "recheck": true, "match": ["\\bcivic\\b", "type ?r\\b|\\bctr\\b|\\bfk8\\b"], "none": ["\\bfl5\\b|\\bfk2\\b|\\bek9\\b|\\bep3\\b|\\bfn2\\b|replica|clone|(type ?r|ctr) ?(look|style|kit|seats?|wheels?|rims?|front|bumper|wing|spoiler|swap)|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "FK8", "years": [2017, 2021], "name": "FK8 Civic Type R", "color": "#D9779F", "smg_risk": false, "code": "\\bfk8\\b",
+       {"family": "FK8", "manual_only": true, "years": [2017, 2021], "name": "FK8 Civic Type R", "color": "#D9779F", "smg_risk": false, "code": "\\bfk8\\b",
         "desc": "Honda Civic Type R FK8 2017-2021, K20C1 2.0 turbo 310 cv (320 cv Europe), 6-speed manual only",
         "trims": [["limited ?edition|\\ble\\b", "Limited Edition"]]}
      ],
@@ -425,7 +425,7 @@
     {"enabled": true, "model": "3000GT VR-4", "brand": "Mitsubishi", "recheck": true, "match": ["\\b3000 ?gt\\b|\\bgto\\b", "\\bvr ?4\\b|twin ?turbo|\\btt\\b|\\bmr\\b"], "none": ["pontiac|holden|monaro|\\bls[12]\\b|\\bsl\\b|\\bsr\\b|non ?turbo|stealth|galant|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
      "bodies": ["coupe", "conv"],
      "generations": [
-       {"family": "VR4", "years": [1991, 1999], "name": "Z16A 3000GT VR-4", "color": "#6EE5D7", "smg_risk": false, "code": "\\bz16a\\b",
+       {"family": "VR4", "manual_only": true, "years": [1991, 1999], "name": "Z16A 3000GT VR-4", "color": "#6EE5D7", "smg_risk": false, "code": "\\bz16a\\b",
         "desc": "Mitsubishi 3000GT VR-4 (GTO Twin Turbo in Japan) Z16A 1991-1999: 6G72 3.0 twin turbo, AWD, four-wheel steering; 304 cv with the 5-speed to 1993, 324 cv with the Getrag 6-speed from 1994",
         "trims": [["spyder", "Spyder"], ["\\bgto\\b", "GTO (Japan)"], ["\\bmr\\b", "MR"], ["6 ?(speed|spd)|\\b6mt\\b", "6-speed"], ["5 ?(speed|spd)|\\b5mt\\b", "5-speed"]]}
      ],
@@ -436,13 +436,13 @@
     {"enabled": true, "model": "Lancer Evolution", "brand": "Mitsubishi", "recheck": true, "match": ["\\bevo(lution)?\\b|\\blancer\\b.*\\b(gsr|mr|final ?edition)\\b|gr201023va2936", "lancer|mitsubishi|\\bevo(lution)? ?(viii|ix|x|8|9|10)\\b"], "none": ["huracan|lamborghini|\\bevo(lution)? ?(vii|vi|v|iv|iii|ii|i|[1-7])\\b|ralliart|sportback|\\bgts\\b|\\bes\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
      "bodies": ["sedan", "wagon"],
      "generations": [
-       {"family": "EVO8", "fipe": {"brand": "Mitsubishi", "match": "^Lancer Evolut\\. VII/ VIII/ IX", "versions": false}, "years": [2003, 2005], "name": "CT9A Evo VIII", "color": "#4FC9BC", "smg_risk": false, "code": "\\bviii\\b|evo(lution)? ?8\\b",
+       {"family": "EVO8", "manual_only": true, "fipe": {"brand": "Mitsubishi", "match": "^Lancer Evolut\\. VII/ VIII/ IX", "versions": false}, "years": [2003, 2005], "name": "CT9A Evo VIII", "color": "#4FC9BC", "smg_risk": false, "code": "\\bviii\\b|evo(lution)? ?8\\b",
         "desc": "Mitsubishi Lancer Evolution VIII CT9A 2003-2005 (US market), 4G63 2.0 turbo 275 cv, AWD; MR 2005 with the 6-speed",
         "trims": [["\\bmr\\b", "MR"], ["\\brs\\b", "RS"], ["\\bgsr\\b", "GSR"], ["fq ?\\d+", "FQ"]]},
-       {"family": "EVO9", "fipe": {"brand": "Mitsubishi", "match": "^Lancer Evolut\\. VII/ VIII/ IX|^Lancer Evolut\\. IX", "versions": false}, "years": [2006, 2007], "name": "CT9A Evo IX", "color": "#3EBCAE", "smg_risk": false, "code": "\\bix\\b|evo(lution)? ?9\\b|\\bct9w\\b|wagon",
+       {"family": "EVO9", "manual_only": true, "fipe": {"brand": "Mitsubishi", "match": "^Lancer Evolut\\. VII/ VIII/ IX|^Lancer Evolut\\. IX", "versions": false}, "years": [2006, 2007], "name": "CT9A Evo IX", "color": "#3EBCAE", "smg_risk": false, "code": "\\bix\\b|evo(lution)? ?9\\b|\\bct9w\\b|wagon",
         "desc": "Mitsubishi Lancer Evolution IX CT9A 2006-2007 (US market; Japan from 2005), 4G63 2.0 turbo with MIVEC 290 cv; CT9W wagon in Japan",
         "trims": [["\\bmr\\b", "MR"], ["\\brs\\b", "RS"], ["\\bse\\b", "SE"], ["\\bgsr\\b", "GSR"], ["wagon", "Wagon"], ["fq ?\\d+", "FQ"]]},
-       {"family": "EVOX", "fipe": {"brand": "Mitsubishi", "match": "^Lancer Evol(ution|\\.) X", "versions": false}, "years": [2008, 2015], "name": "CZ4A Evo X", "color": "#2BAEA1", "smg_risk": true, "code": "evo(lution)? ?(x|10)\\b|\\bcz4a\\b",
+       {"family": "EVOX", "manual_trims": ["GSR", "Final Edition"], "fipe": {"brand": "Mitsubishi", "match": "^Lancer Evol(ution|\\.) X", "versions": false}, "years": [2008, 2015], "name": "CZ4A Evo X", "color": "#2BAEA1", "smg_risk": true, "code": "evo(lution)? ?(x|10)\\b|\\bcz4a\\b",
         "desc": "Mitsubishi Lancer Evolution X CZ4A 2008-2015 (Japan from 2007), 4B11 2.0 turbo 295 cv; GSR with the 5-speed manual, MR mostly with the TC-SST twin-clutch",
         "trims": [["final ?edition", "Final Edition"], ["\\bmr\\b", "MR"], ["\\bgsr\\b", "GSR"], ["\\bse\\b", "SE"]]}
      ],
@@ -454,11 +454,11 @@
     {"enabled": true, "model": "Impreza WRX STI", "brand": "Subaru", "recheck": true, "match": ["\\bsti\\b", "wrx|impreza|subaru"], "none": ["\\bvab?\\b|\\bgc8\\b|\\bgf8\\b|sti ?(look|style|wheels?|rims?|seats?|front|wing|spoiler|bumper|badges?)|\\bswap(ped)?\\b|scion|toyota|\\bfr ?s\\b|\\bbrz\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
      "bodies": ["sedan", "hatch"],
      "generations": [
-       {"family": "STI_GD", "fipe": {"brand": "Subaru", "match": "^Impreza (SD )?WRX STI", "versions": false}, "years": [2001, 2007], "name": "GD WRX STI", "color": "#B8CEFD", "smg_risk": false, "code": "\\bgd[bf]?\\b|blob ?eye|hawk ?eye|bug ?eye|peanut ?eye",
+       {"family": "STI_GD", "manual_only": true, "fipe": {"brand": "Subaru", "match": "^Impreza (SD )?WRX STI", "versions": false}, "years": [2001, 2007], "name": "GD WRX STI", "color": "#B8CEFD", "smg_risk": false, "code": "\\bgd[bf]?\\b|blob ?eye|hawk ?eye|bug ?eye|peanut ?eye",
         "body": "sedan",
         "desc": "Subaru Impreza WRX STI GD 2004-2007 in North America (GDB in Japan from 2000), EJ257 2.5 turbo 304 cv, 6-speed",
         "trims": [["spec ?c", "Spec C"], ["\\bra\\b", "RA"], ["\\bs20[2-4]\\b", "S20x"], ["limited", "Limited"], ["hawk ?eye", "Hawkeye"], ["blob ?eye", "Blobeye"], ["bug ?eye|peanut ?eye", "Bugeye"]]},
-       {"family": "STI_GR", "fipe": {"brand": "Subaru", "match": "^Impreza (SD )?WRX STI", "versions": false}, "years": [2008, 2014], "name": "GR WRX STI", "color": "#9CBBFD", "smg_risk": false, "code": "\\bgr[bf]?\\b|\\bgv[bf]?\\b",
+       {"family": "STI_GR", "manual_only": true, "fipe": {"brand": "Subaru", "match": "^Impreza (SD )?WRX STI", "versions": false}, "years": [2008, 2014], "name": "GR WRX STI", "color": "#9CBBFD", "smg_risk": false, "code": "\\bgr[bf]?\\b|\\bgv[bf]?\\b",
         "name_by_body": {"hatch": "GR WRX STI", "sedan": "GV WRX STI"},
         "desc": "Subaru Impreza WRX STI GR hatchback (2008-2014) and GV sedan (2011-2014), EJ257 2.5 turbo 309 cv, 6-speed",
         "trims": [["spec ?c", "Spec C"], ["launch ?edition", "Launch Edition"], ["special ?edition", "Special Edition"], ["limited|\\bltd\\b", "Limited"], ["sport ?tech", "Sport-tech"], ["\\bs206\\b", "S206"]]}
@@ -520,7 +520,7 @@
        {"family": "ZC6", "years": [2012, 2020], "name": "ZC6 BRZ", "color": "#85A8F6", "smg_risk": false, "code": "\\bzc6\\b",
         "desc": "Subaru BRZ ZC6 2012-2020 (North America 2013-2020), FA20 2.0 boxer 203 cv (208 cv with the manual from 2017)",
         "trims": [["\\bts\\b", "tS"], ["series ?\\.? ?(blue|gr[ae]y|yellow|hyperblue)", "Series edition"], ["hikari", "Hikari Edition"], ["raijin", "Raijin Edition"], ["sport ?tech", "Sport-tech"], ["\\brs\\b", "RS"], ["limited", "Limited"], ["premium", "Premium"]]},
-       {"family": "ZD8", "years": [2022, 2026], "name": "ZD8 BRZ", "color": "#7496E3", "smg_risk": false, "code": "\\bzd8\\b",
+       {"family": "ZD8", "manual_trims": ["tS"], "years": [2022, 2026], "name": "ZD8 BRZ", "color": "#7496E3", "smg_risk": false, "code": "\\bzd8\\b",
         "desc": "Subaru BRZ (ZD8) 2022-, 2.4 FA24 boxer (234 cv)"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/subaru/brz"]},
@@ -565,7 +565,7 @@
     {"enabled": true, "model": "1M", "brand": "BMW", "recheck": true, "match": ["\\b1 ?m\\b|\\b1 ?series ?m\\b", "bmw|coup|\\be82\\b|1 ?series"], "none": ["m ?sport|m ?package|m ?pkg|m ?performance|m ?tech|\\b1[23]\\d ?i\\b|\\bx1\\b|\\bm1\\b|\\bm ?1[34]\\d|\\bf2[01]\\b|\\bf40\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
      "bodies": ["coupe"],
      "generations": [
-       {"family": "E82_1M", "years": [2011, 2012], "name": "E82 1M", "color": "#A593ED", "smg_risk": false, "code": "\\be82\\b",
+       {"family": "E82_1M", "manual_only": true, "years": [2011, 2012], "name": "E82 1M", "color": "#A593ED", "smg_risk": false, "code": "\\be82\\b",
         "desc": "BMW 1 Series M Coupe (1M) E82 2011, N54 3.0 twin turbo 340 cv, 6-speed manual only"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/bmw/series-1"]},
@@ -645,11 +645,11 @@
        {"family": "C5", "years": [1997, 2004], "name": "C5 Corvette", "color": "#94C16F", "smg_risk": false, "code": "\\bc5\\b",
         "desc": "Chevrolet Corvette C5 1997-2004, LS1 5.7 V8 350-355 cv; 6-speed manual (Tremec T56) in the rear transaxle",
         "trims": [["\\bz ?51\\b", "Z51"], ["\\bfrc\\b|fixed ?roof|hard ?top", "Fixed-roof (FRC)"], ["50th", "50th Anniversary"], ["commemorative", "Commemorative Edition"], ["pace ?car", "Pace Car"], ["targa", "Targa"]],
-        "split": [{"match": "\\bz[ -]?06\\b", "family": "C5Z06", "name": "C5 Corvette Z06", "color": "#80B351", "body": "coupe", "desc": "Chevrolet Corvette Z06 C5 2001-2004, LS6 5.7 V8 390 cv (2001), 411 cv (2002-2004), fixed-roof hardtop, manual only", "trims": [["commemorative", "Commemorative Edition"], [".", "Z06"]]}]},
+        "split": [{"match": "\\bz[ -]?06\\b", "family": "C5Z06", "manual_only": true, "name": "C5 Corvette Z06", "color": "#80B351", "body": "coupe", "desc": "Chevrolet Corvette Z06 C5 2001-2004, LS6 5.7 V8 390 cv (2001), 411 cv (2002-2004), fixed-roof hardtop, manual only", "trims": [["commemorative", "Commemorative Edition"], [".", "Z06"]]}]},
        {"family": "C6", "years": [2005, 2013], "name": "C6 Corvette", "color": "#8CB867", "smg_risk": false, "code": "\\bc6\\b",
         "desc": "Chevrolet Corvette C6 2005-2013: LS2 6.0 V8 406 cv to 2007, LS3 6.2 436 cv (442 cv with the NPP exhaust) from 2008; Grand Sport 2010-2013",
         "trims": [["grand ?sport|\\bgs\\b", "Grand Sport"], ["\\bz ?51\\b", "Z51"], ["\\b[34]lt\\b", "3LT/4LT"], ["\\b[12]lt\\b", "1LT/2LT"], ["\\b427\\b", "427 Convertible"], ["60th", "60th Anniversary"], ["targa", "Targa"]],
-        "split": [{"match": "\\bzr[ -]?1\\b|\\b3zr\\b", "family": "C6ZR1", "name": "C6 Corvette ZR1", "color": "#78AB49", "body": "coupe", "desc": "Chevrolet Corvette ZR1 C6 2009-2013, LS9 6.2 supercharged V8 647 cv", "trims": [["\\b3zr\\b", "3ZR"], [".", "ZR1"]]}, {"match": "\\bz[ -]?06\\b", "family": "C6Z06", "name": "C6 Corvette Z06", "color": "#78AB49", "body": "coupe", "desc": "Chevrolet Corvette Z06 C6 2006-2013, LS7 7.0 V8 512 cv, aluminium frame", "trims": [["carbon", "Carbon Limited Edition"], ["\\b3lz\\b", "3LZ"], ["\\b2lz\\b", "2LZ"], ["\\b1lz\\b", "1LZ"], [".", "Z06"]]}]}
+        "split": [{"match": "\\bzr[ -]?1\\b|\\b3zr\\b", "family": "C6ZR1", "manual_only": true, "name": "C6 Corvette ZR1", "color": "#78AB49", "body": "coupe", "desc": "Chevrolet Corvette ZR1 C6 2009-2013, LS9 6.2 supercharged V8 647 cv", "trims": [["\\b3zr\\b", "3ZR"], [".", "ZR1"]]}, {"match": "\\bz[ -]?06\\b", "family": "C6Z06", "manual_only": true, "name": "C6 Corvette Z06", "color": "#78AB49", "body": "coupe", "desc": "Chevrolet Corvette Z06 C6 2006-2013, LS7 7.0 V8 512 cv, aluminium frame", "trims": [["carbon", "Carbon Limited Edition"], ["\\b3lz\\b", "3LZ"], ["\\b2lz\\b", "2LZ"], ["\\b1lz\\b", "1LZ"], [".", "Z06"]]}]}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/chevrolet/corvette"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/corvette"],
                   "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Corvette"],
@@ -670,11 +670,11 @@
     {"enabled": true, "model": "Gol GTI", "brand": "Volkswagen", "recheck": true, "match": ["\\bgol\\b", "\\bgti\\b"], "none": ["saveiro|parati|voyage|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "GOL_GTI1", "fipe": {"brand": "VW", "match": "^Gol GTi 2\\.0", "versions": false}, "years": [1989, 1994], "name": "G1 Gol GTI", "color": "#95C7FA", "smg_risk": false, "code": "\\bquadrado\\b|\\bg1\\b",
+       {"family": "GOL_GTI1", "confirm": "gti", "manual_only": true, "fipe": {"brand": "VW", "match": "^Gol GTi 2\\.0", "versions": false}, "years": [1989, 1994], "name": "G1 Gol GTI", "color": "#95C7FA", "smg_risk": false, "code": "\\bquadrado\\b|\\bg1\\b",
         "desc": "VW Gol GTI (1st gen, 'quadrado') 1989-1994, AP-2000 with fuel injection (120 cv): Brazil's first injected car"},
-       {"family": "GOL_GTI2", "fipe": {"brand": "VW", "match": "^Gol GTi", "versions": false}, "years": [1995, 1999], "name": "G2 Gol GTI", "color": "#8FC0F4", "smg_risk": false, "code": "\\bbolinha\\b|\\bg2\\b|16v",
+       {"family": "GOL_GTI2", "confirm": "gti", "manual_only": true, "fipe": {"brand": "VW", "match": "^Gol GTi", "versions": false}, "years": [1995, 1999], "name": "G2 Gol GTI", "color": "#8FC0F4", "smg_risk": false, "code": "\\bbolinha\\b|\\bg2\\b|16v",
         "desc": "VW Gol GTI 'bolinha' 1995-1999: 2.0 8V, then 2.0 16V from 1996 (145 cv)"},
-       {"family": "GOL_GTI3", "fipe": {"brand": "VW", "match": "^Gol GTi 2000 16V", "versions": false}, "years": [2000, 2001], "name": "G3 Gol GTI", "color": "#83B4E7", "smg_risk": false, "code": "\\bg3\\b",
+       {"family": "GOL_GTI3", "confirm": "gti", "manual_only": true, "fipe": {"brand": "VW", "match": "^Gol GTi 2000 16V", "versions": false}, "years": [2000, 2001], "name": "G3 Gol GTI", "color": "#83B4E7", "smg_risk": false, "code": "\\bg3\\b",
         "desc": "VW Gol GTI G3 2000-2001, 2.0 16V (153 cv)"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/volkswagen/gol/gti"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1989/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1990/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1991/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1992/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1995/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1996/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1997/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1998/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1999/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-2000/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-2001/s/cambio-manual"],
@@ -684,17 +684,18 @@
     {"enabled": true, "model": "Gol GTS", "brand": "Volkswagen", "recheck": true, "match": ["\\bgol\\b", "\\bgts\\b"], "none": ["saveiro|parati|voyage|\\bgti\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "GOL_GTS", "years": [1987, 1994], "name": "G1 Gol GTS", "color": "#9ECCFD", "smg_risk": false,
+       {"family": "GOL_GTS", "confirm": "gts", "manual_only": true, "years": [1987, 1994], "name": "G1 Gol GTS", "color": "#9ECCFD", "smg_risk": false,
         "desc": "VW Gol GTS 1987-1994, AP 1.8 (94-99 cv): the Escort XR3's rival"}
      ],
      "searches": {"mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1987/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1988/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1989/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1990/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1991/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1992/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/gol/ano-1994/s/cambio-manual"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=gol%20gts"], ["Mercado Livre", "https://lista.mercadolivre.com.br/gol-gts"]]},
 
-    {"enabled": true, "model": "Golf GTI", "brand": "Volkswagen", "recheck": true, "match": ["\\bgolf\\b", "\\bgti\\b"], "none": ["\\bvr6\\b|polo|jetta|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+    {"enabled": true, "model": "Golf GTI", "other_models": "\\bgol\\b|\\bpolo\\b|\\bbora\\b|\\bfox\\b", "brand": "Volkswagen", "recheck": true, "match": ["\\bgolf\\b", "\\bgti\\b"], "none": ["\\bvr6\\b|polo|jetta|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "GOLF4_GTI", "fipe": {"brand": "VW", "match": "^Golf GTi? 1\\.8 (Turbo|Mi.*Turbo)", "versions": false}, "years": [1999, 2008], "name": "Mk4 Golf GTI", "color": "#89BAED", "smg_risk": false, "code": "\\bmk ?4\\b|\\bmk ?iv\\b|1\\.8 ?t",
-        "desc": "VW Golf GTI Mk4 (built in Brazil) 1999-2008, 1.8 20V turbo (180 cv; 193 cv on high-octane fuel from 2007)"}
+       {"family": "GOLF4_GTI", "confirm": "gti|turbo|1[.,]8 ?t", "none_text": "\\b1[.,]6\\b|sportline|\\bflash\\b|comfortline|generation", "fipe": {"brand": "VW", "match": "^Golf GTi? 1\\.8 (Turbo|Mi.*Turbo)", "versions": false}, "years": [1999, 2008], "name": "Mk4 Golf GTI", "color": "#89BAED", "smg_risk": false, "code": "\\bmk ?4\\b|\\bmk ?iv\\b|1\\.8 ?t",
+        "trims": [["193|vr6", "193 cv"], ["180", "180 cv"]],
+         "desc": "VW Golf GTI Mk4 (built in Brazil) 1999-2008, 1.8 20V turbo (180 cv; 193 cv on high-octane fuel from 2007)"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/volkswagen/golf/gti"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2000/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2001/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2002/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2003/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2004/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2005/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2006/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2007/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/volkswagen/golf/ano-2008/s/cambio-manual"],
                   "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Volkswagen&model=Golf&transmission=manual&minYear=1999&maxYear=2008"],
@@ -704,9 +705,9 @@
     {"enabled": true, "model": "Escort XR3", "brand": "Ford", "recheck": true, "match": ["\\bescort\\b", "\\bxr ?3\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch", "conv"],
      "generations": [
-       {"family": "XR3_MK3", "fipe": {"brand": "Ford", "match": "^Escort XR3 1\\.8 / 1\\.6", "versions": false}, "years": [1983, 1992], "name": "Mk3 Escort XR3", "color": "#A4CDEA", "smg_risk": false,
+       {"family": "XR3_MK3", "confirm": "xr ?-?3", "manual_only": true, "fipe": {"brand": "Ford", "match": "^Escort XR3 1\\.8 / 1\\.6", "versions": false}, "years": [1983, 1992], "name": "Mk3 Escort XR3", "color": "#A4CDEA", "smg_risk": false,
         "desc": "Ford Escort XR3 1983-1992: 1.6 CHT, then AP 1.8 from 1989; convertible from 1985"},
-       {"family": "XR3_MK5", "fipe": {"brand": "Ford", "match": "^Escort XR3 2\\.0i", "versions": false}, "years": [1993, 1996], "name": "Mk5 Escort XR3", "color": "#9EC6E3", "smg_risk": false,
+       {"family": "XR3_MK5", "confirm": "xr ?-?3", "manual_only": true, "fipe": {"brand": "Ford", "match": "^Escort XR3 2\\.0i", "versions": false}, "years": [1993, 1996], "name": "Mk5 Escort XR3", "color": "#9EC6E3", "smg_risk": false,
         "desc": "Ford Escort XR3 1993-1996, 2.0 (Autolatina AP); convertible"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/ford/escort/xr3"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1983/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1984/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1985/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1986/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1987/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1988/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1989/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1990/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1991/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1992/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1995/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/ford/escort/ano-1996/s/cambio-manual"],
@@ -714,10 +715,10 @@
                   "socarrao": ["https://www.socarrao.com.br/ford/escort"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=escort%20xr3"], ["Mercado Livre", "https://lista.mercadolivre.com.br/escort-xr3"]]},
 
-    {"enabled": true, "model": "Kadett GSi", "brand": "Chevrolet", "recheck": true, "match": ["\\bkadett\\b", "\\bgsi\\b"], "none": ["ipanema|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+    {"enabled": true, "model": "Kadett GSi", "other_models": "monza|opala|chevette|vectra|corsa|astra", "brand": "Chevrolet", "recheck": true, "match": ["\\bkadett\\b", "\\bgsi\\b"], "none": ["ipanema|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch", "conv"],
      "generations": [
-       {"family": "KADETT_GSI", "fipe": {"brand": "GM", "match": "^Kadett GSi", "versions": false}, "years": [1991, 1995], "name": "Kadett GSi", "color": "#A4D27F", "smg_risk": false,
+       {"family": "KADETT_GSI", "confirm": "gsi", "none_text": "\\bgls?\\b|\\bsle?\\b|\\b1[.,]8\\b|ipanema|\\bturim\\b", "manual_only": true, "fipe": {"brand": "GM", "match": "^Kadett GSi", "versions": false}, "years": [1991, 1995], "name": "Kadett GSi", "color": "#A4D27F", "smg_risk": false,
         "desc": "Chevrolet Kadett GSi 1991-1995, 2.0 with fuel injection (121 cv), Recaro seats, digital dash; convertible"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/chevrolet/kadett/gsi"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1991/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1992/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/kadett/ano-1995/s/cambio-manual"],
@@ -725,44 +726,48 @@
                   "socarrao": ["https://www.socarrao.com.br/chevrolet/kadett"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=kadett%20gsi"], ["Mercado Livre", "https://lista.mercadolivre.com.br/kadett-gsi"]]},
 
-    {"enabled": true, "model": "Vectra GSi", "brand": "Chevrolet", "recheck": true, "match": ["\\bvectra\\b", "\\bgsi\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+    {"enabled": true, "model": "Vectra GSi", "other_models": "monza|opala|kadett|omega|corsa|astra", "brand": "Chevrolet", "recheck": true, "match": ["\\bvectra\\b", "\\bgsi\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["sedan"],
      "generations": [
-       {"family": "VECTRA_GSI", "fipe": {"brand": "GM", "match": "^Vectra GSi", "versions": false}, "years": [1993, 1996], "name": "Vectra A GSi", "color": "#9CC977", "smg_risk": false,
+       {"family": "VECTRA_GSI", "confirm": "gsi", "none_text": "\\bgls?\\b|\\bcd\\b|\\b2[.,]2\\b|elegance|expression", "manual_only": true, "fipe": {"brand": "GM", "match": "^Vectra GSi", "versions": false}, "years": [1993, 1996], "name": "Vectra A GSi", "color": "#9CC977", "smg_risk": false,
         "desc": "Chevrolet Vectra GSi 1993-1996, 2.0 16V (150 cv)"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/chevrolet/vectra/gsi"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/vectra/ano-1993/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/vectra/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/vectra/ano-1995/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/vectra/ano-1996/s/cambio-manual"],
                   "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Vectra&maxYear=1997"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=vectra%20gsi"], ["Mercado Livre", "https://lista.mercadolivre.com.br/vectra-gsi"]]},
 
-    {"enabled": true, "model": "Omega", "brand": "Chevrolet", "recheck": true, "match": ["\\bomega\\b"], "none": ["suprema|\\bgls\\b ?2\\.[02]|\\b2\\.[02]\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+    {"enabled": true, "model": "Omega", "other_models": "opala|monza|vectra|kadett", "brand": "Chevrolet", "recheck": true, "match": ["\\bomega\\b"], "none": ["suprema|\\bgls\\b ?2\\.[02]|\\b2\\.[02]\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["sedan"],
      "generations": [
-       {"family": "OMEGA_A", "fipe": {"brand": "GM", "match": "^Omega (CD|GLS|GL|Diamond)", "versions": false}, "years": [1992, 1998], "name": "Omega A (6 cyl)", "color": "#A0CD7B", "smg_risk": false,
-        "desc": "Chevrolet Omega 1992-1998 (Brazilian-built): 3.0 then 4.1 straight-six (CD, GLS)"}
+       {"family": "OMEGA_A", "none_text": "\\b2[.,][02]\\b(?!\\d)", "fipe": {"brand": "GM", "match": "^Omega (CD|GLS|GL|Diamond)", "versions": false}, "years": [1992, 1998], "name": "Omega A (6 cyl)", "color": "#A0CD7B", "smg_risk": false,
+        "trims": [["\\bcd\\b", "CD"], ["\\bgls\\b", "GLS"], ["diamond", "Diamond"]],
+         "desc": "Chevrolet Omega 1992-1998 (Brazilian-built): 3.0 then 4.1 straight-six (CD, GLS)"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/chevrolet/omega"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/omega/s/cambio-manual"],
                   "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Omega&maxYear=1998"],
                   "socarrao": ["https://www.socarrao.com.br/chevrolet/omega"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=omega%20cd"], ["Mercado Livre", "https://lista.mercadolivre.com.br/chevrolet-omega-cd"]]},
 
-    {"enabled": true, "model": "Opala", "brand": "Chevrolet", "recheck": true, "match": ["\\bopala\\b"], "none": ["caravan|\\bmini ?opala\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+    {"enabled": true, "model": "Opala", "other_models": "kadett|chevette|monza|omega", "brand": "Chevrolet", "recheck": true, "match": ["\\bopala\\b"], "none": ["caravan|\\bmini ?opala\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["sedan", "coupe"],
      "generations": [
        {"family": "OPALA", "fipe": {"brand": "GM", "match": "^Opala", "versions": false}, "years": [1969, 1992], "name": "Opala", "color": "#B1DE8B", "smg_risk": false,
-        "split": [{"match": "\\bss\\b|\\bss ?[46]\\b", "family": "OPALA_SS", "name": "Opala SS", "color": "#9CD06E", "desc": "Chevrolet Opala SS, the sporty version (six-cylinder 4.1 SS6 most wanted)"}],
-        "desc": "Chevrolet Opala 1969-1992: four or six cylinders (4.1 '250'); SS, Comodoro, Diplomata"}
+        "split": [{"match": "\\bss\\b|\\bss ?[46]\\b", "family": "OPALA_SS", "confirm": "\\bss\\b", "none_text": "comodoro|diplomata", "name": "Opala SS", "color": "#9CD06E", "desc": "Chevrolet Opala SS, the sporty version (six-cylinder 4.1 SS6 most wanted)"}],
+        "trims": [["diplomata", "Diplomata"], ["comodoro", "Comodoro"], ["gran ?luxo", "Gran Luxo"], ["de ?luxo|\\bluxo\\b", "Luxo"], ["especial", "Especial"]],
+         "trims2": [["\\b4[.,]1\\b|\\b250\\b|6 ?c(c|il)", "4.1"], ["\\b2[.,]5\\b|\\b151\\b|4 ?c(c|il)", "2.5"]],
+         "desc": "Chevrolet Opala 1969-1992: four or six cylinders (4.1 '250'); SS, Comodoro, Diplomata"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/chevrolet/opala"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/opala"],
                   "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Opala"],
                   "socarrao": ["https://www.socarrao.com.br/chevrolet/opala"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=opala"], ["Mercado Livre", "https://lista.mercadolivre.com.br/chevrolet-opala"]]},
 
-    {"enabled": true, "model": "Chevette", "brand": "Chevrolet", "recheck": true, "match": ["\\bchevette\\b"], "none": ["marajo|chevy ?500|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+    {"enabled": true, "model": "Chevette", "other_models": "monza|opala|kadett|marajo|chevy 500|omega", "brand": "Chevrolet", "recheck": true, "match": ["\\bchevette\\b"], "none": ["marajo|chevy ?500|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["sedan", "hatch", "coupe"],
      "generations": [
        {"family": "CHEVETTE", "fipe": {"brand": "GM", "match": "^Chevette L ", "versions": false}, "years": [1973, 1994], "name": "Chevette", "color": "#ACDA87", "smg_risk": false,
-        "desc": "Chevrolet Chevette 1973-1994, rear-wheel drive 1.4 / 1.6"}
+        "trims": [["\\bgp\\b", "GP"], ["\\bs/?r\\b", "S/R"], ["junior", "Junior"], ["\\bdl\\b", "DL"], ["\\bsl ?/? ?e\\b", "SL/E"], ["\\bsl\\b", "SL"], ["\\bl\\b", "L"]],
+         "desc": "Chevrolet Chevette 1973-1994, rear-wheel drive 1.4 / 1.6"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/chevrolet/chevette"],
                   "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Chevette"],
@@ -772,7 +777,7 @@
     {"enabled": true, "model": "Uno Turbo", "brand": "Fiat", "recheck": true, "match": ["\\buno\\b", "\\bturbo\\b"], "none": ["\\bmille\\b ?(fire|way)?$|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "UNO_TURBO", "fipe": {"brand": "Fiat", "match": "^Uno Turbo", "versions": false}, "years": [1994, 1996], "name": "Uno Turbo i.e.", "color": "#FDA8AE", "smg_risk": false,
+       {"family": "UNO_TURBO", "confirm": "turbo", "none_text": "\\bmille\\b|\\b1[.,]0\\b|vivace", "manual_only": true, "fipe": {"brand": "Fiat", "match": "^Uno Turbo", "versions": false}, "years": [1994, 1996], "name": "Uno Turbo i.e.", "color": "#FDA8AE", "smg_risk": false,
         "desc": "Fiat Uno Turbo i.e. 1994-1996, 1.4 turbo (118 cv): Brazil's first factory turbo"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/fiat/uno/1994", "https://napista.com.br/busca/fiat/uno/1995", "https://napista.com.br/busca/fiat/uno/1996"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/uno/ano-1994/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/uno/ano-1995/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/uno/ano-1996/s/cambio-manual"],
@@ -782,7 +787,7 @@
     {"enabled": true, "model": "Tempra Turbo", "brand": "Fiat", "recheck": true, "match": ["\\btempra\\b", "\\bturbo\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["coupe", "sedan"],
      "generations": [
-       {"family": "TEMPRA_TURBO", "fipe": {"brand": "Fiat", "match": "^Tempra.*Turbo", "versions": false}, "years": [1994, 1996], "name": "Tempra Turbo", "color": "#FEB9BD", "smg_risk": false,
+       {"family": "TEMPRA_TURBO", "confirm": "turbo", "none_text": "\\b8v\\b|\\bouro\\b", "manual_only": true, "fipe": {"brand": "Fiat", "match": "^Tempra.*Turbo", "versions": false}, "years": [1994, 1996], "name": "Tempra Turbo", "color": "#FEB9BD", "smg_risk": false,
         "desc": "Fiat Tempra Turbo 1994-1996, 2.0 8V turbo (165 cv); two-door body unique to Brazil"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/fiat/tempra"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/tempra"],
@@ -793,7 +798,7 @@
     {"enabled": true, "model": "Marea Turbo", "brand": "Fiat", "recheck": true, "match": ["\\bmarea\\b", "\\bturbo\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["sedan", "wagon"],
      "generations": [
-       {"family": "MAREA_TURBO", "fipe": {"brand": "Fiat", "match": "^Marea (Weekend )?Turbo", "versions": false}, "years": [1999, 2006], "name": "Marea Turbo", "color": "#FB979F", "smg_risk": false,
+       {"family": "MAREA_TURBO", "confirm": "turbo", "none_text": "\\b1[.,][68]\\b|\\b2[.,]4\\b|weekend", "manual_only": true, "fipe": {"brand": "Fiat", "match": "^Marea (Weekend )?Turbo", "versions": false}, "years": [1999, 2006], "name": "Marea Turbo", "color": "#FB979F", "smg_risk": false,
         "desc": "Fiat Marea Turbo and Weekend Turbo 1999-2006, 2.0 20V five-cylinder turbo (182 cv)"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/fiat/marea/manual"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/marea"],
@@ -801,10 +806,10 @@
                   "socarrao": ["https://www.socarrao.com.br/fiat/marea"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=marea%20turbo"], ["Mercado Livre", "https://lista.mercadolivre.com.br/marea-turbo"]]},
 
-    {"enabled": true, "model": "Punto T-Jet", "brand": "Fiat", "recheck": true, "match": ["\\bpunto\\b", "t ?jet\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+    {"enabled": true, "model": "Punto T-Jet", "other_models": "\\bbravo\\b|\\blinea\\b|\\bpalio\\b|\\buno\\b|\\b500\\b", "brand": "Fiat", "recheck": true, "match": ["\\bpunto\\b", "t ?jet\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "PUNTO_TJET", "fipe": {"brand": "Fiat", "match": "^Punto T-JET", "versions": false}, "years": [2009, 2017], "name": "Punto T-Jet", "color": "#EF8C95", "smg_risk": false,
+       {"family": "PUNTO_TJET", "confirm": "t ?-?jet|turbo", "none_text": "attract?ive|\\batract?iv|\\batrativ|\\belx\\b|essence|sporting|\\b1[.,][68]\\b|\\b1[.,]4 (8v|fire)|fire flex", "manual_only": true, "fipe": {"brand": "Fiat", "match": "^Punto T-JET", "versions": false}, "years": [2009, 2017], "name": "Punto T-Jet", "color": "#EF8C95", "smg_risk": false,
         "desc": "Fiat Punto T-Jet 2009-2017, 1.4 16V turbo (152 cv), 5-speed manual"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/fiat/punto/t-jet"],
@@ -815,7 +820,7 @@
     {"enabled": true, "model": "Sandero R.S.", "brand": "Renault", "recheck": true, "match": ["\\bsandero\\b", "\\br\\.? ?s\\b|\\brs\\b"], "none": ["stepway|gt ?line|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "SANDERO_RS", "fipe": {"brand": "Renault", "match": "^SANDERO RS", "versions": false}, "years": [2015, 2021], "name": "Sandero R.S. 2.0", "color": "#D2B152", "smg_risk": false,
+       {"family": "SANDERO_RS", "confirm": "\\br\\.?s\\b|racing|2[.,]0", "none_text": "stepway|expression|authentique|privilege|\\b1[.,][06]\\b|gt ?line", "manual_only": true, "fipe": {"brand": "Renault", "match": "^SANDERO RS", "versions": false}, "years": [2015, 2021], "name": "Sandero R.S. 2.0", "color": "#D2B152", "smg_risk": false,
         "desc": "Renault Sandero R.S. 2.0 2015-2021, 2.0 16V (150 cv), 6-speed manual; about 4,600 built"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/renault/sandero/rs"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/renault/sandero/s/cambio-manual"],
@@ -825,7 +830,7 @@
     {"enabled": true, "model": "DS3", "brand": "Citroën", "recheck": true, "match": ["\\bds ?3\\b"], "none": ["crossback|e ?tense|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "DS3_THP", "fipe": {"brand": "Citroën", "match": "^DS3", "versions": false}, "years": [2012, 2016], "name": "DS3 THP", "color": "#D5A0D0", "smg_risk": false,
+       {"family": "DS3_THP", "manual_only": true, "fipe": {"brand": "Citroën", "match": "^DS3", "versions": false}, "years": [2012, 2016], "name": "DS3 THP", "color": "#D5A0D0", "smg_risk": false,
         "desc": "Citroën DS3 1.6 THP (165 cv), 6-speed manual"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/citroen/ds3"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/citroen/ds3"],
@@ -836,7 +841,7 @@
     {"enabled": true, "model": "Ka Sport", "brand": "Ford", "recheck": true, "match": ["\\bka\\b", "\\bsport\\b"], "none": ["\\bka ?\\+|sedan|\\bse\\b ?plus|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "KA_SPORT", "fipe": {"brand": "Ford", "match": "^Ka Sport", "versions": false}, "years": [2008, 2021], "name": "Ka Sport", "color": "#90B8D5", "smg_risk": false,
+       {"family": "KA_SPORT", "confirm": "sport|1[.,]6", "none_text": "\\b1[.,][05]\\b(?!\\d)", "manual_only": true, "fipe": {"brand": "Ford", "match": "^Ka Sport", "versions": false}, "years": [2008, 2021], "name": "Ka Sport", "color": "#90B8D5", "smg_risk": false,
         "desc": "Ford Ka Sport (1.6 hatch)"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/ford/ka/sport"]},
@@ -845,7 +850,7 @@
     {"enabled": true, "model": "208 GT", "brand": "Peugeot", "recheck": true, "match": ["\\b208\\b", "\\bgt\\b|\\bgti\\b"], "none": ["gt ?line|griffe|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "P208_GT", "fipe": {"brand": "Peugeot", "match": "^208 GT 1\\.6 THP", "versions": false}, "years": [2015, 2019], "name": "208 GT 1.6 THP", "color": "#7DC3C2", "smg_risk": false,
+       {"family": "P208_GT", "confirm": "\\bgt\\b|thp|turbo", "none_text": "griffe|allure|\\bactive\\b|\\b1[.,][25]\\b", "manual_only": true, "fipe": {"brand": "Peugeot", "match": "^208 GT 1\\.6 THP", "versions": false}, "years": [2015, 2019], "name": "208 GT 1.6 THP", "color": "#7DC3C2", "smg_risk": false,
         "desc": "Peugeot 208 GT, 1.6 THP turbo, 6-speed manual"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/peugeot/208/2015/manual", "https://napista.com.br/busca/peugeot/208/2016/manual", "https://napista.com.br/busca/peugeot/208/2017/manual", "https://napista.com.br/busca/peugeot/208/2018/manual", "https://napista.com.br/busca/peugeot/208/2019/manual"],
@@ -855,7 +860,7 @@
     {"enabled": true, "model": "500 Abarth", "brand": "Fiat", "recheck": true, "match": ["\\b500\\b", "\\babarth\\b"], "none": ["pulse|fastback|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch", "conv"],
      "generations": [
-       {"family": "F500_ABARTH", "fipe": {"brand": "Fiat", "match": "^500 ABARTH", "versions": false}, "years": [2014, 2019], "name": "500 Abarth", "color": "#D87880", "smg_risk": false,
+       {"family": "F500_ABARTH", "confirm": "abarth", "none_text": "\\bcult\\b|lounge|sport air|dualogic|\\b8v\\b", "manual_only": true, "fipe": {"brand": "Fiat", "match": "^500 ABARTH", "versions": false}, "years": [2014, 2019], "name": "500 Abarth", "color": "#D87880", "smg_risk": false,
         "desc": "Fiat 500 Abarth, 1.4 turbo MultiAir, 5-speed manual"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/fiat/500"],
@@ -935,11 +940,11 @@
                   "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Volkswagen&model=SP2"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=vw%20sp2"], ["Mercado Livre", "https://lista.mercadolivre.com.br/vw-sp2"]]},
 
-    {"enabled": true, "model": "Monza", "brand": "Chevrolet", "recheck": true, "match": ["\\bmonza\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+    {"enabled": true, "model": "Monza", "other_models": "chevette|kadett|opala|vectra|omega", "brand": "Chevrolet", "recheck": true, "match": ["\\bmonza\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["sedan", "hatch"],
      "generations": [
        {"family": "MONZA", "fipe": {"brand": "GM", "match": "^Monza", "versions": false}, "years": [1982, 1996], "name": "Monza", "color": "#A8D683", "smg_risk": false,
-        "trims": [["\\bs/?r\\b", "S/R"], ["classic", "Classic"], ["\\bgls\\b", "GLS"]],
+        "trims": [["\\bs/?r\\b", "S/R"], ["classic", "Classic"], ["\\b650\\b|barcelona|\\bclub\\b|hi ?tech", "Special"], ["\\bgls\\b", "GLS"], ["\\bsl ?/? ?e\\b", "SL/E"], ["\\bsl\\b", "SL"]],
         "desc": "Chevrolet Monza 1982-1996: 1.6, 1.8 and 2.0 (S/R, Classic, GLS)"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/chevrolet/monza"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/chevrolet/monza"],
@@ -950,17 +955,17 @@
     {"enabled": true, "model": "Corsa GSi", "brand": "Chevrolet", "recheck": true, "match": ["\\bcorsa\\b", "\\bgsi\\b"], "none_desc": ["corsa (wind|super|wagon|sedan)|motor 1\\.[04]\\b|\\b1\\.0 (a gasolina|8v|mpfi)"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "CORSA_GSI", "fipe": {"brand": "GM", "match": "^Corsa GSi", "versions": false}, "years": [1994, 1997], "name": "Corsa GSi", "color": "#98C573", "smg_risk": false,
+       {"family": "CORSA_GSI", "confirm": "gsi", "manual_only": true, "fipe": {"brand": "GM", "match": "^Corsa GSi", "versions": false}, "years": [1994, 1997], "name": "Corsa GSi", "color": "#98C573", "smg_risk": false,
         "desc": "Chevrolet Corsa GSi 1994-1997, 1.6 16V (108 cv)"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/chevrolet/corsa/1995", "https://napista.com.br/busca/chevrolet/corsa/1996", "https://napista.com.br/busca/chevrolet/corsa/1997"],
                   "chavesnamao": ["https://www.chavesnamao.com.br/api/mcp?brand=Chevrolet&model=Corsa&transmission=manual&minYear=1994&maxYear=1997"]},
      "links": [["OLX", "https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios?q=corsa%20gsi"], ["Mercado Livre", "https://lista.mercadolivre.com.br/corsa-gsi"]]},
 
-    {"enabled": true, "model": "Bravo T-Jet", "brand": "Fiat", "recheck": true, "match": ["\\bbravo\\b", "t ?-?jet"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+    {"enabled": true, "model": "Bravo T-Jet", "other_models": "\\bpunto\\b|\\blinea\\b|\\bstilo\\b", "brand": "Fiat", "recheck": true, "match": ["\\bbravo\\b", "t ?-?jet"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch"],
      "generations": [
-       {"family": "BRAVO_TJET", "fipe": {"brand": "Fiat", "match": "^Bravo T-JET", "versions": false}, "years": [2011, 2016], "name": "Bravo T-Jet", "color": "#E3828A", "smg_risk": false,
+       {"family": "BRAVO_TJET", "confirm": "t ?-?jet|turbo", "none_text": "essence|absolute|sporting|black ?motion|wolverine|\\b1[.,]8\\b|dualogic", "manual_only": true, "fipe": {"brand": "Fiat", "match": "^Bravo T-JET", "versions": false}, "years": [2011, 2016], "name": "Bravo T-Jet", "color": "#E3828A", "smg_risk": false,
         "desc": "Fiat Bravo T-Jet 2011-2016, 1.4 16V turbo (152 cv), 6-speed manual"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/fiat/bravo"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/fiat/bravo/s/cambio-manual"],
@@ -970,7 +975,7 @@
     {"enabled": true, "model": "Cooper 1.6", "brand": "MINI", "recheck": true, "match": ["\\bmini\\b", "\\bcooper\\b"], "none": ["\\bcooper ?-?s\\b|\\b1[. ]6 s\\b|\\b211 ?cv\\b|\\bjcw\\b|john ?cooper|works|\\bone\\b|turbo|\\bsd\\b|\\bcooper ?d\\b|diesel|country|\\ball ?4\\b|clubman|paceman|roadster|\\bcoup[eé]|\\bcup[eê]|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch", "conv"],
      "generations": [
-       {"family": "R56_COOPER", "fipe": {"brand": "MINI", "match": "^COOPER (Cabrio |Cabriolet |Conv\\. )?1\\.6", "versions": false}, "years": [2011, 2013], "name": "R56 Cooper 1.6", "name_by_body": {"hatch": "R56 Cooper 1.6", "conv": "R57 Cooper 1.6 Cabrio"}, "color": "#7EB6E0", "smg_risk": false, "allow_auto": true, "code": "\\br5[67]\\b",
+       {"family": "R56_COOPER", "none_text": "clubman|countryman|paceman|\\broadster\\b", "fipe": {"brand": "MINI", "match": "^COOPER (Cabrio |Cabriolet |Conv\\. )?1\\.6", "versions": false}, "years": [2011, 2013], "name": "R56 Cooper 1.6", "name_by_body": {"hatch": "R56 Cooper 1.6", "conv": "R57 Cooper 1.6 Cabrio"}, "color": "#7EB6E0", "smg_risk": false, "allow_auto": true, "code": "\\br5[67]\\b",
         "desc": "MINI Cooper 2011-2013 (R56 hatch, R57 convertible), 1.6 16V N16 naturally aspirated (122 cv), 6-speed manual or 6-speed automatic; not the Cooper S or JCW (turbo)"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/mini/cooper/2011", "https://napista.com.br/busca/mini/cooper/2012", "https://napista.com.br/busca/mini/cooper/2013"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2011/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2012/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2013/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2011/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2012/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2013/s/cambio-automatico"],
@@ -981,9 +986,9 @@
     {"enabled": true, "model": "Cooper S / JCW", "brand": "MINI", "recheck": true, "match": ["\\bmini\\b", "\\bcooper ?s\\b|\\b1[. ]6 s\\b|\\b211 ?cv\\b|\\bjcw\\b|\\bjohn\\b|\\bworks\\b"], "none": ["country|\\ball ?4\\b|clubman|paceman|roadster|\\bcoup[eé]|\\bcup[eê]\\b|\\bone\\b|\\bgp\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
      "bodies": ["hatch", "conv"],
      "generations": [
-       {"family": "R56_JCW", "need": "\\bjcw\\b|\\bjohn\\b|\\bworks\\b|\\b211 ?cv\\b", "fipe": {"brand": "MINI", "match": "^COOPER (Cabrio )?John Works 1\\.6", "versions": false}, "years": [2011, 2013], "name": "R56 John Cooper Works", "name_by_body": {"hatch": "R56 John Cooper Works", "conv": "R57 John Cooper Works Cabrio"}, "short": "R56 JCW", "color": "#D9534F", "smg_risk": false, "allow_auto": true,
+       {"family": "R56_JCW", "none_text": "clubman|countryman|paceman|\\broadster\\b", "need": "\\bjcw\\b|\\bjohn\\b|\\bworks\\b|\\b211 ?cv\\b", "fipe": {"brand": "MINI", "match": "^COOPER (Cabrio )?John Works 1\\.6", "versions": false}, "years": [2011, 2013], "name": "R56 John Cooper Works", "name_by_body": {"hatch": "R56 John Cooper Works", "conv": "R57 John Cooper Works Cabrio"}, "short": "R56 JCW", "color": "#D9534F", "smg_risk": false, "allow_auto": true,
         "desc": "MINI John Cooper Works 2011-2013 (R56 hatch, R57 convertible), 1.6 turbo N18 (211 cv), 6-speed manual or automatic"},
-       {"family": "R56_S", "fipe": {"brand": "MINI", "match": "^COOPER (Cabrio )?S 1\\.6", "versions": false}, "years": [2011, 2013], "name": "R56 Cooper S", "name_by_body": {"hatch": "R56 Cooper S", "conv": "R57 Cooper S Cabrio"}, "color": "#4F8FCB", "smg_risk": false, "allow_auto": true,
+       {"family": "R56_S", "none_text": "clubman|countryman|paceman|\\broadster\\b", "fipe": {"brand": "MINI", "match": "^COOPER (Cabrio )?S 1\\.6", "versions": false}, "years": [2011, 2013], "name": "R56 Cooper S", "name_by_body": {"hatch": "R56 Cooper S", "conv": "R57 Cooper S Cabrio"}, "color": "#4F8FCB", "smg_risk": false, "allow_auto": true,
         "desc": "MINI Cooper S 2011-2013 (R56 hatch, R57 convertible), 1.6 turbo N18 (184 cv), 6-speed manual or automatic; not the 2007-2010 N14"}
      ],
      "searches": {"napista": ["https://napista.com.br/busca/mini/cooper/2011", "https://napista.com.br/busca/mini/cooper/2012", "https://napista.com.br/busca/mini/cooper/2013"], "mobiauto": ["https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2011/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2012/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2013/s/cambio-manual", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2011/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2012/s/cambio-automatico", "https://www.mobiauto.com.br/comprar/carros-usados/brasil/mini/cooper/ano-2013/s/cambio-automatico"]},

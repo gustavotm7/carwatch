@@ -105,8 +105,8 @@ function scatter(cars, mk, here) {               // here: the local cars (colour
   let fair = "", band = "";
   const byDeal = (state.scatCol || "deal") === "deal";
   if (m) {
-    const f = km => Math.exp(m[0] + m[1] * km / 1e4 + m[2] * (yr - 2000) + (convShare > .5 ? DATA.b_conv || 0 : 0) + lv);
-    const seg = [], up = [], dn = [], g = dealCuts().good, cy = p => Y(Math.max(y0, Math.min(y1, p))).toFixed(1);
+    const f = km => Math.exp(logFair(m, yr, km, convShare > .5) + lv);
+    const seg = [], up = [], dn = [], g = dealCuts(mk).good, cy = p => Y(Math.max(y0, Math.min(y1, p))).toFixed(1);
     for (let i = 0; i <= 24; i++) {
       const k = x0 + (x1 - x0) * i / 24, p = f(k);
       if (p >= y0 && p <= y1) seg.push(`${X(k).toFixed(1)},${Y(p).toFixed(1)}`);
@@ -118,11 +118,11 @@ function scatter(cars, mk, here) {               // here: the local cars (colour
   const grid = ty.map(v => `<line x1="${PL}" x2="${W - PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="${VIZ.grid}"/><text x="${PL - 6}" y="${Y(v) + 4}" text-anchor="end">${kShort(v)}</text>`).join("")
     + tx.map(v => `<text x="${X(v)}" y="${H - 8}" text-anchor="middle">${kmTick(v)}</text>`).join("");
   const bg = back.map(c => `<circle cx="${X(c.km).toFixed(1)}" cy="${Y(c.price).toFixed(1)}" r="${back.length > 500 ? 2.5 : 3}" fill="#3a4350"/>`).join("");
-  const dotCol = c => byDeal ? DEAL_COL[dealOf(vsOf(c))] || VIZ.fair : yearColor(c.year, ylo, yhi);
+  const dotCol = c => byDeal ? DEAL_COL[dealC(c)] || VIZ.fair : yearColor(c.year, ylo, yhi);
   const dots = front.map(c => `<circle cx="${X(c.km).toFixed(1)}" cy="${Y(c.price).toFixed(1)}" r="${r}" fill="${dotCol(c)}" stroke="var(--surface)" stroke-width="${r > 3 ? 2 : 1}"/>`).join("");
   const hidden = (here || pts).filter(c => !inside(c)).length;
   const ys = []; for (let y = ylo; y <= yhi; y++) ys.push(y);
-  const present = DEAL_ORDER.filter(k => front.some(c => dealOf(vsOf(c)) === k));
+  const present = DEAL_ORDER.filter(k => front.some(c => dealC(c) === k));
   const legend = `<div class="minisw" role="group" aria-label="${L("Dot colour", "Cor dos pontos")}"><span>${L("Colour:", "Cor:")}</span>
       <button type="button" data-scatcol="deal" aria-pressed="${byDeal}">${L("price label", "preço")}</button><button type="button" data-scatcol="year" aria-pressed="${!byDeal}">${L("year", "ano")}</button></div>
     <div class="legend">${byDeal ? present.map(k => `<i style="background:${DEAL_COL[k]}"></i>${L(...DEAL_SHORT[k])}`).join(" ")
@@ -137,7 +137,8 @@ function scatter(cars, mk, here) {               // here: the local cars (colour
 function movers(cars, mk) {
   const m = DATA.market?.[mk]?.model;
   if (!m) return "";
-  const p = medv(cars.map(c => c.price)), km = Math.exp(m[1]) - 1, yr = Math.exp(m[2]) - 1;
+  const mid = medv(cars.map(c => c.year).filter(Boolean)), p = medv(cars.map(c => c.price)), km = Math.exp(m[1]) - 1;
+  const yr = Math.exp(m[2] + (m[5] ? m[5] * (mid - m[6]) / 50 : 0)) - 1;           // around the typical year, for a curved model
   const lines = [];
   lines.push(Math.abs(km) < .005
     ? L(`<b>Km barely moves the asking price</b>: under 0.5% per 10,000 km. Lower km at the same price is the better buy.`,
@@ -149,9 +150,9 @@ function movers(cars, mk) {
   if (LOC.active && LOCAL)
     lines.push(L(`<b>Near ${esc(LOC.active.name)}:</b> ${levelTxt(LOCAL.lv)} for the same car`,
                  `<b>Perto de ${esc(LOC.active.name)}:</b> ${levelTxt(LOCAL.lv)} para o mesmo carro`));
-  if (DATA.b_conv && cars.some(c => c.body === "conv") && cars.some(c => c.body !== "conv"))
-    lines.push(L(`<b>Convertible: ${pctTxt(Math.exp(DATA.b_conv) - 1, 1)}</b> against a fixed roof`,
-                 `<b>Conversível: ${pctTxt(Math.exp(DATA.b_conv) - 1, 1)}</b> em relação ao teto fixo`));
+  if (Math.abs(convOf(m)) > .005 && cars.some(c => c.body === "conv") && cars.some(c => c.body !== "conv"))
+    lines.push(L(`<b>Convertible: ${pctTxt(Math.exp(convOf(m)) - 1, 1)}</b> against a fixed roof`,
+                 `<b>Conversível: ${pctTxt(Math.exp(convOf(m)) - 1, 1)}</b> em relação ao teto fixo`));
   return `<ul class="facts-list">${lines.map(l => `<li>${l}</li>`).join("")}</ul>`;
 }
 
@@ -436,7 +437,7 @@ function gridTap(cell) {
   const list = (ANA.grid[cell] || []).slice().sort((a, b) => (scoreOf(b) ?? 0) - (scoreOf(a) ?? 0)).slice(0, 3);
   const [y] = cell.split("|");
   $("#gridOut").outerHTML = `<div id="gridOut"><p class="fine">${L(`Best ${y} ads in this km band:`, `Melhores anúncios ${y} nesta faixa de km:`)}</p>
-    <ul class="rows">${list.map(c => carRow(c, `${dealName(dealOf(vsOf(c)))}, ${L("score", "nota")} ${scoreTxt(scoreOf(c))}`)).join("")}</ul></div>`;
+    <ul class="rows">${list.map(c => carRow(c, `${dealName(dealC(c))}, ${L("score", "nota")} ${scoreTxt(scoreOf(c))}`)).join("")}</ul></div>`;
 }
 
 // Versions: what each costs over the cheapest one, for the same year and km
@@ -497,7 +498,7 @@ function compareStrip(c) {
   return `<h3>${L("Against similar ads", "Comparado com anúncios parecidos")}</h3>
     <svg class="viz" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L("This ad against similar ones", "Este anúncio comparado com parecidos")}">
       <line x1="${X(0)}" x2="${X(0)}" y1="6" y2="52" stroke="var(--text)" stroke-width="1.5" opacity=".6"/>${dots}
-      <circle cx="${X(-v0).toFixed(1)}" cy="31" r="7" fill="${DEAL_COL[dealOf(v0)]}" stroke="var(--text)" stroke-width="2"/>
+      <circle cx="${X(-v0).toFixed(1)}" cy="31" r="7" fill="${DEAL_COL[dealC(c)]}" stroke="var(--text)" stroke-width="2"/>
       <text x="8" y="${H - 4}">−30%</text><text x="${X(0)}" y="${H - 4}" text-anchor="middle">${L("fair", "justo")}</text><text x="${W - 8}" y="${H - 4}" text-anchor="end">+30%</text></svg>
     <p class="fine">${L(`Cheaper than ${Math.round(cheaper / peers.length * 100)}% of ${peers.length} similar ads (${esc(c.name)} ${c.year - 1}–${c.year + 1}), comparing each with its own fair price.`,
                        `Mais barato que ${Math.round(cheaper / peers.length * 100)}% de ${peers.length} anúncios parecidos (${esc(c.name)} ${c.year - 1}–${c.year + 1}), comparando cada um com o seu preço justo.`)}</p>`;
@@ -507,12 +508,13 @@ function fairBreakdown(c) {
   if (!DATA.market?.[mk]?.model || !c.year || !c.fair) return "";
   const tk = typicalKm(c.name, c.year) || c.km, km = c.km || tk, conv = c.body === "conv";
   const base = fairAt(mk, c.year, tk, null, conv), withKm = fairAt(mk, c.year, km, null, conv), withVer = fairAt(mk, c.year, km, verOf(c), conv);
-  const lv = LOCAL && c._lf ? LOCAL.lv : 0, fin = withVer * Math.exp(lv);
+  const lv = LOCAL && c._lf ? LOCAL.lv : 0, asSold = withVer * (1 + (c.cond || 0)), fin = asSold * Math.exp(lv);
   const d = v => `${v >= 0 ? "+" : "−"}${money(Math.abs(Math.round(v / 100) * 100))}`;
   const rows = [[L(`${esc(c.name)} ${c.year}${c.trans === "a" ? " automatic" : ""}, typical ${kmFmt(Math.round(tk / 1000) * 1000)}`, `${esc(c.name)} ${c.year}${c.trans === "a" ? " automático" : ""}, ${kmFmt(Math.round(tk / 1000) * 1000)} típicos`), money(Math.round(base / 100) * 100)],
     [L(`This car's km (${kmFmt(km)})`, `Km deste carro (${kmFmt(km)})`), d(withKm - base)],
     [verOf(c) ? L(`Version ${esc(verOf(c))}`, `Versão ${esc(verOf(c))}`) : L("Version not identified (average)", "Versão não identificada (média)"), d(withVer - withKm)]];
-  if (lv) rows.push([L(`Region: near ${esc(LOC.active.name)}`, `Região: perto de ${esc(LOC.active.name)}`), d(fin - withVer)]);
+  if (c.cond) rows.push([c.red.filter(f => DATA.score.cond?.[f]).map(flagTxt).join(", "), d(asSold - withVer)]);
+  if (lv) rows.push([L(`Region: near ${esc(LOC.active.name)}`, `Região: perto de ${esc(LOC.active.name)}`), d(fin - asSold)]);
   rows.push([`<b>${L("Fair price", "Preço justo")}</b>`, `<b>${money(Math.round(fin / 100) * 100)}</b>`]);
   return `<h3>${L("How the fair price is built", "Como o preço justo é calculado")}</h3>
     <dl class="kv breakdown">${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>
@@ -599,7 +601,7 @@ function fipeTap(i) {
     : `${x.from === 0 ? "0" : pctTxt(x.from)} ${L("to", "a")} ${pctTxt(x.from + .05)}`;
   const best = x.list.slice().sort((p, q) => (scoreOf(q) ?? 0) - (scoreOf(p) ?? 0)).slice(0, 3);
   $("#fipeOut").outerHTML = `<div id="fipeOut"><p class="fine">${L(`${x.list.length} ${x.list.length === 1 ? "ad" : "ads"} asking ${range} against FIPE`, `${x.list.length} ${x.list.length === 1 ? "anúncio pede" : "anúncios pedem"} ${range} em relação à FIPE`)}${best.length ? L("; the best:", "; os melhores:") : "."}</p>
-    <ul class="rows">${best.map(c => carRow(c, `FIPE ${kShort(c.fipe)}, ${dealName(dealOf(vsOf(c)))}`)).join("")}</ul></div>`;
+    <ul class="rows">${best.map(c => carRow(c, `FIPE ${kShort(c.fipe)}, ${dealName(dealC(c))}`)).join("")}</ul></div>`;
 }
 
 // What a budget buys: per version, the newest year whose fair price fits, and the best ads up to it
@@ -659,7 +661,7 @@ function budgetCard(cars, name) {
     } else {
       li = DATA.names.filter(n => !effBrand() || n.brand === effBrand()).map(n => {
         const fit = budgetFit(n.name, B), ok = fit.filter(r => r.best).sort((p, q) => q.best.y - p.best.y || p.best.F - q.best.F);
-        const g = inB.filter(c => c.name === n.name && ["great", "good"].includes(dealOf(vsOf(c)))).length;
+        const g = inB.filter(c => c.name === n.name && ["great", "good"].includes(dealC(c))).length;
         if (!fit.length) return "";
         const dot = `<span class="dot" style="--c:${n.color}"></span>${esc(n.name)}: `;
         if (!ok.length) return `<li>${dot}${L("from", "a partir de")} ${kShort(Math.min(...fit.map(r => r.from)))}</li>`;
@@ -667,9 +669,9 @@ function budgetCard(cars, name) {
       }).join("");
     }
     body += li ? `<h3>${L("What fits", "O que cabe")}</h3><ul class="facts-list${name ? "" : " plain"}">${li}</ul>` : "";
-    const top = inB.filter(c => ["great", "good", "fair"].includes(dealOf(vsOf(c)))).sort((p, q) => (scoreOf(q) ?? 0) - (scoreOf(p) ?? 0)).slice(0, 4);
+    const top = inB.filter(c => ["great", "good", "fair"].includes(dealC(c))).sort((p, q) => (scoreOf(q) ?? 0) - (scoreOf(p) ?? 0)).slice(0, 4);
     body += top.length ? `<h3>${L(`Best ads up to ${kShort(B)}`, `Melhores anúncios até ${kShort(B)}`)}</h3>
-        <ul class="rows">${top.map(c => carRow(c, `${name ? "" : esc(c.name) + ", "}${dealName(dealOf(vsOf(c)))}, ${L("score", "nota")} ${scoreTxt(scoreOf(c))}`)).join("")}</ul>
+        <ul class="rows">${top.map(c => carRow(c, `${name ? "" : esc(c.name) + ", "}${dealName(dealC(c))}, ${L("score", "nota")} ${scoreTxt(scoreOf(c))}`)).join("")}</ul>
         <button class="linkbtn" type="button" data-budlist="${esc(name || "")}">${L(`See all ${nf(inB.length)} up to ${kShort(B)} in the list`, `Ver os ${nf(inB.length)} até ${kShort(B)} na lista`)}</button>`
       : `<p>${L("No ads at or under this amount right now.", "Nenhum anúncio até esse valor agora.")}</p>`;
     body += `<p class="fine">${L(`Fair prices at each year's typical km${LOCAL ? ` near ${esc(LOC.active.name)}` : ""}. Leave room for taxes, registration and the first maintenance.`,

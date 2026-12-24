@@ -76,7 +76,8 @@ def build_xlsx(rows, path, today, run_info=None):
     gone = sorted((r for r in rows if r["status"] == "gone"), key=lambda r: r["last_seen"], reverse=True)
     firsts = [cc.d(r["first_seen"]) for r in rows if cc.d(r["first_seen"]) and r["status"] != "skip"]
     baseline = min(firsts) if firsts else today
-    model, b_conv, sd = cc.fit_fair_price(active)
+    model = cc.fit_prices(cc.fair_rows(active, today))   # (the workbook keeps one convertible effect for all models)
+    b_conv, sd = 0.0, 0.2
     fams = [f for f in cc.FAMILY_STYLE if any(r["family"] == f for r in active)]
     pct_per_point = max(0.03, round(2 * sd / 5, 2))
 

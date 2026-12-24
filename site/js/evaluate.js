@@ -134,7 +134,7 @@ function adToCar(a, origin) {
     c.fair = Math.round(fairAt(mk, year, c.km, verOf(c), c.body === "conv") / 100) * 100;
     c.vs_fair = 1 - price / c.fair;
     c.conf = Math.round(m[3] / (m[3] + 5) * 100) / 100;
-    c.sr = DATA.score.base + pricePart(c.vs_fair) / DATA.score.pct_per_point * c.conf;
+    c.sr = DATA.score.base + pricePart(c.vs_fair, mk) / pointOf(mk) * c.conf;
     c.score = Math.round(Math.max(0, Math.min(10, c.sr)) * 10) / 10;
   } else c.fair = c.vs_fair = c.conf = c.sr = c.score = null;
   const S = DATA.fipe?.series;

@@ -11,8 +11,8 @@ function effBrand() {                          // one brand in view: the Prices 
 }
 function selBrands() { return state.brands.filter(b => DATA.names.some(n => n.brand === b)); }   // whole brands picked
 function isSel(name) { return state.names.includes(name) || state.brands.includes(brandOf(name)); }
-function pricePart(vs) {                       // same as the collector: a price far under the market earns nothing
-  const s = dealCuts().sus;
+function pricePart(vs, mk) {                   // same as the collector: a price far under the market earns nothing
+  const s = dealCuts(mk).sus;
   return vs < s ? vs : Math.max(0, s - (vs - s) * 3);
 }
 function applyLoc(cars) {                     // cars within the selected town's radius, with local fair price, % and score
@@ -21,12 +21,12 @@ function applyLoc(cars) {                     // cars within the selected town's
   for (const c of cars) c._dist = c.geo ? kmBetween(LOC.active.geo, c.geo) : null;
   const near = cars.filter(c => c._dist != null && c._dist <= (LOC.radius || 1));
   if (LOCAL) {
-    const ppp = DATA.score.pct_per_point;
     for (const c of near) {
+      const mk = mkOfCar(c);
       c._lf = c.fair ? Math.round(c.fair * Math.exp(LOCAL.lv) / 100) * 100 : null;
-      c._lvs = c._lf ? 1 - c.price / c._lf : null;
-      c._ls = c._lvs != null && c.sr != null && c.vs_fair != null
-        ? Math.round(Math.max(0, Math.min(10, c.sr + (pricePart(c._lvs) - pricePart(c.vs_fair)) / ppp * (c.conf ?? 1))) * 10) / 10 : c.score;
+      c._lvs = c._lf ? 1 - payOf(c) / c._lf : null;
+      c._ls = c._lvs != null && c.sr != null && c.vs_fair != null && !noDeal(c)
+        ? Math.round(Math.max(0, Math.min(10, c.sr + (pricePart(c._lvs, mk) - pricePart(c.vs_fair, mk)) / pointOf(mk) * (c.conf ?? 1))) * 10) / 10 : c.score;
     }
   }
   return near;
@@ -68,7 +68,7 @@ function filtered() {
     !(state.hideRed && c.red.length));
   cars = applyLoc(cars);
   if (state.hideHigh || state.hideSus) cars = cars.filter(c => {
-    const k = dealOf(vsOf(c));
+    const k = dealC(c);
     return !(state.hideHigh && (k === "high" || k === "over")) && !(state.hideSus && k === "sus");
   });
   const key = {score: c => scoreOf(c) ?? -1, price: c => c.price, km: c => c.km ?? 1e9, year: c => c.year ?? 0,

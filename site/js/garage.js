@@ -28,7 +28,7 @@ function modelsHere() {                          // every model of this list: it
     const s = st[c.name] ??= {n: 0, fresh: 0, from: Infinity, best: null, deals: 0, photo: "", ps: -1};
     s.n++; if (isNew(c)) s.fresh++;
     if (c.price && c.price < s.from) s.from = c.price;
-    const vs = vsOf(c), k = dealOf(vs);
+    const vs = vsOf(c), k = dealC(c);
     if (k === "great" || k === "good") { s.deals++; if (s.best == null || vs > s.best) s.best = vs; }
     const sc = scoreOf(c) ?? 0;
     if ((c.photos || []).length && sc > s.ps) { s.ps = sc; s.photo = c.photos[0]; }

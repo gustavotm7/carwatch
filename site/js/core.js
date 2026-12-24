@@ -30,11 +30,14 @@ const L = (en, pt) => PT() ? pt : en;
 const dec = (v, n = 1) => v.toLocaleString(CUR().locale, {minimumFractionDigits: n, maximumFractionDigits: n});
 const FLAG_PT = {
   "Rebuilt title": "Recuperado de sinistro", "Salvage title": "Perda total", "Accident mentioned": "Leilão ou sinistro",
-  "Sold as-is": "Vendido no estado", "Needs work": "Precisa de reparo", "Modified": "Modificado", "Price hidden": "Preço oculto", "Mileage looks wrong": "Km suspeita",
+  "Sold as-is": "Repasse ou no estado", "Needs work": "Precisa de reparo", "Modified": "Modificado", "Price hidden": "Preço oculto", "Mileage looks wrong": "Km suspeita",
   "Rod bearings done": "Bronzinas trocadas", "Subframe reinforced": "Subchassi reforçado", "VANOS/timing done": "VANOS/corrente feitos",
   "Clutch done": "Embreagem trocada", "Service records": "Revisões comprovadas", "No accidents stated": "Sem batida ou leilão",
   "One owner": "Único dono", "Winter stored": "Guardado no inverno", "Gearbox serviced": "Câmbio revisado",
-  "Gearbox problem": "Problema no câmbio", "Clutch slipping": "Embreagem patinando",
+  "Gearbox problem": "Problema no câmbio", "Clutch slipping": "Embreagem patinando", "Engine trouble": "Problema no motor", "Rust": "Ferrugem",
+  "Failed inspection": "Laudo reprovado", "Theft record": "Passagem por roubo ou furto", "Gas conversion": "Kit gás (GNV)", "Needs a trade-in": "Só com troca",
+  "Down payment not in price": "Preço sem a entrada", "Old ad": "Anúncio antigo", "Safety extra": "Certificado à parte", "Odometer in miles": "Hodômetro em milhas", "Version unconfirmed": "Confirmar versão",
+  "Inspection approved": "Laudo aprovado", "Safety included": "Certificado incluso", "No rust stated": "Sem ferrugem",
 };
 const flagTxt = f => esc(PT() ? FLAG_PT[f] || f : f);
 let AUTO = false, MAN_DATA = null, AUTO_DATA = null;     // gearbox mode: always starts on manual, never saved
@@ -117,7 +120,8 @@ const GEARBOX = {
 const BODY_EN = {coupe: "Coupe", conv: "Convertible", sedan: "Sedan", wagon: "Wagon", hatch: "Hatchback", unk: "Body n/a"};
 const BODY_PT = {coupe: "Cupê", conv: "Conversível", sedan: "Sedã", wagon: "Perua", hatch: "Hatch", unk: "Carroceria n/d"};
 const BD = () => PT() ? BODY_PT : BODY_EN;
-const HARD = () => PT() ? ["Accident mentioned"] : ["Rebuilt title", "Salvage title"];   // the serious flags in each market
+const HARD = () => PT() ? ["Accident mentioned", "Failed inspection", "Theft record", "Engine trouble", "Down payment not in price"]     // the serious flags in each market
+  : ["Rebuilt title", "Salvage title", "Engine trouble", "Theft record"];
 const DEFAULT_STATE = {sort: "score", dir: "desc", names: [], gear: ["m", "c", "u"], bodies: [], maxPrice: 0,
                        maxKm: 0, yearFrom: 0, yearTo: 0, hideHard: false, hideRed: false, hideHigh: false, hideSus: false,
                        tab: "list", ana: "", budget: 0, brand: "", brands: [], daily: false};

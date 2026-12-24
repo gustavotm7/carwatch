@@ -107,17 +107,20 @@ SEARCHES = []                                       # filled by load_config()
 SIDE = {"chavesnamao", "socarrao", "usadosbr", "craigslist", "webmotors"}   # sites read by cw_sites.py, alongside the others
 SIDE_SEARCHES = []                                  # their searches, also from the config
 DAILY = set()                                       # families the config calls daily drivers
+CONFIRM = {}                                        # family -> what its text says when it really is that version ('confirm' in the config)
+AREAS = {}                                          # Brazil's price levels by state and town, set by fit_prices (cw_price.py)
 
 # Score settings: written to the Summary tab every day. Change them HERE to make a change stick.
 SCORE = {
     "base": 5.0,                       # score of a car priced exactly at its fair price
     "gearbox": {"\u2714 Manual": 0.0, "? Unconfirmed": -0.5, "\u26A0 Conflict": -1.0, "Automatic": 0.0},
-    "red": {"Rebuilt title": -3.0, "Salvage title": -4.0, "Accident mentioned": -1.0, "Sold as-is": -1.0,
-            "Needs work": -1.5, "Modified": -0.5, "Price hidden": -1.0, "Gearbox problem": -1.0,
-            "Clutch slipping": -0.5, "Mileage looks wrong": -0.5},
+    "red": {"Rebuilt title": -3.0, "Salvage title": -4.0, "Accident mentioned": -1.0, "Failed inspection": -2.0, "Theft record": -1.5,
+            "Engine trouble": -3.0, "Sold as-is": -1.0, "Needs work": -1.5, "Rust": -0.5, "Gas conversion": -0.5, "Modified": -0.5, "Price hidden": -1.0,
+            "Down payment not in price": -2.0, "Needs a trade-in": -1.0, "Gearbox problem": -1.0, "Clutch slipping": -0.5, "Mileage looks wrong": -0.5,
+            "Old ad": -0.5, "Safety extra": -0.25, "Version unconfirmed": -1.0},
     "green": {"Rod bearings done": 1.0, "Subframe reinforced": 0.5, "VANOS/timing done": 0.5,
               "Clutch done": 0.5, "Gearbox serviced": 0.5, "Service records": 0.5, "No accidents stated": 0.5,
-              "One owner": 0.5, "Winter stored": 0.5},
+              "One owner": 0.5, "Winter stored": 0.5, "No rust stated": 0.25, "Inspection approved": 0.25, "Safety included": 0.25},
     "green_cap": 2.0,
 }
 
@@ -125,7 +128,9 @@ MIN_PRICE = 1500                     # below this the ad is not showing a real p
 MAX_PRICE = {"CA": 1_000_000, "BR": 8_000_000}   # above this it's a typo ($1,699,000 for a 2004 STI)
 COLS = ["listing_id", "source", "family", "gen", "name", "year", "body", "price", "km", "trans",
         "place", "url", "photo_id", "note", "first_seen", "last_seen", "prev_price", "status", "verified",
-        "trim", "red_flags", "green_flags", "flags_read", "photo_alt", "desc", "listed", "price_hist", "page_read", "photo_more"]
+        "trim", "red_flags", "green_flags", "flags_read", "photo_alt", "desc", "listed", "price_hist", "page_read", "photo_more",
+        "gear", "facts"]
+# gear: the gearbox as the site's own field states it. facts: what the text adds to the price (price_facts), JSON without its braces.
 # photo_more: the ad's other photos, packed (pack_photos). listed: date the ad went up, as the site states it (Autotrader / Kijiji). price_hist: "date:price;date:price"
 # with one entry per price change, starting with the first price CarWatch saw.
 
@@ -169,7 +174,7 @@ def id_key(row):
 # --------------------------------------------------------------------------------------------
 MODELS = []            # enabled models from cars_config.json
 FAMILY_STYLE = {}      # family -> (fill, text, short name, description)
-TRIMS = {}             # family -> ([(regex, label)], multi)
+TRIMS = {}             # family -> [version rules, second rules]: [(regex, label)], the first match of each ("RF" + "GT")
 NEEDS_TEXT_CONFIRM = set()   # families that also came with SMG/DCT: the data field alone is not enough
 COMPS = {}             # family -> sold-price settings (Bring a Trailer page ids, title regex, years, default body)
 
@@ -191,6 +196,7 @@ def load_config(path=None):
                            "links_auto": [{"site": s, "url": u} for s, u in m.get("links_auto", [])]}
                           for m in MODELS if m.get("links") or m.get("links_auto")])
     FAMILY_STYLE.clear(); TRIMS.clear(); NEEDS_TEXT_CONFIRM.clear(); COMPS.clear(); ALLOW_AUTO.clear(); SPLITS.clear(); GEN_BODY.clear(); DAILY.clear()
+    CONFIRM.clear(); MANUAL_ONLY.clear(); AUTO_TRIMS.clear(); MANUAL_TRIMS.clear()
     searches, side = [], []
     for m in MODELS:
         gens = []
@@ -209,13 +215,21 @@ def load_config(path=None):
             FAMILY_STYLE.setdefault(g["family"], (g.get("color", "#888888").lstrip("#").upper(), "10151C",
                                                   g.get("short", g["name"]), g.get("desc", g["name"])))
             if g.get("trims"):
-                TRIMS.setdefault(g["family"], ([(rx, lab) for rx, lab in g["trims"]], bool(g.get("trim_multi"))))
+                TRIMS.setdefault(g["family"], [g["trims"], g.get("trims2", [])])
             if g.get("smg_risk"):
                 NEEDS_TEXT_CONFIRM.add(g["family"])
             if g.get("allow_auto"):
                 ALLOW_AUTO.add(g["family"])
             if g.get("daily"):
                 DAILY.add(g["family"])
+            if g.get("confirm"):
+                CONFIRM[g["family"]] = g["confirm"]
+            if g.get("manual_only"):
+                MANUAL_ONLY.add(g["family"])
+            if g.get("auto_trims"):
+                AUTO_TRIMS[g["family"]] = tuple(g["auto_trims"])
+            if g.get("manual_trims"):
+                MANUAL_TRIMS[g["family"]] = tuple(g["manual_trims"])
             if g.get("body"):
                 GEN_BODY[g["family"]] = g["body"]
             if g.get("comps"):
@@ -238,7 +252,7 @@ def detect_key(title: str, slug: str, year, ignore_make=False):
     """-> the matching model (dict) from cars_config.json, or None."""
     if year is None:
         return None
-    t = _norm(title + " " + slug)
+    t = _norm(title + " ; " + slug)
     for m in MODELS:
         if m.get("make") and not ignore_make and m["make"].lower() not in t:
             continue
@@ -307,33 +321,6 @@ def classify(model, year, body, text=""):
     return g["family"], name.split(" ")[0], name
 
 
-def classify_trans(family: str, field: str, desc: str) -> str:
-    """m = manual confirmed, c = field and text disagree, u = unconfirmed, a = automatic/unknown (skipped)."""
-    f, d = (field or "").lower(), (desc or "").lower()
-    d = re.sub(r"manual (e|do|da|de) (chave|propriet\w*|dono|instru\w*|revis\w*)|manuais|piloto autom\u00e1tico|"
-               r"ar(-| )condicionado autom\u00e1tico|climatizador autom\u00e1tico|far(o|\u00f3)is autom\u00e1ticos", " ", d)
-    pt_auto = bool(re.search(r"c[a\u00e2]mbio:?\s*(autom|cvt)|autom[a\u00e1]tic[oa] de \d marchas|transmiss[a\u00e3]o autom", d))
-    pt_man = bool(re.search(r"c[a\u00e2]mbio:?\s*(manual|mec)|manual de [456] marchas|transmiss[a\u00e3]o manual", d))
-    if pt_auto and not pt_man:
-        return "a"                                      # Brazil: the seller says automatic, the data field is often wrong
-    auto_w = r"auto|smg|dct|dkg|steptronic|sequential|dual|cvt|tiptronic|\bpdk\b|\bsst\b"   # 'Autom\u00e1tico/Automatizado' too
-    field_a = bool(re.search(auto_w, f))
-    field_m = bool(re.search(r"manual|manuel|stick|6[- ]?spd|6mt", f)) and not field_a
-    text_m = bool(re.search(r"6[- ]?speed manual|\b6[- ]?spd\b|\b6mt\b|\bmanual\b|\bmanuel+e?\b|\bstick\b|three[- ]pedal", d)) or pt_man
-    text_a = bool(re.search(r"\bsmg\b|steptronic|\bautomatic\b|\bautomatique\b|\bdct\b|\bdkg\b|tiptronic|paddle"
-                            r"|\bpdk\b|\btc[ -]?sst\b|\bsst\b|twin[ -]clutch"     # Porsche PDK, Evo X MR's TC-SST
-                            r"|c\u00e2mbio autom|cambio autom|\bautom\u00e1tic[oa]\b|\bautomatizad[oa]\b|\bcvt\b", d))
-    if field_m and text_a:
-        return "c"
-    if field_m:
-        return "m" if (family not in NEEDS_TEXT_CONFIRM or text_m) else "u"
-    if field_a and text_m:
-        return "c"
-    if text_m and not text_a and not field_a:
-        return "u"
-    return "a"
-
-
 def body_of(raw: str, slug: str = "") -> str:
     first = _body_words(slug)                           # title / address words are more reliable than the field
     return first if first != "unk" else _body_words(raw)
@@ -354,67 +341,41 @@ def _body_words(t: str) -> str:
     return "unk"
 
 
+def ad_slug(source, url):
+    """The part of an ad's address that describes the car: Autotrader's titles stop at "2023 Acura Integra", its
+    addresses carry the seller's own headline and the site's code for the version ("...-type-s-...-tr17504-...")."""
+    return url.rsplit("/", 2)[-2] if source == "kijiji" and url.count("/") > 1 else url.rsplit("/", 1)[-1]
+
+
+# "Hellcat wheels", "Z06 spoiler", "not a Scat Pack": a part, not the version
+PART_OF = re.compile(r"\b(?:not|pas) (?:an?|une?) [\w/.]+(?:[ -]pack)?|\b(?:(?:scat|type|carrera|club|grand) )?[\w/.]+[ -]"
+                     r"(?:style[ds]?|look|replica|clone|tribute|conversion|wheels?|rims?|mags|jantes?|rodas|bumpers?|spoiler|aerofolio|wing|"
+                     r"kit|badges?|emblems?|seats?|bancos|brakes?|calipers?|exhaust|intake|hood|capot|shifter|springs|fenders?|grille?|"
+                     r"diffuser|skirts?)\b", re.I)
+
+
+def opening(text):
+    """How the seller's text begins, where the version is named when the title leaves it out ("2015 Porsche Boxster S...").
+    Without the parts named after another version."""
+    return PART_OF.sub(" ", re.sub(r"\s+", " ", seller_text(text))[:200])
+
+
 def trim_of(family, text):
     t = _norm(text)
-    rules, multi = TRIMS.get(family, ([], False))
-    found = []
-    for rx, label in rules:
-        if re.search(rx, t) and label not in found:
-            found.append(label)
-            if not multi:
-                break
-    return " ".join(found[:2])
+    found = [next((label for rx, label in rules if re.search(rx, t)), "") for rules in TRIMS.get(family, [])]
+    return " ".join(x for x in found if x)
 
 
-FLAG_RULES = {
-    "Rebuilt title": r"rebuilt (title|status|vehicle)|(title|status|brand(ed)?)\s*[:\-]?\s*rebuilt|reconstruit",
-    "Salvage title": r"\bsalvage\b|irr[e\u00e9]cup[e\u00e9]rable",
-    "Accident mentioned": r"(minor|small|light|previous|prior|front|rear|side)[- ](end )?(accident|collision|damage)"
-                          r"|accident (history|reported|claim|repaired)|carfax shows|claims? (of|totall?ing) \$?\d"
-                          r"|passagem (por|em) leil[a\u00e3]o|sinistrad|recuperad[oa] de sinistro|chassi remarcado"
-                          r"|indenizad[oa] (pela|por) seguradora",
-    "Sold as-is": r"\bas[- ]is\b|tel quel|not (safety )?certified|without (a )?safety|unsafetied|vendo no estado|no estado em que se encontra",
-    "Needs work": r"needs (some )?(work|tlc|repair|a clutch|clutch|engine|transmission)|check engine light"
-                  r"|engine (knock|noise)|does not run|not running|project car|mechanic.?s special"
-                  r"|precisa de (reparo|reforma|manuten)|para reforma|n[a\u00e3]o liga|motor (batendo|fundido)|para ret[i\u00ed]fica",
-    "Modified": r"\btuned\b|\bmodified\b|\bmods\b|coilovers?|\bheaders\b|supercharg|turbo kit|\bstage ?[123]\b"
-                r"|aftermarket (exhaust|intake|suspension)|\bcat[- ]?back\b"
-                r"|rebaixad|\bremap|turbinad|preparad[oa] |escape esportivo|suspens[a\u00e3]o (de )?rosca",
-    "Rod bearings done": r"rod bearings? (were |have been |was )?(done|replaced|serviced|upgraded)"
-                         r"|(new|replaced|fresh|upgraded) rod bearings|rod bearing (service|job|replacement)"
-                         r"|coussinets (de bielle )?(remplac|fait)",
-    "Subframe reinforced": r"subframe (reinforc|repair|plates?|kit|fixed|done)|reinforced (rear )?subframe|reinforcement plates",
-    "VANOS/timing done": r"vanos (rebuilt|done|replaced|serviced|seals)|new (timing chain|chain guides|vanos)"
-                         r"|(timing chain|chain guides?) (were |was |have been )?(done|replaced|serviced)",
-    "Clutch done": r"new clutch|clutch (was |has been )?(replaced|done|installed)|recent(ly replaced)? clutch"
-                   r"|nouvel embrayage|embrayage (neuf|remplac)|embreagem (nova|trocada|rec[e\u00e9]m trocada)",
-    "Service records": r"service (records|history)|maintenance (records|history)|records available|full history"
-                       r"|dealer (maintained|serviced)|carnet d.entretien|historique d.entretien"
-                       r"|revis(?:[o\u00f5]es|ado) (?:\w+ ){0,3}concession[a\u00e1]ria|todas as revis[o\u00f5]es|manual e chave reserva",
-    "No accidents stated": r"no accidents?|accident[- ]free|never been in an accident|sans accident|jamais accident"
-                           r"|aucun accident|clean carfax|nunca batid|sem batida|sem sinistro|sem passagem por leil",
-    "One owner": r"\bone owner\b|\b1 owner\b|single owner|1 propri[e\u00e9]taire|un (seul )?propri[e\u00e9]taire"
-                 r"|[u\u00fa]nico dono|1 dono\b",
-    "Winter stored": r"never seen (a )?winter|no winters?|winter stored|stored (for the |in )?winters?"
-                     r"|summer (car|only|driven)|jamais (roul[e\u00e9]e? l.)?hiver|remis[e\u00e9]e? l.hiver",
-    # gearbox: service and faults (any gearbox), clutch (manuals only, see GEAR_ONLY)
-    "Gearbox serviced": r"(troca|trocad[oa]|substitu\w*) (do |de )?([o\u00f3]leo|fluido) (do |de |da )?(c[a\u00e2]mbio|cvt|transmiss)"
-                        r"|([o\u00f3]leo|fluido) (do |de |da )?(c[a\u00e2]mbio|cvt|transmiss\w*)( cvt| autom\w*)? (trocad|novo|substitu)"
-                        r"|c[a\u00e2]mbio (revisado|retificado|reformado|refeito|novo)"
-                        r"|transmission (fluid|oil|service) (was |has been )?(done|changed|replaced|flushed)"
-                        r"|(new|rebuilt) (transmission|gearbox)|(transmission|gearbox) (was |has been )?(rebuilt|replaced)",
-    "Gearbox problem": r"c[a\u00e2]mbio (dando |com |d[a\u00e1] )?(trancos?|solavancos?)"
-                       r"|c[a\u00e2]mbio (patinando|arranhando|com (defeito|problema|barulho|ru[i\u00ed]do))"
-                       r"|marchas? (escapando|arranhando)|(?<!sem )(?<!nenhum )(defeito|problema) no c[a\u00e2]mbio"
-                       r"|transmission (slipping|slips|problem|issue|needs)|(slipping|harsh) (shifts?|shifting)"
-                       r"|grinds? (into|in) (\w+ )?gear",
-    "Clutch slipping": r"embreagem (patinando|alta|no fim|ruim|batendo)|clutch (is )?slipping|slipping clutch",
-}
+def version_in(family, title, slug, year, text=""):
+    """The version an ad names in its title or address, else in the opening of the seller's text. The rules see the year
+    as "y2015": every 2015 Genesis Coupe sold in Canada is a 3.8."""
+    y = f"y{year} " if year else ""
+    return trim_of(family, y + PART_OF.sub(" ", _norm(f"{title} {slug}"))) or (trim_of(family, y + opening(text)) if text else "")
+
+
 GEAR_ONLY = {"Clutch done": "manual", "Clutch slipping": "manual"}      # no clutch pedal on an automatic
-GEAR_FLAGS = ("Gearbox serviced", "Gearbox problem", "Clutch slipping")  # added later: also read from stored ad text
 
 
-BAD_FOR_FIT = r"Rebuilt|Salvage|Mileage looks wrong"      # left out of the fair-price model
 KM_PLACEHOLDER = re.compile(r"^(\d)\1{4,}$|^1234567?8?9?$|^12345$")
 
 
@@ -434,26 +395,11 @@ def km_flags(rows):
 
 
 def gear_flags(rows):
-    """Gearbox-aware flags: adds the gearbox flags to ads read before they existed, and drops clutch flags
-    from automatics."""
+    """Drops the clutch flags from automatics."""
     for r in rows:
-        red = [f for f in (r.get("red_flags") or "").split("; ") if f]
-        green = [f for f in (r.get("green_flags") or "").split("; ") if f]
-        if r.get("flags_read") and r.get("desc"):
-            nr, ng = flags_of((r.get("note") or "") + "\n" + r["desc"])
-            red += [f for f in nr.split("; ") if f in GEAR_FLAGS and f not in red]
-            green += [f for f in ng.split("; ") if f in GEAR_FLAGS and f not in green]
         if r.get("trans") == "a":
-            red = [f for f in red if GEAR_ONLY.get(f) != "manual"]
-            green = [f for f in green if GEAR_ONLY.get(f) != "manual"]
-        r["red_flags"], r["green_flags"] = "; ".join(red), "; ".join(green)
-
-
-def flags_of(text):
-    t = (text or "").lower()
-    red = [k for k in SCORE["red"] if k in FLAG_RULES and re.search(FLAG_RULES[k], t)]       # 'Price hidden' has no
-    green = [k for k in SCORE["green"] if k in FLAG_RULES and re.search(FLAG_RULES[k], t)]   # text rule: set elsewhere
-    return "; ".join(red), "; ".join(green)
+            for k in ("red_flags", "green_flags"):
+                r[k] = "; ".join(f for f in (r.get(k) or "").split("; ") if f and GEAR_ONLY.get(f) != "manual")
 
 
 # --------------------------------------------------------------------------------------------
@@ -503,7 +449,7 @@ def recheck_old_skips(rows):
             n += 1                                       # '2013 Mazda Miata GS manual': the title says manual now counts
             continue
         if r["status"] == "skip" and r["note"].startswith("not one of the cars") and not r["note"].endswith(SKIP_TAG):
-            slug = r["url"].rsplit("/", 2)[-2] if r["source"] == "kijiji" else r["url"].rsplit("/", 1)[-1]
+            slug = ad_slug(r["source"], r["url"])
             t = _norm(slug)
             y = re.search(r"\b(19[5-9]\d|20[0-3]\d)\b", t)
             if y:
@@ -872,7 +818,7 @@ def resync_families(rows):
     for r in rows:
         if not r["family"] or not str(r["year"]).isdigit():
             continue
-        slug = r["url"].rsplit("/", 2)[-2] if r["source"] == "kijiji" else r["url"].rsplit("/", 1)[-1]
+        slug = ad_slug(r["source"], r["url"])
         if r["family"] in FAMILY_STYLE:
             text = _norm(f'{r["note"]} {slug}')
             if not any(re.search(rx, text) for rx in model_of.get(r["family"], {}).get("none", [])):
@@ -885,6 +831,31 @@ def resync_families(rows):
         except ValueError:
             continue
         n += 1
+    return n
+
+
+def regear(rows):
+    """Brazil's ads are mostly confirmed without opening their pages: the gearbox is worked out again from what is kept
+    ("Lxr 2.0 Aut." with the site's field on manual). Ads whose page was read since carry that field ('gear')."""
+    n = 0
+    for r in rows:
+        if r["status"] != "active" or r.get("gear") or r["source"] not in JSON_SEARCH | SIDE or r["trans"] not in ("m", "c", "u"):
+            continue
+        t = classify_trans(r["family"], "manual", r.get("desc"), r["note"].split("; gone ")[0], r["trim"])
+        n += t != r["trans"]
+        r["trans"] = t
+    return n
+
+
+def resync_versions(rows):
+    """Saved ads get the version today's rules read in them. -> how many changed."""
+    n = 0
+    for r in rows:
+        if r["family"] in TRIMS and r["status"] in ("active", "gone", "unverified"):
+            t = version_in(r["family"], r["note"].split("; gone ")[0], ad_slug(r["source"], r["url"]), r["year"], r.get("desc"))
+            if t and t != r["trim"]:
+                r["trim"] = t
+                n += 1
     return n
 
 
@@ -901,25 +872,44 @@ def drop_sold_text(rows, today):
     return n
 
 
-def drop_by_desc(rows):
-    """A dealer title can name the wrong version ('Corsa GSi' over a 1.0 Corsa Wind). A model's none_desc
-    patterns, found in the ad's own description, take the ad off the list."""
+def drop_by_text(rows):
+    """Ads whose own words say they are something else come off the list: a wanted ad, a hardtop sold alone, a "Punto
+    T-Jet" whose text describes a Punto Attractive (dealers pick the wrong version from the site's list). 'none_desc' looks
+    in the whole text, 'none_text' where the seller names the car, at its start. A version that belongs to a tracked
+    model goes back to it: a "Civic Si" described as an LXS is an LXS. 'other_models': the maker's other cars, which count
+    only when the text doesn't name this one (a Chevette with Monza pistons is a Chevette). -> [(row, why)]."""
     pats = {}
     for m in MODELS:
-        for g in m.get("generations", []) if m.get("none_desc") else []:
-            pats[g["family"]] = m["none_desc"]
-            for sp in g.get("split", []) or []:
-                if isinstance(sp, dict) and sp.get("family"):
-                    pats[sp["family"]] = m["none_desc"]
-    n = 0
+        for g in m["generations"]:
+            for x in [g] + g.get("split", []):
+                pats[x["family"]] = (m, m.get("none_desc") or [], x.get("none_text"), g if x is not g else None)
+    out = []
     for r in rows:
-        rx = pats.get(r["family"])
-        if rx and r["status"] in ("active", "unverified") and r.get("desc") \
-                and any(re.search(x, _norm(r["desc"])) for x in rx):
-            r["status"] = "skip"
-            r["note"] = (r["note"] + "; description names another version").strip("; ")
-            n += 1
-    return n
+        if r["status"] not in ("active", "unverified") or r["family"] not in pats:
+            continue
+        model, whole, start, parent = pats[r["family"]]
+        title, why = r["note"].split("; gone ")[0], ""
+        if r["source"] in ("kijiji", "craigslist"):
+            why = not_a_car(title, r.get("desc"))
+        text = plain(seller_text(r.get("desc")))
+        if not why and text and any(re.search(x, _norm(text)) for x in whole):
+            why = "description names another version"
+        head = PART_OF.sub(" ", text[:260])
+        if not why and head and model.get("other_models") and re.search(model["other_models"], head) \
+                and not all(re.search(rx, head) for rx in model["match"]):         # a Monza ad describing a Chevette
+            why = "its text names another car"
+        if not why and head and start and re.search(start, head):
+            if parent:
+                r["family"], r["trim"] = parent["family"], trim_of(parent["family"], head)
+                nm = (parent.get("name_by_body") or {}).get(r["body"], parent["name"])
+                r["gen"], r["name"] = nm.split(" ")[0], nm
+                out.append((r, "back to " + nm))
+                continue
+            why = "its text names another version"
+        if why:
+            r["status"], r["note"] = "skip", (r["note"] + "; " + why).strip("; ")
+            out.append((r, why))
+    return out
 
 
 def family_of(key, year, title):
@@ -1008,6 +998,12 @@ GONE_TEXT = re.compile(r"no longer available|has been sold|listing (?:has )?(?:e
                        r"P\u00e1gina n\u00e3o encontrada|posting has (?:been deleted|expired)", re.I)
 
 
+def same_odometer(row, km):
+    """The ad still shows this car's km (or its miles, for an ad that gives miles as km)."""
+    own = int(row["km"])
+    return abs(km - own) <= 2000 or "Odometer in miles" in row.get("red_flags", "") and abs(km * 1.609 - own) <= 2000
+
+
 def check_listing(sess, row):
     """-> ('ok', info) | ('gone', reason) | ('fail', reason)"""
     r = fetch(sess, row["url"])
@@ -1032,7 +1028,7 @@ def check_listing(sess, row):
         return "gone", "page says the listing is no longer available"
     if info.get("price") is None:
         return "fail", "could not read the price from the page"
-    if info.get("km") and row["km"] and abs(info["km"] - int(row["km"])) > 2000:
+    if info.get("km") and row["km"] and not same_odometer(row, info["km"]):
         return "gone", f"odometer now {info['km']} km: a different car on the same address"
     info["_html"] = r.text
     return "ok", info
@@ -1040,12 +1036,27 @@ def check_listing(sess, row):
 
 def apply_page_details(row, info, today):
     """Flags, trim and photo from a freshly read page (only overwrite when the page gave something)."""
-    desc = info.get("desc") or ""
-    if len(desc) >= 40:
-        red, green = flags_of((info.get("title") or "") + "\n" + desc)
-        row["red_flags"], row["green_flags"], row["flags_read"] = red, green, today
+    desc = seller_text(info.get("desc"))
+    title = info.get("title") or (row.get("note") or "").split("; gone ")[0]
+    row["flags_read"] = today
+    if len(desc) >= 15:
+        kept = [f for f in (row.get("red_flags") or "").split("; ") if f == "Odometer in miles"]
+        red, green = flags_of(title + "\n" + desc)
+        row["red_flags"], row["green_flags"] = "; ".join([red] * bool(red) + kept), green
         row["desc"] = re.sub(r"\s+", " ", desc).strip()[:700]
-    t = trim_of(row["family"], (info.get("title") or "") + " " + row["url"].rsplit("/", 1)[-1])
+        row["facts"] = json.dumps(price_facts(title + ". " + desc, row["price"]), separators=(",", ":")).strip("{}") if row.get("price") else ""
+        km = km_from_miles(title + ". " + desc, info.get("km"))
+        if km:                                            # the ad gives its miles as km
+            row["km"], row["red_flags"] = str(km), "; ".join(x for x in (red, "Odometer in miles") if x)
+    elif NO_TEXT.match(plain(row.get("desc"))):
+        row["desc"] = ""                                  # the site's own sentence, saved before it was told apart
+    if info.get("trans_field"):
+        row["gear"] = str(info["trans_field"])[:40]
+    if row.get("gear") and row["trans"]:
+        t = classify_trans(row["family"], row["gear"], info.get("desc", ""), f'{title} {ad_slug(row["source"], row["url"])}', row.get("trim", ""))
+        if t != "a" or row["trans"] == "a" or gear_words(desc)[1] == 2:      # an automatic only when the seller's words say so
+            row["trans"] = t
+    t = version_in(row["family"], info.get("title") or "", ad_slug(row["source"], row["url"]), row["year"], row.get("desc"))
     if t:
         row["trim"] = t
     pid = photo_of(row, info.get("_html", ""), info)
@@ -1136,7 +1147,7 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
         elif st not in ("active", "unverified"):
             continue
         seen = SEARCH_SEEN.get(row["listing_id"])
-        if seen and seen.get("price") and not (seen.get("km") and row["km"] and abs(int(seen["km"]) - int(row["km"])) > 2000):
+        if seen and seen.get("price") and (not seen.get("km") or not row["km"] or same_odometer(row, int(seen["km"]))):
             outcome, res = "ok", {"price": seen["price"], "km": seen["km"] if (seen.get("km") or 0) >= 500 else None,
                                   "_search": True}
             if seen.get("photos") and not row.get("photo_more"):
@@ -1170,7 +1181,7 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
                 hist_add(row, row["first_seen"] or today, row["price"])
             row["price"] = str(res["price"])
             hist_add(row, today, row["price"])
-            if res.get("km"):
+            if res.get("km") and "Odometer in miles" not in row.get("red_flags", ""):
                 row["km"] = str(res["km"])
             row["status"] = "active"
             row["last_seen"] = row["verified"] = today
@@ -1392,7 +1403,7 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
         if r is None or r.status_code != 200:
             continue
         info = parse_listing(r.text)
-        slug = url.rsplit("/", 1)[-1] if source != "kijiji" else url.rsplit("/", 2)[-2]
+        slug = ad_slug(source, url)
         if source in SIDE:                               # the search data leads; the page adds the text and the photos
             it, slug = SEARCH_SEEN.get(lid) or {}, ""
             info.update({k: it[k] for k in ("title", "year", "price", "km") if it.get(k)},
@@ -1414,8 +1425,8 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
             reason = why
         if not reason:
             fam, gen, name, body = ident
-            trans = classify_trans(fam, info.get("trans_field", ""),     # the title counts too: '... 6-SPEED MANUAL'
-                                   f'{info.get("title", "")} {slug.replace("-", " ")}. {info.get("desc", "")}')
+            trans = classify_trans(fam, info.get("trans_field", ""), info.get("desc", ""),       # the title counts too: '... 6-SPEED MANUAL'
+                                   f'{info.get("title", "")} {slug}', version_in(fam, info.get("title", ""), slug, info.get("year")))
             if trans == "a" and fam not in ALLOW_AUTO:
                 reason = "automatic / gearbox not stated"
         if reason:
@@ -1454,7 +1465,7 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
                "first_seen": today, "last_seen": today, "status": "active", "verified": today}
         if it.get("listed") and "2000-01-01" <= it["listed"] <= today:
             row["listed"] = it["listed"]
-        row["trim"] = trim_of(fam, it["title"]) or ""
+        row["trim"] = version_in(fam, it["title"], "", it["year"])
         set_photos(row, it.get("photos") or [], complete=it["source"] != "napista" and not it.get("one_photo"))
         hist_add(row, today, row["price"])
         added.append(row)
@@ -1476,9 +1487,6 @@ def discover_new(sess, rows, today, stats, max_new, found=None):
         info["_html"] = r.text
         apply_page_details(row, info, today)
         row["page_read"] = today
-        t2 = classify_trans(row["family"], info.get("trans_field", ""), f'{row["note"]}. {info.get("desc", "")}')
-        if row["trans"] == "a" and t2 != "a":
-            row["trans"] = t2                               # the page says manual after all
         n_read += 1
     stats["details_read"] = n_read
     stats["new"] = len(added)
@@ -1553,313 +1561,33 @@ def photo_formula(row):
     return "=" + f
 
 
-# --------------------------------------------------------------------------------------------
-# Fair-price model  (log price = family level + km slope + year slope + convertible effect)
-# --------------------------------------------------------------------------------------------
-def _solve(A, b):
-    n = len(A)
-    M = [row[:] + [b[i]] for i, row in enumerate(A)]
-    for c in range(n):
-        p = max(range(c, n), key=lambda r: abs(M[r][c]))
-        if abs(M[p][c]) < 1e-12:
-            continue
-        M[c], M[p] = M[p], M[c]
-        for r in range(n):
-            if r != c and M[r][c]:
-                f = M[r][c] / M[c][c]
-                for k in range(c, n + 1):
-                    M[r][k] -= f * M[c][k]
-    return [M[i][n] / M[i][i] if abs(M[i][i]) > 1e-12 else 0.0 for i in range(n)]
-
-
-def _ols(X, y, ridge=1e-6):
-    k = len(X[0])
-    A = [[sum(x[i] * x[j] for x in X) + (ridge if i == j else 0) for j in range(k)] for i in range(k)]
-    b = [sum(x[i] * yy for x, yy in zip(X, y)) for i in range(k)]
-    return _solve(A, b)
-
-
-FIT_ERR = {}           # the last fit's leave-one-out accuracy: {"families": {model key: median miss}}
-
-
-def fit_fair_price(active, adj=None):
-    """Returns ({family: (a, b_km, b_year, n)}, b_conv, resid_sd). km in units of 10,000 km, year-2000.
-    adj: {state: log price level}; prices are divided by their state's level before fitting (Brazil)."""
-    adj = adj or {}
-    FIT_ERR.clear()
-    FIT_ERR.update(families={})
-
-    def ly(r):
-        return math.log(float(r["price"])) - adj.get(area_of(r), 0.0) - VADJ.get((mkey(r), version_of(r)), 0.0)
-    data = [r for r in active if r["price"] and r["km"] and r["year"]
-            and not re.search(BAD_FOR_FIT, r.get("red_flags", ""))]
-    if len(data) < 8:
-        return {}, 0.0, 0.2
-    fams = sorted({mkey(r) for r in data})
-    # the convertible effect can only be measured when some model is listed both as convertible and fixed roof
-    # (Brazil: one convertible, so it would just copy that model's level)
-    conv_ok = any(len({r["body"] == "conv" for r in data if mkey(r) == f}) == 2 for f in fams)
-
-    def feats(r):
-        return float(r["km"]) / 1e4, float(r["year"]) - 2000, 1.0 if r["body"] == "conv" and conv_ok else 0.0
-
-    use = data
-    for _ in range(2):                                 # fit, drop strong outliers, refit
-        X = [[1.0 if mkey(r) == f else 0.0 for f in fams] + list(feats(r)) for r in use]
-        y = [ly(r) for r in use]
-        beta = _ols(X, y)
-        res = [yy - sum(a * b for a, b in zip(x, beta)) for x, yy in zip(X, y)]
-        sd = (sum(e * e for e in res) / max(1, len(res) - len(beta))) ** 0.5
-        keep = [r for r, e in zip(use, res) if abs(e) <= 2.5 * sd]
-        if len(keep) == len(use):
-            break
-        use = keep
-    b_km, b_yr, b_conv = beta[len(fams):]
-    model = {}
-    K = 15.0                                            # shrink family slopes toward the pooled slopes
-    for f in fams:
-        fr_fit = [r for r in use if mkey(r) == f]
-        bk, by = b_km, b_yr
-        n_fit = len(fr_fit)
-        if n_fit >= 12:
-            Xf = [[1.0, feats(r)[0], feats(r)[1]] for r in fr_fit]
-            yf = [ly(r) - b_conv * feats(r)[2] for r in fr_fit]
-            _, bk_f, by_f = _ols(Xf, yf, ridge=1e-3)
-            bk = (n_fit * bk_f + K * b_km) / (n_fit + K)
-            by = (n_fit * by_f + K * b_yr) / (n_fit + K)
-        fr = [r for r in data if mkey(r) == f]       # level = MEDIAN over every car of the family (robust)
-        lv = sorted(ly(r) - bk * feats(r)[0] - by * feats(r)[1] - b_conv * feats(r)[2]
-                    for r in fr)
-        m = len(lv)
-        a = lv[m // 2] if m % 2 else (lv[m // 2 - 1] + lv[m // 2]) / 2
-        model[f] = (a, bk, by, m)
-        # accuracy, leave one out: each car's price against the median of the OTHER cars of its family (same
-        # slopes), as the relative miss |price / fair - 1|. A family needs 3 cars for this.
-        if m >= 3:
-            miss = [abs(math.exp(v - _med_without(lv, i)) - 1) for i, v in enumerate(lv)]
-            FIT_ERR["families"][f] = _med(miss)
-    return model, b_conv, sd
-
-
-def _r3(x):
-    return None if x is None else round(x, 3)
-
-
-def _med_without(s, k):
-    """Median of the sorted list s without its k-th value."""
-    n = len(s) - 1
-    at = lambda p: s[p] if p < k else s[p + 1]
-    return at(n // 2) if n % 2 else (at(n // 2 - 1) + at(n // 2)) / 2
-
-
-GEARBOX_LABEL = {"m": "\u2714 Manual", "c": "\u26A0 Conflict", "u": "? Unconfirmed", "a": "Automatic"}
+def split_of(family, title, slug="", text=""):
+    """The version priced on its own that an ad is (an Integra Type S, a Corvette Z06), or None: by its title and
+    address, else by the opening of the seller's text ('in_text': the pattern for it, "" when the words are too common)."""
+    rules = SPLITS.get(family, [])
+    named = PART_OF.sub(" ", f"{title} " + slug.replace("-", " ").replace("_", " "))
+    start = opening(text) if rules and text else ""
+    rules = [(rx, sg) for rx, sg in rules if not (start and sg.get("none_text") and re.search(sg["none_text"], plain(start)))]
+    for rx, sg in rules:
+        if re.search(rx, named, re.I):
+            return sg
+    for rx, sg in rules if start else []:
+        rx = sg.get("in_text", rx)
+        if rx and re.search(rx, start, re.I):
+            return sg
+    return None
 
 
 def apply_split(r):
-    """Move a car to its sub-generation (e.g. FA5 Civic -> FA5 Civic Si) when its title or trim matches, and give
-    a generation that only came one way its body (Brazil's FB Civic Si: coupe; MR2 Spyder: roadster)."""
-    for rx, sg in SPLITS.get(r["family"], []):
-        if re.search(rx, f'{r.get("note", "")} {r.get("trim", "")}', re.I):
-            r["family"], r["gen"], r["name"] = sg["family"], sg["name"].split(" ")[0], sg["name"]
-            break
+    """Move a car to its sub-generation (e.g. FA5 Civic -> FA5 Civic Si) when the ad names it, and give a generation
+    that only came one way its body (Brazil's FB Civic Si: coupe; MR2 Spyder: roadster)."""
+    sg = split_of(r["family"], f'{(r.get("note") or "").split("; gone ")[0]} {r.get("trim", "")}',
+                  ad_slug(r["source"], r["url"]) if r.get("url") else "", r.get("desc"))
+    if sg:
+        r["family"], r["gen"], r["name"] = sg["family"], sg["name"].split(" ")[0], sg["name"]
+        r["trim"] = version_in(r["family"], r.get("note") or "", ad_slug(r["source"], r["url"]) if r.get("url") else "", r.get("year"), r.get("desc")) or ""
     if r["family"] in GEN_BODY:
         r["body"] = GEN_BODY[r["family"]]
-
-
-def mkey(r):
-    """Fair-price group: automatics are priced against automatics only."""
-    return r["family"] + ("|auto" if r.get("trans") == "a" else "")
-
-
-# --------------------------------------------------------------------------------------------
-# Regional price levels (Brazil): how far each state's asking prices sit from the national fair price,
-# for the same model, km and year. The app uses them for a local fair price around a chosen town.
-# --------------------------------------------------------------------------------------------
-REGION_OF = {uf: g for g, s in {"N": "AC AM AP PA RO RR TO", "NE": "AL BA CE MA PB PE PI RN SE",
-                                "CO": "DF GO MS MT", "SE": "ES MG RJ SP", "S": "PR RS SC"}.items() for uf in s.split()}
-K_AREA = 10.0          # a place with few cars leans on the wider area as if it had this many cars at its level
-AREA_CLIP = 0.25       # one car moves a price level by at most 25% (typos, odd ads)
-AREAS = {}             # filled by fit_with_areas(): state and region levels, towns table
-
-
-def area_of(r):
-    if COUNTRY["country"] != "BR":
-        return None
-    uf = (r.get("place") or "").rpartition(",")[2].strip().upper()
-    return uf if uf in REGION_OF else None
-
-
-K_VER = 6.0           # a version with few cars leans on the model's average as if it had this many at 0
-VADJ = {}             # (model key, version) -> log price level against the model's average version
-VERSIONS = {}         # export: {model key: {version: [level, cars]}}
-
-
-def version_of(r):
-    v = (r.get("trim") or "").strip().upper()
-    return v or None
-
-
-def version_levels(gaps):
-    """gaps: [(row, log gap against the model without versions)]. Per model, each version's level, shrunk toward
-    the model's average; the car-weighted mean over known versions is 0, so an ad without a version gets 0."""
-    by = {}
-    for r, e in gaps:
-        v = version_of(r)
-        if v:
-            s = by.setdefault(mkey(r), {}).setdefault(v, [0.0, 0])
-            s[0] += e
-            s[1] += 1
-    adj, exp_ = {}, {}
-    for k, vs in by.items():
-        raw = {v: s / (n + K_VER) for v, (s, n) in vs.items() if n >= 2}
-        if len(raw) < 2:
-            continue
-        tot = sum(vs[v][1] for v in raw)
-        mean = sum(raw[v] * vs[v][1] for v in raw) / tot
-        for v in raw:
-            adj[(k, v)] = raw[v] - mean
-            exp_.setdefault(k, {})[v] = [round(raw[v] - mean, 4), vs[v][1]]
-    return adj, exp_
-
-
-def log_fair_base(model, b_conv, r):
-    """Log of the model's fair price for this year, km and body, before version and region; or None."""
-    m = model.get(mkey(r))
-    try:
-        km, year = float(r["km"]), float(r["year"])
-    except (TypeError, ValueError):
-        return None
-    if not m or not km:
-        return None
-    a, bk, by, _ = m
-    return a + bk * km / 1e4 + by * (year - 2000) + b_conv * (r["body"] == "conv")
-
-
-def log_fair(model, b_conv, r):
-    """Log of the national fair price (with the version's level), or None."""
-    b = log_fair_base(model, b_conv, r)
-    return None if b is None else b + VADJ.get((mkey(r), version_of(r)), 0.0)
-
-
-def area_levels(gaps, normalize=True):
-    """gaps: [(state, log gap)]. Region level = sum / (n + K): few cars -> near 0 (national).
-    State level shrinks the same way toward its region. normalize: the median well-measured state = 0."""
-    st, rg = {}, {}
-    for uf, e in gaps:
-        for d, k in ((st, uf), (rg, REGION_OF[uf])):
-            s = d.setdefault(k, [0.0, 0])
-            s[0] += e
-            s[1] += 1
-    reg = {g: rg.get(g, [0.0, 0])[0] / (rg.get(g, [0.0, 0])[1] + K_AREA) for g in sorted(set(REGION_OF.values()))}
-    lv = {uf: (st.get(uf, [0.0, 0])[0] + K_AREA * reg[REGION_OF[uf]]) / (st.get(uf, [0.0, 0])[1] + K_AREA)
-          for uf in REGION_OF}
-    off = 0.0
-    well = sorted(lv[uf] for uf in lv if st.get(uf, [0, 0])[1] >= 10)
-    if normalize and well:
-        m = len(well)
-        off = well[m // 2] if m % 2 else (well[m // 2 - 1] + well[m // 2]) / 2
-    return ({uf: v - off for uf, v in lv.items()}, {g: v - off for g, v in reg.items()},
-            {uf: st.get(uf, [0, 0])[1] for uf in lv}, {g: rg.get(g, [0, 0])[1] for g in reg})
-
-
-def fit_with_areas(active):
-    """Fair-price model. Prices are first corrected for their version (LXR, EXR...: each version's level against the
-    model's average) and, in Brazil, for their state's price level, so the national fair price is the typical
-    state's, not pulled up by Rio or set by Sao Paulo's many ads. A few rounds of fitting settle the three together."""
-    global AREAS, VADJ, VERSIONS
-    VADJ, VERSIONS, AREAS = {}, {}, {}
-    model, b_conv, sd = fit_fair_price(active)
-    br = COUNTRY["country"] == "BR"
-    if br:
-        load_geo()
-    usable = [r for r in active if r["price"] and r["year"] and not re.search(BAD_FOR_FIT, r.get("red_flags", ""))]
-
-    def clip(x):
-        return max(-AREA_CLIP, min(AREA_CLIP, x))
-    lv = {}
-    for _ in range(3):
-        base = []
-        for r in usable:
-            lb = log_fair_base(model, b_conv, r)
-            if lb is not None:
-                base.append((r, math.log(float(r["price"])) - lb))
-        if br:
-            lv = area_levels([(area_of(r), clip(e - VADJ.get((mkey(r), version_of(r)), 0.0))) for r, e in base if area_of(r)])[0]
-        VADJ, VERSIONS = version_levels([(r, clip(e - lv.get(area_of(r), 0.0))) for r, e in base])
-        model, b_conv, sd = fit_fair_price(active, lv)
-    if not br:
-        return model, b_conv, sd
-    usable = [r for r in usable if area_of(r)]
-
-    def gaps():
-        out = []
-        for r in usable:
-            lf = log_fair(model, b_conv, r)
-            if lf is not None:
-                out.append((r, clip(math.log(float(r["price"])) - lf)))
-        return out
-    g = gaps()
-    lv, reg, n_st, n_rg = area_levels([(area_of(r), e) for r, e in g], normalize=False)
-    towns = {}
-    for r, e in g:
-        geo = geo_of(r["place"])
-        if geo:
-            s = towns.setdefault(geo, [0, 0.0])
-            s[0] += 1
-            s[1] += e
-    AREAS = {"k": K_AREA, "uf": {uf: [round(v, 4), n_st[uf]] for uf, v in lv.items()},
-             "reg": {k: [round(v, 4), n_rg[k]] for k, v in reg.items()}, "region_of": REGION_OF,
-             "towns": [[la, lo, n, round(s, 3)] for (la, lo), (n, s) in sorted(towns.items())]}
-    return model, b_conv, sd
-
-
-def score_rows(active):
-    """Same maths as the workbook: fair price, % under fair, confidence and the 0-10 score, per listing id."""
-    model, b_conv, sd = fit_with_areas(active)
-    ppp = max(0.03, round(2 * sd / 5, 2))
-
-    def clamp(x, lo, hi):
-        return max(lo, min(hi, x))
-    good, great = clamp(0.5 * sd, 0.03, 0.07), clamp(1.25 * sd, 0.08, 0.15)
-    deal = {"good": round(good, 3), "great": round(great, 3),          # % under (or over) the fair price for each label
-            "sus": round(max(great + 0.07, clamp(2.2 * sd, 0.15, 0.30)), 3)}
-
-    def price_part(vs):                                  # a price far under the market earns nothing: too good to be true
-        s = deal["sus"]
-        return vs if vs < s else max(0.0, s - (vs - s) * 3)
-    out = {}
-    for r in active:
-        o = {"fair": None, "vs_fair": None, "conf": None, "score": None}
-        m = model.get(mkey(r))
-        try:
-            price, km, year = float(r["price"]), float(r["km"] or 0), float(r["year"])
-        except ValueError:
-            out[r["listing_id"]] = o
-            continue
-        value_pts = 0.0
-        if m:
-            a, bk, by, n = m
-            fair = round(math.exp(a + bk * km / 1e4 + by * (year - 2000) + b_conv * (r["body"] == "conv")
-                                  + VADJ.get((mkey(r), version_of(r)), 0.0)), -2)
-            conf = n / (n + 5)
-            vs = 1 - price / fair if fair else None
-            o.update(fair=int(fair), vs_fair=round(vs, 4) if vs is not None else None, conf=round(conf, 2))
-            if vs is not None:
-                value_pts = price_part(vs) / ppp * conf
-        red = [f for f in (r.get("red_flags") or "").split("; ") if f]
-        green = [f for f in (r.get("green_flags") or "").split("; ") if f]
-        pts = (SCORE["base"] + value_pts + SCORE["gearbox"].get(GEARBOX_LABEL.get(r["trans"], ""), 0.0)
-               + sum(SCORE["red"].get(f, 0.0) for f in red)
-               + min(SCORE["green_cap"], sum(SCORE["green"].get(f, 0.0) for f in green)))
-        o["score"] = round(max(0.0, min(10.0, pts)), 1)
-        o["sr"] = round(pts, 3)                          # before the 0-10 limits: the app moves it for a local price
-        out[r["listing_id"]] = o
-    return out, {"sd": round(sd, 3), "pct_per_point": ppp, "deal": deal, "versions": VERSIONS,
-                 "families": {f: {"n": v[3], **({"err": round(FIT_ERR["families"][f], 3)} if f in FIT_ERR["families"] else {})}
-                              for f, v in model.items()},
-                 # the typical model's miss: median over manual models (automatics apart, as the app shows them)
-                 "err": _r3(_med([e for f, e in FIT_ERR["families"].items() if not f.endswith("|auto")])),
-                 "err_auto": _r3(_med([e for f, e in FIT_ERR["families"].items() if f.endswith("|auto")]))}
 
 
 def big_photo(p):
@@ -1938,9 +1666,9 @@ def _med(v):
     return v[m // 2] if m % 2 else (v[m // 2 - 1] + v[m // 2]) / 2
 
 
-def market_stats(rows, model, b_conv, today, same):
+def market_stats(rows, model, today, same):
     """Per fair-price group (model, + '|auto' for automatics), for the app's Prices tab:
-    model: [level, km slope, year slope, cars] of the national fair-price fit (log price);
+    model: the national fair-price fit (model_export);
     weeks: [day, ads on sale, median price / fair price, new that week, gone that week] from the first tracked day;
     gone: ads that left in the last 90 days (often sold): count, median days listed, median last price / fair,
           share that had cut their price, median total cut.
@@ -1955,7 +1683,7 @@ def market_stats(rows, model, b_conv, today, same):
     area = (AREAS or {}).get("uf", {})
 
     def idx(r, price):                                   # asking price / fair price (national, state-corrected)
-        lf = log_fair(model, b_conv, r)
+        lf = log_fair(model, 0.0, r)
         if lf is None:
             return None
         return price / math.exp(lf + (area.get(area_of(r), [0.0])[0] if area else 0.0))
@@ -1986,7 +1714,7 @@ def market_stats(rows, model, b_conv, today, same):
         m = model.get(key)
         gi, gd = _med([idx(r, int(r["price"])) for r in left]), _med([listing_days(r, d(r["last_seen"]), same)[0] for r in left])
         gc = _med([c for c in cuts if c is not None])
-        out[key] = {"model": [round(m[0], 5), round(m[1], 5), round(m[2], 5), m[3]] if m else None, "weeks": weeks,
+        out[key] = {"model": model_export(m) if m else None, "weeks": weeks,
                     "gone": {"n": len(left), "days": gd, "idx": round(gi, 4) if gi else None,
                              "cut_share": round(sum(c is not None for c in cuts) / len(left), 3) if left else None,
                              "cut": round(gc, 4) if gc is not None else None}}
@@ -2002,15 +1730,22 @@ def _near(a, b):
     return bool(a["place"]) and _norm(a["place"]).split(",")[0].strip() == _norm(b["place"]).split(",")[0].strip()
 
 
+def _same_words(a, b):
+    """Both ads carry the same text (its first line or two)."""
+    x, y = (re.sub(r"\W+", "", plain(c.get("desc")))[:120] for c in (a, b))
+    return len(x) >= 30 and x == y
+
+
 def drop_reposts(cars):
-    """A dealer group posts one car in several cities on the same site (Kijiji Toronto, Ottawa and Bedford):
-    same site, generation, year, gearbox, price and exact non-round km. The earliest post stays."""
-    seen, keep = set(), set()
+    """A dealer group posts one car in several cities on the same site (Kijiji Toronto, Ottawa and Bedford), or twice in
+    one: same site, generation, year, gearbox, price and km. A round km (104,000), which other cars share, also needs the
+    same town or the same text. The earliest post stays."""
+    seen, keep = {}, set()
     for c in sorted(cars, key=lambda c: (c.get("first_seen") or "", str(c["id"]))):
         k = (c["source"], c["family"], c["year"], c["trans"], c["price"], c["km"])
-        if c["km"] and c["km"] % 1000 != 0 and k in seen:
+        if c["km"] and any(c["km"] % 1000 != 0 or _near(c, o) or _same_words(c, o) for o in seen.get(k, [])):
             continue
-        seen.add(k)
+        seen.setdefault(k, []).append(c)
         keep.add(id(c))
     return [c for c in cars if id(c) in keep]            # original order
 
@@ -2018,8 +1753,10 @@ def drop_reposts(cars):
 def merge_same_car(cars):
     """One car listed on several sites (a dealer on Autotrader and Kijiji) becomes one entry: the cheapest ad leads and
     the others are kept under 'also'. Same generation, year, gearbox and town, and either the same price with km
-    within 1.5 % (300 km), or a price within 5 % with the exact same, non-round km. Closest pairs are matched first,
-    and a car takes one ad per site: two on the same site are two cars, or a repost (drop_reposts)."""
+    within 1.5 % (300 km), or a price within 5 % with the exact same, non-round km. The same price and km need no town: the
+    sites name it differently ("City of Toronto, Toronto (GTA)", "VAUGHAN"); a round km then has to be a rare car's
+    (Canada) or come with the same text. Closest pairs are matched first, and a car takes one ad per site: two on the same
+    site are two cars, or a repost (drop_reposts)."""
     by = {}
     for i, c in enumerate(cars):
         by.setdefault((c["family"], c["year"], c["trans"]), []).append(i)
@@ -2028,7 +1765,10 @@ def merge_same_car(cars):
         for a in ix:
             for b in ix:
                 x, y = cars[a], cars[b]
-                if a >= b or x["source"] == y["source"] or not _near(x, y):
+                if a >= b or x["source"] == y["source"]:
+                    continue
+                if not _near(x, y) and not (x["price"] == y["price"] and x["km"] and x["km"] == y["km"]
+                                            and (x["km"] % 1000 != 0 or COUNTRY["country"] == "CA" or _same_words(x, y))):
                     continue
                 if x["km"] and y["km"]:
                     dk = abs(x["km"] - y["km"])
@@ -2080,8 +1820,8 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
     load_geo()
     cap = MAX_PRICE.get(COUNTRY["country"], 10 ** 7)
     active = [r for r in rows if r["status"] == "active" and r["price"] and int(r["price"]) <= cap]
-    scores, model_info = score_rows(active)
-    model, b_conv, _ = fit_with_areas(active)
+    model = fit_prices(fair_rows(rows, today))
+    scores, model_info = score_rows(active, model)
     same = same_cars(rows)                              # cars taken down and posted again
     comps = comps or []
     comp_idx, comp_list = {}, []
@@ -2135,7 +1875,7 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
                 up = ad_start(r)                           # known, unless tracking simply began with the ad already up
                 if (r.get("listed") or up > day_one) and any(o["status"] == "gone" and (d(o["last_seen"]) - d(up)).days <= 3 for o in older):
                     relist["again"] = up
-        est, near = match_comps(r, comps, model, b_conv, today) if comps else (None, [])
+        est, near = match_comps(r, comps, model, today) if comps else (None, [])
         sold = {"est": est, "vs": round(1 - int(r["price"]) / est, 4) if est else None,
                 "refs": [[comp_ref(c), adj] for c, adj in near[:5]]} if near else None
         cars.append({
@@ -2143,13 +1883,15 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
             "year": int(r["year"]) if r["year"] else None, "body": r["body"], "trans": r["trans"],
             "price": int(r["price"]), "prev_price": int(r["prev_price"]) if r["prev_price"] else None,
             "km": int(r["km"]) if r["km"] else None, "place": r["place"], "trim": r.get("trim", ""),
-            "red": [f for f in (r.get("red_flags") or "").split("; ") if f],
+            "red": [f for f in (r.get("red_flags") or "").split("; ") if f] + ["Version unconfirmed"] * bool(sc.get("doubt")),
             "green": [f for f in (r.get("green_flags") or "").split("; ") if f],
             "flags_read": bool(r.get("flags_read")), "note": r["note"], "desc": r.get("desc", ""),
             "photos": photo_big(r), "_more": more_photos_big(r),
             "first_seen": r["first_seen"], "last_seen": r["last_seen"], "verified": r["verified"],
             "listed": r.get("listed") or None, "days": days, "days_src": days_src,
             **(lambda fp: {"fipe": fp[0], "fipe_k": fp[1]} if fp[0] else {})(fipe_of(r)),
+            **({"facts": json.loads("{" + r["facts"] + "}")} if r.get("facts") else {}),      # the price behind the price
+            **({"mute": True} if r.get("flags_read") and not r.get("desc") else {}),           # page read: the seller wrote nothing
             "geo": geo_of(r["place"]),
             "hist": [[dd, pp] for dd, pp in hist] if len(hist) > 1 or older else None, "sold": sold, **sc, **relist})
     firsts = sorted(r["first_seen"] for r in rows if r["first_seen"] and r["status"] != "skip")
@@ -2179,9 +1921,9 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         "families": [fams[f] for f in fams if any(c["family"] == f for c in cars)],
         "names": [n for n in names.values() if any(c["name"] == n["name"] for c in cars)],
         "names_all": list(names.values()),            # every tracked model, with or without ads: the ad reader needs them
-        "score": {**SCORE, **model_info}, "run": run_info or [],
+        "score": {**SCORE, **model_info, "pace": pace(rows, model, same, today)}, "run": run_info or [],
         "areas": AREAS or None,
-        "market": market_stats(rows, model, b_conv, today, same), "b_conv": round(b_conv, 5),
+        "market": market_stats(rows, model, today, same),
         "fipe": fipe_export(active) if FIPE.get("map") else None,
         "searches": [{"source": s, "url": u, "ads": n} for s, u, n in (stats or {}).get("searches", [])],
         "cars": cars,
@@ -2226,13 +1968,24 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
 
 
 def app_rules():
-    """The car list's rules for telling which car an ad is, for the app's ad reader (site/js/identify.js)."""
+    """The car list's rules for telling which car and version an ad is, for the app's ad reader (site/js/identify.js)."""
     keep = lambda **kw: {k: v for k, v in kw.items() if v}
-    one = lambda g, **kw: keep(family=g["family"], name=g["name"], body=g.get("body"), **kw)
+    one = lambda g, **kw: keep(family=g["family"], name=g["name"], body=g.get("body"), trims=g.get("trims"), trims2=g.get("trims2"), none_text=g.get("none_text"), **kw)
+    split = lambda g, sp: {**one({**g, **sp}, match=sp["match"]), **({"in_text": sp["in_text"]} if "in_text" in sp else {})}      # a split has all of its parent's rules
     return [keep(make=(m.get("make") or "").lower(), match=m.get("match"), none=m.get("none"), none_body=m.get("none_body"), bodies=m.get("bodies"),
                  gens=[one(g, years=g["years"], by_body=g.get("name_by_body"), code=g.get("code"), need=g.get("need"), bodies=g.get("bodies"),
-                           split=[one({**{k: v for k, v in g.items() if k == "body"}, **sp}, match=sp["match"]) for sp in g.get("split", [])])
-                       for g in m["generations"]]) for m in MODELS]
+                           split=[split(g, sp) for sp in g.get("split", [])]) for g in m["generations"]]) for m in MODELS]
+
+
+def read_ad(title, slug, year, body_raw="", text=""):
+    """Everything an ad's words say about which car it is: (family, name, body, version) or None. The collector takes the
+    same steps one by one; the app's ad reader takes them at once, and a test compares the two."""
+    _, res, _ = identify(title, slug, year, body_raw)
+    if not res:
+        return None
+    r = {"family": res[0], "gen": res[1], "name": res[2], "body": res[3], "note": title, "trim": "", "source": "", "url": slug, "year": year, "desc": text}
+    apply_split(r)
+    return r["family"], r["name"], r["body"], version_in(r["family"], title, slug, year, text)
 
 
 def split_more(cars):
@@ -2377,6 +2130,9 @@ def run(args):
         print(f"{n_moved} saved ads moved to a renamed or re-cut generation", flush=True)
     for r in rows:
         apply_split(r)
+    n_ver = resync_versions(rows)
+    if n_ver:
+        print(f"{n_ver} saved ads got another version", flush=True)
     n_hist = backfill_hist(rows)
     if n_hist:
         print(f"price history rebuilt from saved snapshots for {n_hist} listings")
@@ -2415,16 +2171,20 @@ def run(args):
         stats["minutes"] = (round((t1 - t0) / 60), round((t2 - t1) / 60), round((time.time() - t2) / 60))
         for r in rows + new_rows:
             apply_split(r)
+        resync_versions(rows + new_rows)
         if not args.no_photos:
             download_photos(sess, rows + new_rows, stats)
+    n_flags = reread_flags(rows)
+    if n_flags:
+        print(f"{n_flags} saved ads got other flags from the text kept with them")
+    regear(rows)
     gear_flags(rows + new_rows)
     km_flags(rows + new_rows)
     for r in rows + new_rows:                            # a split can land an automatic in a manual-only
         if r["status"] == "active" and r["trans"] == "a" and r["family"] not in ALLOW_AUTO:   # generation (FB Si)
             r["status"], r["note"] = "skip", (r["note"] + "; automatic in a manual-only generation").strip("; ")
-    n_desc = drop_by_desc(rows + new_rows)
-    if n_desc:
-        print(f"{n_desc} ads taken off: their description names another version of the car")
+    for r, why in drop_by_text(rows + new_rows):
+        print(f"   {why}: {r['note'][:70]} | {(r.get('desc') or '')[:90]}")
     if COUNTRY["country"] == "BR" and FIPE_CFG:
         fpath = os.path.join(DATA_DIR, "fipe_cache.json")
         if sess is not None and not args.no_fipe:
@@ -2530,6 +2290,8 @@ def run(args):
 from cw_fipe import *      # noqa: E402,F401,F403  FIPE reference prices (Brazil)
 from cw_comps import *     # noqa: E402,F401,F403  Bring a Trailer sold prices
 from cw_relist import *    # noqa: E402,F401,F403  cars taken down and posted again
+from cw_price import *     # noqa: E402,F401,F403  the fair price and the score
+from cw_read import *      # noqa: E402,F401,F403  what an ad's words say: gearbox, flags, wanted ads, the real price
 from cw_sites import *     # noqa: E402,F401,F403  Chaves na Mao, SoCarrao, UsadosBR, Craigslist
 from cw_index import *     # noqa: E402,F401,F403  Webmotors' index of ad addresses
 from cw_alerts import *    # noqa: E402,F401,F403  phone alerts, watch lists, health check, owner alarm

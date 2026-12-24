@@ -108,10 +108,16 @@ def fake_run(country, tmp_path, mode):
                *collector_args(country, str(tmp_path / "data"), str(out))], ROOT)
     snaps = sorted(glob.glob(str(tmp_path / "data" / "car_listings_*.csv")))
     with open(snaps[-1], newline="", encoding="utf-8") as fh:
-        after = {r["listing_id"]: r["status"] for r in csv.DictReader(fh)}
+        after = {r["listing_id"]: r for r in csv.DictReader(fh)}
     before_active = {r["listing_id"] for r in rows if r["status"] == "active"}
-    lost = [lid for lid in before_active if after.get(lid) not in ("active", "unverified")]
+    # an ad whose own words say it is another car comes off on any run, broken web or not: with its reason, and few of them
+    off = {lid for lid in before_active if after.get(lid, {}).get("status") == "skip" and REASON.search(after[lid]["note"])}
+    assert len(off) <= len(before_active) // 25, sorted(after[lid]["note"] for lid in off)[:10]
+    lost = [lid for lid in before_active - off if after.get(lid, {}).get("status") not in ("active", "unverified")]
     return log, out, before_active, lost
+
+
+REASON = re.compile(r"names another (?:car|version)|wanted ad|a part, not a car|automatic in a manual-only generation")
 
 
 def test_fake_web_empty_pages(country, tmp_path):
