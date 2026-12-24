@@ -2448,6 +2448,384 @@
     }
    ]
   },
+  "EVO1": {
+   "intro_en": "The first Evo, built for Japan on the ordinary Lancer's body: prove it is a real one, then look for rust.",
+   "intro_pt": "O primeiro Evo, feito para o Japão sobre a carroceria do Lancer comum: confirme que é de verdade e depois procure ferrugem.",
+   "items": [
+    {
+     "en": "Match the chassis number with the ad: it starts with CD9A",
+     "pt": "Confira o número do chassi: começa com CD9A",
+     "why_en": "It shares the ordinary Lancer's body and the body kits bolt on, so the looks prove nothing.",
+     "why_pt": "Usa a carroceria do Lancer comum e os kits encaixam, então a aparência não prova nada.",
+     "src": "https://www.lancerregister.com/d3/mlr_images/articles/evo1to3guide/evo1to3guide.pdf"
+    },
+    {
+     "en": "Look for rust where the roof meets its frame, above the rear doors",
+     "pt": "Procure ferrugem onde o teto encontra a estrutura, acima das portas traseiras",
+     "why_en": "The roof is glued there: the joint holds water and rusts through the thin roof, an expensive repair.",
+     "why_pt": "O teto é colado ali: a junta segura água e a ferrugem fura a chapa fina, um conserto caro.",
+     "src": "https://www.lancerregister.com/d3/mlr_images/articles/evo1to3guide/evo1to3guide.pdf"
+    },
+    {
+     "en": "Check the seams around the front suspension towers and the points where the front fenders bolt on",
+     "pt": "Confira as emendas das torres da suspensão dianteira e os pontos onde os para-lamas são parafusados",
+     "why_en": "Usual rust spots on the Evo I to III.",
+     "why_pt": "Pontos de ferrugem comuns do Evo I ao III.",
+     "src": "https://www.lancerregister.com/d3/mlr_images/articles/evo1to3guide/evo1to3guide.pdf"
+    },
+    {
+     "en": "Ask for proof of the timing belt: due every 72,000 km",
+     "pt": "Peça comprovante da correia dentada: a cada 72.000 km",
+     "why_en": "The 4G63 is very tough as long as the belt and the oil were kept up.",
+     "why_pt": "O 4G63 é muito resistente, desde que correia e óleo estejam em dia.",
+     "src": "https://strikeengine.com/evo-buying-guide-342/"
+    },
+    {
+     "en": "Imported from Japan: ask for the export certificate and the auction sheet",
+     "pt": "Importado do Japão: peça o certificado de exportação e a folha do leilão",
+     "why_en": "They record the mileage and condition when it left Japan; auction and registration records can be checked online.",
+     "why_pt": "Eles registram a quilometragem e o estado na saída do Japão; os registros de leilão e de registro podem ser conferidos pela internet.",
+     "src": "https://www.whichcar.com.au/features/1986-toyota-ae86-sprinter-used-car-guide",
+     "only": "CA"
+    },
+    {
+     "en": "Ask for the import papers, and check the year in the registration",
+     "pt": "Peça os documentos da importação e confira o ano no CRLV",
+     "why_en": "Brazil lets in used cars only past 30 years, for collectors: a newer one must have arrived brand new.",
+     "why_pt": "O Brasil só deixa entrar carro usado com mais de 30 anos, para coleção: um mais novo precisa ter chegado zero-quilômetro.",
+     "src": "https://autopapo.com.br/blog-do-boris/importar-carro-usado-lei/",
+     "only": "BR"
+    }
+   ]
+  },
+  "EVO2": {
+   "intro_en": "The Evo II, built for Japan in 1994: same body and code as the III, so check which one it is, then the rust.",
+   "intro_pt": "O Evo II, feito para o Japão em 1994: mesma carroceria e mesmo código do III, então confira qual é e depois a ferrugem.",
+   "items": [
+    {
+     "en": "The II and the III share the chassis code CE9A: check which one it is",
+     "pt": "O II e o III têm o mesmo código CE9A: confira qual é",
+     "why_en": "The II has its name under the rear spoiler; the III has another bumper and air dams.",
+     "why_pt": "O II traz o nome embaixo do aerofólio; o III tem outro para-choque e outras saias.",
+     "src": "https://www.jdmbuysell.com/learn/mitsubishi/lancer-evo/ce9a/"
+    },
+    {
+     "en": "Look for rust where the roof meets its frame, above the rear doors",
+     "pt": "Procure ferrugem onde o teto encontra a estrutura, acima das portas traseiras",
+     "why_en": "The roof is glued there: the joint holds water and rusts through the thin roof, an expensive repair.",
+     "why_pt": "O teto é colado ali: a junta segura água e a ferrugem fura a chapa fina, um conserto caro.",
+     "src": "https://www.lancerregister.com/d3/mlr_images/articles/evo1to3guide/evo1to3guide.pdf"
+    },
+    {
+     "en": "Check the seams around the front suspension towers and the points where the front fenders bolt on",
+     "pt": "Confira as emendas das torres da suspensão dianteira e os pontos onde os para-lamas são parafusados",
+     "why_en": "Usual rust spots on the Evo I to III.",
+     "why_pt": "Pontos de ferrugem comuns do Evo I ao III.",
+     "src": "https://www.lancerregister.com/d3/mlr_images/articles/evo1to3guide/evo1to3guide.pdf"
+    },
+    {
+     "en": "Ask for proof of the timing belt: due every 72,000 km",
+     "pt": "Peça comprovante da correia dentada: a cada 72.000 km",
+     "why_en": "The 4G63 is very tough as long as the belt and the oil were kept up.",
+     "why_pt": "O 4G63 é muito resistente, desde que correia e óleo estejam em dia.",
+     "src": "https://strikeengine.com/evo-buying-guide-342/"
+    },
+    {
+     "en": "Imported from Japan: ask for the export certificate and the auction sheet",
+     "pt": "Importado do Japão: peça o certificado de exportação e a folha do leilão",
+     "why_en": "They record the mileage and condition when it left Japan; auction and registration records can be checked online.",
+     "why_pt": "Eles registram a quilometragem e o estado na saída do Japão; os registros de leilão e de registro podem ser conferidos pela internet.",
+     "src": "https://www.whichcar.com.au/features/1986-toyota-ae86-sprinter-used-car-guide",
+     "only": "CA"
+    },
+    {
+     "en": "Ask for the import papers, and check the year in the registration",
+     "pt": "Peça os documentos da importação e confira o ano no CRLV",
+     "why_en": "Brazil lets in used cars only past 30 years, for collectors: a newer one must have arrived brand new.",
+     "why_pt": "O Brasil só deixa entrar carro usado com mais de 30 anos, para coleção: um mais novo precisa ter chegado zero-quilômetro.",
+     "src": "https://autopapo.com.br/blog-do-boris/importar-carro-usado-lei/",
+     "only": "BR"
+    }
+   ]
+  },
+  "EVO3": {
+   "intro_en": "The last Evo on the first body, built for Japan: check it isn't a dressed-up II or Lancer, then the rust.",
+   "intro_pt": "O último Evo da primeira carroceria, feito para o Japão: confira se não é um II ou um Lancer fantasiado, depois a ferrugem.",
+   "items": [
+    {
+     "en": "The II and the III share the chassis code CE9A: check which one it is",
+     "pt": "O II e o III têm o mesmo código CE9A: confira qual é",
+     "why_en": "The II has its name under the rear spoiler; the III has another bumper and air dams.",
+     "why_pt": "O II traz o nome embaixo do aerofólio; o III tem outro para-choque e outras saias.",
+     "src": "https://www.jdmbuysell.com/learn/mitsubishi/lancer-evo/ce9a/"
+    },
+    {
+     "en": "Ask whether the anti-lag was ever switched on",
+     "pt": "Pergunte se o anti-lag já foi ativado",
+     "why_en": "The Evo III came with the hardware, switched off by the factory.",
+     "why_pt": "O Evo III saiu com o sistema instalado, mas desativado de fábrica.",
+     "src": "https://www.jdmbuysell.com/learn/mitsubishi/lancer-evo/ce9a/"
+    },
+    {
+     "en": "Look for rust where the roof meets its frame, above the rear doors",
+     "pt": "Procure ferrugem onde o teto encontra a estrutura, acima das portas traseiras",
+     "why_en": "The roof is glued there: the joint holds water and rusts through the thin roof, an expensive repair.",
+     "why_pt": "O teto é colado ali: a junta segura água e a ferrugem fura a chapa fina, um conserto caro.",
+     "src": "https://www.lancerregister.com/d3/mlr_images/articles/evo1to3guide/evo1to3guide.pdf"
+    },
+    {
+     "en": "Check the seams around the front suspension towers and the points where the front fenders bolt on",
+     "pt": "Confira as emendas das torres da suspensão dianteira e os pontos onde os para-lamas são parafusados",
+     "why_en": "Usual rust spots on the Evo I to III.",
+     "why_pt": "Pontos de ferrugem comuns do Evo I ao III.",
+     "src": "https://www.lancerregister.com/d3/mlr_images/articles/evo1to3guide/evo1to3guide.pdf"
+    },
+    {
+     "en": "Ask for proof of the timing belt: due every 72,000 km",
+     "pt": "Peça comprovante da correia dentada: a cada 72.000 km",
+     "why_en": "The 4G63 is very tough as long as the belt and the oil were kept up.",
+     "why_pt": "O 4G63 é muito resistente, desde que correia e óleo estejam em dia.",
+     "src": "https://strikeengine.com/evo-buying-guide-342/"
+    },
+    {
+     "en": "Imported from Japan: ask for the export certificate and the auction sheet",
+     "pt": "Importado do Japão: peça o certificado de exportação e a folha do leilão",
+     "why_en": "They record the mileage and condition when it left Japan; auction and registration records can be checked online.",
+     "why_pt": "Eles registram a quilometragem e o estado na saída do Japão; os registros de leilão e de registro podem ser conferidos pela internet.",
+     "src": "https://www.whichcar.com.au/features/1986-toyota-ae86-sprinter-used-car-guide",
+     "only": "CA"
+    },
+    {
+     "en": "Ask for the import papers, and check the year in the registration",
+     "pt": "Peça os documentos da importação e confira o ano no CRLV",
+     "why_en": "Brazil lets in used cars only past 30 years, for collectors: a newer one must have arrived brand new.",
+     "why_pt": "O Brasil só deixa entrar carro usado com mais de 30 anos, para coleção: um mais novo precisa ter chegado zero-quilômetro.",
+     "src": "https://autopapo.com.br/blog-do-boris/importar-carro-usado-lei/",
+     "only": "BR"
+    }
+   ]
+  },
+  "EVO4": {
+   "intro_en": "The first Evo with active yaw control, on the GSR: rust underneath decides, then the AYC.",
+   "intro_pt": "O primeiro Evo com controle de guinada (AYC), no GSR: a ferrugem por baixo decide, depois o AYC.",
+   "items": [
+    {
+     "en": "Put it on a lift: sills, suspension mounts, inner fenders, chassis legs, around the fuel tank",
+     "pt": "Suba no elevador: caixas de ar, fixações da suspensão, para-lamas internos, longarinas e em volta do tanque",
+     "why_en": "Cars for Japan weren't undersealed at the factory, and a full repair underneath can pass £5,000.",
+     "why_pt": "Os carros do mercado japonês saíam sem proteção por baixo, e refazer tudo pode passar de 5 mil libras.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/mitsubishi-evo-vi-buying-guide/"
+    },
+    {
+     "en": "On a GSR, turn slowly in a parking lot and listen to the rear; the AYC light must go out",
+     "pt": "No GSR, manobre devagar e escute a traseira; a luz do AYC tem que apagar",
+     "why_en": "Groans in turns or a light that stays on point to the active yaw control, and its pump costs a fortune.",
+     "why_pt": "Gemidos nas curvas ou luz acesa indicam defeito no controle de guinada (AYC), e a bomba custa uma fortuna.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/mitsubishi-evo-vi-buying-guide/"
+    },
+    {
+     "en": "Ask for proof of the timing belt: due every 72,000 km",
+     "pt": "Peça comprovante da correia dentada: a cada 72.000 km",
+     "why_en": "The 4G63 is very tough as long as the belt and the oil were kept up.",
+     "why_pt": "O 4G63 é muito resistente, desde que correia e óleo estejam em dia.",
+     "src": "https://strikeengine.com/evo-buying-guide-342/"
+    },
+    {
+     "en": "Test the clutch for slip and a high bite point",
+     "pt": "Teste se a embreagem patina ou pega lá em cima",
+     "why_en": "The standard clutch isn't strong and wears quickly.",
+     "why_pt": "A embreagem original não é forte e gasta rápido.",
+     "src": "https://strikeengine.com/evo-buying-guide-342/"
+    },
+    {
+     "en": "Imported from Japan: ask for the export certificate and the auction sheet",
+     "pt": "Importado do Japão: peça o certificado de exportação e a folha do leilão",
+     "why_en": "They record the mileage and condition when it left Japan; auction and registration records can be checked online.",
+     "why_pt": "Eles registram a quilometragem e o estado na saída do Japão; os registros de leilão e de registro podem ser conferidos pela internet.",
+     "src": "https://www.whichcar.com.au/features/1986-toyota-ae86-sprinter-used-car-guide",
+     "only": "CA"
+    },
+    {
+     "en": "Ask for the import papers, and check the year in the registration",
+     "pt": "Peça os documentos da importação e confira o ano no CRLV",
+     "why_en": "Brazil lets in used cars only past 30 years, for collectors: a newer one must have arrived brand new.",
+     "why_pt": "O Brasil só deixa entrar carro usado com mais de 30 anos, para coleção: um mais novo precisa ter chegado zero-quilômetro.",
+     "src": "https://autopapo.com.br/blog-do-boris/importar-carro-usado-lei/",
+     "only": "BR"
+    }
+   ]
+  },
+  "EVO5": {
+   "intro_en": "The first wide-body Evo, with Brembo brakes: rust underneath decides, then the AYC and the panels.",
+   "intro_pt": "O primeiro Evo de carroceria larga, com freios Brembo: a ferrugem por baixo decide, depois o AYC e os painéis.",
+   "items": [
+    {
+     "en": "Put it on a lift: sills, suspension mounts, inner fenders, chassis legs, around the fuel tank",
+     "pt": "Suba no elevador: caixas de ar, fixações da suspensão, para-lamas internos, longarinas e em volta do tanque",
+     "why_en": "Cars for Japan weren't undersealed at the factory, and a full repair underneath can pass £5,000.",
+     "why_pt": "Os carros do mercado japonês saíam sem proteção por baixo, e refazer tudo pode passar de 5 mil libras.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/mitsubishi-evo-vi-buying-guide/"
+    },
+    {
+     "en": "Look closely at the hood and the front fenders",
+     "pt": "Olhe bem o capô e os para-lamas dianteiros",
+     "why_en": "They are aluminium on the V and VI: hard to repair, and new ones are expensive.",
+     "why_pt": "São de alumínio no V e no VI: difíceis de consertar, e novos custam caro.",
+     "src": "https://redriven.com/reviews/mitsubishi/evolution/used-mitsubishi-lancer-evolution-4-5-6-review/"
+    },
+    {
+     "en": "On a GSR, turn slowly in a parking lot and listen to the rear; the AYC light must go out",
+     "pt": "No GSR, manobre devagar e escute a traseira; a luz do AYC tem que apagar",
+     "why_en": "Groans in turns or a light that stays on point to the active yaw control, and its pump costs a fortune.",
+     "why_pt": "Gemidos nas curvas ou luz acesa indicam defeito no controle de guinada (AYC), e a bomba custa uma fortuna.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/mitsubishi-evo-vi-buying-guide/"
+    },
+    {
+     "en": "Ask for proof of the timing belt: due every 72,000 km",
+     "pt": "Peça comprovante da correia dentada: a cada 72.000 km",
+     "why_en": "The 4G63 is very tough as long as the belt and the oil were kept up.",
+     "why_pt": "O 4G63 é muito resistente, desde que correia e óleo estejam em dia.",
+     "src": "https://strikeengine.com/evo-buying-guide-342/"
+    },
+    {
+     "en": "Test the clutch for slip and a high bite point",
+     "pt": "Teste se a embreagem patina ou pega lá em cima",
+     "why_en": "The standard clutch isn't strong and wears quickly.",
+     "why_pt": "A embreagem original não é forte e gasta rápido.",
+     "src": "https://strikeengine.com/evo-buying-guide-342/"
+    },
+    {
+     "en": "Imported from Japan: ask for the export certificate and the auction sheet",
+     "pt": "Importado do Japão: peça o certificado de exportação e a folha do leilão",
+     "why_en": "They record the mileage and condition when it left Japan; auction and registration records can be checked online.",
+     "why_pt": "Eles registram a quilometragem e o estado na saída do Japão; os registros de leilão e de registro podem ser conferidos pela internet.",
+     "src": "https://www.whichcar.com.au/features/1986-toyota-ae86-sprinter-used-car-guide",
+     "only": "CA"
+    },
+    {
+     "en": "Ask for the import papers, and check the year in the registration",
+     "pt": "Peça os documentos da importação e confira o ano no CRLV",
+     "why_en": "Brazil lets in used cars only past 30 years, for collectors: a newer one must have arrived brand new.",
+     "why_pt": "O Brasil só deixa entrar carro usado com mais de 30 anos, para coleção: um mais novo precisa ter chegado zero-quilômetro.",
+     "src": "https://autopapo.com.br/blog-do-boris/importar-carro-usado-lei/",
+     "only": "BR"
+    }
+   ]
+  },
+  "EVO6": {
+   "intro_en": "Rust decides, then the yaw control; a Tommi Makinen Edition costs far more, so ask for proof.",
+   "intro_pt": "A ferrugem decide, depois o AYC; uma Tommi Makinen Edition vale muito mais, então peça provas.",
+   "items": [
+    {
+     "en": "Look for rust on the rear chassis legs, around the fuel filler and behind the plastic arch covers",
+     "pt": "Procure ferrugem nas longarinas traseiras, em volta do bocal do tanque e atrás das molduras das caixas de roda",
+     "why_en": "Those are the spots Autocar and PistonHeads name; repairs underneath can cost thousands.",
+     "why_pt": "São os pontos citados pela Autocar e pela PistonHeads; consertar por baixo custa caro.",
+     "src": "https://www.autocar.co.uk/car-review/mitsubishi/lancer-evolution-vi-1999-2002/reliability"
+    },
+    {
+     "en": "Put it on a lift: sills, suspension mounts, inner fenders, chassis legs, around the fuel tank",
+     "pt": "Suba no elevador: caixas de ar, fixações da suspensão, para-lamas internos, longarinas e em volta do tanque",
+     "why_en": "Cars for Japan weren't undersealed at the factory, and a full repair underneath can pass £5,000.",
+     "why_pt": "Os carros do mercado japonês saíam sem proteção por baixo, e refazer tudo pode passar de 5 mil libras.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/mitsubishi-evo-vi-buying-guide/"
+    },
+    {
+     "en": "On a GSR, turn slowly in a parking lot and listen to the rear; the AYC light must go out",
+     "pt": "No GSR, manobre devagar e escute a traseira; a luz do AYC tem que apagar",
+     "why_en": "Groans in turns or a light that stays on point to the active yaw control, and its pump costs a fortune.",
+     "why_pt": "Gemidos nas curvas ou luz acesa indicam defeito no controle de guinada (AYC), e a bomba custa uma fortuna.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/mitsubishi-evo-vi-buying-guide/"
+    },
+    {
+     "en": "Ask for the timing belt (72,000 km) and the AYC fluid (14,500 km)",
+     "pt": "Pergunte da correia dentada (72.000 km) e do fluido do AYC (14.500 km)",
+     "why_en": "Autocar's intervals for the Evo VI.",
+     "why_pt": "São os intervalos da Autocar para o Evo VI.",
+     "src": "https://www.autocar.co.uk/car-review/mitsubishi/lancer-evolution-vi-1999-2002/reliability"
+    },
+    {
+     "en": "Test the clutch for slip and a high bite point",
+     "pt": "Teste se a embreagem patina ou pega lá em cima",
+     "why_en": "The standard clutch isn't strong and wears quickly.",
+     "why_pt": "A embreagem original não é forte e gasta rápido.",
+     "src": "https://strikeengine.com/evo-buying-guide-342/"
+    },
+    {
+     "en": "Imported from Japan: ask for the export certificate and the auction sheet",
+     "pt": "Importado do Japão: peça o certificado de exportação e a folha do leilão",
+     "why_en": "They record the mileage and condition when it left Japan; auction and registration records can be checked online.",
+     "why_pt": "Eles registram a quilometragem e o estado na saída do Japão; os registros de leilão e de registro podem ser conferidos pela internet.",
+     "src": "https://www.whichcar.com.au/features/1986-toyota-ae86-sprinter-used-car-guide",
+     "only": "CA"
+    },
+    {
+     "en": "Ask for the import papers, and check the year in the registration",
+     "pt": "Peça os documentos da importação e confira o ano no CRLV",
+     "why_en": "Brazil lets in used cars only past 30 years, for collectors: a newer one must have arrived brand new.",
+     "why_pt": "O Brasil só deixa entrar carro usado com mais de 30 anos, para coleção: um mais novo precisa ter chegado zero-quilômetro.",
+     "src": "https://autopapo.com.br/blog-do-boris/importar-carro-usado-lei/",
+     "only": "BR"
+    }
+   ]
+  },
+  "EVO7": {
+   "intro_en": "The first Evo with the active centre differential: check its lights, then the rust underneath.",
+   "intro_pt": "O primeiro Evo com diferencial central ativo (ACD): confira as luzes dele, depois a ferrugem por baixo.",
+   "items": [
+    {
+     "en": "Turn the key to accessory: the ACD lights must come on, and the button must change the mode",
+     "pt": "Ligue a chave no acessório: as luzes do ACD têm que acender e o botão tem que trocar o modo",
+     "why_en": "If they don't, suspect the ACD pump, which is very expensive to replace.",
+     "why_pt": "Se não acendem ou não trocam, desconfie da bomba do ACD, muito cara de trocar.",
+     "src": "https://strikeengine.com/evo-buying-guide-342/"
+    },
+    {
+     "en": "Put it on a lift: chassis rails, front crossmember, rear subframe, tops of the strut towers",
+     "pt": "Suba no elevador: longarinas, travessa dianteira, subchassi traseiro e topo das torres",
+     "why_en": "They are the rust spots of the VII to IX; if you find it there, walk away.",
+     "why_pt": "São os pontos de ferrugem do VII ao IX; se encontrar, desista.",
+     "src": "https://redriven.com/reviews/mitsubishi/evolution/used-mitsubishi-lancer-evolution-vii-ix-review/"
+    },
+    {
+     "en": "Listen to the transfer case, above all on a tuned car",
+     "pt": "Escute a caixa de transferência, ainda mais num carro preparado",
+     "why_en": "The Evo VII's has a name for being weak under hard use.",
+     "why_pt": "A do Evo VII tem fama de fraca quando é muito exigida.",
+     "src": "https://www.drifted.com/evo-7/"
+    },
+    {
+     "en": "Ask for proof of the timing belt: due every 72,000 km",
+     "pt": "Peça comprovante da correia dentada: a cada 72.000 km",
+     "why_en": "The 4G63 is very tough as long as the belt and the oil were kept up.",
+     "why_pt": "O 4G63 é muito resistente, desde que correia e óleo estejam em dia.",
+     "src": "https://strikeengine.com/evo-buying-guide-342/"
+    },
+    {
+     "en": "Test the clutch for slip and a high bite point",
+     "pt": "Teste se a embreagem patina ou pega lá em cima",
+     "why_en": "The standard clutch isn't strong and wears quickly.",
+     "why_pt": "A embreagem original não é forte e gasta rápido.",
+     "src": "https://strikeengine.com/evo-buying-guide-342/"
+    },
+    {
+     "en": "Imported from Japan: ask for the export certificate and the auction sheet",
+     "pt": "Importado do Japão: peça o certificado de exportação e a folha do leilão",
+     "why_en": "They record the mileage and condition when it left Japan; auction and registration records can be checked online.",
+     "why_pt": "Eles registram a quilometragem e o estado na saída do Japão; os registros de leilão e de registro podem ser conferidos pela internet.",
+     "src": "https://www.whichcar.com.au/features/1986-toyota-ae86-sprinter-used-car-guide",
+     "only": "CA"
+    },
+    {
+     "en": "Ask for the import papers, and check the year in the registration",
+     "pt": "Peça os documentos da importação e confira o ano no CRLV",
+     "why_en": "Brazil lets in used cars only past 30 years, for collectors: a newer one must have arrived brand new.",
+     "why_pt": "O Brasil só deixa entrar carro usado com mais de 30 anos, para coleção: um mais novo precisa ter chegado zero-quilômetro.",
+     "src": "https://autopapo.com.br/blog-do-boris/importar-carro-usado-lei/",
+     "only": "BR"
+    }
+   ]
+  },
   "EVO8": {
    "intro_en": "The first Evo sold in the US. Check the AYC, the clutch and how it was driven.",
    "intro_pt": "O primeiro Evo vendido nos EUA. Confira o AYC, a embreagem e como foi usado.",
@@ -2481,6 +2859,14 @@
      "why_pt": "Eles registram a quilometragem e o estado na saída do Japão; os registros de leilão e de registro podem ser conferidos pela internet.",
      "src": "https://www.whichcar.com.au/features/1986-toyota-ae86-sprinter-used-car-guide",
      "only": "CA"
+    },
+    {
+     "en": "Ask for the import papers, and check the year in the registration",
+     "pt": "Peça os documentos da importação e confira o ano no CRLV",
+     "why_en": "Brazil lets in used cars only past 30 years, for collectors: a newer one must have arrived brand new.",
+     "why_pt": "O Brasil só deixa entrar carro usado com mais de 30 anos, para coleção: um mais novo precisa ter chegado zero-quilômetro.",
+     "src": "https://autopapo.com.br/blog-do-boris/importar-carro-usado-lei/",
+     "only": "BR"
     }
    ]
   },
@@ -2517,6 +2903,64 @@
      "why_pt": "Eles registram a quilometragem e o estado na saída do Japão; os registros de leilão e de registro podem ser conferidos pela internet.",
      "src": "https://www.whichcar.com.au/features/1986-toyota-ae86-sprinter-used-car-guide",
      "only": "CA"
+    },
+    {
+     "en": "Ask for the import papers, and check the year in the registration",
+     "pt": "Peça os documentos da importação e confira o ano no CRLV",
+     "why_en": "Brazil lets in used cars only past 30 years, for collectors: a newer one must have arrived brand new.",
+     "why_pt": "O Brasil só deixa entrar carro usado com mais de 30 anos, para coleção: um mais novo precisa ter chegado zero-quilômetro.",
+     "src": "https://autopapo.com.br/blog-do-boris/importar-carro-usado-lei/",
+     "only": "BR"
+    }
+   ]
+  },
+  "EVO9W": {
+   "intro_en": "The Evo IX as a wagon, about 2,500 built and sold only in Japan. The GT and MR are manual, the GT-A automatic.",
+   "intro_pt": "O Evo IX em versão perua, cerca de 2.500 feitos e vendidos só no Japão. GT e MR são manuais, GT-A é automático.",
+   "items": [
+    {
+     "en": "Make sure it isn't a GT-A, the five-speed automatic",
+     "pt": "Confirme que não é um GT-A, o automático de cinco marchas",
+     "why_en": "The GT is the six-speed manual.",
+     "why_pt": "O GT é o manual de seis marchas.",
+     "src": "https://newatlas.com/go/4551/"
+    },
+    {
+     "en": "Check the AYC warning light goes out, then check the clutch and listen for tappet noise",
+     "pt": "Veja se a luz do AYC apaga, depois confira a embreagem e escute ruído de tuchos",
+     "why_en": "Those are the first checks on a CT9A.",
+     "why_pt": "São as primeiras verificações num CT9A.",
+     "src": "https://www.jdmbuysell.com/learn/mitsubishi/lancer-evo/ct9a/"
+    },
+    {
+     "en": "Test the clutch for slip and a high bite point",
+     "pt": "Teste se a embreagem patina ou pega lá em cima",
+     "why_en": "The standard clutch isn't strong and wears quickly.",
+     "why_pt": "A embreagem original não é forte e gasta rápido.",
+     "src": "https://strikeengine.com/?p=1406"
+    },
+    {
+     "en": "Imported from Japan: ask for the export certificate and the auction sheet",
+     "pt": "Importado do Japão: peça o certificado de exportação e a folha do leilão",
+     "why_en": "They record the mileage and condition when it left Japan; auction and registration records can be checked online.",
+     "why_pt": "Eles registram a quilometragem e o estado na saída do Japão; os registros de leilão e de registro podem ser conferidos pela internet.",
+     "src": "https://www.whichcar.com.au/features/1986-toyota-ae86-sprinter-used-car-guide",
+     "only": "CA"
+    },
+    {
+     "en": "Ask for proof of the timing belt: due every 72,000 km",
+     "pt": "Peça comprovante da correia dentada: a cada 72.000 km",
+     "why_en": "The 4G63 is very tough as long as the belt and the oil were kept up.",
+     "why_pt": "O 4G63 é muito resistente, desde que correia e óleo estejam em dia.",
+     "src": "https://strikeengine.com/evo-buying-guide-342/"
+    },
+    {
+     "en": "Ask for the import papers, and check the year in the registration",
+     "pt": "Peça os documentos da importação e confira o ano no CRLV",
+     "why_en": "Brazil lets in used cars only past 30 years, for collectors: a newer one must have arrived brand new.",
+     "why_pt": "O Brasil só deixa entrar carro usado com mais de 30 anos, para coleção: um mais novo precisa ter chegado zero-quilômetro.",
+     "src": "https://autopapo.com.br/blog-do-boris/importar-carro-usado-lei/",
+     "only": "BR"
     }
    ]
   },
@@ -2544,6 +2988,63 @@
      "why_en": "The standard clutch isn't strong and wears quickly.",
      "why_pt": "A embreagem original não é forte e gasta rápido.",
      "src": "https://strikeengine.com/?p=1406"
+    }
+   ]
+  },
+  "STI_GC": {
+   "intro_en": "The first STI, built for Japan in six versions: rust decides, then proof that it is a real STI.",
+   "intro_pt": "O primeiro STI, feito para o Japão em seis versões: a ferrugem decide, depois a prova de que é STI de verdade.",
+   "items": [
+    {
+     "en": "Look at the rear wheel arches and the rear strut towers, from below and from the trunk",
+     "pt": "Olhe as caixas de roda e as torres traseiras, por baixo e pelo porta-malas",
+     "why_en": "Rust there weakens the body, and not every car left Japan with underseal.",
+     "why_pt": "Ferrugem ali enfraquece a carroceria, e nem todos saíram do Japão com proteção por baixo.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/subaru-impreza-wrx-sti-gc8-buying-guide/"
+    },
+    {
+     "en": "Match the chassis plate and its model code with the ad",
+     "pt": "Confira a plaqueta do chassi e o código do modelo com o anúncio",
+     "why_en": "Ordinary WRXs are sold with STI badges and parts, and aren't worth an original STI.",
+     "why_pt": "WRX comuns são vendidos com emblemas e peças de STI, e não valem o mesmo que um original.",
+     "src": "https://garagedreams.net/buyers-guide/first-generation-gc8-subaru-impreza-wrx-buyers-guide"
+    },
+    {
+     "en": "Warm the engine up and look for bubbles in the coolant",
+     "pt": "Aqueça o motor e procure bolhas no líquido de arrefecimento",
+     "why_en": "At worst they mean a failed head gasket.",
+     "why_pt": "Na pior hipótese, é junta do cabeçote queimada.",
+     "src": "https://garagedreams.net/buyers-guide/first-generation-gc8-subaru-impreza-wrx-buyers-guide"
+    },
+    {
+     "en": "Ask for the timing belt and tensioner: every three years or 72,000 km",
+     "pt": "Pergunte da correia dentada e do tensor: a cada três anos ou 72.000 km",
+     "why_en": "A full service history shows both.",
+     "why_pt": "Um histórico completo mostra os dois.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/subaru-impreza-wrx-sti-gc8-buying-guide/"
+    },
+    {
+     "en": "With the gearbox warm, try every gear, and listen to the rear differential in reverse",
+     "pt": "Com o câmbio quente, teste todas as marchas e escute o diferencial traseiro na ré",
+     "why_en": "Crunching means a worn clutch or synchros.",
+     "why_pt": "Se arranha, é embreagem ou sincronizador gasto.",
+     "src": "https://www.fastcar.co.uk/tuning-tech-guides/subaru-impreza-wrx-sti-gc8-buying-guide/"
+    },
+    {
+     "en": "Imported from Japan: ask for the export certificate and the auction sheet",
+     "pt": "Importado do Japão: peça o certificado de exportação e a folha do leilão",
+     "why_en": "They record the mileage and condition when it left Japan; auction and registration records can be checked online.",
+     "why_pt": "Eles registram a quilometragem e o estado na saída do Japão; os registros de leilão e de registro podem ser conferidos pela internet.",
+     "src": "https://www.whichcar.com.au/features/1986-toyota-ae86-sprinter-used-car-guide",
+     "only": "CA"
+    },
+    {
+     "en": "Ask for the import papers, and check the year in the registration",
+     "pt": "Peça os documentos da importação e confira o ano no CRLV",
+     "why_en": "Brazil lets in used cars only past 30 years, for collectors: a newer one must have arrived brand new.",
+     "why_pt": "O Brasil só deixa entrar carro usado com mais de 30 anos, para coleção: um mais novo precisa ter chegado zero-quilômetro.",
+     "src": "https://autopapo.com.br/blog-do-boris/importar-carro-usado-lei/",
+     "only": "BR"
     }
    ]
   },
@@ -2613,6 +3114,47 @@
      "why_en": "Owners rate the later GR/GV years more reliable and better to drive.",
      "why_pt": "Os donos avaliam os últimos anos do GR/GV como mais confiáveis e melhores de dirigir.",
      "src": "https://www.cargurus.com/Cars/articles/subaru-impreza-wrx-sti-buying-guide"
+    }
+   ]
+  },
+  "STI_VA": {
+   "intro_en": "The last STI, still with the EJ257: test the engine before anything else, and prefer a stock car.",
+   "intro_pt": "O último STI, ainda com o EJ257: teste o motor antes de tudo e prefira um original.",
+   "items": [
+    {
+     "en": "Have a compression and a leak-down test done",
+     "pt": "Faça teste de compressão e de estanqueidade",
+     "why_en": "EJ257 pistons can crack between the rings (ringland failure), and a test drive may not show it.",
+     "why_pt": "Os pistões do EJ257 podem trincar entre os anéis (quebra de canaleta), e o test-drive pode não mostrar.",
+     "src": "https://thinktuning.com/used-subaru-wrx-buying-guide/"
+    },
+    {
+     "en": "Listen for a deep knock from the bottom of the engine, above all on a 2015-2017",
+     "pt": "Escute se há batida grave na parte de baixo do motor, ainda mais num 2015-2017",
+     "why_en": "In the US, Subaru lengthened the warranty on the 2012-2017 engines because some lost their crankshaft bearings; modified cars were left out.",
+     "why_pt": "Nos EUA, a Subaru estendeu a garantia dos motores 2012-2017 porque alguns perdiam as bronzinas; carros modificados ficaram de fora.",
+     "src": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10160492-9999.pdf"
+    },
+    {
+     "en": "Ask for every modification and who tuned it",
+     "pt": "Pergunte de cada modificação e quem fez o remapeamento",
+     "why_en": "The strong drivetrain doesn't undo a bad tune, launches or track days.",
+     "why_pt": "O conjunto forte não compensa remapeamento ruim, arrancadas ou pista.",
+     "src": "https://thinktuning.com/used-subaru-wrx-buying-guide/"
+    },
+    {
+     "en": "Try all six gears and watch the DCCD lights",
+     "pt": "Teste as seis marchas e observe as luzes do DCCD",
+     "why_en": "Look for crunching, whine, a gear that pops out and warning lights.",
+     "why_pt": "Procure arranhado, zumbido, marcha que escapa e luz de aviso.",
+     "src": "https://thinktuning.com/used-subaru-wrx-buying-guide/"
+    },
+    {
+     "en": "If you can, pick a 2018 or later",
+     "pt": "Se puder, escolha um 2018 ou mais novo",
+     "why_en": "Six-piston Brembo brakes, 19-inch wheels and an all-electronic centre differential came that year.",
+     "why_pt": "Freios Brembo de seis pistões, rodas aro 19 e diferencial central todo eletrônico chegaram nesse ano.",
+     "src": "https://www.cars.com/articles/subaru-freshens-2018-wrx-wrx-sti-1420692879470"
     }
    ]
   },

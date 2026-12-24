@@ -40,7 +40,7 @@ HAND = {
         ("2012 BMW 335i Coupe", 2012, "Coupe", ("E9X_335", "E9X", "coupe")),
         ("2000 BMW Z3 M Coupe", 2000, "Coupe", ("Z3M_C", "E36/8", "coupe")),
         ("2000 BMW Z3 M Roadster", 2000, "Convertible", ("Z3M_R", "E36/7", "conv")),
-        ("2015 Subaru WRX STI", 2015, "Sedan", None),                              # VA STI is not on the list
+        ("2015 Subaru WRX STI", 2015, "Sedan", ("STI_VA", "VA", "sedan")),
         ("2015 Ford Mustang GT", 2015, "Coupe", ("S550", "S550", "coupe")),
         ("2012 Ford Mustang V6", 2012, "Coupe", None),
     ],
@@ -94,9 +94,13 @@ def test_hand_picked(country, title, year, body, want):
 KNOWN_MOVED = {
     "br": {"FB_SI"},      # 2014-2015 Civic Si coupes saved as FB_SI before FG4_SI took them (resync keeps both)
 }
-# Single ads a new rule moves on purpose, until the next run saves them where they belong: (family, title, new family)
+# Single ads a new rule moves on purpose, until the next run saves them where they belong: (family, title or address, new
+# family, None when it leaves the list)
+STI = re.compile(r"va2673(?!\d)|sti2-5")
 MOVING = {
-    "br": [("R56_COOPER", re.compile(r"Cooper 1\.6 S\b"), "R56_S")],     # 24 Dec 2026: Mobiauto's "Cooper 1.6 S Exclusive"
+    "br": [("R56_COOPER", re.compile(r"Cooper 1\.6 S\b"), "R56_S"),      # 24 Dec 2026: Mobiauto's "Cooper 1.6 S Exclusive"
+           ("EVOX", re.compile(r"\bL200\b"), None)],                    # a pickup, the "L200 3.2 Evolution"
+    "ca": [("WRX_VA", STI, "STI_VA"), ("WRX_GR", STI, "STI_GR"), ("STI_GD", re.compile(r"\bwagon\b", re.I), "STI_GD")],
 }
 
 
@@ -124,14 +128,17 @@ def test_real_ads(country, row):
     slug = row["url"].rsplit("/", 2)[-2] if row["source"] == "kijiji" else row["url"].rsplit("/", 1)[-1]
     title = row["note"].split("; ")[0]
     got = ident(cc, title, slug, int(row["year"]), row["body"], row.get("trim") or "")
-    want = next((new for fam, rx, new in MOVING.get(country, ()) if fam == row["family"] and rx.search(title)), row["family"])
-    assert got is not None and got[:2] == (want, row["gen"]), title
+    moved = [new for fam, rx, new in MOVING.get(country, ()) if fam == row["family"] and rx.search(f"{title} {slug}")]
+    if moved:
+        assert (got and got[0]) == moved[0], title
+    else:
+        assert got is not None and got[:2] == (row["family"], row["gen"]), title
 
 
 def test_a_saved_ad_follows_a_changed_rule():
     """Only when its model now rules it out and another claims it: a Cooper S filed as a Cooper 1.6."""
     cc = load("br")
-    ad = lambda note, fam: {"family": fam, "gen": "R56", "name": "x", "year": "2013", "body": "hatch", "source": "mobiauto", "url": "https://x/a/1", "note": note}
+    ad = lambda note, fam: {"family": fam, "gen": "R56", "name": {"R56_S": "R56 Cooper S", "R56_COOPER": "R56 Cooper 1.6"}[fam], "year": "2013", "body": "hatch", "source": "mobiauto", "url": "https://x/a/1", "note": note}
     rows = [ad("2013 MINI Cooper 1.6 S Exclusive (Aut) 2p Hatch", "R56_COOPER"), ad("2013 MINI Cooper 1.6 (Aut) 2p Hatch", "R56_COOPER"), ad("2013 MINI Cooper S 1.6", "R56_S")]
     assert cc.resync_families(rows) == 1 and [r["family"] for r in rows] == ["R56_S", "R56_COOPER", "R56_S"] and rows[0]["name"] == "R56 Cooper S"
 

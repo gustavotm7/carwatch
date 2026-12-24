@@ -12,7 +12,8 @@ track the same cars, grouped by brand in the app (tap a brand, then a model):
 - **Datsun / Nissan / Infiniti:** S30 240Z / 260Z / 280Z, Z32 300ZX (Twin Turbo apart), 350Z, 370Z, R32 / R33 / R34
   Skyline GT-R, Silvia S10 to S15, S13 / S14 240SX, RPS13 180SX, CV35 G35 and CV36 G37 coupes.
 - **Mazda:** NA / NB / NC MX-5 (Mazdaspeed apart), FB / FC / FD RX-7 (FC Turbo II apart), SE3P RX-8.
-- **Mitsubishi / Subaru:** Z16A 3000GT VR-4, Lancer Evolution VIII / IX / X, GD / GR WRX STI, ZC6 BRZ.
+- **Mitsubishi / Subaru:** Z16A 3000GT VR-4, Lancer Evolution I to X (the IX wagon apart), GC8 / GD / GR / VA WRX STI,
+  ZC6 BRZ.
 - **Porsche:** 986 / 987 Boxster (S and Spyder apart).
 - **Toyota / Hyundai:** A70 / A80 Supra (Turbo apart), AW11 / SW20 / ZZW30 MR2 (SW20 Turbo apart), rear-drive AE86,
   JZX100 Chaser, ZN6 86 (and Scion FR-S), Yaris sedan, BK1 / BK2 Genesis Coupe.
@@ -44,12 +45,17 @@ Edit `cars_config.json` and push (the GitHub web editor works). Copy a block und
 | `trims` | `[regex, label]` pairs, first match wins |
 | `comps` | Optional sold prices from Bring a Trailer: `bat` = results page id(s) of the model, `match` = regex the auction title must contain, `body` = body when the title doesn't say |
 | `none_body` | Bodies the listing page states that drop the ad (a hatchback Yaris, a Civic coupe) |
+| `base`, `in_text`, `in_desc` | Optional: the title may stop at the `base` car ("2019 Subaru WRX") when the seller's text begins by naming this one (`in_text`) or has words, anywhere, that only this car's ads have (`in_desc`: an STI's DCCD) |
 | `split` | Optional: a version priced on its own, with its own chip (FA5 / FB Civic Si, Supra Turbo); `body` forces the body |
 | `code` | Optional, per generation: the chassis code in an ad's title (S13, FD, R34) picks that generation at a boundary year |
+| `need` | Optional, per generation: a word the ad must have (`evo` for the Evolution I to VII: a 1993 Lancer GSR is another car) |
 | `body` | Optional, per generation: the only body it came in (MR2 Spyder: `conv`) |
+| `body_as` | Optional, per generation: what a site's body means for it (`{"wagon": "hatch"}`: the GR STI hatchback) |
+| `manual_only`, `auto_trims`, `manual_trims` | Optional, per generation: it never came with an automatic, or these versions came only with one (Evo VII GT-A) or only without |
+| `confirm`, `doubt_under` | Optional (Brazil): what the text says when it really is that version; under this share of FIPE's price, an ad that doesn't is marked "Version unconfirmed" and stays out of the fair price |
 | `bodies` (per generation) | Optional: the only bodies a generation takes, so a model splits by body (Z3 M Roadster / Coupe) or drops a body for some years (the 2012–13 335i sedan is an F30) |
 | `recheck` | `true` on the models of a new batch: ads rejected before it whose address names one are opened once more |
-| `searches` | Search pages read every day, per site. Chaves na Mão's carry the search as `brand`, `model`, `transmission`, `minYear`, `maxYear`, `minPrice` |
+| `searches` | Search pages read every day, per site. Autotrader's ask for the years of the model's generations, unless the address has its own (`?modelyearfrom=1994&modelyearto=2001`). Chaves na Mão's carry the search as `brand`, `model`, `transmission`, `minYear`, `maxYear`, `minPrice` |
 
 `sites`, above `models`, holds lists that cover a whole site rather than one car: Craigslist's cities in Canada; UsadosBR's
 ads and Webmotors' index in Brazil. Canada reads **Autotrader**, **Kijiji** and **Craigslist**.

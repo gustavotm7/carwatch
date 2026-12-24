@@ -30,8 +30,8 @@ The order of work is in `docs/MVP_PLAN.md`; this is everything else.
 - **JCW on the sites.** The Cooper S and JCW are read from the Cooper searches; if NaPista or Mobiauto list the JCW as
   a model of its own, add that search.
 
-- **The WRX STI of 2015-2021 (Canada)** isn't on the car list, between the tracked 2001-2014 STIs and the WRX of the same
-  years: 99 manual ones on Autotrader on 24 Dec, from $10,000 to $45,000. Mustang Shelby GT350 / GT500 and Bullitt aren't either.
+- **Close to cars on the list, but not on it:** the GC8 WRX that isn't an STI (Canada, two or three at a time), the GD WRX in
+  Brazil (Webmotors had five on 24 Dec), the Mustang Shelby GT350 / GT500 and Bullitt.
 
 ## Collector
 
