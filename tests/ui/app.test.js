@@ -243,6 +243,36 @@ const tests = {
     assert.ok(asked.length && Math.max(...asked.map(u => u.length)) < 200, "the shared text went to the server");
     await p.done();
   },
+  async "Paste in the top bar: how to do it at first, then straight to the cars, with nothing left from an earlier one"() {
+    const p = await phone({country: "CA"}), paste = () => p.click("#pasteBtn").then(() => settle(p)), close = () => p.click("#sheet [data-close]").then(() => settle(p));
+    const copy = text => p.evaluate(t => navigator.clipboard.writeText(t), text);
+    for (const width of [360, 412]) {              // one line of buttons a finger can hit, on narrow phones too
+      await p.setViewportSize({width, height: 800}); await settle(p);
+      const at = await p.evaluate(() => ["#chips .gmode", "#chips .pick", "#pasteBtn", "#filtersBtn"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.top), r.width >= 44 && r.height >= 44 && r.right <= innerWidth]; }));
+      assert.ok(at.every(([top, ok]) => top === at[0][0] && ok), width + ": " + JSON.stringify(at));
+    }
+    await paste();
+    assert.match(await sheetText(p), /Check ads[^]*Paste[^]*Select all[^]*Copy/);
+    await close();
+    await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await copy(["Marketplace", "CA$34,500", "2006 Honda S2000", "Toronto, ON", "98K km", "CA$9,900", "2012 Toyota Corolla LE", "Ottawa, ON", "160K km", "CA$31,000", "2017 Subaru WRX STI", "Laval, QC", "88K km"].join("\n"));
+    await paste(); await p.waitForSelector("#pgList li");
+    assert.equal(await p.locator("#pgList li").count(), 2);
+    await p.locator("[data-pg]").first().click(); await settle(p); await close();
+    await copy("2004 Mazda RX-8 $6,500 https://www.facebook.com/marketplace/item/1234567890/");       // one ad, without km or town
+    await paste(); await p.waitForFunction(() => EV.name === "SE3P RX-8");
+    assert.deepEqual(await p.evaluate(() => [EV.price, EV.km, EV.town, EV.page]), [6500, "", null, false]);
+    await close();
+    await copy("see you at eight"); await paste();
+    assert.match(await p.locator("#evSaid").innerText(), /No ad in what was pasted/);
+    await close();
+    await p.evaluate(() => { state.names = ["AP2 S2000", "VA WRX STI", "E92 M3"]; render(); });      // the cars picked get a line of their own
+    const row = await p.evaluate(() => { const r = document.querySelector("#picked").getBoundingClientRect(), under = document.querySelector("#pasteBtn").getBoundingClientRect().bottom;
+      return {tops: new Set([...document.querySelectorAll("#picked .chip")].map(x => x.offsetTop)).size, full: r.width > innerWidth - 40, below: r.top >= under, said: document.querySelector("#picked").innerText}; });
+    assert.deepEqual([row.tops, row.full, row.below], [1, true, true]); assert.match(row.said, /S2000[^]*(M3|more)/);
+    await p.click("#tabPicks"); assert.ok(await p.locator("#pasteBtn").isVisible());
+    await p.done();
+  },
   async "a car on four sites: a short label on its card, every ad in its details"() {
     let id;
     const p = await phone({country: "BR", json: {"cars_br.json": d => {

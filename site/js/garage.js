@@ -78,7 +78,7 @@ function pkBrand(b) {
   if (state.brands.includes(b)) state.brands = state.brands.filter(x => x !== b);
   else { state.brands = [...state.brands, b]; state.names = state.names.filter(n => brandOf(n) !== b); }
 }
-function renderChips() {                       // one row: the car picker, then what is picked (tap to take it off)
+function renderChips() {                       // the gearbox and the car picker; what is picked goes below them (tap to take it off)
   const counts = adCounts(), prices = state.tab === "prices";
   const gm = MAN_DATA && MAN_DATA.auto_file          // one button showing the current gearbox; a tap switches
     ? `<button class="gmode ${AUTO ? "is-auto" : "is-man"}" data-gm="${AUTO ? "m" : "a"}" type="button"
@@ -87,7 +87,7 @@ function renderChips() {                       // one row: the car picker, then 
         <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 4.5h9M8.5 2l2.5 2.5L8.5 7M12 9.5H3M5.5 7 3 9.5 5.5 12"/></svg>${AUTO ? L("Automatic", "Automático") : "Manual"}</button>` : "";
   const pick = `<button class="chip pick" data-pick type="button" aria-haspopup="dialog">${ICON.search}${prices ? L("Car", "Carro") : L("Cars", "Carros")}</button>`;
   const x = (label, attr, n) => `<button class="chip" ${attr} aria-pressed="true" type="button" aria-label="${esc(L(`Remove ${label}`, `Tirar ${label}`))}">${esc(label)} <span class="n">${nf(n)}</span>${ICON.x}</button>`;
-  let html = gm + pick;
+  let html = "";
   if (prices) {
     const ana = DATA.names.some(n => n.name === state.ana) ? state.ana : "";
     if (ana) html += x(ana, `data-name="${esc(ana)}"`, counts[ana] || 0);
@@ -107,8 +107,8 @@ function renderChips() {                       // one row: the car picker, then 
     }
     if (names.length + brands.length > 1) html += `<button class="chip clear" id="chipClear" type="button">${L("Clear", "Limpar")}</button>`;
   }
-  $("#chips").innerHTML = html;
-  fitChips();
+  $("#chips").innerHTML = gm + pick; $("#picked").innerHTML = html;
+  fitBar(); fitChips();
 }
 function garageHTML() {                         // your starred models as cards: photo, ads, new, best deal
   const M = modelsHere(), prices = state.tab === "prices";

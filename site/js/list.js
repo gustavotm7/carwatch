@@ -1,16 +1,21 @@
 "use strict";
-function fitChips() {                           // at most two lines; the rest goes behind "+N more"
-  const row = $("#chips"), kids = [...row.children];
-  if (kids.length < 3 || !row.offsetParent) return;
-  const h = kids[0].offsetHeight, max = kids[0].offsetTop + 2 * h + 10;
-  const fits = el => el.offsetTop + el.offsetHeight <= max;
+// The gearbox, the car picker, Paste and Filters on one line: what doesn't fit goes down to its icon, Filters first
+function fitBar() {
+  const bar = document.querySelector(".bar"), gear = $("#chips .gmode"), pick = $("#chips .pick");
+  for (const tight of ["", " t1", " t2"]) { bar.className = "bar" + tight; if (!gear || !pick?.offsetParent || gear.offsetTop === pick.offsetTop) return; }
+}
+document.fonts?.ready.then(fitBar);
+function fitChips() {                           // the picked cars on one line under the buttons; the rest goes behind "+N more"
+  const row = $("#picked"), kids = [...row.children];
+  if (kids.length < 2 || !row.offsetParent) return;
+  const fits = el => el.offsetTop < kids[0].offsetTop + kids[0].offsetHeight;
   if (fits(kids[kids.length - 1])) return;
   const clr = $("#chipClear");                   // Clear goes first (the picker has its own)
   if (clr) { clr.remove(); if (fits(row.lastElementChild)) return; }
   const more = document.createElement("button");
   more.type = "button"; more.className = "chip more"; more.dataset.pick = "";
   row.appendChild(more);
-  const out = kids.filter(k => k.isConnected && !k.matches(".gmode,.pick"));
+  const out = kids.filter(k => k.isConnected);
   let hidden = 0;
   while (out.length) {
     more.textContent = L(`+${hidden} more`, `+${hidden} mais`);
