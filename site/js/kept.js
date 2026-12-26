@@ -70,9 +70,11 @@ async function checkUp() {
   const now = mineAds().map(k => {
     const n = adNumber(k), posted = up.day.get(n);
     if (!n || up.read === k.checked && !!posted === !k.gone) return k;
-    // Seen there before and missing today: gone. Never seen there: too new, or a car that list doesn't cover, so nothing is said.
-    const out = posted ? {...k, checked: up.read, up: up.read, posted, gone: "", told: false} : k.up && up.read > k.up ? {...k, checked: up.read, gone: k.gone || up.read} : {...k, checked: up.read};
-    if (out.gone !== k.gone || out.posted !== k.posted || out.up !== k.up) moved = true;
+    // Seen there before and missing from a newer whole list: gone. Never seen there: too new for that day's list, or, on a
+    // later day's, an ad it can't follow (sold at once, another address): the details say so.
+    const out = posted ? {...k, checked: up.read, up: up.read, posted, gone: "", missed: "", told: false} : k.up && up.all && up.read > k.up ? {...k, checked: up.read, gone: k.gone || up.read}
+      : {...k, checked: up.read, missed: !k.up && up.all && up.read > String(k.added || "").slice(0, 10) ? up.read : ""};
+    if (out.gone !== k.gone || out.posted !== k.posted || out.up !== k.up || out.missed !== (k.missed || "")) moved = true;
     return out;
   });
   if (JSON.stringify(now) !== JSON.stringify(mineAds())) keepAll(now);
@@ -95,6 +97,7 @@ function keptBox(c) {                           // in the details: the price's d
   const site = SITES[c.source]?.label || L("the site", "o site"), n = adNumber({site: c.source, url: c.url});
   const status = c.gone ? L(`It left Webmotors' list on ${shortDay(c.gone)}: probably sold or taken down.`, `Saiu da lista do Webmotors em ${shortDay(c.gone)}: provavelmente vendido ou retirado.`)
     : n && c.up ? L(`Still on Webmotors on ${shortDay(c.up)}. CarWatch looks every day and tells you when it's gone.`, `${stop(`No ar no Webmotors em ${shortDay(c.up)}`)} O CarWatch confere todo dia e avisa quando sair.`)
+    : n && c.missed ? stop(L(`It isn't on Webmotors' list of ${shortDay(c.missed)}, so CarWatch can't tell when it's gone: open the ad to see if it's still there`, `Não está na lista do Webmotors de ${shortDay(c.missed)}, então o CarWatch não tem como avisar quando sair: abra o anúncio para ver se ainda está no ar`))
     : n ? L("CarWatch looks for it in Webmotors' daily list and tells you when it's gone.", "O CarWatch procura este anúncio na lista diária do Webmotors e avisa quando sair do ar.")
     : c.source === "webmotors" ? L("Without its link, CarWatch can't tell when this ad is gone.", "Sem o link, o CarWatch não tem como saber quando este anúncio sair do ar.")
     : stop(L(`${site} doesn't let CarWatch check it: open the ad to see if it's still there. Last seen on ${shortDay(c.seen || c.last_seen)}`, `O CarWatch não consegue conferir este anúncio (${site}): abra para ver se ainda está no ar. Visto em ${shortDay(c.seen || c.last_seen)}`));

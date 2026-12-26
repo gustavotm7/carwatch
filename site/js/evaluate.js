@@ -93,7 +93,7 @@ function parseAd(title, text, url) {             // what an ad's link and text s
   else year = [...words.matchAll(/\b(19[5-9]\d|20[0-3]\d)\b/g)].map(m => +m[1]).find(v => v >= y0 && v <= y1) || null;
   const br = (country || COUNTRY) === "BR";
   const price = priceOf(prose, br);
-  const kmM = words.match(/\b(\d{1,3}(?:[.,]\d{3})+|\d{1,3}(?:\s\d{3})+|\d+(?:[.,]\d+)?) ?(mil|k)? ?(km|kms|quilometros)\b/);
+  const kmM = words.replace(/\b(within|raio de|radius of|ate) \d+ ?km\b|\b\d+ ?km (away|from|radius|de distancia|de voce)\b/g, " ").match(/\b(\d{1,3}(?:[.,]\d{3})+|\d{1,3}(?:\s\d{3})+|\d+(?:[.,]\d+)?) ?(mil|k)? ?(km|kms|quilometros)\b/);
   let km = kmM ? (kmM[2] ? parseFloat(kmM[1].replace(",", ".")) * 1000 : +kmM[1].replace(/\D/g, "")) : null;
   if (!(km > 0 && km < 1e6)) km = null;
   const body = /\b(conversivel|cabrio|cabriolet|convertible|roadster)\b/.test(words) ? "conv" : /\b(sedan|seda|4p|4 portas)\b/.test(words) ? "sedan"
@@ -133,7 +133,7 @@ function adToCar(a, origin) {
     url: a.url || "", source: a.site || "", photos: shots.slice(0, 1), more: shots.slice(1), red: a.red || [], green: a.green || [], flags_read: !!a.read, note: a.title || "", desc: a.desc || "",
     first_seen: first, last_seen: last, verified: last, listed: a.posted || null, days: Math.max(0, Math.round((Date.now() - asDate(a.posted || first)) / DAY)), days_src: a.posted ? "site" : "tracked",
     hist: a.hist?.length > 1 ? a.hist : null, ...(a.seller ? {seller: a.seller} : {}), shared: origin === "group", mine: origin === "mine",
-    ...(origin === "mine" ? {price_on: a.price_on || last, seen: a.seen || last, up: a.up || "", gone: a.gone || ""} : {})};
+    ...(origin === "mine" ? {price_on: a.price_on || last, seen: a.seen || last, up: a.up || "", gone: a.gone || "", missed: a.missed || ""} : {})};
   if (!c.km) { const tk = typicalKm(n.name, year); c.km = tk ? Math.round(tk / 1000) * 1000 : null; c.km_guess = true; }
   const mk = mkOfCar(c), m = DATA.market?.[mk]?.model;
   if (m && c.km != null) {                       // the collector's maths: national fair price, % under it, confidence, score

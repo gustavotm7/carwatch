@@ -114,10 +114,13 @@ What was decided and why, newest first. Change a rule here before changing the c
   tell that a price changed; it does tell how long the ad has been up. All 3,263 ads of tracked cars are kept with it
   (`webmotors_up.json`, 38 KB), so commuters, automatics and old ads can be looked up, too.
 - **Gone is said carefully.** A pasted ad is gone when it was on that list and no longer is; one never seen there gets no
-  verdict. Ads were seen to leave for a day and return, so a returning one simply comes back. OLX, Mercado Livre and
+  verdict, and once a later day's list came without it the details say it can't be followed. Ads were seen to leave for a day and return, so a returning one simply comes back. OLX, Mercado Livre and
   Marketplace publish no such list: the ad says when it was last seen.
 - **Measured on real pages:** 12 ad pages of Kijiji, Autotrader, NaPista and Mobiauto, against CarWatch's own data: 11 right in
   every field, warnings included; the twelfth is a dealer's wrong version that only the hidden text gives away.
+- **A search with one result** has no neighbour to tell where its ad ends: it came out twice, or with the filters' km ("Within
+  65 km") and the footer's car. Its piece is now the smallest one with the price, and a car CarWatch doesn't follow says so. A
+  link inside a pasted ad's page counts as its own only when it names the same car and year and stands by no other price.
 - **Long shares used to break:** the shared text travels in the address, and the server refuses long ones. The service
   worker now asks for the page without it.
 

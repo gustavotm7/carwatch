@@ -312,6 +312,36 @@ const tests = {
     assert.equal(await p.locator("#list .gonead").count(), 0);
     await p.done();
   },
+  async "a search with one result opens that ad, and an ad's page never takes another ad's link"() {
+    const p = await phone({country: "BR"}), wm = "https://www.webmotors.com.br/comprar/", form = () => p.evaluate(() => [EV.name, EV.year, EV.price, EV.km, EV.url]);
+    const put = async html => { await p.evaluate("evalSheet()"); await settle(p); await paste(p, html); await settle(p); await settle(p); };
+    const card = (path, title, version, year, km, price) => `<div class="card"><a href="${wm}${path}?pos=a"><img src="https://image.webmotors.com.br/1.jpg"><h2>${title}</h2><h3>${version}</h3><div>${year - 1}/${year} • ${km} Km</div><div>Itu (SP)</div><strong>R$ ${price}</strong></a></div>`;
+    const si = card("honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2007-2008/83000001", "HONDA CIVIC", "2.0 SI 16V GASOLINA 4P MANUAL", 2008, "163.000", "85.000");
+    await put(`<header>Webmotors</header><h1>Honda Civic usados</h1><main>${si}</main><footer>Webmotors S.A.</footer>`);                 // the page's only ad: its piece is the whole page
+    assert.deepEqual(await form(), ["FA5 Civic Si", 2008, 85000, 163000, wm + "honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2007-2008/83000001"]);
+    const own = (more, path = "") => `<header>Webmotors</header><h1>HONDA CIVIC<br><span>2.0 SI 16V GASOLINA 4P MANUAL</span></h1><strong>R$ 79.900</strong><ul><li><h2>Cidade</h2><strong>Itu - SP</strong></li><li><h2>Ano</h2><strong>2008/2009</strong></li><li><h2>KM</h2><strong>151.000</strong></li></ul>
+      <h2>Sobre este carro</h2><p>Carro revisado, manual e chave reserva.</p>${path ? `<a href="${wm}${path}">Denunciar anúncio</a>` : ""}${more}`;
+    await put(own(`<h2>Veja também</h2>${si}`));                                             // one other ad on it: a 2008, not this one
+    assert.deepEqual(await form(), ["FA5 Civic Si", 2009, 79900, 151000, ""]);
+    await put(own("", "honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2008-2009/83000002"));      // its own link, in its report button
+    assert.deepEqual(await form(), ["FA5 Civic Si", 2009, 79900, 151000, wm + "honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2008-2009/83000002"]);
+    await p.done();
+  },
+  async "a Webmotors ad its daily list never had: the details say it can't be followed"() {
+    const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+    let up = {read: day(0), days: {"2026-10-20": "1 2"}};
+    const p = await phone({country: "BR", json: {"cars_br.json": d => { d.up_file = "cars_br_up.json"; }, "cars_br_up.json": () => up}});
+    const box = async () => { await p.evaluate(() => { sharedCars(); openCar(mineAds()[0].id); }); await settle(p); return p.locator("#sheet .kept").innerText(); };
+    await p.evaluate(() => { addKept({site: "webmotors", url: "https://www.webmotors.com.br/comprar/honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2007-2008/83000001", name: "FA5 Civic Si", year: 2008, km: 163000, price: 85000, gear: "m"}); return checkUp(); });
+    assert.match(await box(), /O CarWatch procura este anúncio na lista diária/);            // newer than today's list, perhaps
+    up = {read: day(1), days: {"2026-10-20": "1 2"}}; await p.reload(); await p.waitForSelector("#list .card"); await p.evaluate("checkUp()");
+    assert.match(await box(), /Não está na lista do Webmotors de/); assert.equal(await p.evaluate("goneKept().length"), 0);
+    up = {read: day(2), days: {"2026-10-20": "1 2 83000001"}}; await p.reload(); await p.waitForSelector("#list .card"); await p.evaluate("checkUp()");
+    assert.match(await box(), /No ar no Webmotors em/);
+    up = {read: day(3), days: {"2026-10-20": "1 2"}}; await p.reload(); await p.waitForSelector("#list .visit");
+    assert.equal(await p.evaluate("goneKept().length"), 1);
+    await p.done();
+  },
   async "an ad's link alone asks for its page, and the page then keeps the link"() {
     const p = await phone({country: "BR", permissions: ["clipboard-read", "clipboard-write"]}), link = "https://www.webmotors.com.br/comprar/honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2007-2008/83000001";
     await p.evaluate("evalSheet()"); await settle(p); await paste(p, "", link); await p.waitForSelector("#evPage");

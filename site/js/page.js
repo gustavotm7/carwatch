@@ -160,8 +160,20 @@ function adsByLink(doc) {                        // -> [{href, el: the ad's piec
   }
   return [...links].map(([key, as]) => {
     const all = [...new Set(as.map(a => { let e = a; while (e.parentElement && of.get(e.parentElement) === key) e = e.parentElement; return e; }))];
-    return {href: as[0].getAttribute("href"), all, el: all.sort((x, y) => textLines(y).length - textLines(x).length)[0]};       // shown twice: the fuller one
+    return {href: as[0].getAttribute("href"), as, all, el: all.sort((x, y) => textLines(y).length - textLines(x).length)[0]};       // shown twice: the fuller one
   });
+}
+function loneAd(a) {                             // the only ad on a page: no neighbour tells where it ends, so the smallest piece with its price, and its km and town when they are near
+  const top = a.ownerDocument.body, asks = l => pricesIn(l).some(p => p.price);
+  let least = null, n = 0;
+  for (let e = a; e && e !== top && e !== top.parentElement; e = e.parentElement) {
+    const l = textLines(e);
+    if (!asks(l)) continue;
+    if (!least) { least = e; n = l.length; }
+    if (l.length > n + 8) break;
+    if (l.some(x => kmIn(x) != null) && l.some(x => townIn(x))) return e;
+  }
+  return least || (asks(textLines(top)) ? top : a);
 }
 
 // ---- shared text: the ads by the lines they repeat
@@ -169,7 +181,7 @@ function adsByLink(doc) {                        // -> [{href, el: the ad's piec
 // over and over (Webmotors) and "R$ 28.000, 2008 Honda Civic, São Paulo, SP" (Marketplace) differ only at the page's ends.
 function splitAds(lines) {
   const T = lines.map(namesCar), P = pricesIn(lines, i => T[i]), n = P.length;
-  if (n < 2) return n ? [{order: "title", worth: 0, ads: [{from: 0, to: lines.length, title: T.indexOf(true)}]}] : [];
+  if (!n) return [];
   const K = lines.map(l => kmIn(l) != null), L = lines.map(l => !!townIn(l) && !/\d/.test(l)), F = lines.map((l, i) => K[i] || L[i]);
   const agree = (i, j) => { const a = yearIn(lines[i]), b = yearIn(lines[j]); return !a || !b || a === b; };
   // The title above the price (OLX, Webmotors, Mercado Livre): an ad runs from the last title above its price to the next ad's
@@ -182,7 +194,7 @@ function splitAds(lines) {
   });
   const gaps = P.map((p, k) => p.at - above[k]).filter((g, k) => above[k] >= 0).sort((a, b) => a - b), usual = gaps.length ? gaps[gaps.length >> 1] : 1;
   const cut = (from, title) => {                 // the last ad ends before the page's footer
-    const ads = from.map((a, k) => ({from: a, to: k + 1 < n ? from[k + 1] : lines.length, title: title(k, a)})), len = ads.slice(0, -1).map(a => a.to - a.from).sort((a, b) => a - b)[(n - 1) >> 1];
+    const ads = from.map((a, k) => ({from: a, to: k + 1 < n ? from[k + 1] : lines.length, title: title(k, a)})), len = n > 1 ? ads.slice(0, -1).map(a => a.to - a.from).sort((a, b) => a - b)[(n - 1) >> 1] : Math.max(P[0].end, ads[0].title) - ads[0].from + 5;
     ads[n - 1].to = Math.min(ads[n - 1].to, ads[n - 1].from + len + 4);
     return ads;
   };
@@ -216,7 +228,7 @@ function readLines(lines, site, hint, told) {    // the ads of a text, cut the w
     if (site) ways[PRICE_FIRST.includes(site) ? 1 : 0].worth += told ? 3 : 1;
   }
   const same = ways.length < 2 || ways[0].ads.every((a, i) => a.title === ways[1].ads[i].title), [best, other] = ways.sort((x, y) => y.worth - x.worth);
-  return best ? {...best, sure: same || best.worth - other.worth >= (site ? 1 : 3)} : {cards: [], sure: true};
+  return best ? {...best, sure: same || best.worth - other.worth >= (site || best.ads.length < 2 ? 1 : 3)} : {cards: [], sure: true};
 }
 
 // ---- the page
@@ -236,10 +248,11 @@ function readPage({html = "", text = ""}) {      // -> {site, url, ads: every ad
   let site = told, rest = tidyLines(text.replace(/https?:\/\/\S+/g, " ").split("\n"));
   if (html) {
     const doc = new DOMParser().parseFromString(html, "text/html"), found = adsByLink(doc);
+    if (found.length === 1) { const el = loneAd(found[0].as[0]); Object.assign(found[0], {el, all: [el]}); }
     url ||= doc.querySelector("meta[name=cw-page]")?.content || "";
     for (const {href, el} of found) add(readCard(textLines(el), {url: linkOf(href), photo: photoIn(el), hint}));
     for (const {all} of found) for (const el of all) if (el !== doc.body && el !== doc.documentElement) el.remove();
-    rest = textLines(doc.body);                  // ads whose links don't say so, and the ad itself on a page about one car
+    rest = found.some(f => f.el === doc.body) ? [] : textLines(doc.body);      // ads whose links don't say so, and the ad itself on a page about one car
     site = [...ads.values()][0]?.site || site;
   }
   site ||= siteIn(html ? rest.join(" ") : text);
@@ -375,9 +388,17 @@ async function takePaste(input, more = false) {  // one ad: its form, filled in;
     else if (!more) keepPage(page);
     return pageSheet();
   }
-  if (page.ads.length === 1 && page.ads[0].url && page.ads[0].name) return openRow({...page.ads[0], page: false});
+  // One ad on it (a search with a single result): what its own lines say, not the page's menu, filters and footer
+  const whole = !!input.html || (input.text || "").split("\n").length > 12, own = adKey(page.url) ? linkOf(page.url) : "", [first] = page.ads;
+  const lone = one?.price && namesCar(one.title) ? one : page.ads.length === 1 && page.sure && first.price && (first.url || whole) ? first : null;
+  if (lone?.name) return takeAd({...lone, url: lone.url || own});
+  if (lone) {
+    evalSheet({...lone, url: lone.url || own, id: ""});
+    return void ($("#evMsg").textContent = L("CarWatch doesn't follow this car, so it has no fair price for it.", "O CarWatch não acompanha este carro, então não tem um preço justo para ele."));
+  }
   const a = parseAd("", input.text || "", ""), hit = listedCar(a.url);
   if (hit) return openCar(hit.id);
+  if (whole && a.url && !adKey(a.url)) a.url = "";       // the address of a search isn't the ad's
   if (!a.name && !a.price && !a.url) return say(L("No ad in what was pasted. Copy the page again, or type the car below.", "Não achei anúncio no que foi colado. Copie a página de novo ou preencha abaixo."));
   evalSheet({...form, ...Object.fromEntries(Object.entries(a).filter(([, x]) => x)), page: false, id: a.url ? hashId(cleanUrl(a.url) || a.url) : form.id || ""});
 }
@@ -416,7 +437,7 @@ function takeAd(a) {                             // one ad's own page: kept alre
   const near = [...(lastPage()?.ads || [])].find(x => x.url && x.name === a.name && x.year === a.year && x.km && x.km === a.km), sure = lookAlikes(a);
   if (!a.url && SHEET_OPEN && EV?.url && EV.name === a.name && +EV.year === a.year) Object.assign(a, {url: EV.url, host: EV.host, site: EV.site || a.site});      // its link was pasted first
   else if (!a.url && near) Object.assign(a, {url: near.url, host: near.host});      // seen on a results page, with its link
-  else if (!a.url && sure.length === 1 && a.numbers.includes(sure[0].id)) a.url = linkFrom(sure[0]);
+  else if (!a.url && sure.length === 1 && a.numbers?.includes(sure[0].id)) a.url = linkFrom(sure[0]);
   const live = listedCar(a.url), news = takeNews([a]);
   if (live) return openCar(live.id);
   if (news.length) return showKept(news[0].a.id, newsTxt(news));

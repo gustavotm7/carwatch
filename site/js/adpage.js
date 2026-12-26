@@ -89,13 +89,13 @@ function ownLink(doc) {
 }
 // {html, text, url} -> one ad with all its page says, or null when it isn't one ad's page
 function readAd({html = "", text = "", url = ""}) {
-  let own = [url, (text.match(/https?:\/\/[^\s"]+/g) || []).pop() || ""].find(adKey) || "", lines = tidyLines(text.replace(/https?:\/\/\S+/g, " ").split("\n")), photos = [], left = "";
+  let own = [url, (text.match(/https?:\/\/[^\s"]+/g) || []).pop() || ""].find(adKey) || "", lines = tidyLines(text.replace(/https?:\/\/\S+/g, " ").split("\n")), photos = [], left = "", maybe = null;
   if (html) {
     const doc = new DOMParser().parseFromString(html, "text/html"), key = own && adKey(own), whole = el => { const l = textLines(el); return !!sellerWords(l) || Object.keys(factsIn(l)).length > 3; };
     own ||= doc.querySelector("meta[name=cw-page]")?.content || "";
-    for (const {href, el, all} of adsByLink(doc)) {     // the other ads on the page go; a piece with the ad's own text and labels is the ad itself
-      if (adKey(href) === key || el === doc.body || whole(el)) { own ||= linkOf(href); continue; }
-      for (const e of all) e.remove();
+    for (const {href, el, all, as} of adsByLink(doc)) {     // the other ads on the page go; a piece with the ad's own text and labels stays, and its link may be the ad's
+      if (adKey(href) === key || whole(el)) { if (adKey(href) !== key) maybe ||= {href, price: pricesIn(textLines(loneAd(as[0]))).find(p => p.price)?.price}; continue; }
+      for (const e of all) if (e !== doc.body && e !== doc.documentElement) e.remove();
     }
     own ||= ownLink(doc);
     lines = textLines(doc.body); photos = photosIn(doc.body); left = doc.body.innerHTML;
@@ -117,7 +117,10 @@ function readAd({html = "", text = "", url = ""}) {
   const extra = [facts.color && `${L("Colour", "Cor")}: ${facts.color}`, facts.fuel && `${L("Fuel", "Combustível")}: ${facts.fuel}`, facts.plate && `${L("Plate ends in", "Final de placa")}: ${facts.plate}`, ...facts.yes].filter(Boolean).join(". ");
   const flags = flagsOf([card.title, say, facts.yes.join(". ")].filter(Boolean).join(". "));
   const year = card.year || yearIn(facts.model || "") || yearIn(say.slice(0, 160)) || null, again = !card.year && year ? readCard([lines[t], String(year)], {url: known, hint, title: 0, about: say}) : card;      // "BMW E36 Z3M see ad": the year is in the text
-  return {...card, name: again.name, version: again.version, body: again.body, year, town, gear, price: near?.p.price || null, site: known ? card.site : siteIn(html ? lines.join(" ") : text), url: known, photo: photos[0] || "", photos, desc: [say.slice(0, 3000), extra && extra + "."].filter(Boolean).join("\n\n"),
+  // The only link inside the ad's text may be another ad's ("see also"): it counts when its address names this car and year, and no other price stands by it
+  const names = u => { const p = urlPath(u), y = yearIn(p), c = carNamed(pathWords(hostOf(u), p), y || year, ""); return !!c && c.name === again.name && (!y || y === year); };
+  const link = known || (maybe && names(maybe.href) && [undefined, near?.p.price].includes(maybe.price) ? linkOf(maybe.href) : "");
+  return {...card, name: again.name, version: again.version, body: again.body, year, town, gear, price: near?.p.price || null, site: link ? siteOf(hostOf(link)) : siteIn(html ? lines.join(" ") : text), host: hostOf(link), url: link, photo: photos[0] || "", photos, desc: [say.slice(0, 3000), extra && extra + "."].filter(Boolean).join("\n\n"),
     red: flags.red, green: flags.green, read: !!say, seller: /\b(particular|proprietario|private seller|for sale by owner)\b/.test(plain(facts.yes.join(" ") + " " + after.join(" "))) ? "p" : "",
     posted: postedIn(lines), numbers: [...new Set(left.match(/\b\d{7,10}\b/g) || [])].slice(0, 200)};
 }
