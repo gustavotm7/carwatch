@@ -97,12 +97,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .seg button{min-height:36px;padding:0 14px;border-radius:999px;font:600 15px/1 var(--cond);color:var(--muted);letter-spacing:.02em}
 .seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 .seg i{font-style:normal;margin-left:2px}
-.bar{display:flex;align-items:flex-start;gap:8px}
-.bar .chips{flex:1;min-width:0}
-.top[data-view=picks] .filters-btn,.top[data-view=prices] .filters-btn,.top[data-view=saved] .bar,
-.top[data-view=picks] #chips>:not(.gmode){display:none}
-.filters-btn{flex:none;min-height:44px;margin:6px 0 8px;display:flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;
+.bar{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 8px}
+.bar #chips{flex:1;min-width:0}
+.bar #picked{flex:1 0 100%;order:1;padding:0 0 8px}
+.top[data-view=prices] #chips{flex:none}
+.top[data-view=prices] #picked{flex:0 1 auto;order:0;padding:6px 0 8px}
+@media (min-width:700px){.bar #chips{flex:none}.bar #picked{flex:1 1 0;order:0;min-width:0;padding:6px 0 8px}.bar .paste-btn{margin-left:auto}}
+.top[data-view=picks] .filters-btn,.top[data-view=prices] :is(.filters-btn,.paste-btn),.top[data-view=saved] .bar,
+.top[data-view=picks] :is(#chips>:not(.gmode),#picked),.bar #picked:empty{display:none}
+.filters-btn,.paste-btn{flex:none;min-height:44px;margin:6px 0 8px;display:flex;align-items:center;gap:6px;padding:0 13px;border-radius:999px;
   border:1px solid var(--line);background:var(--surface);font-size:13px}
+.bar.t1 #fLabel,.bar.t2 #fLabel,.bar.t2 #pLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .badge{min-width:18px;height:18px;border-radius:9px;background:var(--text);color:var(--bg);font:600 11px/18px var(--sans);
   text-align:center;padding:0 5px}
 

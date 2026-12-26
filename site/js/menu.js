@@ -280,8 +280,11 @@ function paintFlag() {
 function paintStatic() {                       // fixed page text, in the store's language
   document.documentElement.lang = L("en", "pt-BR");
   $("#fLabel").textContent = L("Filters", "Filtros");
+  $("#pLabel").textContent = L("Paste", "Colar");
+  $("#pasteBtn").title = L("Paste ads from another site", "Colar anúncios de outro site");
   $("#menuBtn").setAttribute("aria-label", "Menu");
   $("#chips").setAttribute("aria-label", L("Car", "Carro"));
+  $("#picked").setAttribute("aria-label", L("Picked cars", "Carros escolhidos"));
   $("#tabList span").textContent = L("Cars", "Carros");
   $("#tabSaved span").textContent = L("Saved", "Salvos");
   $("#tabPrices span").textContent = L("Prices", "Preços");

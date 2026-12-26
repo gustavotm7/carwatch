@@ -351,11 +351,17 @@ async function readClipboard() {                 // {html, text}, or null when t
     return out.html || out.text ? out : null;
   } catch (e) { return navigator.clipboard?.readText?.().then(text => text ? {text} : null).catch(() => null) ?? null; }
 }
+async function pasteNow() {                      // the top bar's Paste: straight to the cars once the browser may read what was copied; before that, how to
+  if (!DATA) return;
+  const may = await navigator.permissions?.query({name: "clipboard-read"}).then(p => p.state === "granted", () => false), got = may && await readClipboard();
+  return got ? takePaste(got) : evalSheet({}, true);
+}
 async function takePaste(input, more = false) {  // one ad: its form, filled in; a page: every car on it
   const cc = pageCountry(input);
   if (cc && cc !== COUNTRY && (manyAds(input.text) || !!input.html && /<a /.test(input.html))) { INCOMING.page = input; closeSheet(); return switchCountry(); }
-  const say = t => { if (!$("#evSaid")) evalSheet({}, true); $("#evSaid").textContent = t; };       // shared text arrives with no sheet open
-  if ($("#evSaid")) say(L("Reading…", "Lendo…"));
+  const open = id => SHEET_OPEN && !!$(id), form = open("#evPaste") ? EV : {};             // a closed sheet leaves its fields behind: only an open form's count
+  const say = t => { if (!open("#evSaid")) evalSheet({}, true); $("#evSaid").textContent = t; };
+  if (open("#evSaid")) say(L("Reading…", "Lendo…"));
   await Promise.all([loadRules(), loadTowns()]);
   const page = readPage(input), priced = page.ads.filter(a => a.price), sizes = page.ads.map(a => a.size).sort((a, b) => a - b);
   const main = page.ads.some(a => !a.url && a.name && a.price && a.size > Math.max(25, sizes[sizes.length >> 1] * 2));        // one ad's own page, similar ads below it
@@ -370,7 +376,7 @@ async function takePaste(input, more = false) {  // one ad: its form, filled in;
   const a = parseAd("", input.text || "", ""), hit = listedCar(a.url);
   if (hit) return openCar(hit.id);
   if (!a.name && !a.price && !a.url) return say(L("No ad in what was pasted. Copy the page again, or type the car below.", "Não achei anúncio no que foi colado. Copie a página de novo ou preencha abaixo."));
-  evalSheet({...(EV || {}), ...Object.fromEntries(Object.entries(a).filter(([, x]) => x)), page: false, id: a.url ? hashId(cleanUrl(a.url) || a.url) : EV?.id || ""});
+  evalSheet({...form, ...Object.fromEntries(Object.entries(a).filter(([, x]) => x)), page: false, id: a.url ? hashId(cleanUrl(a.url) || a.url) : form.id || ""});
 }
 // For pages too long to copy, and sites that won't let their text be selected: a bookmark that, tapped on an open page,
 // takes its text, links and pictures to CarWatch. They travel after the # of the address, which no server ever sees.

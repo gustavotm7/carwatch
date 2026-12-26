@@ -261,7 +261,7 @@ months in the cache, and FIPE, fair and asking prices for the most common years 
 ### Ads from other sites, and the group
 
 OLX, Mercado Livre, Webmotors and Facebook Marketplace block automated reading, so CarWatch doesn't collect their prices.
-Instead, **Check ads** (**Paste ads** in the note after the first cars, or the menu) takes any ad's link or text: on Android, once CarWatch is
+Instead, **Check ads** (**Paste** in the top bar, or the menu) takes any ad's link or text: on Android, once CarWatch is
 installed, share an ad from those apps and pick CarWatch (`share_target` in `site/manifest.webmanifest`). It reads the
 site, model, year, km, price, version, gearbox and town it can find (the model by the collector's own rules, `site/js/identify.js`), you fix the rest, and it shows the same verdict,
 fair price and score as any other car, priced where the car is. **Save to my list** keeps it on that phone; **Send to

@@ -150,6 +150,7 @@ document.addEventListener("error", e => {          // photo fallback: second add
   card?.querySelectorAll(".gnav").forEach(b => b.remove());
 }, true);
 $("#filtersBtn").onclick = () => filterSheet();
+$("#pasteBtn").onclick = () => pasteNow();
 $("#menuBtn").onclick = () => menuSheet();
 $("#flagBtn").onclick = () => confirmCountry();
 function goTab(tab) {
@@ -169,7 +170,7 @@ function boot() {
   AUTO = false;
   document.querySelector(".top").classList.remove("auto-on");
   $("#meta").textContent = L("Loading…", "Carregando…");
-  $("#chips").innerHTML = "";
+  $("#chips").innerHTML = $("#picked").innerHTML = "";
   $("#list").innerHTML = `<div class="skel"></div>`.repeat(3);
   fetch(CUR().file, {cache: "no-cache"})         // asks the server whether it changed; downloads it only then
     .then(r => { if (!r.ok) throw new Error(r.status === 404 ? "not built yet" : r.status); return r.json(); })
