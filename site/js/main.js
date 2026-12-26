@@ -11,6 +11,8 @@ document.addEventListener("submit", e => {
 document.addEventListener("click", e => {
   const t = e.target;
   if (t.closest("[data-close]") || t.id === "scrim") return closeSheet();
+  const uk = t.closest("[data-unkeep]");
+  if (uk) { keepAll(mineAds().filter(a => a.id !== uk.dataset.unkeep)); return render(); }
   const sv = t.closest("[data-save]");
   if (sv) return toggleSave(sv.dataset.save);
   const ms = t.closest("[data-msg]");
@@ -185,6 +187,7 @@ function boot() {
       render();
       loadMorePhotos();
       loadIndex();
+      checkUp();
       loadRules();
       if (lsGet("cw-new", 0) && !INCOMING.car && !INCOMING.share && !INCOMING.page && !INCOMING.invite) { lsSet("cw-new", 0); welcomeSheet(); }
       handleIncoming();

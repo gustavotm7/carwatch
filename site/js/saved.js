@@ -46,15 +46,19 @@ function savedView() {
       <button type="button" class="chip" data-save="${esc(s.id)}" aria-pressed="false">${L("Remove", "Tirar")}</button></article>`;
   };
   sharedCars();                                 // fills the cache with both gearboxes
-  const added = SHARED_CACHE.cars.filter(c => c.mine), group = SHARED_CACHE.cars.filter(c => c.shared);
+  const added = SHARED_CACHE.cars.filter(c => c.mine), left = goneKept(), group = SHARED_CACHE.cars.filter(c => c.shared);
   const part = (title, html) => html ? `<h2 class="sect">${title}</h2>${html}` : "";
-  if (!list.length && !added.length && !group.length) return `<div class="empty"><span class="big">${HEART}</span><b>${L("No saved ads yet", "Nenhum anúncio salvo ainda")}</b>
+  if (left.some(a => !a.told)) keepAll(mineAds().map(a => a.gone ? {...a, told: true} : a));       // seen now: no longer news above the list
+  const out = a => `<article class="gonead"><div><b>${esc(`${a.year} ${a.name}`)}</b><span>${money(a.price)}${a.km ? ", " + kmFmt(a.km) : ""}</span>
+      <small>${L(`Left Webmotors on ${shortDay(a.gone)}: probably sold or taken down`, `Saiu do Webmotors em ${shortDay(a.gone)}: provavelmente vendido ou retirado`)}</small></div>
+      <button type="button" class="chip" data-unkeep="${esc(a.id)}">${L("Remove", "Tirar")}</button></article>`;
+  if (!list.length && !added.length && !group.length && !left.length) return `<div class="empty"><span class="big">${HEART}</span><b>${L("No saved ads yet", "Nenhum anúncio salvo ainda")}</b>
     <p>${L("Tap the heart on a car to keep it here. CarWatch follows its price and tells you when it is gone.",
            "Toque no coração de um carro para guardá-lo aqui. O CarWatch acompanha o preço e avisa quando sair do ar.")}</p>
     <button type="button" data-tab="list">${L("Browse cars", "Ver carros")}</button></div>`;
   const compare = cmpCars().length > 1 ? `<button type="button" class="secondary cmp-open" data-compare>${L("Compare side by side", "Comparar lado a lado")}</button>` : "";
   return part(L("Saved ads", "Anúncios salvos"), (list.length ? compare : "") + list.map(row).join(""))
-    + part(L("Ads you added", "Anúncios que você adicionou"), added.map(c => card(c)).join(""))
+    + part(L("Ads you added", "Anúncios que você adicionou"), added.map(c => card(c)).join("") + left.map(out).join(""))
     + part(L("From your group", "Do seu grupo"), group.filter(c => !c.mine).map(c => card(c)).join(""));
 }
 

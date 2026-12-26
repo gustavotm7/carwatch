@@ -276,5 +276,14 @@ copy very long pages: **Share** the selected text to CarWatch instead (no links)
 sends the open page as it is. When only a piece of a page is pasted and the prices could belong to either neighbour, it
 says so and shows nothing. What is pasted stays on the phone.
 
+**One ad's own page**, copied whole, becomes an ad of the list (`adpage.js`, `kept.js`): its photos, the seller's text with the
+same warnings and good signs as any other ad (`flags.js`, on the collector's own words, `site/data/words_<ca|br>.json`), town, km,
+version, score and what to offer. It stands among the others on that phone, tagged **Added**. CarWatch can't see its price
+change, and the card says so ("Price from Dec 26: it doesn't update by itself"): one tap confirms the price, a new one can be
+typed in, and pasting the ad or its results page again brings it up to date, with a price history. A Webmotors ad is looked up
+each day in the site's own list of ads (`cars_br_up.json`): when it leaves, the ad goes to the Saved tab as gone, and comes
+back if it returns. A plain copy doesn't carry the ad's address: the app offers the ads of that car and year on Webmotors'
+list to pick from, or takes the link.
+
 `site/sw.js` keeps the last
 copy of the app for offline use, which also lets Chrome offer to install it.

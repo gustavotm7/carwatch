@@ -10,8 +10,9 @@ app shows them apart, each one tap from its ad. Commuters (the config's "daily" 
 without a price help nobody.
 
 Kept in <data-dir>/webmotors.json, so a run can tell a new ad from yesterday's. A second list, webmotors_up.json, has the
-number of every ad of a tracked car, commuters, automatics and old ones too, with the day it was last edited: an ad pasted
-in the app is looked up there each day, to say when it is gone or was changed. Part of car_collector.py (see cw_alerts.py
+number of every ad of a tracked car, commuters, automatics and old ones too, with the day it was posted (the index calls it
+lastmod, but it follows the ad number and never moves when a price does): an ad pasted in the app is looked up there each
+day, to say when it is gone. Part of car_collector.py (see cw_alerts.py
 on how the files share state)."""
 from __future__ import annotations
 
@@ -26,9 +27,9 @@ import car_collector as cc
 
 INDEX_FILE = "webmotors.json"
 UP_FILE = "webmotors_up.json"
-UP = {}                                            # ad number -> day of its last edit, from this run's reading
+UP = {}                                            # ad number -> day it was posted, from this run's reading
 INDEX_BASE = "https://www.webmotors.com.br/comprar/"
-INDEX_DAYS = 180                                   # an ad untouched for longer is probably forgotten: left out
+INDEX_DAYS = 180                                   # an ad posted longer ago is probably forgotten: left out
 AUTO_WORDS = re.compile(r"\b(automatico|automatizad\w*|steptronic|tiptronic|selectshift|powershift|multitronic|\w*tronic|dkg|dct|dsg|pdk|cvt|"
                         r"dualogic|easytronic|i ?motion|smg)\b")
 FUEL = {"gasolina", "alcool", "flex", "etanol", "diesel", "hibrido", "manual", "eletrico"}
@@ -132,7 +133,7 @@ def take_index(ads, stats, today):
 
 
 def save_up(today):
-    """The ad numbers grouped by the day of their last edit, a day per line: most lines stay as they were tomorrow."""
+    """The ad numbers grouped by the day they were posted, a day per line: most lines stay as they were tomorrow."""
     days = {}
     for number, day in UP.items():
         days.setdefault(day, []).append(number)

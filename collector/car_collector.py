@@ -2187,6 +2187,8 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         json.dump(descs, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(os.path.dirname(os.path.abspath(path)), f'rules_{COUNTRY["country"].lower()}.json'), "w", encoding="utf-8") as f:
         json.dump(app_rules(), f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(os.path.dirname(os.path.abspath(path)), f'words_{COUNTRY["country"].lower()}.json'), "w", encoding="utf-8") as f:
+        json.dump(app_words(), f, ensure_ascii=False, separators=(",", ":"))
     with open(more_path, "w", encoding="utf-8") as f:
         json.dump(more, f, ensure_ascii=False, separators=(",", ":"))
     if autos or os.path.exists(auto_path):

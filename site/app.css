@@ -68,9 +68,26 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pgl .pkr-t .pkr-w{margin-top:4px;line-height:1.75}
 .pgl .pkr-w .deal{white-space:nowrap}
 .pgl .pkr-w .deal b{display:inline;font:inherit;font-weight:700;letter-spacing:0}
-#evSaid:empty{display:none}
-.evphoto{height:190px;margin:0 0 12px;border-radius:14px;overflow:hidden;background:#232a33}
-.evphoto img{width:100%;height:100%;object-fit:cover;display:block}
+#evSaid:empty,.kept .addmsg:empty{display:none}
+.photo.evphoto{margin:0 0 12px;border-radius:14px;overflow:hidden}
+.evphoto .pcount{top:auto;bottom:10px;left:auto;right:12px;z-index:2;padding:5px 9px;border-radius:999px;background:rgba(12,15,20,.78);color:#d8dde4;font-size:12px}
+.pnote{margin:2px 0 8px;font-size:12.5px;color:var(--muted)}
+.pnote.old{color:#f5c58e}
+.kept{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--raised);font-size:14px}
+.kept p{margin:0 0 10px;color:var(--muted)}
+.kept p b{color:var(--text)}
+.kept .fine{margin:10px 0 0}
+.kept .linkbtn{margin-top:10px}
+.kept-row{display:flex;gap:8px;margin-top:8px}
+.kept-row[hidden]{display:none}
+.kept-row button{flex:1;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #3a4452;font-weight:600}
+.kept-row button[type=submit]{flex:none;background:var(--text);color:var(--bg);border-color:var(--text);padding:0 18px}
+.kept-row input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:600 17px var(--sans)}
+.likes{list-style:none;margin:0;padding:0}
+.likes li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:6px 0}
+.likes a{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center;color:var(--text);text-decoration:none;font-weight:600}
+.likes a small{color:var(--muted);font-weight:400}
+.likes button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #3a4452;font-weight:600}
 #evFix{margin-top:16px}
 .pgl .pkr-w i{margin-left:0}
 .pgl .pkr-w .deal{font-size:12px;padding:2px 7px;margin-right:2px}
