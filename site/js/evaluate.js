@@ -133,7 +133,7 @@ function adToCar(a, origin) {
     url: a.url || "", source: a.site || "", photos: shots.slice(0, 1), more: shots.slice(1), red: a.red || [], green: a.green || [], flags_read: !!a.read, note: a.title || "", desc: a.desc || "",
     first_seen: first, last_seen: last, verified: last, listed: a.posted || null, days: Math.max(0, Math.round((Date.now() - asDate(a.posted || first)) / DAY)), days_src: a.posted ? "site" : "tracked",
     hist: a.hist?.length > 1 ? a.hist : null, ...(a.seller ? {seller: a.seller} : {}), shared: origin === "group", mine: origin === "mine",
-    ...(origin === "mine" ? {price_on: a.price_on || last, seen: a.seen || last, up: a.up || "", gone: a.gone || "", missed: a.missed || ""} : {})};
+    ...(origin === "mine" ? {price_on: a.price_on || last, seen: a.seen || last, up: a.up || "", gone: a.gone || "", missed: a.missed || "", got: a.got || ""} : {})};
   if (!c.km) { const tk = typicalKm(n.name, year); c.km = tk ? Math.round(tk / 1000) * 1000 : null; c.km_guess = true; }
   const mk = mkOfCar(c), m = DATA.market?.[mk]?.model;
   if (m && c.km != null) {                       // the collector's maths: national fair price, % under it, confidence, score
@@ -226,7 +226,7 @@ function recordOf(a) {                           // an ad as this phone keeps it
     name: a.name, family: n?.family || "", year: +a.year || "", km: +a.km || "", price: +a.price || "", version: a.version || "", gear: a.gear,
     body: a.body || "", city: tn.split(",")[0].trim(), uf: (tn.split(",")[1] || a.ufHint || "").trim(),
     lat: a.town?.geo?.[0] ?? "", lon: a.town?.geo?.[1] ?? "", title: a.title || "",
-    photos: (a.photos?.length ? a.photos : [a.photo]).filter(Boolean).slice(0, 24), desc: a.desc || "", red: a.red || [], green: a.green || [], read: !!a.read, seller: a.seller || "", posted: a.posted || ""};
+    photos: (a.photos?.length ? a.photos : [a.photo]).filter(Boolean).slice(0, 24), desc: a.desc || "", red: a.red || [], green: a.green || [], read: !!a.read, seller: a.seller || "", posted: a.posted || "", got: a.got || ""};
 }
 const evRecord = () => recordOf(EV);
 function evalOut() {
@@ -351,7 +351,7 @@ function paintEval(msg = "", show = false) {
     if (!r) return;
     if (!r.url) { $("#evMsg").textContent = L("To send it to the group, paste the ad's link.", "Para enviar ao grupo, cole o link do anúncio."); return; }
     $("#evSend").disabled = true; $("#evMsg").textContent = L("Sending…", "Enviando…");
-    const {photos, desc, red, green, read, seller, posted, ...ad} = r;            // the group's sheet keeps the basics
+    const {photos, desc, red, green, read, seller, posted, got, ...ad} = r;            // the group's sheet keeps the basics
     groupPost({action: "add", ad: {...ad, gear: r.gear === "a" ? "a" : "m"}}).then(d => {
       if (!d.ok) throw new Error(d.error);
       const now = new Date().toISOString(), old = feedAds().find(a => a.id === r.id);

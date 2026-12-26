@@ -50,11 +50,10 @@ function townInside(line, hint = "") {
 }
 function photosIn(el) {                         // every photo once, the largest copy of each, from the site's own picture server
   const seen = new Map(), hosts = {}, size = u => +(u.match(/[?&](?:w|width)=(\d+)/) || [])[1] || 0;
-  for (const i of el.querySelectorAll("img")) {
-    const u = [i.getAttribute("src"), i.getAttribute("data-src")].find(okPhoto), small = [i.getAttribute("width"), i.getAttribute("height")].some(v => /^\d+$/.test(v || "") && +v < 60);
-    if (!u || small) continue;
-    const k = u.replace(/[?#].*$/, ""), host = hostOf(u);
-    if (!seen.has(k)) hosts[host] = (hosts[host] || 0) + 1;
+  const worth = u => /\/_fotos\/anunc|img\.olx\.com\.br\/images|mlstatic\.com\/D_|scontent[\w.-]*\.fbcdn/.test(u) ? 9 : /\.(png|gif)([?#]|$)/i.test(u) ? .2 : 1;      // drawings may outnumber the photos
+  for (const u of picsIn(el)) {
+    const k = u.replace(/[?#].*$/, "").replace(/\.\w{3,4}$/, ""), host = hostOf(u);
+    if (!seen.has(k)) hosts[host] = (hosts[host] || 0) + worth(u);
     if (!seen.has(k) || size(u) > size(seen.get(k))) seen.set(k, u);
   }
   const main = Object.keys(hosts).sort((a, b) => hosts[b] - hosts[a])[0];
@@ -89,10 +88,12 @@ function ownLink(doc) {
 }
 // {html, text, url} -> one ad with all its page says, or null when it isn't one ad's page
 function readAd({html = "", text = "", url = ""}) {
-  let own = [url, (text.match(/https?:\/\/[^\s"]+/g) || []).pop() || ""].find(adKey) || "", lines = tidyLines(text.replace(/https?:\/\/\S+/g, " ").split("\n")), photos = [], left = "", maybe = null;
+  let own = [url, (text.match(/https?:\/\/[^\s"]+/g) || []).pop() || ""].find(adKey) || "", lines = tidyLines(text.replace(/https?:\/\/\S+/g, " ").split("\n")), photos = [], left = "", maybe = null, got = "text";         // got: how it came, to say why there are no photos
   if (html) {
-    const doc = new DOMParser().parseFromString(html, "text/html"), key = own && adKey(own), whole = el => { const l = textLines(el); return !!sellerWords(l) || Object.keys(factsIn(l)).length > 3; };
-    own ||= doc.querySelector("meta[name=cw-page]")?.content || "";
+    const doc = new DOMParser().parseFromString(html, "text/html"), whole = el => { const l = textLines(el); return !!sellerWords(l) || Object.keys(factsIn(l)).length > 3; };
+    const page = doc.querySelector("meta[name=cw-page]")?.content || "";
+    own ||= page; got = page ? "mark" : "page";
+    const key = own && adKey(own);
     for (const {href, el, all, as} of adsByLink(doc)) {     // the other ads on the page go; a piece with the ad's own text and labels stays, and its link may be the ad's
       if (adKey(href) === key || whole(el)) { if (adKey(href) !== key) maybe ||= {href, price: pricesIn(textLines(loneAd(as[0]))).find(p => p.price)?.price}; continue; }
       for (const e of all) if (e !== doc.body && e !== doc.documentElement) e.remove();
@@ -122,5 +123,5 @@ function readAd({html = "", text = "", url = ""}) {
   const link = known || (maybe && names(maybe.href) && [undefined, near?.p.price].includes(maybe.price) ? linkOf(maybe.href) : "");
   return {...card, name: again.name, version: again.version, body: again.body, year, town, gear, price: near?.p.price || null, site: link ? siteOf(hostOf(link)) : siteIn(html ? lines.join(" ") : text), host: hostOf(link), url: link, photo: photos[0] || "", photos, desc: [say.slice(0, 3000), extra && extra + "."].filter(Boolean).join("\n\n"),
     red: flags.red, green: flags.green, read: !!say, seller: /\b(particular|proprietario|private seller|for sale by owner)\b/.test(plain(facts.yes.join(" ") + " " + after.join(" "))) ? "p" : "",
-    posted: postedIn(lines), numbers: [...new Set(left.match(/\b\d{7,10}\b/g) || [])].slice(0, 200)};
+    got, posted: postedIn(lines), numbers: [...new Set(left.match(/\b\d{7,10}\b/g) || [])].slice(0, 200)};
 }

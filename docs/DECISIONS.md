@@ -118,6 +118,11 @@ What was decided and why, newest first. Change a rule here before changing the c
   Marketplace publish no such list: the ad says when it was last seen.
 - **Measured on real pages:** 12 ad pages of Kijiji, Autotrader, NaPista and Mobiauto, against CarWatch's own data: 11 right in
   every field, warnings included; the twelfth is a dealer's wrong version that only the hidden text gives away.
+- **Photos come with the bookmark, not with a copy.** Gustavo's first Webmotors ad (26 Dec) arrived complete but for its photos.
+  Real pages showed why: NaPista's and Autotrader's galleries are marked not selectable, so "Select all" leaves them out, and what
+  had been read there as photos were trackers and a dealer's logo (now refused). Webmotors' public list names no photos either.
+  The bookmark reads the open page, also the photos not swiped to yet, named in the page's own data: 24, 17 and 12 from
+  Autotrader, 23, 20 and 10 from NaPista. An ad without photos says so and offers the bookmark.
 - **A search with one result** has no neighbour to tell where its ad ends: it came out twice, or with the filters' km ("Within
   65 km") and the footer's car. Its piece is now the smallest one with the price, and a car CarWatch doesn't follow says so. A
   link inside a pasted ad's page counts as its own only when it names the same car and year and stands by no other price.

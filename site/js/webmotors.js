@@ -40,8 +40,8 @@ function indexSheet() {
   const groups = [...by].sort((x, y) => x[0].localeCompare(y[0], CUR().locale));
   openSheet(`
     <h2>${L("On Webmotors", "No Webmotors")}</h2>
-    <p class="sub">${L("Webmotors doesn't let CarWatch read prices and km, only which cars are for sale. Liked one? Open it, copy its whole page and paste it here: it joins your list with its price, photos and score.",
-      "O Webmotors não deixa o CarWatch ler preço e km, só quais carros estão à venda. Gostou de um? Abra, copie a página inteira e cole aqui: ele entra na sua lista com preço, fotos e nota.")}</p>
+    <p class="sub">${L("Webmotors doesn't let CarWatch read prices and km, only which cars are for sale. Liked one? Open it, copy its whole page and paste it here: it joins your list with its price and score.",
+      "O Webmotors não deixa o CarWatch ler preço e km, só quais carros estão à venda. Gostou de um? Abra, copie a página inteira e cole aqui: ele entra na sua lista com preço e nota.")}</p>
     ${groups.map(([name, ads]) => {
       const fresh = ads.filter(idxNew).length;
       return `<details class="idx"${groups.length < 3 ? " open" : ""}><summary><small>${esc(brandOf(name))}</small> <b>${esc(name)}</b><span class="n">${nf(ads.length)}</span>${fresh

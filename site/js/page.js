@@ -148,8 +148,20 @@ function textLines(el) {
   while (w.nextNode()) if (!w.currentNode.parentElement?.closest("script,style,noscript,template,svg,title")) out.push(...w.currentNode.nodeValue.split("\n"));
   return tidyLines(out);
 }
-const okPhoto = u => /^https:\/\//.test(u || "") && !/icon|logo|avatar|sprite|badge|\.svg/i.test(u);        // not a logo or an icon
-const photoIn = el => [...el.querySelectorAll("img")].map(i => [i.getAttribute("src"), i.getAttribute("data-src")].find(okPhoto)).find(Boolean) || "";      // the ad's first picture
+const okPhoto = u => /^https:\/\//.test(u || "") && (/\/_fotos\/anunc/.test(u) || !/icon|logo|avatar|sprite|badge|\.svg|dealer-info|doubleclick|\/(sop|ads?)\/|[\/_-](map|bg|banner|placeholder|default)[_.-]/i.test(u));        // not a logo, a map or a tracker
+// Where a page keeps a photo's address: in the picture, for later ("lazy"), in several sizes, or behind a box as its background
+const PIC_AT = ["src", "data-src", "data-lazy-src", "data-lazy", "data-original"], SIZED = ["srcset", "data-srcset"];
+function picOf(n) {                              // -> the address, the largest on offer, or ""
+  const sizes = v => [...v.matchAll(/((?:https?:)?\/\/\S+?)(?:\s+([\d.]+)[wx])?\s*(?:,(?=\s|https?:|\/\/)|$)/g)].sort((a, b) => (b[2] || 0) - (a[2] || 0)).map(m => m[1]);
+  const own = u => { const m = u.match(/\/_next\/image\?url=(https?[^&]+)/); return (m ? decodeURIComponent(m[1]) : u).replace(/^\/\//, "https://"); };      // a server that shrinks another's photo
+  const box = (n.getAttribute("style") || "").match(/background[^;]*?url\(\s*["']?([^"')]+)/i);
+  return [...PIC_AT.map(k => n.getAttribute(k) || ""), ...SIZED.flatMap(k => sizes(n.getAttribute(k) || "")), box ? box[1] : ""].map(own).find(okPhoto) || "";
+}
+function picsIn(el) {                            // [address] of every picture, in the page's order; not the small ones
+  const small = n => [n.getAttribute("width"), n.getAttribute("height"), ...["width", "height"].map(k => ((n.getAttribute("style") || "").match(new RegExp("(?:^|[ ;])" + k + ": ?(\\d+)(?:\\.\\d+)?px")) || [])[1])].some(v => /^\d+$/.test(v || "") && +v < 60);
+  return [...el.querySelectorAll("img, [style*='url(']")].filter(n => !small(n)).map(n => picOf(n) || [...(n.closest("picture")?.querySelectorAll("source") || [])].map(picOf).find(Boolean) || "").filter(Boolean);
+}
+const photoIn = el => picsIn(el)[0] || "";       // the ad's first picture
 function adsByLink(doc) {                        // -> [{href, el: the ad's piece of the page, all: every piece it has}]
   const of = new Map(), links = new Map();       // of: element -> the one ad its links lead to; "" when there are several
   for (const a of doc.querySelectorAll("a[href]")) {
@@ -377,6 +389,8 @@ async function takePaste(input, more = false) {  // one ad: its form, filled in;
   const say = t => { if (!open("#evSaid")) evalSheet({}, true); $("#evSaid").textContent = t; };
   if (open("#evSaid")) say(L("Reading…", "Lendo…"));
   await Promise.all([loadRules(), loadTowns(), loadWords()]);
+  const mark = (input.html || "").match(/<meta name="cw-page"(?: data-v="(\d+)")?/);
+  if (mark) lsSet("cw-mark", +mark[1] || 1);     // the bookmark is set up on this phone, and which one
   const one = readAd(input);
   if (one?.name && (one.price || one.url)) return takeAd(one);
   const page = readPage(input), priced = page.ads.filter(a => a.price), sizes = page.ads.map(a => a.size).sort((a, b) => a - b);
@@ -405,30 +419,42 @@ async function takePaste(input, more = false) {  // one ad: its form, filled in;
 // For pages too long to copy, and sites that won't let their text be selected: a bookmark that, tapped on an open page,
 // takes its text, links and pictures to CarWatch. They travel after the # of the address, which no server ever sees.
 function sendPage(app) {                         // runs on the other site's page: only what is written here exists there
-  const esc = s => s.replace(/[&<>"]/g, c => "&#" + c.charCodeAt() + ";"), out = ['<meta name="cw-page" content="' + esc(location.href) + '">'];
+  const esc = s => s.replace(/[&<>"]/g, c => "&#" + c.charCodeAt() + ";"), out = ['<meta name="cw-page" data-v="2" content="' + esc(location.href) + '">'];
+  const pic = u => u && out.push('<img src="' + esc(u) + '">');
   const walk = n => {
     if (n.nodeType === 3) return void (n.data.trim() && out.push(esc(n.data.trim()), "\n"));
     if (n.nodeType !== 1 || /^(script|style|noscript|svg|iframe|template|video|select)$/i.test(n.tagName)) return;
-    if (n.tagName === "IMG") { const u = n.currentSrc || n.src; return void (/^https/.test(u) && n.clientWidth > 60 && out.push('<img src="' + esc(u) + '">')); }
+    if (n.tagName === "IMG") {                   // not loaded yet: the address waits in another attribute, behind a placeholder
+      const at = [n.currentSrc, n.src, n.dataset.src, n.dataset.lazy, n.dataset.original, (n.srcset || n.dataset.srcset || "").trim().split(/\s/)[0]];
+      return void ((n.clientWidth > 60 || n.naturalWidth > 300) && pic(at.find(u => /^https/.test(u) && !/\.svg|placeholder|default/i.test(u))));
+    }
+    if (n.clientWidth > 99) pic((getComputedStyle(n).backgroundImage.match(/url\("(https:[^"]+)"\)/) || [])[1]);
     const tag = n.tagName === "A" && n.href ? "a" : n.childNodes.length > 1 ? "div" : "";
     if (tag) out.push(tag === "a" ? '<a href="' + esc(n.href) + '">' : "<div>");
     n.childNodes.forEach(walk);
     if (tag) out.push("</" + tag + ">");
   };
   walk(document.body);
+  // A swipe gallery loads a photo when its turn comes: the others are named in the page's own data, starting like the first
+  const ID = /[^\/]*-wmimagem|[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}_/, first = [...document.images].map(n => n.currentSrc || n.src).find(u => /^https/.test(u) && ID.test(u));
+  if (first) {
+    const all = new RegExp(first.match(ID)[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[\\w-]+(\\.(jpe?g|png|webp))?", "g"), own = first.match(all)[0];
+    new Set(document.documentElement.innerHTML.match(all)).forEach(name => pic(first.replace(own, name)));
+  }
   location.href = app + "#page=" + encodeURIComponent(out.join(""));
 }
+const BOOKMARK = 2;                              // the data-v above: a phone with an older bookmark is told to set it up again
 const bookmarkCode = () => `javascript:(${sendPage.toString().replace(/\/\/ .*$/gm, "").replace(/\s*\n\s*/g, " ")})("${location.origin + location.pathname}")`;
 function bookmarkSheet() {
   const touch = matchMedia("(pointer: coarse)").matches;
   openSheet(`<h2>${L("The CarWatch bookmark", "O favorito do CarWatch")}</h2>
-    <p class="sub">${L("Set it up once. On any page of results it brings every ad here with its link and photo, however long the page is.",
-      "Configure uma vez só. Em qualquer página de resultados, ele traz todos os anúncios para cá, com link e foto, por mais longa que seja a página.")}</p>
+    <p class="sub">${L("Set it up once. On an ad or a page of results, one tap brings it all here, with links and photos, however long the page is.",
+      "Configure uma vez só. Num anúncio ou numa página de resultados, um toque traz tudo para cá, com links e fotos, por mais longa que seja a página.")}</p>
     ${touch ? `<h3>${L("Set up", "Configurar")}</h3><ol class="checks"><li>${L("Copy the code:", "Copie o código:")} <button class="chip" id="bmCopy" type="button">${L("Copy", "Copiar")}</button></li>
       <li>${L("In Chrome, open any page, tap ⋮ and the star. Tap <b>Edit</b> in the note that shows.", "No Chrome, abra qualquer página, toque em ⋮ e na estrela. Toque em <b>Editar</b> no aviso que aparece.")}</li>
       <li>${L("Name it <b>carwatch</b>, erase the URL and paste the code there.", "Dê o nome <b>carwatch</b>, apague o URL e cole o código no lugar.")}</li></ol>
-      <h3>${L("Use", "Usar")}</h3><p>${L("On a page of results, tap the address bar, type <b>carwatch</b> and tap the one with the star.", "Numa página de resultados, toque na barra de endereço, digite <b>carwatch</b> e toque no que tem a estrela.")}</p>`
-    : `<p>${L("Drag this button to your bookmarks bar, then click it on a page of results:", "Arraste este botão para a barra de favoritos e clique nele numa página de resultados:")}</p><p><a class="chip" id="bmDrag" href="#">CarWatch</a></p>`}
+      <h3>${L("Use", "Usar")}</h3><p>${L("On the ad or the page of results, tap the address bar, type <b>carwatch</b> and tap the one with the star.", "No anúncio ou na página de resultados, toque na barra de endereço, digite <b>carwatch</b> e toque no que tem a estrela.")}</p>`
+    : `<p>${L("Drag this button to your bookmarks bar, then click it on an ad or a page of results:", "Arraste este botão para a barra de favoritos e clique nele num anúncio ou numa página de resultados:")}</p><p><a class="chip" id="bmDrag" href="#">CarWatch</a></p>`}
     <p class="fine">${L("It reads the page you have open, when you tap it, and nothing else. Nothing goes to any server.", "Ele lê só a página que você tem aberta, na hora em que você toca. Nada vai para servidor nenhum.")}</p>`, L("The CarWatch bookmark", "O favorito do CarWatch"));
   if ($("#bmCopy")) $("#bmCopy").onclick = e => navigator.clipboard?.writeText(bookmarkCode()).then(() => { e.target.textContent = L("Copied", "Copiado"); }).catch(() => {});
   if ($("#bmDrag")) $("#bmDrag").setAttribute("href", bookmarkCode());
@@ -456,7 +482,7 @@ function pasteHTML(open) {
       <ol>${steps.map(s => `<li>${s}</li>`).join("")}</ol>
       ${android ? `<p>${L("<b>Couldn't copy?</b> The page is too long for Android. Select all again, tap <b>Share</b> instead of Copy and pick CarWatch. It works on any page, without the links.",
         "<b>Não deu para copiar?</b> A página é longa demais para o Android. Selecione tudo de novo, toque em <b>Compartilhar</b> em vez de Copiar e escolha o CarWatch. Funciona em qualquer página, só vem sem os links.")}</p>${standalone() ? "" : installHint()}` : ""}
-      <button class="linkbtn" id="evMark" type="button">${L("Can't select or copy? Use a bookmark", "Não dá para selecionar ou copiar? Use um favorito")}</button>
+      <button class="linkbtn" id="evMark" type="button">${L("Want the photos too, or can't copy? Use the bookmark", "Quer as fotos também, ou não dá para copiar? Use o favorito")}</button>
       <button class="linkbtn" id="evSites" type="button">${L("Open a search on another site", "Abrir uma busca em outro site")}</button></details>
     ${P?.ads.length ? `<button class="linkbtn" id="evLast" type="button">${L(`Last page${site ? ` (${site})` : ""}, ${ago(P.at).replace("updated ", "")}`, `Última página${site ? ` (${site})` : ""}, ${ago(P.at).replace("atualizado ", "")}`)}</button>` : ""}`;
 }

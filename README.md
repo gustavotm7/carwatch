@@ -285,5 +285,9 @@ each day in the site's own list of ads (`cars_br_up.json`): when it leaves, the 
 back if it returns. A plain copy doesn't carry the ad's address: the app offers the ads of that car and year on Webmotors'
 list to pick from, or takes the link.
 
+**Photos** need the bookmark (Menu, or "Set up the bookmark" on an ad without photos): a gallery that turns with a swipe can't be
+selected, so a page copied or shared leaves its photos behind. The bookmark reads the open page instead: every photo of the ad,
+its link and its text, in one tap. Used on an ad you already added, it brings the photos to it.
+
 `site/sw.js` keeps the last
 copy of the app for offline use, which also lets Chrome offer to install it.
