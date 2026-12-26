@@ -28,7 +28,7 @@ HOSTS = {"napista": "napista.com.br", "mobiauto": "mobiauto.com.br", "autotrader
          "carpages": "carpages.ca", "bat": "bringatrailer.com", "chavesnamao": "chavesnamao.com.br", "socarrao": "socarrao.com.br",
          "usadosbr": "usadosbr.com", "craigslist": "craigslist.org"}
 # files in the data folders that hold one site's data: left out without its permission ("webmotors": its ad index)
-FILES = {"comps_": "bat", "webmotors.json": "webmotors"}
+FILES = {"comps_": "bat", "webmotors.json": "webmotors", "webmotors_up.json": "webmotors"}
 COUNTRIES = {"ca": ("cars_config.json", "data", "cars", ["--skip-sources", "carpages"]),
              "br": ("cars_config_br.json", "data_br", "cars_br", [])}
 EMAIL = r"[\w.+-]+@[\w-]+\.[\w.]*\w"

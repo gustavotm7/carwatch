@@ -2169,6 +2169,7 @@ def export_json(rows, path, run_info=None, stats=None, comps=None):
         "desc_file": os.path.basename(desc_path),       # ad texts: loaded when a car's details open
         "photos_file": os.path.basename(more_path),     # every ad's other photos: loaded after the list shows
         "index_file": export_index(path),               # cars known only by their address (Webmotors), or None
+        "up_file": export_up(path),                     # every Webmotors ad of a tracked car, to tell when a pasted one is gone
         "comps": comp_list,
         "sold_bands": sold_bands(comps, today) if comps else {},
         "sold_hist": sold_history(comps) if comps else {},
