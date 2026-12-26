@@ -355,13 +355,17 @@ const tests = {
     // the ad's page: a swipe gallery nobody can select, two photos loaded, the other four only named in the page's data
     const gallery = `<div style="user-select:none;width:360px">${[1, 2].map(n => `<img src="${dir + own(n)}?s=fill&w=552" width="360" height="270">`).join("")}</div>`, data1 = JSON.stringify({props: {photos: [1, 2, 3, 4, 5, 6].map(n => ({PhotoPath: own(n).replace(/\//g, "\\")}))}});
     const other = `<div><a href="https://www.webmotors.com.br/comprar/mini/cooper/16-16v-gasolina-2p-automatico/2-portas/2012-2013/75000009"><img src="${dir}2026/202612/20261201/mini-cooper-1.6-16v-122cv-gasolina-2p-automatico-wmimagem2020.jpg" width="200" height="150"><h3>MINI COOPER 2013</h3><b>R$ 61.900</b><p>70.000 km</p></a></div>`;
-    await p.context().route(link, r => r.fulfill({contentType: "text/html", body: `<!DOCTYPE html><meta charset="utf-8"><header><img src="https://www.webmotors.com.br/assets/logo.png" width="120">Webmotors</header><a href="${link}?galeria=1">${gallery}<h1>${words[0]}<br><span>${words[1]}</span></h1><strong>${words[2]}</strong></a>
+    await p.context().route(link, r => r.fulfill({contentType: "text/html", body: `<!DOCTYPE html><meta charset="utf-8"><header><img src="https://www.webmotors.com.br/assets/logo.png" width="120">Webmotors</header><p>Itens 100% conferidos: ar & "som", <b>50%23</b> à vista</p><a href="${link}?galeria=1">${gallery}<h1>${words[0]}<br><span>${words[1]}</span></h1><strong>${words[2]}</strong></a>
       <ul>${[3, 5, 7, 9].map(i => `<li><h2>${words[i]}</h2><strong>${words[i + 1]}</strong></li>`).join("")}</ul><h2>Sobre este carro</h2><p>Carro revisado, segundo dono, manual e chave reserva.</p><h2>Veículos similares</h2>${other}${other.replace("75000009", "75000008")}<script type="application/json">${data1}</script>`}));
-    await p.goto(link); await p.waitForTimeout(200); await p.evaluate(js => { (0, eval)(js.replace("javascript:", "")); }, code).catch(() => {});
+    const tap = js => p.evaluate(js => { const a = document.createElement("a"); a.href = js; document.body.append(a); a.click(); a.remove(); }, js).catch(() => {});      // as the browser runs a bookmark: an address, decoded
+    await p.goto(link); await p.waitForTimeout(200); await tap(code);
     await p.waitForSelector("#sheet .dphoto"); await settle(p);
     assert.match(await p.locator("#toast").innerText(), /6 fotos adicionadas/); assert.match(await p.locator("#sheet .dphoto .pcount").innerText(), /1\/6/);
     assert.deepEqual(await p.evaluate(() => mineAds().map(k => [k.price, k.photos.map(u => u.replace(/^.*wmimagem/, ""))])), [[56900, [1, 2, 3, 4, 5, 6].map(n => `1010${n}.jpg?s=fill&w=552`)]]);
-    assert.equal(await p.locator("#phAsk").count(), 0);
+    assert.equal(await p.locator("#phAsk").count(), 0); assert.equal(await p.evaluate("lsGet('cw-mark')"), 2);
+    // a bookmark from before: the photos it can't see are missing, and the app says to set it up again
+    await p.evaluate(() => { const [k] = mineAds(); keepAll([{...k, photos: [], got: "mark"}]); lsSet("cw-mark", 1); render(); sharedCars(); openCar(k.id); }); await settle(p);
+    assert.match(await p.locator("#phAsk").innerText(), /versão antiga: configure de novo[^]*Configurar o favorito/);
     await p.done();
   },
   async "photos of a pasted page: wherever it keeps them, and never its logos, maps or trackers"() {

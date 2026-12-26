@@ -119,8 +119,9 @@ function setPrice(id, price) {
 // NaPista, Dec 2026). The bookmark takes them from the open page.
 function photoAsk(c) {
   if (c.photos.length) return "";
-  const mark = lsGet("cw-mark", 0);
-  return `<section class="kept" id="phAsk"><p><b>${L("No photos came with it.", "Veio sem fotos.")}</b> ${c.got === "mark" ? L("Open the ad, wait for its photos to show, then tap the CarWatch bookmark again.", "Abra o anúncio, espere as fotos aparecerem e toque de novo no favorito do CarWatch.")
+  const v = lsGet("cw-mark", 0), mark = v >= BOOKMARK;
+  return `<section class="kept" id="phAsk"><p><b>${L("No photos came with it.", "Veio sem fotos.")}</b> ${v && !mark ? L("Your CarWatch bookmark is an older one: set it up again to bring all the photos.", "Seu favorito do CarWatch é de uma versão antiga: configure de novo para trazer todas as fotos.")
+      : c.got === "mark" ? L("Open the ad, wait for its photos to show, then tap the CarWatch bookmark again.", "Abra o anúncio, espere as fotos aparecerem e toque de novo no favorito do CarWatch.")
       : mark ? L("Copying or sharing a page leaves its photos behind. Open the ad and tap the CarWatch bookmark: it brings them.", "Copiar ou compartilhar a página deixa as fotos para trás. Abra o anúncio e toque no favorito do CarWatch: ele traz as fotos.")
       : L("Copying or sharing a page leaves its photos behind. The CarWatch bookmark brings them: set it up once, then use it on the ad's page.", "Copiar ou compartilhar a página deixa as fotos para trás. O favorito do CarWatch traz: configure uma vez e use na página do anúncio.")}</p>
     <button type="button" class="linkbtn" id="phMark">${mark ? L("How to use the bookmark", "Como usar o favorito") : L("Set up the bookmark", "Configurar o favorito")}</button></section>`;

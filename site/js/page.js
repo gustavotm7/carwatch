@@ -389,7 +389,8 @@ async function takePaste(input, more = false) {  // one ad: its form, filled in;
   const say = t => { if (!open("#evSaid")) evalSheet({}, true); $("#evSaid").textContent = t; };
   if (open("#evSaid")) say(L("Reading…", "Lendo…"));
   await Promise.all([loadRules(), loadTowns(), loadWords()]);
-  if (/<meta name="cw-page"/.test(input.html || "")) lsSet("cw-mark", 1);       // the bookmark is set up on this phone
+  const mark = (input.html || "").match(/<meta name="cw-page"(?: data-v="(\d+)")?/);
+  if (mark) lsSet("cw-mark", +mark[1] || 1);     // the bookmark is set up on this phone, and which one
   const one = readAd(input);
   if (one?.name && (one.price || one.url)) return takeAd(one);
   const page = readPage(input), priced = page.ads.filter(a => a.price), sizes = page.ads.map(a => a.size).sort((a, b) => a - b);
@@ -418,12 +419,15 @@ async function takePaste(input, more = false) {  // one ad: its form, filled in;
 // For pages too long to copy, and sites that won't let their text be selected: a bookmark that, tapped on an open page,
 // takes its text, links and pictures to CarWatch. They travel after the # of the address, which no server ever sees.
 function sendPage(app) {                         // runs on the other site's page: only what is written here exists there
-  const esc = s => s.replace(/[&<>"]/g, c => "&#" + c.charCodeAt() + ";"), out = ['<meta name="cw-page" content="' + esc(location.href) + '">'];
+  const esc = s => s.replace(/[&<>"]/g, c => "&#" + c.charCodeAt() + ";"), out = ['<meta name="cw-page" data-v="2" content="' + esc(location.href) + '">'];
   const pic = u => u && out.push('<img src="' + esc(u) + '">');
   const walk = n => {
     if (n.nodeType === 3) return void (n.data.trim() && out.push(esc(n.data.trim()), "\n"));
     if (n.nodeType !== 1 || /^(script|style|noscript|svg|iframe|template|video|select)$/i.test(n.tagName)) return;
-    if (n.tagName === "IMG") return void ((n.clientWidth > 60 || n.naturalWidth > 300) && pic([n.currentSrc, n.src, n.dataset.src].find(u => /^https/.test(u))));
+    if (n.tagName === "IMG") {                   // not loaded yet: the address waits in another attribute, behind a placeholder
+      const at = [n.currentSrc, n.src, n.dataset.src, n.dataset.lazy, n.dataset.original, (n.srcset || n.dataset.srcset || "").trim().split(/\s/)[0]];
+      return void ((n.clientWidth > 60 || n.naturalWidth > 300) && pic(at.find(u => /^https/.test(u) && !/\.svg|placeholder|default/i.test(u))));
+    }
     if (n.clientWidth > 99) pic((getComputedStyle(n).backgroundImage.match(/url\("(https:[^"]+)"\)/) || [])[1]);
     const tag = n.tagName === "A" && n.href ? "a" : n.childNodes.length > 1 ? "div" : "";
     if (tag) out.push(tag === "a" ? '<a href="' + esc(n.href) + '">' : "<div>");
@@ -439,6 +443,7 @@ function sendPage(app) {                         // runs on the other site's pag
   }
   location.href = app + "#page=" + encodeURIComponent(out.join(""));
 }
+const BOOKMARK = 2;                              // the data-v above: a phone with an older bookmark is told to set it up again
 const bookmarkCode = () => `javascript:(${sendPage.toString().replace(/\/\/ .*$/gm, "").replace(/\s*\n\s*/g, " ")})("${location.origin + location.pathname}")`;
 function bookmarkSheet() {
   const touch = matchMedia("(pointer: coarse)").matches;
