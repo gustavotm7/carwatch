@@ -185,7 +185,7 @@ function boot() {
       loadMorePhotos();
       loadIndex();
       loadRules();
-      if (lsGet("cw-new", 0) && !INCOMING.car && !INCOMING.share && !INCOMING.invite) { lsSet("cw-new", 0); welcomeSheet(); }
+      if (lsGet("cw-new", 0) && !INCOMING.car && !INCOMING.share && !INCOMING.page && !INCOMING.invite) { lsSet("cw-new", 0); welcomeSheet(); }
       handleIncoming();
       loadFeed();
     })

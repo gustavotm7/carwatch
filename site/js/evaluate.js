@@ -56,20 +56,25 @@ function pathWords(host, path) {
 function whichCar(title, slug, text, year, body) {
   const parts = text.split(/\n+|[|•·;]|\.\s|\s[-–]\s/).map(x => x.trim()).filter(Boolean).slice(0, 80);
   const tries = [title, slug, title && slug ? title + " " + slug : ""];
-  for (let i = 0; i < parts.length; i++) for (let n = 1; n <= 4 && i + n <= parts.length; n++) tries.push(parts.slice(i, i + n).join(" "));
+  for (let i = 0; i < parts.length; i++) {       // "Honda Civic", then "2.0 SI 16V 192cv": the version goes with the model first
+    const two = VERSION_LINE.test(parts[i + 1] || "") && !VERSION_LINE.test(parts[i]);
+    for (const n of two ? [2, 1, 3, 4] : [1, 2, 3, 4]) if (i + n <= parts.length) tries.push(parts.slice(i, i + n).join(" "));
+  }
   // The rules turn away parts and wanted ads by their words, but whoever checks an ad here has a car in front of them
   // ("Gol GTI com peças originais"): without those words, if nothing fits with them
   for (const clean of [t => t, t => plain(t).replace(SHOP_WORDS, " ")])
     for (const t of tries) { const car = t && t.length < 240 && identify(clean(t), "", year, body); if (car) return car; }
   return null;
 }
+const VERSION_LINE = /^(?=.{3,70}$)(?:[\w.-]+ ){0,3}\d[.,]\d\b/;                    // an engine size among its first words
 const SHOP_WORDS = /\b(pecas?|sucata|parts?|parting( out)?|wanted|wtb|buying|compro|procuro|shell|roller|rolling chassis)\b/g;
 // what sounds like a gearbox and isn't, as in the collector's classify_trans
 const NOT_GEAR = /manual (e|do|da|de) (chave|propriet\w*|dono|instru\w*|revis\w*)|manuais|(piloto|ar[ -]condicionado|ar digital|climatizador|far(ol|ois)|vidros?|retrovisor(es)?) (eletric[oa]s? )?automatic[oa]s?/g;
-function priceOf(prose, br) {                    // R$ 139.900 or R$ 65 mil; $38,900 or $32.5k
-  const m = prose.match(br ? /R\$\s?(\d{1,3}(?:\.\d{3})+|\d{4,})(?:,\d{2})?/i : /\$\s?(\d{1,3}(?:,\d{3})+|\d{4,})(?:\.\d{2})?/);
+function priceOf(prose, br) {                    // R$ 139.900, R$28,000 (Marketplace in English) or R$ 65 mil; $38,900, 38 900 $ or $32.5k
+  const m = prose.match(br ? /R\$\s?(\d{1,3}(?:[.,]\d{3})+|\d{4,})(?:,\d{2})?/i : /\$\s?(\d{1,3}(?:,\d{3})+|\d{4,})(?:\.\d{2})?/)
+    || !br && prose.match(/(?:^|[^\d.,])(\d{1,3}(?:\s\d{3})+)\s?\$/);
   const k = !m && prose.match(br ? /R\$\s?(\d{1,3}(?:[.,]\d)?)\s?mil\b/i : /\$\s?(\d{1,3}(?:\.\d)?)\s?k\b/i);
-  return m ? +m[1].replace(/[.,]/g, "") : k ? Math.round(parseFloat(k[1].replace(",", ".")) * 1000) : null;
+  return m ? +m[1].replace(/\D/g, "") : k ? Math.round(parseFloat(k[1].replace(",", ".")) * 1000) : null;
 }
 const gearOf = t => /\b(manual|mec|mecanico)\b/.test(t) ? "m" : /\b(aut|automatic[oa]?|automatizad[oa]|cvt|tiptronic|steptronic|dct)\b/.test(t) ? "a" : "";
 function parseAd(title, text, url) {             // what an ad's link and text say: site, model, year, km, price, version, gearbox
@@ -88,8 +93,8 @@ function parseAd(title, text, url) {             // what an ad's link and text s
   else year = [...words.matchAll(/\b(19[5-9]\d|20[0-3]\d)\b/g)].map(m => +m[1]).find(v => v >= y0 && v <= y1) || null;
   const br = (country || COUNTRY) === "BR";
   const price = priceOf(prose, br);
-  const kmM = words.match(/\b(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?) ?(mil|k)? ?(km|kms|quilometros)\b/);
-  let km = kmM ? (kmM[2] ? parseFloat(kmM[1].replace(",", ".")) * 1000 : +kmM[1].replace(/[.,]/g, "")) : null;
+  const kmM = words.match(/\b(\d{1,3}(?:[.,]\d{3})+|\d{1,3}(?:\s\d{3})+|\d+(?:[.,]\d+)?) ?(mil|k)? ?(km|kms|quilometros)\b/);
+  let km = kmM ? (kmM[2] ? parseFloat(kmM[1].replace(",", ".")) * 1000 : +kmM[1].replace(/\D/g, "")) : null;
   if (!(km > 0 && km < 1e6)) km = null;
   const body = /\b(conversivel|cabrio|cabriolet|convertible|roadster)\b/.test(words) ? "conv" : /\b(sedan|seda|4p|4 portas)\b/.test(words) ? "sedan"
     : /\b(coupe|cupe|2p|2 portas)\b/.test(words) ? "coupe" : /\b(wagon|touring|perua)\b/.test(words) ? "wagon"
@@ -120,12 +125,12 @@ function adToCar(a, origin) {
   const n = allNames().find(x => x.name === a.name) || allNames().find(x => x.family === a.family);
   const year = +a.year || null, price = +a.price || null;
   if (!n || !year || !price) return null;
-  const trans = a.gear === "a" ? "a" : "m";
+  const trans = a.gear === "a" ? "a" : a.gear === "u" && alsoAuto(n.family) ? "u" : "m";
   const first = String(a.added || new Date().toISOString()).slice(0, 10), last = String(a.updated || a.added || first).slice(0, 10);
   const c = {id: a.id || "sh-eval", name: n.name, family: n.family, year, km: +a.km || null, price, trim: a.version || "", trans,
     body: a.body || bodiesOf(n.name)[0] || "coupe", place: a.city ? a.city + (a.uf ? ", " + a.uf : "") : a.uf || "",
     geo: a.lat !== "" && a.lat != null && a.lon !== "" && a.lon != null && isFinite(+a.lat) ? [+a.lat, +a.lon] : null,
-    url: a.url || "", source: a.site || "", photos: [], red: [], green: [], flags_read: false, note: a.title || "", desc: "",
+    url: a.url || "", source: a.site || "", photos: a.photo ? [a.photo] : [], red: a.red || [], green: [], flags_read: false, note: a.title || "", desc: "",
     first_seen: first, last_seen: last, verified: last, days: Math.max(0, Math.round((Date.now() - asDate(first)) / DAY)), days_src: "tracked",
     shared: origin === "group", mine: origin === "mine"};
   if (!c.km) { const tk = typicalKm(n.name, year); c.km = tk ? Math.round(tk / 1000) * 1000 : null; c.km_guess = true; }
@@ -134,7 +139,7 @@ function adToCar(a, origin) {
     c.fair = Math.round(fairAt(mk, year, c.km, verOf(c), c.body === "conv") / 100) * 100;
     c.vs_fair = 1 - price / c.fair;
     c.conf = Math.round(m[3] / (m[3] + 5) * 100) / 100;
-    c.sr = DATA.score.base + pricePart(c.vs_fair, mk) / pointOf(mk) * c.conf;
+    c.sr = DATA.score.base + pricePart(c.vs_fair, mk) / pointOf(mk) * c.conf + (trans === "u" ? DATA.score.gearbox?.["? Unconfirmed"] || 0 : 0) + c.red.reduce((s, f) => s + (DATA.score.red?.[f] || 0), 0);
     c.score = Math.round(Math.max(0, Math.min(10, c.sr)) * 10) / 10;
   } else c.fair = c.vs_fair = c.conf = c.sr = c.score = null;
   const S = DATA.fipe?.series;
@@ -142,6 +147,13 @@ function adToCar(a, origin) {
     if (S[k]) { const h = S[k].hist; c.fipe = h[h.length - 1][1]; c.fipe_k = k; break; }
   }
   return c;
+}
+const alsoAuto = fam => !!MAN_DATA?.cars.some(c => c.family === fam && c.trans !== "m");      // it also came as an automatic: "gearbox not stated" matters
+function priceThere(c, town) {                   // a car's fair price and score where it is, not where you are
+  const at = c.fair && town?.geo ? areaLevel(town, LOC.radius, kindOf(c.family)) : null;
+  if (!at || Math.abs(at.lv) <= .001) return c;
+  const fair = Math.round(c.fair * Math.exp(at.lv) / 100) * 100, vs = 1 - c.price / fair, mk = mkOfCar(c);
+  return {...c, fair, vs_fair: vs, at, score: Math.round(Math.max(0, Math.min(10, c.sr + (pricePart(vs, mk) - pricePart(c.vs_fair, mk)) / pointOf(mk) * c.conf)) * 10) / 10};
 }
 function sharedCars() {                          // saved and group ads for the current gearbox; the group copy wins
   if (!DATA) return [];
@@ -187,9 +199,9 @@ const groupErr = e => ({code: L("The group code is wrong: check it in Menu > Gro
 
 // the "Check an ad" sheet
 let EV = null;
-function evalSheet(ad) {
+function evalSheet(ad, howTo = false) {          // ad.page: it came from a results page (page.js), and goes back to it
   EV = Object.assign({id: "", url: "", site: "", host: "", title: "", name: "", year: "", km: "", price: "", version: "", gear: AUTO ? "a" : "m",
-                      body: "", town: null, ufHint: "", raw: ""}, ad || {});
+                      body: "", town: null, ufHint: "", raw: "", photo: "", red: [], page: false, howTo}, ad || {});
   if (EV.name && !EV.body) EV.body = bodiesOf(EV.name)[0] || "";
   paintEval();
   if (!EV.town && EV.raw) loadTowns().then(() => {
@@ -197,13 +209,14 @@ function evalSheet(ad) {
     if (t && EV && !EV.town && $("#evTown")) { EV.town = t; $("#evTown").value = t.name; paintOut(); }
   });
 }
-function evRecord() {
-  const n = allNames().find(x => x.name === EV.name), tn = EV.town?.name || "";
-  return {id: EV.id || (EV.url ? hashId(cleanUrl(EV.url) || EV.url) : "sh" + Date.now().toString(36)), country: COUNTRY, site: EV.site || "", url: EV.url || "",
-    name: EV.name, family: n?.family || "", year: +EV.year || "", km: +EV.km || "", price: +EV.price || "", version: EV.version || "", gear: EV.gear,
-    body: EV.body || "", city: tn.split(",")[0].trim(), uf: (tn.split(",")[1] || EV.ufHint || "").trim(),
-    lat: EV.town?.geo?.[0] ?? "", lon: EV.town?.geo?.[1] ?? "", title: EV.title || ""};
+function recordOf(a) {                           // an ad as this phone keeps it and the group's sheet takes it
+  const n = allNames().find(x => x.name === a.name), tn = a.town?.name || "";
+  return {id: a.id || (a.url ? hashId(cleanUrl(a.url) || a.url) : "sh" + Date.now().toString(36)), country: COUNTRY, site: a.site || "", url: a.url || "",
+    name: a.name, family: n?.family || "", year: +a.year || "", km: +a.km || "", price: +a.price || "", version: a.version || "", gear: a.gear,
+    body: a.body || "", city: tn.split(",")[0].trim(), uf: (tn.split(",")[1] || a.ufHint || "").trim(),
+    lat: a.town?.geo?.[0] ?? "", lon: a.town?.geo?.[1] ?? "", title: a.title || "", photo: a.photo || "", red: a.red || []};
 }
+const evRecord = () => recordOf(EV);
 function evalOut() {
   const n = allNames().find(x => x.name === EV.name);
   if (!n) return `<p class="none">${L("Choose the model to see the verdict.", "Escolha o modelo para ver o veredito.")}</p>`;
@@ -215,13 +228,8 @@ function evalOut() {
   if (!c || !c.fair) return `<p class="none">${L("Not enough cars of this model to estimate a fair price.", "Poucos carros deste modelo para estimar um preço justo.")}</p>`;
   const notes = [];
   if (c.km_guess) notes.push(L(`Km not given: using the typical km for a ${c.year} (${kmFmt(c.km)}).`, `Km não informada: usei a km típica de um ${c.year} (${kmFmt(c.km)}).`));
-  let show = c;
-  const a = EV.town?.geo ? areaLevel(EV.town, LOC.radius, kindOf(n.family)) : null;
-  if (a && Math.abs(a.lv) > .001) {              // priced where the car is, not where you are
-    const lf = Math.round(c.fair * Math.exp(a.lv) / 100) * 100;
-    show = {...c, fair: lf, vs_fair: 1 - c.price / lf};
-    notes.push(L(`Fair price for ${esc(EV.town.name)}, where prices are ${levelTxt(a.lv)}.`, `Preço justo de ${esc(EV.town.name)}, onde os preços estão ${levelTxt(a.lv)}.`));
-  }
+  const show = priceThere(c, EV.town);
+  if (show.at) notes.push(L(`Fair price for ${esc(EV.town.name)}, where prices are ${levelTxt(show.at.lv)}.`, `Preço justo de ${esc(EV.town.name)}, onde os preços estão ${levelTxt(show.at.lv)}.`));
   return verdictHTML(show) + (notes.length ? `<p class="fine">${notes.join(" ")}</p>` : "") + compareStrip(show);
 }
 const paintOut = () => { if ($("#evOut")) $("#evOut").innerHTML = evalOut(); };
@@ -238,13 +246,19 @@ function paintEval(msg = "", show = false) {
   const known = !!EV.id && mineAds().some(a => a.id === EV.id);
   const tk = n && EV.year ? typicalKm(n.name, +EV.year) : null;
   const towns = [...(LOC.active ? [LOC.active] : []), ...LOC.favs].filter((t, i, a) => a.findIndex(x => x.name === t.name) === i).slice(0, 4);
+  const from = site.label ? L(`From ${esc(site.label)}.`, `Site: ${esc(site.label)}.`) + " " : "", twin = EV.name && EV.year && EV.price ? twinOf({...EV, year: +EV.year, km: +EV.km, price: +EV.price}) : null;
+  const spot = EV.page && !EV.url && EV.price && PAGE?.url ? PAGE.url + "#:~:text=" + encodeURIComponent(nf(+EV.price)) : "";       // Chrome scrolls to that price
   openSheet(`
-    <h2>${L("Check an ad", "Avaliar anúncio")}</h2>
-    <p class="sub">${EV.url ? `${site.label ? L(`From ${esc(site.label)}.`, `Site: ${esc(site.label)}.`) + " " : ""}<a href="${esc(EV.url)}" target="_blank" rel="noopener">${L("Open the ad", "Abrir o anúncio")}</a>`
-      : L("Paste the link or the text of an ad from any site (OLX, Mercado Livre, Webmotors, Marketplace...). On Android you can also share it straight to CarWatch.",
-          "Cole o link ou o texto de um anúncio de qualquer site (OLX, Mercado Livre, Webmotors, Marketplace...). No Android, dá para compartilhar direto para o CarWatch.")}</p>
-    ${EV.url ? "" : `<div class="evpaste"><textarea id="evPaste" rows="3" placeholder="${L("Paste here", "Cole aqui")}" aria-label="${L("Ad link or text", "Link ou texto do anúncio")}"></textarea>
-      <button id="evRead" type="button">${L("Read", "Ler")}</button></div>`}
+    ${EV.page ? `<button class="linkbtn back" id="evBack" type="button">${L("Back to the page's cars", "Voltar aos carros da página")}</button>` : ""}
+    ${EV.page && EV.photo ? `<div class="evphoto"><img class="mph" src="${esc(EV.photo)}" alt=""></div>` : ""}
+    <h2>${EV.page ? esc(`${EV.year} ${EV.name}`) : EV.url ? L("Check an ad", "Avaliar anúncio") : L("Check ads", "Avaliar anúncios")}</h2>
+    <p class="sub">${EV.page ? `${[money(+EV.price), EV.km ? kmFmt(+EV.km) : "", esc(EV.town?.name || "")].filter(Boolean).join(", ")}. ` : ""}${EV.url ? `${from}<a href="${esc(EV.url)}" target="_blank" rel="noopener">${L("Open the ad", "Abrir o anúncio")}</a>`
+      : EV.page ? from + (spot ? `<a href="${esc(spot)}" target="_blank" rel="noopener">${L("Find it on the page", "Achar na página")}</a>` : L("The text had no links: find it on the site by its price.", "O texto veio sem links: ache-o no site pelo preço."))
+      : L("Paste an ad's link or text, or a whole page of results, from any site (OLX, Mercado Livre, Webmotors, Marketplace...). On Android you can also share them straight to CarWatch.",
+          "Cole o link ou o texto de um anúncio, ou uma página inteira de resultados, de qualquer site (OLX, Mercado Livre, Webmotors, Marketplace...). No Android, dá para compartilhar direto para o CarWatch.")}</p>
+    ${twin ? `<button class="linkbtn" id="evTwin" type="button">${L(`Same car on ${esc(SITES[twin.source]?.label || "CarWatch")}, ${money(twin.price)}`, `Mesmo carro no ${esc(SITES[twin.source]?.label || "CarWatch")}, ${money(twin.price)}`)}</button>` : ""}
+    ${EV.url || EV.page ? "" : pasteHTML(EV.howTo)}
+    ${EV.page ? `<div id="evOut">${evalOut()}</div><details class="howto" id="evFix"${EV.fix ? " open" : ""}><summary>${L("Something wrong? Correct it", "Algo errado? Corrija")}</summary>` : ""}
     <div class="evform">
       <label class="wide">${L("Model", "Modelo")}<select id="evName"><option value="">${L("Choose", "Escolha")}</option>${(by => Object.keys(by).sort((a, b) => a.localeCompare(b)).map(b =>
         `<optgroup label="${esc(b)}">${by[b].map(x => `<option value="${esc(x.name)}" ${x.name === EV.name ? "selected" : ""}>${esc(x.name)} (${x.years[0]}–${x.years[1]})</option>`).join("")}</optgroup>`).join(""))(
@@ -262,7 +276,7 @@ function paintEval(msg = "", show = false) {
       ${COUNTRY === "BR" ? `<datalist id="evTowns"></datalist>` : ""}
       ${towns.length ? `<div class="wide opt-group">${towns.map(t => `<button class="opt" type="button" data-evtown="${esc(t.name)}" aria-pressed="${EV.town?.name === t.name}">${esc(t.name)}</button>`).join("")}</div>` : ""}
     </div>
-    <div id="evOut">${evalOut()}</div>
+    ${EV.page ? "</details>" : `<div id="evOut">${evalOut()}</div>`}
     <div class="sheet-actions">
       <button id="evSave" type="button">${known ? L("Update my copy", "Atualizar minha cópia") : L("Save to my list", "Salvar na minha lista")}</button>
       ${g.url && g.code ? `<button class="go" id="evSend" type="button">${L("Send to the group", "Enviar ao grupo")}</button>` : ""}
@@ -296,19 +310,10 @@ function paintEval(msg = "", show = false) {
   $("#evTown").onfocus = () => loadTowns().then(T => {
     if (T && $("#evTowns") && !$("#evTowns").childElementCount) $("#evTowns").innerHTML = T.map(x => `<option value="${esc(x[0] + ", " + x[1])}">`).join("");
   });
-  if ($("#evPaste")) {                           // a paste reads itself; typed text waits for Read
-    const go = () => {
-      const v = $("#evPaste").value;
-      if (!v.trim()) return;
-      loadRules().then(() => {
-        const a = parseAd("", v, ""), hit = listedCar(a.url);
-        if (hit) return detailSheet(hit);
-        evalSheet({...EV, ...Object.fromEntries(Object.entries(a).filter(([, x]) => x)), id: a.url ? hashId(cleanUrl(a.url) || a.url) : EV.id});
-      });
-    };
-    $("#evPaste").onpaste = () => setTimeout(go, 0);
-    $("#evRead").onclick = go;
-  }
+  bindPaste();                                   // a paste reads itself; typed text waits for Read
+  if ($("#evBack")) $("#evBack").onclick = () => pageSheet();
+  if ($("#evFix")) $("#evFix").ontoggle = e => { EV.fix = e.target.open; };
+  if ($("#evTwin")) $("#evTwin").onclick = () => openCar(twin.id);
   const check = () => {
     const r = evRecord();
     if (!r.name || !r.year || !r.price) { $("#evMsg").textContent = L("Fill in the model, year and price first.", "Preencha modelo, ano e preço primeiro."); return null; }
@@ -328,7 +333,7 @@ function paintEval(msg = "", show = false) {
     if (!r) return;
     if (!r.url) { $("#evMsg").textContent = L("To send it to the group, paste the ad's link.", "Para enviar ao grupo, cole o link do anúncio."); return; }
     $("#evSend").disabled = true; $("#evMsg").textContent = L("Sending…", "Enviando…");
-    groupPost({action: "add", ad: r}).then(d => {
+    groupPost({action: "add", ad: {...r, gear: r.gear === "a" ? "a" : "m"}}).then(d => {
       if (!d.ok) throw new Error(d.error);
       const now = new Date().toISOString(), old = feedAds().find(a => a.id === r.id);
       lsSet("cw-feed-" + COUNTRY, {at: Date.now(), ads: [{...r, added: old?.added || now, updated: now, status: "active"}, ...feedAds().filter(a => a.id !== r.id)]});
@@ -445,7 +450,8 @@ const INCOMING = (() => {
   if (p.get("car")) out.car = {id: p.get("car"), c: p.get("c")};
   if (["picks", "saved", "prices"].includes(p.get("tab"))) out.tab = p.get("tab");
   if (p.has("owner")) lsSet("cw-owner", p.get("owner") === "1" ? 1 : 0);          // ?owner=1: the tools only the owner needs
-  if (location.search) history.replaceState(null, "", location.pathname);
+  if (location.hash.startsWith("#page=")) try { out.page = {html: decodeURIComponent(location.hash.slice(6))}; } catch (e) {}      // the CarWatch bookmark (page.js)
+  if (location.search || out.page) history.replaceState(null, "", location.pathname);
   return out;
 })();
 function handleIncoming() {
@@ -462,6 +468,8 @@ function handleIncoming() {
     if (!openCar(id)) loadAuto().then(() => openCar(id) || miss()).catch(miss);
     return;
   }
+  if (INCOMING.share && manyAds(INCOMING.share.text)) { INCOMING.page = {text: INCOMING.share.text + "\n" + INCOMING.share.url}; INCOMING.share = null; }      // a whole page of results
+  if (INCOMING.page) { const p = INCOMING.page; INCOMING.page = null; return void takePaste(p); }      // after a change of country, too
   if (!INCOMING.share) return;
   if (RULES?.country !== COUNTRY && !INCOMING.tried) {                          // what tells the car: once, then without
     INCOMING.tried = true;

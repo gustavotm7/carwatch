@@ -6,7 +6,9 @@ const SITE = path.join(__dirname, "../../site");
 const TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png"};
 const GIF = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
 const data = f => JSON.parse(fs.readFileSync(path.join(SITE, "data", f), "utf8"));
+const asked = [];                                 // the addresses the server saw
 const srv = http.createServer((q, r) => {
+  asked.push(q.url);
   let p = path.join(SITE, decodeURIComponent(q.url.split("?")[0]));
   if (p.endsWith(path.sep)) p += "index.html";
   fs.readFile(p, (e, b) => { r.writeHead(e ? 404 : 200, {"Content-Type": TYPES[path.extname(p)] || "text/plain"}); r.end(e ? "" : b); });
@@ -46,6 +48,19 @@ async function drag(p, sel, dx, dy) {              // one finger, from the middl
   await touch("touchEnd", []);
   await p.waitForTimeout(700);
 }
+// A page of results as other sites build them: links, pictures, installments, badges, a menu and a footer around the ads
+const brl = n => n.toLocaleString("pt-BR"), cad = n => n.toLocaleString("en-CA");
+const olxAd = (c, id) => { const u = `https://sp.olx.com.br/regiao-de-sorocaba/autos-e-pecas/carros-vans-e-utilitarios/anuncio-${id}?lis=listing_1`;
+  return `<section><div><a href="${u}"><img src="https://img.olx.com.br/thumbs/${id}.webp" alt="${c.title}"></a><span>1/12</span></div><div><a href="${u}"><h2>${c.title} ${c.year}</h2></a><div>${brl(c.km)} km</div><div>${c.year}</div>
+    <div>Gasolina</div><div>${c.gear || "Manual"}</div></div><h3>R$ ${brl(c.price)}</h3>${c.old ? `<p>R$ ${brl(c.old)}</p>` : ""}<p>Parcelas a partir de</p><p>R$ 1.918</p><p>Sorocaba, Jardim Saira</p><p>15 de ago, 09:59</p><button>Chat</button></section>`; };
+const olxPage = cars => `<header><a href="https://www.olx.com.br/">OLX</a><h1>Carros à venda</h1><p>1 - 50 de 1.204 resultados</p></header><main>${cars.map((c, i) => olxAd(c, 1300000000 + (c.id || i))).join("")}</main>
+  <footer><a href="https://ajuda.olx.com.br/s/article/1234567">Ajuda</a><p>Honda Civic a partir de R$ 30.000</p></footer>`;
+const paste = (p, html, text = "") => p.evaluate(([html, text]) => {
+  const d = new DataTransfer(); if (html) d.setData("text/html", html); d.setData("text/plain", text);
+  document.querySelector("#evPaste").dispatchEvent(new ClipboardEvent("paste", {clipboardData: d, bubbles: true, cancelable: true}));
+}, [html, text]);
+const rowsOf = p => p.locator("#pgList li").evaluateAll(l => l.map(x => x.querySelector(".pkr-t").innerText.replace(/\s+/g, " ")));
+
 const galleryCar = f => { const m = data(f + "_photos.json"); return data(f + ".json").cars.find(c => (m[c.id] || "").split(" ").length > 3); };
 
 const tests = {
@@ -139,6 +154,77 @@ const tests = {
     await p.waitForSelector("#evOut .verdict, #evOut > *"); await settle(p);
     assert.deepEqual(await p.evaluate(() => [EV.name, EV.year, EV.price, EV.km, EV.site]), ["Opala", 1988, 45000, 90000, "webmotors"]);
     assert.match(await p.locator("#evOut").innerText(), /Proponha|Preço justo|justo/i);
+    await p.done();
+  },
+  async "a page of results pasted from another site: each ad priced by its own link, kept with a heart, and what is new the next time"() {
+    const cars = [{title: "Honda Civic Sedan SI 2.0 16V 192cv 4P", year: 2008, km: 121300, price: 79000, old: 85000}, {title: "Volkswagen Golf GTI 1.8 Turbo 4p", year: 2004, km: 155200, price: 99000},
+      {title: "Fiat Uno Mille 1.0 Fire", year: 2010, km: 98000, price: 19900}, {title: "Honda Civic Sedan SI 2.0 16V 192cv 4P", year: 2009, km: 140100, price: 9900},
+      {title: "BMW M3 4.0 V8 32V", year: 2011, km: 60200, price: 299000, gear: "Automático"}];
+    const p = await phone({country: "BR"});
+    await p.click("#evalBtn"); await settle(p);
+    await paste(p, olxPage(cars)); await p.waitForSelector("#pgList li");
+    const [first, second, ...rest] = await rowsOf(p);
+    assert.equal(rest.length, 0);
+    assert.match(first, /^2008 FA5 Civic Si R\$\s79\.000, 121 mil km, Sorocaba, SP/);
+    assert.match(second, /^2004 Mk4 Golf GTI R\$\s99\.000, 155 mil km/);
+    assert.match(await sheetText(p), /OLX: 5 anúncios lidos[^]*Ficaram de fora: 1 é de carro que o CarWatch não acompanha; 1 é automático; 1 pede pouco demais/);
+    await p.locator("[data-pg]").first().click(); await settle(p);
+    assert.match(await sheetText(p), /2008 FA5 Civic Si[^]*(Proponha|Vale a pena por)/);
+    assert.equal(await p.locator("#sheet .sub a").getAttribute("href"), "https://sp.olx.com.br/regiao-de-sorocaba/autos-e-pecas/carros-vans-e-utilitarios/anuncio-1300000000");
+    await p.click("#evBack"); await settle(p);
+    await p.locator("[data-pgsave]").first().click();
+    assert.equal(await p.locator("[data-pgsave]").first().getAttribute("aria-pressed"), "true");
+    await p.click("#sheet [data-close]"); await settle(p);
+    await p.click("#tabSaved");
+    assert.match(await p.locator("#list .card").innerText(), /FA5 Civic Si[^]*OLX/);
+    assert.match(await p.locator("#list .card img").first().getAttribute("src"), /^https:\/\/img\.olx\.com\.br\/thumbs\/1300000000/);
+    await p.evaluate(() => { const k = "cw-page-seen-BR", s = JSON.parse(localStorage.getItem(k)); for (const x in s) s[x][0] = "2026-12-01"; localStorage.setItem(k, JSON.stringify(s)); });       // the same search, weeks later
+    await p.evaluate("evalSheet()"); await settle(p);
+    await paste(p, olxPage([{...cars[0], price: 74000, old: 0}, {...cars[1]}, {...cars[0], id: 77, year: 2010, km: 88400, price: 92000}])); await p.waitForFunction(() => document.querySelectorAll("#pgList li").length === 3);
+    const again = (await rowsOf(p)).join("\n");
+    assert.match(again, /2010 FA5 Civic Si[^\n]*Novo/); assert.match(again, /2008 FA5 Civic Si[^\n]*▼ R\$\s5\.000/); assert.doesNotMatch(again, /Golf GTI[^\n]*(Novo|▼)/);
+    await p.done();
+  },
+  async "a page shared from Chrome keeps each price with its car, whichever comes first, and says so when it can't tell"() {
+    const ads = [["2006 Honda S2000", 34500, 98, "Toronto, ON"], ["2012 Toyota Corolla LE", 9900, 160, "Ottawa, ON"], ["2004 Mazda RX-8", 6500, 0, "Hamilton, ON"], ["2017 Subaru WRX STI", 31000, 88, "Laval, QC"], ["2013 Ford F-150", 22000, 190, "London, ON"], ["2002 Honda S2000", 27000, 120, "Barrie, ON"]];
+    const cards = ads.map(([t, price, km, town]) => [`CA$${cad(price)}`, t, town, km ? km + "K km" : ""].filter(Boolean).join("\n")).join("\n");
+    const got = p => p.evaluate(() => Object.fromEntries(judgeAds(lastPage().ads).rows.map(r => [r.c.year + " " + r.c.name, r.c.price])));
+    const p = await phone({country: "CA", url: "?" + new URLSearchParams({text: `"Marketplace\nHonda S2000 for sale\nFilters\n${cards}\nSee more"\n https://www.facebook.com/marketplace/toronto/search/?query=honda%20s2000#:~:text=Marketplace,more`})});
+    await p.waitForSelector("#pgList li"); await settle(p);
+    assert.deepEqual(await got(p), {"2006 AP2 S2000": 34500, "2004 SE3P RX-8": 6500, "2017 VA WRX STI": 31000, "2002 AP1 S2000": 27000});
+    assert.equal(await p.evaluate("location.search"), "");
+    await p.locator("[data-pg]").first().click(); await settle(p);
+    assert.match(await p.locator("#sheet .sub a").getAttribute("href"), /^https:\/\/www\.facebook\.com\/marketplace\/toronto\/search\/\?query=honda%20s2000#:~:text=[\d%C]+$/);
+    await p.done();
+    // Webmotors: the price closes each ad, right above the next one's title
+    const wm = [["HONDA CIVIC", "2.0 SI 16V GASOLINA 4P MANUAL", "2007/2008 • 163.000 Km", "Guarulhos (SP)", "R$ 85.000"], ["FIAT UNO", "1.0 MILLE FIRE", "2009/2010 • 90.000 Km", "Osasco (SP)", "R$ 21.900"],
+      ["VOLKSWAGEN GOLF", "1.8 GTI 20V TURBO GASOLINA 4P MANUAL", "2004/2004 • 151.000 Km", "Santos (SP)", "R$ 58.000"], ["CHEVROLET OPALA", "4.1 DIPLOMATA SE 12V GASOLINA 4P MANUAL", "1989/1990 • 87.000 Km", "Curitiba (PR)", "R$ 89.900"]];
+    const q = await phone({country: "BR", url: "?" + new URLSearchParams({text: `"Webmotors\nCarros usados\n${wm.map(a => a.join("\n") + "\nAbaixo da FIPE\nValor estimado\nR$ 2.554,89/mês").join("\n")}\nAjuda"\n https://www.webmotors.com.br/carros-usados/estoque`})});
+    await q.waitForSelector("#pgList li"); await settle(q);
+    assert.deepEqual(await got(q), {"2008 FA5 Civic Si": 85000, "2004 Mk4 Golf GTI": 58000, "1990 Opala": 89900});
+    // a piece cut out of the middle, no site named: the same lines would fit both orders
+    await q.evaluate("localStorage.removeItem('cw-page-BR'); PAGE = null; evalSheet()"); await settle(q);
+    await paste(q, "", ["Osasco (SP)", "R$ 40.000", ...Array.from({length: 4}, (_, i) => ["HYUNDAI HB20", "1.0 COMFORT", `2015/2016 • ${90 + i}.000 Km`, "Santos (SP)", `R$ 4${i}.900`]).flat()].join("\n"));
+    await q.waitForFunction(() => /pedaço da página/.test(document.querySelector("#evSaid")?.textContent));
+    assert.equal(await q.locator("#pgList").count(), 0);
+    await q.done();
+  },
+  async "a Brazilian page pasted in the Canadian store opens in Brazil, and the bookmark brings an open page here"() {
+    const cars = [{title: "Honda Civic Sedan SI 2.0 16V 192cv 4P", year: 2008, km: 121300, price: 79000}, {title: "Fiat Uno Mille 1.0 Fire", year: 2010, km: 98000, price: 19900}];
+    const p = await phone({country: "CA"});
+    await p.evaluate("evalSheet()"); await settle(p);
+    await paste(p, olxPage(cars)); await p.waitForSelector("#pgList li");
+    assert.equal(await p.evaluate("COUNTRY"), "BR");
+    assert.match((await rowsOf(p))[0], /^2008 FA5 Civic Si/);
+    const code = await p.evaluate("bookmarkCode()");
+    assert.ok(code.startsWith("javascript:(function sendPage(app)") && !code.includes("\n"));
+    await p.evaluate("localStorage.removeItem('cw-page-BR')");
+    await p.goto(base + "/privacy.html"); await p.evaluate(h => { document.body.innerHTML = h; }, olxPage(cars));       // another site's page
+    await p.evaluate(js => { (0, eval)(js.replace("javascript:", "")); }, code).catch(() => {});
+    await p.waitForSelector("#pgList li");
+    assert.match((await rowsOf(p))[0], /^2008 FA5 Civic Si R\$\s79\.000/);
+    assert.equal(await p.evaluate("location.hash"), "");
+    assert.match(await p.evaluate("lastPage().ads[0].url"), /anuncio-1300000000$/);
     await p.done();
   },
   async "a car on four sites: a short label on its card, every ad in its details"() {
@@ -253,7 +339,7 @@ const tests = {
       await p.evaluate("for (const m of [...modelsHere().values()].slice(0, 6)) togglePin(m.key); state.names = LIST.slice(0, 30).map(c => c.name); render();");
       await fits("list");
       for (const t of ["tabPicks", "tabPrices", "tabSaved", "tabList"]) { await p.click("#" + t); assert.ok((await p.locator("#list").innerText()).length > 60, t); await fits(t); }
-      for (const fn of ["menuSheet()", "pickerSheet()", "evalSheet()", "alertsSheet()", "locSheet()", "linksSheet()", "aboutSheet()", "groupSheet()", "filterSheet()"])
+      for (const fn of ["menuSheet()", "pickerSheet()", "evalSheet()", "alertsSheet()", "locSheet()", "linksSheet()", "aboutSheet()", "groupSheet()", "filterSheet()", "bookmarkSheet()", "pageSheet()", "evalSheet({}, true)"])
         if (fn !== "linksSheet()" || country === "BR") { await p.evaluate(fn); assert.ok((await sheetText(p)).length > 40, fn); }
       const wide = await p.evaluate(`DATA.names.filter(n => { state.tab = 'prices'; state.ana = n.name; state.brand = brandOf(n.name); render();
         return document.documentElement.scrollWidth > innerWidth; }).map(n => n.name)`);
