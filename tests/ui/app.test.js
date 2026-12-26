@@ -331,7 +331,7 @@ const tests = {
     const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
     let up = {read: day(0), days: {"2026-10-20": "1 2"}};
     const p = await phone({country: "BR", json: {"cars_br.json": d => { d.up_file = "cars_br_up.json"; }, "cars_br_up.json": () => up}});
-    const box = async () => { await p.evaluate(() => { sharedCars(); openCar(mineAds()[0].id); }); await settle(p); return p.locator("#sheet .kept").innerText(); };
+    const box = async () => { await p.evaluate(() => { sharedCars(); openCar(mineAds()[0].id); }); await settle(p); return p.locator("#sheet .kept:not(#phAsk)").innerText(); };
     await p.evaluate(() => { addKept({site: "webmotors", url: "https://www.webmotors.com.br/comprar/honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2007-2008/83000001", name: "FA5 Civic Si", year: 2008, km: 163000, price: 85000, gear: "m"}); return checkUp(); });
     assert.match(await box(), /O CarWatch procura este anúncio na lista diária/);            // newer than today's list, perhaps
     up = {read: day(1), days: {"2026-10-20": "1 2"}}; await p.reload(); await p.waitForSelector("#list .card"); await p.evaluate("checkUp()");
@@ -340,6 +340,37 @@ const tests = {
     assert.match(await box(), /No ar no Webmotors em/);
     up = {read: day(3), days: {"2026-10-20": "1 2"}}; await p.reload(); await p.waitForSelector("#list .visit");
     assert.equal(await p.evaluate("goneKept().length"), 1);
+    await p.done();
+  },
+  async "an ad added without photos says so, and the bookmark brings all of them from the open page"() {
+    const link = "https://www.webmotors.com.br/comprar/mini/cooper/16-16v-gasolina-2p-automatico/2-portas/2011-2012/75000001", dir = "https://image.webmotors.com.br/_fotos/anunciousados/gigante/";
+    const own = n => `2026/202608/20260820/mini-cooper-1.6-16v-120cv-gasolina-2p-automatico-wmimagem1010${n}.jpg`, words = ["MINI COOPER", "1.6 16V GASOLINA 2P AUTOMÁTICO", "R$ 56.900", "Cidade", "São Paulo - SP", "Ano", "2011/2012", "KM", "89.000", "Câmbio", "Automática"];
+    const p = await phone({country: "BR"});
+    await p.evaluate("evalSheet()"); await settle(p);
+    await paste(p, "", ["Webmotors", ...words, "Sobre este carro", "Carro revisado, segundo dono, manual e chave reserva."].join("\n") + "\n " + link);       // shared: only its text
+    await p.waitForSelector("#evSave"); await settle(p); await p.click("#evSave"); await p.waitForSelector("#phAsk"); await settle(p);
+    assert.match(await p.locator("#phAsk").innerText(), /Veio sem fotos/);
+    await p.click("#phMark"); await settle(p); assert.match(await sheetText(p), /O favorito do CarWatch[^]*Num anúncio ou numa página de resultados/);
+    const code = await p.evaluate("bookmarkCode()");
+    // the ad's page: a swipe gallery nobody can select, two photos loaded, the other four only named in the page's data
+    const gallery = `<div style="user-select:none;width:360px">${[1, 2].map(n => `<img src="${dir + own(n)}?s=fill&w=552" width="360" height="270">`).join("")}</div>`, data1 = JSON.stringify({props: {photos: [1, 2, 3, 4, 5, 6].map(n => ({PhotoPath: own(n).replace(/\//g, "\\")}))}});
+    const other = `<div><a href="https://www.webmotors.com.br/comprar/mini/cooper/16-16v-gasolina-2p-automatico/2-portas/2012-2013/75000009"><img src="${dir}2026/202612/20261201/mini-cooper-1.6-16v-122cv-gasolina-2p-automatico-wmimagem2020.jpg" width="200" height="150"><h3>MINI COOPER 2013</h3><b>R$ 61.900</b><p>70.000 km</p></a></div>`;
+    await p.context().route(link, r => r.fulfill({contentType: "text/html", body: `<!DOCTYPE html><meta charset="utf-8"><header><img src="https://www.webmotors.com.br/assets/logo.png" width="120">Webmotors</header><a href="${link}?galeria=1">${gallery}<h1>${words[0]}<br><span>${words[1]}</span></h1><strong>${words[2]}</strong></a>
+      <ul>${[3, 5, 7, 9].map(i => `<li><h2>${words[i]}</h2><strong>${words[i + 1]}</strong></li>`).join("")}</ul><h2>Sobre este carro</h2><p>Carro revisado, segundo dono, manual e chave reserva.</p><h2>Veículos similares</h2>${other}${other.replace("75000009", "75000008")}<script type="application/json">${data1}</script>`}));
+    await p.goto(link); await p.waitForTimeout(200); await p.evaluate(js => { (0, eval)(js.replace("javascript:", "")); }, code).catch(() => {});
+    await p.waitForSelector("#sheet .dphoto"); await settle(p);
+    assert.match(await p.locator("#toast").innerText(), /6 fotos adicionadas/); assert.match(await p.locator("#sheet .dphoto .pcount").innerText(), /1\/6/);
+    assert.deepEqual(await p.evaluate(() => mineAds().map(k => [k.price, k.photos.map(u => u.replace(/^.*wmimagem/, ""))])), [[56900, [1, 2, 3, 4, 5, 6].map(n => `1010${n}.jpg?s=fill&w=552`)]]);
+    assert.equal(await p.locator("#phAsk").count(), 0);
+    await p.done();
+  },
+  async "photos of a pasted page: wherever it keeps them, and never its logos, maps or trackers"() {
+    const p = await phone({country: "BR"}), u = n => `https://img.olx.com.br/images/4${n}/47${n}5491234567.jpg`, ad = pics => `<h1>Honda Civic Si 2008</h1><h2>R$ 85.000</h2>${pics}<div><span>Ano</span><a>2008</a></div><div><span>Quilometragem</span><span>146621</span></div><div><span>Câmbio</span><span>Manual</span></div><h2>Descrição</h2><p>Carro revisado, segundo dono, sem detalhes.</p>`;
+    const ways = {img: n => `<img src="${u(n)}">`, lazy: n => `<img src="data:image/gif;base64,AAAA" data-src="${u(n)}">`, sizes: n => `<img srcset="${u(n)}?w=320 320w, ${u(n)}?w=1080 1080w">`, picture: n => `<picture><source srcset="${u(n)}?w=640"><img src="data:image/gif;base64,AAAA"></picture>`,
+      background: n => `<div style="width: 300px; background-image: url(&quot;${u(n)}&quot;)"></div>`, shrunk: n => `<img src="https://www.olx.com.br/_next/image?url=${encodeURIComponent(u(n))}&w=640&q=75">`};
+    const junk = `<img src="https://www.olx.com.br/assets/logo.png"><img src="https://ad.doubleclick.net/ddm/activity/src=1;type=x" style="width: 1px; height: 1px"><img src="https://static.olx.com.br/map-bg.jpg"><img src="https://static.olx.com.br/a.png"><img src="https://static.olx.com.br/b.png"><img src="https://static.olx.com.br/c.png"><img src="https://static.olx.com.br/d.png">`;
+    for (const [how, f] of Object.entries(ways)) assert.deepEqual((await p.evaluate(h => readAd({html: h})?.photos, ad(junk + [1, 2, 3].map(f).join("")))).map(x => x.replace(/\?.*/, "")), [1, 2, 3].map(u), how);
+    assert.deepEqual(await p.evaluate(h => readAd({html: h}).photos, ad(junk.replace(/<img src="https:\/\/static[^>]*>/g, ""))), []);
     await p.done();
   },
   async "an ad's link alone asks for its page, and the page then keeps the link"() {

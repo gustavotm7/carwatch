@@ -36,15 +36,16 @@ function takeNews(ads) {                        // a page or an ad pasted again 
     const a = ads.find(x => x.name && x.price && x.year && sameAd(k, {...recordOf(x), id: x.id || recordOf(x).id}));
     if (!a) return k;
     const out = renewed(k, recordOf({...a, id: k.id}));
-    news.push({a: out, was: +k.price});
+    news.push({a: out, was: +k.price, pics: out.photos.length - (k.photos || []).length});
     return out;
   });
   if (news.length) keepAll(list);
   return news;
 }
 function newsTxt(news) {                        // for the short message at the bottom
-  const moved = news.filter(n => n.was !== n.a.price), [n] = moved;
+  const moved = news.filter(n => n.was !== n.a.price), [n] = moved, pics = news.reduce((s, x) => s + Math.max(0, x.pics || 0), 0);
   if (!news.length) return "";
+  if (pics && !moved.length) return L(pics === 1 ? "1 photo added." : `${pics} photos added.`, pics === 1 ? "1 foto adicionada." : `${pics} fotos adicionadas.`);
   if (moved.length === 1) return L(`${n.a.year} ${n.a.name}: now ${money(n.a.price)}, was ${money(n.was)}.`, `${n.a.year} ${n.a.name}: agora ${money(n.a.price)}, era ${money(n.was)}.`);
   return moved.length ? L(`${moved.length} of your ads changed price.`, `${moved.length} dos seus anúncios mudaram de preço.`)
     : L(news.length === 1 ? "Same price as before: your ad is up to date." : `Same prices as before: ${news.length} of your ads are up to date.`,
@@ -114,7 +115,18 @@ function setPrice(id, price) {
   render(); openCar(id);
   toast(newsTxt([{a: out, was: +old.price}]));
 }
+// Galleries turned with a swipe can't be selected, so a page copied or shared leaves its photos behind (seen on Autotrader and
+// NaPista, Dec 2026). The bookmark takes them from the open page.
+function photoAsk(c) {
+  if (c.photos.length) return "";
+  const mark = lsGet("cw-mark", 0);
+  return `<section class="kept" id="phAsk"><p><b>${L("No photos came with it.", "Veio sem fotos.")}</b> ${c.got === "mark" ? L("Open the ad, wait for its photos to show, then tap the CarWatch bookmark again.", "Abra o anúncio, espere as fotos aparecerem e toque de novo no favorito do CarWatch.")
+      : mark ? L("Copying or sharing a page leaves its photos behind. Open the ad and tap the CarWatch bookmark: it brings them.", "Copiar ou compartilhar a página deixa as fotos para trás. Abra o anúncio e toque no favorito do CarWatch: ele traz as fotos.")
+      : L("Copying or sharing a page leaves its photos behind. The CarWatch bookmark brings them: set it up once, then use it on the ad's page.", "Copiar ou compartilhar a página deixa as fotos para trás. O favorito do CarWatch traz: configure uma vez e use na página do anúncio.")}</p>
+    <button type="button" class="linkbtn" id="phMark">${mark ? L("How to use the bookmark", "Como usar o favorito") : L("Set up the bookmark", "Configurar o favorito")}</button></section>`;
+}
 function bindKept(c) {
+  if ($("#phMark")) $("#phMark").onclick = () => bookmarkSheet();
   if (!$("#kSame")) return;
   $("#kSame").onclick = () => setPrice(c.id, c.price);
   $("#kNew").onclick = () => { $("#kForm").hidden = false; $("#kPrice").focus(); };
@@ -145,5 +157,5 @@ function linkAsk(likes) {                        // Webmotors only: with its add
     <button type="button" class="linkbtn" id="evAsk">${L("Paste its link", "Colar o link")}</button><p class="addmsg" id="evAskMsg" role="status"></p></section>`;
 }
 // Only the address was pasted or shared: it names the car and the year, and the rest is on its page
-const pageAsk = () => !EV.url || EV.price ? "" : `<section class="kept"><p>${L("A link only tells the model and the year. Open the ad, copy its <b>whole page</b> and paste it here: price, km, photos and the seller's text come along.",
-  "O link só diz o modelo e o ano. Abra o anúncio, copie a <b>página inteira</b> e cole aqui: preço, km, fotos e o texto do vendedor vêm junto.")}</p><button type="button" class="linkbtn" id="evPage">${L("Paste the ad's page", "Colar a página do anúncio")}</button><p class="addmsg" id="evPageMsg" role="status"></p></section>`;
+const pageAsk = () => !EV.url || EV.price ? "" : `<section class="kept"><p>${L("A link only tells the model and the year. Open the ad, copy its <b>whole page</b> and paste it here: price, km and the seller's text come along.",
+  "O link só diz o modelo e o ano. Abra o anúncio, copie a <b>página inteira</b> e cole aqui: preço, km e o texto do vendedor vêm junto.")}</p><button type="button" class="linkbtn" id="evPage">${L("Paste the ad's page", "Colar a página do anúncio")}</button><p class="addmsg" id="evPageMsg" role="status"></p></section>`;

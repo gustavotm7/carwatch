@@ -128,7 +128,7 @@ function detailSheet(c) {
     ${c.photos.length ? `<div class="photo dphoto" data-id="${esc(c.id)}">${galHTML(c)}<span class="nophoto" hidden>${L("No photo", "Sem foto")}</span>${countHTML(c)}</div>` : ""}
     <h2 class="dh">${c.year ?? ""} ${esc(brandOf(c.name))} <span class="pill">${esc(c.name)}</span></h2>
     <p class="sub"><b class="dp">${money(c.price)}</b> ${esc([c.km != null ? kmFull(c.km) : "", c.trim, BD()[c.body], g.label, placeTxt(c.place)].filter(Boolean).join(" · "))}</p>
-    ${c.mine ? keptBox(c) : ""}
+    ${c.mine ? photoAsk(c) + keptBox(c) : ""}
     ${verdictHTML(c)}
     ${c.red.includes("Goes to auction") ? "" : `<button type="button" class="secondary" data-msg="${esc(c.id)}">${L("Write to the seller", "Escrever para o vendedor")}</button>`}
     ${compareStrip(c)}
@@ -138,8 +138,8 @@ function detailSheet(c) {
     <p>${esc(c.note)}</p>
     ${c.desc ? descHTML(c.desc) : !ext && DATA.desc_file ? `<div id="descBox" data-car="${esc(c.id)}"></div>` : ""}
     ${ext && !c.flags_read ? `<h3>${L("Red flags", "Alertas")}</h3>${c.red.length ? `<div class="flags">${c.red.map(f => `<span class="flag${HARD().includes(f) ? " hard" : ""}">${flagTxt(f)}</span>`).join("")}</div>` : ""}<p class="none">${c.mine
-      ? L("The seller's text wasn't pasted, so it wasn't checked for warnings. Open the ad, copy its whole page and paste it here: its photos and text come along.",
-          "O texto do vendedor não foi colado, então não foi conferido. Abra o anúncio, copie a página inteira e cole aqui: as fotos e o texto vêm junto.")
+      ? L("The seller's text wasn't pasted, so it wasn't checked for warnings. Open the ad, copy its whole page and paste it here: the text comes along.",
+          "O texto do vendedor não foi colado, então não foi conferido. Abra o anúncio, copie a página inteira e cole aqui: o texto vem junto.")
       : L("CarWatch can't read ads from this site, so there are no automatic flags: read the ad carefully.",
           "O CarWatch não lê anúncios deste site, então não há alertas automáticos: leia o anúncio com atenção.")}</p>` : `
     <h3>${L("Red flags", "Alertas")}</h3>
