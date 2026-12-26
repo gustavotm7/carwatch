@@ -261,10 +261,20 @@ months in the cache, and FIPE, fair and asking prices for the most common years 
 ### Ads from other sites, and the group
 
 OLX, Mercado Livre, Webmotors and Facebook Marketplace block automated reading, so CarWatch doesn't collect their prices.
-Instead, **Check an ad** (the note after the first cars, or the menu) takes any ad's link or text: on Android, once CarWatch is
+Instead, **Check ads** (**Paste ads** in the note after the first cars, or the menu) takes any ad's link or text: on Android, once CarWatch is
 installed, share an ad from those apps and pick CarWatch (`share_target` in `site/manifest.webmanifest`). It reads the
 site, model, year, km, price, version, gearbox and town it can find (the model by the collector's own rules, `site/js/identify.js`), you fix the rest, and it shows the same verdict,
 fair price and score as any other car, priced where the car is. **Save to my list** keeps it on that phone; **Send to
 the group** puts it in a Google Sheet that everyone invited to the group sees in their list (`apps-script/`, set up
-once: see `apps-script/README.md`). An ad already in the list opens its details instead. `site/sw.js` keeps the last
+once: see `apps-script/README.md`). An ad already in the list opens its details instead.
+
+**A whole page of results** (`site/js/page.js`) goes in the same box. Open a search on the site (**Search them** has one per
+car), select all, copy and paste: every car on it that CarWatch follows is listed by score with its fair price, what the
+rest were is counted, and a heart keeps a car in your list. Pasting the same search again marks what is new and what got
+cheaper; a car already on CarWatch from another site says so. A copy carries each ad's link and photo. Android refuses to
+copy very long pages: **Share** the selected text to CarWatch instead (no links), or use the bookmark the app offers, which
+sends the open page as it is. When only a piece of a page is pasted and the prices could belong to either neighbour, it
+says so and shows nothing. What is pasted stays on the phone.
+
+`site/sw.js` keeps the last
 copy of the app for offline use, which also lets Chrome offer to install it.

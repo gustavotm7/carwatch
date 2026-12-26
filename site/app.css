@@ -49,6 +49,33 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .evpaste{display:flex;gap:8px;align-items:stretch;margin:4px 0 6px}
 .evpaste textarea{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--text);font:15px/1.35 var(--sans);resize:vertical}
 .evpaste button{padding:0 16px;border-radius:12px;background:var(--text);color:var(--bg);font-weight:700}
+.howto{margin:2px 0 8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:14px}
+.howto summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 auto;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.howto[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.howto ol{margin:0 0 8px;padding-left:20px;display:grid;gap:6px}
+.howto p{margin:0 0 8px;color:var(--muted)}
+.howto p b,.howto li b{color:var(--text)}
+.howto .linkbtn{margin:0 0 12px}
+.linkbtn.back{width:auto;margin:0 48px 12px 0;padding:9px 14px;font-size:14px}
+.sheet-actions.top{margin:4px 0 6px}
+.pgl{list-style:none;margin:10px 0 0;padding:0}
+.pgl li{display:flex;align-items:center;gap:2px;border-top:1px solid var(--line)}
+.pgl .pkr{flex:1;min-width:0;border-top:0;padding:10px 0}
+.pgl .pkr-t b{font-size:18px}
+.pgl .pkr-t>span{font-size:13px;white-space:normal}
+.pgl .pkr-t .pkr-w{margin-top:4px;line-height:1.75}
+.pgl .pkr-w .deal{white-space:nowrap}
+.pgl .pkr-w .deal b{display:inline;font:inherit;font-weight:700;letter-spacing:0}
+#evSaid:empty{display:none}
+.evphoto{height:190px;margin:0 0 12px;border-radius:14px;overflow:hidden;background:#232a33}
+.evphoto img{width:100%;height:100%;object-fit:cover;display:block}
+#evFix{margin-top:16px}
+.pgl .pkr-w i{margin-left:0}
+.pgl .pkr-w .deal{font-size:12px;padding:2px 7px;margin-right:2px}
+.pgl .pkr-w .dn{color:#8ef0c0}
+.pgl .save{margin:0 -8px 0 0}
 .evform{display:grid;grid-template-columns:1fr 1fr;gap:10px 10px;margin:12px 0 4px}
 .evform label{display:grid;gap:5px;font-size:13px;color:var(--muted)}
 .evform .wide{grid-column:1/-1}

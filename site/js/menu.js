@@ -97,10 +97,11 @@ function menuSheet() {
     <nav class="menu">
       <button id="howScore"><span>${L("How the score works<small>Price against similar cars, gearbox certainty and flags</small>",
                                       "Como a nota funciona<small>Preço comparado a carros parecidos, certeza do câmbio, alertas e pontos positivos</small>")}</span></button>
-      ${(DATA.links || []).length ? `<button id="menuLinks"><span>${L("Search OLX, Webmotors, Mercado Livre<small>Sites CarWatch can't read: one-tap searches per car, manual or automatic</small>",
-                                      "Pesquisar na OLX, Webmotors e Mercado Livre<small>Sites que o CarWatch não consegue ler: buscas com um toque por carro, manual ou automático</small>")}</span></button>` : ""}
-      <button id="menuEval"><span>${L("Check an ad from another site<small>Paste or share any ad (OLX, Marketplace...) to see its fair price and what to offer</small>",
-                                       "Avaliar anúncio de outro site<small>Cole ou compartilhe qualquer anúncio (OLX, Marketplace...) para ver o preço justo e quanto oferecer</small>")}</span></button>
+      <button id="menuEval"><span>${L("Check ads from other sites<small>Paste or share one ad or a whole results page (OLX, Marketplace...): fair prices and what to offer</small>",
+                                       "Avaliar anúncios de outros sites<small>Cole ou compartilhe um anúncio ou uma página inteira de resultados (OLX, Marketplace...): preço justo e quanto oferecer</small>")}</span></button>
+      <button id="menuLinks"><span>${(DATA.links || []).length ? L("Search OLX, Webmotors, Mercado Livre<small>And Marketplace: one-tap searches per car, to copy and check here</small>",
+                                      "Pesquisar na OLX, Webmotors e Mercado Livre<small>E no Marketplace: buscas com um toque por carro, para copiar e avaliar aqui</small>")
+        : L("Search Marketplace<small>One-tap searches per car, to copy and check here</small>", "Pesquisar no Marketplace<small>Buscas com um toque por carro, para copiar e avaliar aqui</small>")}</span></button>
       ${groupCfg().url || isOwner() ? `<button id="menuGroup"><span>${groupCfg().url ? L("Group<small>Connected: invite people, or leave</small>", "Grupo<small>Conectado: convide pessoas ou saia</small>")
         : L("Group<small>Share ads with friends: everyone sees them in the list</small>", "Grupo<small>Divida anúncios com amigos: todos veem na lista</small>")}</span></button>` : ""}
       ${INSTALL ? `<button id="menuInstall"><span>${L("Install CarWatch<small>It then shows in Android's Share menu</small>", "Instalar o CarWatch<small>Assim ele aparece no menu Compartilhar do Android</small>")}</span></button>` : ""}
@@ -114,7 +115,7 @@ function menuSheet() {
     ${isOwner() ? `<h3>${L("Last update", "Última atualização")}</h3><div id="health" class="health"><p class="none">…</p></div>` : ""}
     ${gone ? `<h3>${L("Recently sold or removed", "Vendidos ou removidos recentemente")}</h3><ul class="gone">${gone}</ul>` : ""}`, "Menu");
   healthInto($("#health"));
-  if ($("#menuLinks")) $("#menuLinks").onclick = () => linksSheet();
+  $("#menuLinks").onclick = () => linksSheet();
   $("#menuEval").onclick = () => evalSheet();
   $("#menuAbout").onclick = () => aboutSheet();
   if ($("#menuGroup")) $("#menuGroup").onclick = () => groupSheet();
@@ -153,16 +154,27 @@ function menuSheet() {
 }
 
 let LINK_AUTO = false;                         // gearbox of the searches in the "Search other sites" sheet
+// The searches to open on other sites, by model: Brazil's come from the car list, and Marketplace takes any car's name
+function searchGroups(auto) {
+  const d = MAN_DATA || DATA, models = new Map();
+  for (const n of [...(d.names_all || []), ...(d.names || [])]) models.set(n.model || n.name, {brand: n.brand || "", fams: [...(models.get(n.model || n.name)?.fams || []), n.family]});
+  const market = (brand, model) => {
+    const m = model.split(" / ")[0].replace(/\(.*?\)/g, "").trim(), q = plain(m).startsWith(plain(brand)) ? m : `${brand} ${m}`.trim();
+    return {site: COUNTRY === "BR" ? "Marketplace SP" : "Marketplace", url: `https://www.facebook.com/marketplace/${COUNTRY === "BR" ? "saopaulo/" : ""}search/?query=${encodeURIComponent(q)}`};
+  };
+  const brandFor = g => [...models.values()].find(m => m.fams.some(f => g.families.includes(f)))?.brand || "";
+  const groups = d.links?.length ? d.links.map(g => ({...g, brand: brandFor(g), links: (auto ? g.links_auto : g.links) || []})).filter(g => g.links.length)
+    : [...models].map(([model, m]) => ({model, brand: m.brand, families: m.fams, links: []})).sort((a, b) => (a.brand + a.model).localeCompare(b.brand + b.model));
+  return groups.map(g => ({...g, links: [...g.links, market(g.brand, g.model)]}));
+}
 function linksSheet(auto = AUTO) {
   LINK_AUTO = auto;
   const sel = new Set(effNames());
   const famOf = n => ((MAN_DATA || DATA).names.find(x => x.name === n) || {}).family;
   const selFams = new Set([...sel].map(famOf));
   if (!sel.size && effBrand()) (MAN_DATA || DATA).names.filter(n => n.brand === effBrand()).forEach(n => selFams.add(n.family));
-  const all = (MAN_DATA || DATA).links || [];
-  const hasAuto = all.some(g => (g.links_auto || []).length);
-  const groups = all.filter(g => (auto ? g.links_auto : g.links || []).length)
-    .sort((a, b) => (b.families.some(f => selFams.has(f)) ? 1 : 0) - (a.families.some(f => selFams.has(f)) ? 1 : 0));
+  const br = COUNTRY === "BR", hasAuto = ((MAN_DATA || DATA).links || []).some(g => (g.links_auto || []).length), chosen = g => g.families.some(f => selFams.has(f));
+  const groups = searchGroups(auto).sort((a, b) => chosen(b) - chosen(a));
   const toggle = hasAuto
     ? `<button class="gmode inline ${auto ? "is-auto" : "is-man"}" id="linkGear" type="button"
         aria-label="${auto ? L("Searching automatic cars. Tap for manual.", "Buscando carros automáticos. Toque para manual.")
@@ -170,14 +182,18 @@ function linksSheet(auto = AUTO) {
         <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 4.5h9M8.5 2l2.5 2.5L8.5 7M12 9.5H3M5.5 7 3 9.5 5.5 12"/></svg>${auto ? L("Automatic", "Automático") : "Manual"}</button>` : "";
   openSheet(`
     <h2>${L("Search other sites", "Pesquisar em outros sites")}</h2>
-    <p class="sub">${L(`OLX, Webmotors and Mercado Livre block automated reading, so their ads aren't scored here. These open each site's
-      search for the car${hasAuto ? `, filtered to ${auto ? "automatic" : "manual"} gearboxes` : ""}.${auto ? " Automatics: FA5 and FB Civic, Yaris Sedan, and the R56 Mini Cooper, Cooper S and JCW only." : ""}`,
-      `OLX, Webmotors e Mercado Livre bloqueiam a leitura automática, então os anúncios deles não recebem nota aqui. Estes botões abrem a
-      busca de cada site para o carro${hasAuto ? `, filtrada para câmbio ${auto ? "automático" : "manual"}` : ""}.${auto ? " Automáticos: só Civic FA5 e FB, Yaris Sedan e Mini R56 Cooper, Cooper S e JCW." : ""}`)}</p>
+    <p class="sub">${br ? L("OLX, Webmotors, Mercado Livre and Marketplace don't let CarWatch in, but they let you in. Open a search, copy the whole results page and paste it here: every car on it gets a fair price.",
+      "OLX, Webmotors, Mercado Livre e Marketplace não deixam o CarWatch entrar, mas deixam você. Abra uma busca, copie a página inteira de resultados e cole aqui: todos os carros ganham preço justo.")
+      : L("Marketplace doesn't let CarWatch in, but it lets you in. Open a search, copy the whole results page and paste it here: every car on it gets a fair price.",
+      "O Marketplace não deixa o CarWatch entrar, mas deixa você. Abra uma busca, copie a página inteira de resultados e cole aqui: todos os carros ganham preço justo.")}${br && auto ? L(" Automatics: FA5 and FB Civic, Yaris Sedan, and the R56 Mini Cooper, Cooper S and JCW only.", " Automáticos: só Civic FA5 e FB, Yaris Sedan e Mini R56 Cooper, Cooper S e JCW.") : ""}</p>
+    <div class="sheet-actions top"><button class="go" id="linkPaste" type="button">${L("Paste a page", "Colar uma página")}</button></div>
+    <p class="fine">${L("If a button opens the site's app, hold it instead and choose to open it in Chrome.", "Se um botão abrir o app do site, segure o dedo nele e escolha abrir no Chrome.")}</p>
     ${toggle}
-    <div class="linkset">${groups.map(g => `<div><h3>${esc(g.model)}</h3><div class="btns">${(auto ? g.links_auto : g.links).map(l =>
+    <div class="linkset">${groups.every(g => g.links.length === 1) ? `<div class="btns">${groups.map(g =>       // one site only: the cars themselves are the buttons
+      `<a href="${esc(g.links[0].url)}" target="_blank" rel="noopener">${plain(g.model).startsWith(plain(g.brand)) ? "" : esc(g.brand) + " "}${esc(g.model)}</a>`).join("")}</div>` : groups.map(g => `<div><h3>${g.brand && !plain(g.model).startsWith(plain(g.brand)) ? `<small>${esc(g.brand)}</small> ` : ""}${esc(g.model)}</h3><div class="btns">${g.links.map(l =>
       `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.site)}</a>`).join("")}</div></div>`).join("")}</div>`, L("Search other sites", "Pesquisar em outros sites"));
   if ($("#linkGear")) $("#linkGear").onclick = () => linksSheet(!LINK_AUTO);
+  $("#linkPaste").onclick = () => evalSheet({}, true);
 }
 let AUTO_REQ = null;
 function loadAuto() {                          // the automatics' file, fetched once per country when first needed

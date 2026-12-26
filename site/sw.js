@@ -19,8 +19,8 @@ async function versioned(req, url) {
 }
 async function fresh(req, url) {
   const c = await caches.open(CACHE);
-  try {
-    const res = await fetch(req);
+  try {                                          // a page of results shared to CarWatch comes in the address, far too long for the server
+    const res = await fetch(req.mode === "navigate" && url.search ? bare(url) : req);
     if (res.ok) c.put(bare(url), res.clone()).catch(() => {});
     return res;
   } catch (e) {

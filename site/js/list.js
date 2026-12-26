@@ -35,10 +35,11 @@ function sortHTML() {                           // Score | Price, plus the order
   }).join("")}</div>`;
 }
 function othersHTML() {                         // sites that can't be read: search them, or paste one of their ads
-  const links = (DATA.links || []).length;
-  return indexHTML() + `<div class="others"><span>${links ? L("<b>OLX, Mercado Livre and Marketplace</b> aren't read automatically.", "<b>OLX, Mercado Livre e Marketplace</b> não são lidos automaticamente.")
-      : L("<b>Marketplace and other sites</b> aren't read automatically.", "<b>Marketplace e outros sites</b> não são lidos automaticamente.")}</span><span class="ob">${links
-      ? `<button id="othersBtn" type="button">${L("Search them", "Pesquisar")}</button>` : ""}<button id="evalBtn" type="button">${L("Check an ad", "Avaliar anúncio")}</button></span></div>`;
+  return indexHTML() + `<div class="others"><span>${(DATA.links || []).length ? L("<b>OLX, Mercado Livre and Marketplace</b> aren't read automatically. Paste a page of their results and every car gets a fair price.",
+      "<b>OLX, Mercado Livre e Marketplace</b> não são lidos automaticamente. Cole uma página de resultados e todos os carros ganham preço justo.")
+      : L("<b>Marketplace and other sites</b> aren't read automatically. Paste a page of their results and every car gets a fair price.",
+      "<b>Marketplace e outros sites</b> não são lidos automaticamente. Cole uma página de resultados e todos os carros ganham preço justo.")}</span><span class="ob"><button id="othersBtn" type="button">${L("Search them", "Pesquisar")}</button><button
+      id="evalBtn" type="button">${L("Paste ads", "Colar anúncios")}</button></span></div>`;
 }
 function render() {
   paintTabs();
