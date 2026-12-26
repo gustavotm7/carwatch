@@ -319,7 +319,20 @@ const tests = {
     await p.evaluate(() => navigator.clipboard.writeText("HONDA CIVIC\n2.0 SI 16V GASOLINA 4P MANUAL\nR$ 85.000\nCidade\nGuarulhos - SP\nAno\n2007/2008\nKM\n163.000\nCâmbio\nManual\nSobre este carro\nCarro revisado, único dono, manual e chave reserva."));
     await p.click("#evPage"); await p.waitForFunction("EV.price === 85000");
     assert.deepEqual(await p.evaluate(() => [EV.url, EV.km, EV.town.name, EV.green]), [link, 163000, "Guarulhos, SP", ["Service records", "One owner"]]);
+    // kept, then seen again on a results page: a new price, and what its own page said stays
+    await p.click("#evSave"); await p.waitForSelector("#kSame"); await settle(p);
+    await p.evaluate("evalSheet()"); await settle(p);
+    await paste(p, "", ["Webmotors", "HONDA CIVIC", "2.0 SI 16V GASOLINA 4P MANUAL", "2007/2008 • 163.000 Km", "Guarulhos (SP)", "R$ 82.000", "FIAT UNO", "1.0 MILLE FIRE", "2009/2010 • 90.000 Km", "Osasco (SP)", "R$ 21.900", "VOLKSWAGEN GOL", "1.0 MI", "2004/2004 • 151.000 Km", "Santos (SP)", "R$ 18.000"].join("\n"));
+    await p.waitForSelector("#pgList li"); await settle(p); await settle(p);
+    assert.match(await p.locator("#toast").innerText(), /agora R\$\s82\.000, era R\$\s85\.000/);
+    assert.deepEqual(await p.evaluate(() => mineAds().map(k => [k.price, k.read, k.green, k.url === "https://www.webmotors.com.br/comprar/honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2007-2008/83000001"])), [[82000, true, ["Service records", "One owner"], true]]);
+    assert.equal(await p.locator("[data-pgsave]").first().getAttribute("aria-pressed"), "true");
     await p.done();
+    // one ad's page through Android's Share: its text, with the address Chrome adds
+    const q = await phone({country: "BR", url: "?" + new URLSearchParams({text: `"Webmotors\nHONDA CIVIC\n2.0 SI 16V GASOLINA 4P MANUAL\nR$ 85.000\nCidade\nGuarulhos - SP\nAno\n2007/2008\nKM\n163.000\nCâmbio\nManual\nSobre este carro\nPassagem por leilão, vendido no estado.\nItens de veículo\nAirbag"\n ${link}#:~:text=Webmotors,Airbag`})});
+    await q.waitForSelector("#evSave"); await settle(q);
+    assert.deepEqual(await q.evaluate(() => [EV.full, EV.url, EV.price, EV.km, EV.red]), [true, link, 85000, 163000, ["Accident mentioned", "Sold as-is"]]);
+    await q.done();
   },
   async "a car on four sites: a short label on its card, every ad in its details"() {
     let id;

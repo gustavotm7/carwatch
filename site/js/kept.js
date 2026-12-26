@@ -13,7 +13,8 @@ const sameAd = (k, a) => k.id === a.id || (k.url && a.url ? cleanUrl(k.url) === 
   : k.site === a.site && k.name === a.name && +k.year === +a.year && !!k.km && +k.km === +a.km && (!k.city || !a.city || k.city === a.city));
 const histOf = k => k.hist?.length ? k.hist : [[String(k.price_on || k.updated || k.added || today()).slice(0, 10), +k.price]];
 function renewed(old, a) {                      // a kept ad with what a new paste says; the price keeps its history
-  const day = today(), price = +a.price || +old.price, said = Object.fromEntries(Object.entries(a).filter(([k, v]) => v !== "" && v != null && !(Array.isArray(v) && !v.length) && !(k === "gear" && v === "u")));
+  const day = today(), price = +a.price || +old.price, poorer = old.read && !a.read;       // a results page says less than the ad's own page did
+  const said = Object.fromEntries(Object.entries(a).filter(([k, v]) => v !== "" && v !== false && v != null && !(Array.isArray(v) && !v.length) && !(k === "gear" && v === "u") && !(poorer && ["red", "green", "title", "version"].includes(k))));
   const h = histOf(old), last = h[h.length - 1];
   return {...old, ...said, id: old.id, url: a.url || old.url, price, price_on: +a.price ? day : old.price_on, seen: day, gone: "", told: false, updated: new Date().toISOString(),
     photos: (a.photos || []).length > (old.photos || []).length ? a.photos : old.photos || [], hist: last[1] === price ? h : [...h.filter(x => x[0] !== day), [day, price]]};      // one price a day: the last one

@@ -270,7 +270,7 @@ function keepPage(page, more) {                  // more: another page of the sa
   PAGE = {cc: COUNTRY, site: page.site, url: page.url, at: new Date().toISOString(), others: (old?.others || 0) + (added ? page.ads.length - ads.length : 0),
           ads: [...ads, ...(old?.ads || []).filter(a => !ids.has(a.id))].slice(0, 400)};
   lsSet(pageKey(), PAGE);
-  const news = newsTxt(takeNews(PAGE.ads));       // the kept ones on it get today's price
+  const news = newsTxt(takeNews(ads));            // the kept ones on this paste get today's price
   if (news) setTimeout(() => toast(news), 400);
   const cut = new Date(Date.now() - 120 * DAY).toISOString().slice(0, 10);
   lsSet(seenKey(), Object.fromEntries(Object.entries(seen).filter(([, s]) => s[2] >= cut).sort((a, b) => b[1][2].localeCompare(a[1][2])).slice(0, 2000)));

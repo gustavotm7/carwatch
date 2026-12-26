@@ -487,7 +487,7 @@ function handleIncoming() {
     if (!openCar(id)) loadAuto().then(() => openCar(id) || miss()).catch(miss);
     return;
   }
-  if (INCOMING.share && manyAds(INCOMING.share.text)) { INCOMING.page = {text: INCOMING.share.text + "\n" + INCOMING.share.url}; INCOMING.share = null; }      // a whole page of results
+  if (INCOMING.share && (manyAds(INCOMING.share.text) || INCOMING.share.text.split("\n").length > 6)) { INCOMING.page = {text: INCOMING.share.text + "\n" + INCOMING.share.url}; INCOMING.share = null; }      // a whole page, of results or of one ad
   if (INCOMING.page) { const p = INCOMING.page; INCOMING.page = null; return void takePaste(p); }      // after a change of country, too
   if (!INCOMING.share) return;
   if (RULES?.country !== COUNTRY && !INCOMING.tried) {                          // what tells the car: once, then without
