@@ -93,7 +93,7 @@ function parseAd(title, text, url) {             // what an ad's link and text s
   else year = [...words.matchAll(/\b(19[5-9]\d|20[0-3]\d)\b/g)].map(m => +m[1]).find(v => v >= y0 && v <= y1) || null;
   const br = (country || COUNTRY) === "BR";
   const price = priceOf(prose, br);
-  const kmM = words.match(/\b(\d{1,3}(?:[.,]\d{3})+|\d{1,3}(?:\s\d{3})+|\d+(?:[.,]\d+)?) ?(mil|k)? ?(km|kms|quilometros)\b/);
+  const kmM = words.replace(/\b(within|raio de|radius of|ate) \d+ ?km\b|\b\d+ ?km (away|from|radius|de distancia|de voce)\b/g, " ").match(/\b(\d{1,3}(?:[.,]\d{3})+|\d{1,3}(?:\s\d{3})+|\d+(?:[.,]\d+)?) ?(mil|k)? ?(km|kms|quilometros)\b/);
   let km = kmM ? (kmM[2] ? parseFloat(kmM[1].replace(",", ".")) * 1000 : +kmM[1].replace(/\D/g, "")) : null;
   if (!(km > 0 && km < 1e6)) km = null;
   const body = /\b(conversivel|cabrio|cabriolet|convertible|roadster)\b/.test(words) ? "conv" : /\b(sedan|seda|4p|4 portas)\b/.test(words) ? "sedan"
@@ -126,20 +126,25 @@ function adToCar(a, origin) {
   const year = +a.year || null, price = +a.price || null;
   if (!n || !year || !price) return null;
   const trans = a.gear === "a" ? "a" : a.gear === "u" && alsoAuto(n.family) ? "u" : "m";
-  const first = String(a.added || new Date().toISOString()).slice(0, 10), last = String(a.updated || a.added || first).slice(0, 10);
+  const first = String(a.added || new Date().toISOString()).slice(0, 10), last = String(a.updated || a.added || first).slice(0, 10), shots = a.photos?.length ? a.photos : [a.photo].filter(Boolean);
   const c = {id: a.id || "sh-eval", name: n.name, family: n.family, year, km: +a.km || null, price, trim: a.version || "", trans,
     body: a.body || bodiesOf(n.name)[0] || "coupe", place: a.city ? a.city + (a.uf ? ", " + a.uf : "") : a.uf || "",
     geo: a.lat !== "" && a.lat != null && a.lon !== "" && a.lon != null && isFinite(+a.lat) ? [+a.lat, +a.lon] : null,
-    url: a.url || "", source: a.site || "", photos: a.photo ? [a.photo] : [], red: a.red || [], green: [], flags_read: false, note: a.title || "", desc: "",
-    first_seen: first, last_seen: last, verified: last, days: Math.max(0, Math.round((Date.now() - asDate(first)) / DAY)), days_src: "tracked",
-    shared: origin === "group", mine: origin === "mine"};
+    url: a.url || "", source: a.site || "", photos: shots.slice(0, 1), more: shots.slice(1), red: a.red || [], green: a.green || [], flags_read: !!a.read, note: a.title || "", desc: a.desc || "",
+    first_seen: first, last_seen: last, verified: last, listed: a.posted || null, days: Math.max(0, Math.round((Date.now() - asDate(a.posted || first)) / DAY)), days_src: a.posted ? "site" : "tracked",
+    hist: a.hist?.length > 1 ? a.hist : null, ...(a.seller ? {seller: a.seller} : {}), shared: origin === "group", mine: origin === "mine",
+    ...(origin === "mine" ? {price_on: a.price_on || last, seen: a.seen || last, up: a.up || "", gone: a.gone || "", missed: a.missed || ""} : {})};
   if (!c.km) { const tk = typicalKm(n.name, year); c.km = tk ? Math.round(tk / 1000) * 1000 : null; c.km_guess = true; }
   const mk = mkOfCar(c), m = DATA.market?.[mk]?.model;
   if (m && c.km != null) {                       // the collector's maths: national fair price, % under it, confidence, score
-    c.fair = Math.round(fairAt(mk, year, c.km, verOf(c), c.body === "conv") / 100) * 100;
+    const cond = condOf([...c.red, ...c.green]);   // sold as is, rebuilt...: such cars ask less
+    c.fair = Math.round(fairAt(mk, year, c.km, verOf(c), c.body === "conv") * Math.exp(cond) / 100) * 100;
+    if (Math.abs(cond) > .005) c.cond = Math.round((Math.exp(cond) - 1) * 1000) / 1000;
     c.vs_fair = 1 - price / c.fair;
     c.conf = Math.round(m[3] / (m[3] + 5) * 100) / 100;
-    c.sr = DATA.score.base + pricePart(c.vs_fair, mk) / pointOf(mk) * c.conf + (trans === "u" ? DATA.score.gearbox?.["? Unconfirmed"] || 0 : 0) + c.red.reduce((s, f) => s + (DATA.score.red?.[f] || 0), 0);
+    const sum = (l, w) => l.reduce((s, f) => s + (w?.[f] || 0), 0);
+    c.sr = DATA.score.base + (noDeal(c) ? 0 : pricePart(c.vs_fair, mk) / pointOf(mk) * c.conf) + (trans === "u" ? DATA.score.gearbox?.["? Unconfirmed"] || 0 : 0)
+      + sum(c.red, DATA.score.red) + Math.min(DATA.score.green_cap ?? 2, sum(c.green, DATA.score.green));
     c.score = Math.round(Math.max(0, Math.min(10, c.sr)) * 10) / 10;
   } else c.fair = c.vs_fair = c.conf = c.sr = c.score = null;
   const S = DATA.fipe?.series;
@@ -147,6 +152,11 @@ function adToCar(a, origin) {
     if (S[k]) { const h = S[k].hist; c.fipe = h[h.length - 1][1]; c.fipe_k = k; break; }
   }
   return c;
+}
+// What the way a car is sold does to its price (log), as in the collector's condition_of: the strongest reasons, not a pile
+function condOf(flags) {
+  const v = flags.map(f => Math.log(1 + (DATA.score.cond?.[f] || 0))).filter(Boolean).sort((a, b) => a - b);
+  return Math.max(-1.2, v.reduce((s, x, i) => x < 0 ? s + x / 2 ** i : s, 0)) + v.reduce((s, x) => x > 0 ? s + x : s, 0);
 }
 const alsoAuto = fam => !!MAN_DATA?.cars.some(c => c.family === fam && c.trans !== "m");      // it also came as an automatic: "gearbox not stated" matters
 function priceThere(c, town) {                   // a car's fair price and score where it is, not where you are
@@ -160,7 +170,7 @@ function sharedCars() {                          // saved and group ads for the 
   const key = COUNTRY + "|" + SHARED_VER + "|" + (AUTO ? "a" : "m");
   if (SHARED_CACHE.key !== key) {
     const by = new Map(), cut = Date.now() - 60 * DAY;
-    for (const a of mineAds()) { const c = adToCar(a, "mine"); if (c) by.set(c.id, c); }
+    for (const a of mineAds()) { const c = !a.gone && adToCar(a, "mine"); if (c) by.set(c.id, c); }
     for (const a of feedAds()) {
       if (a.country !== COUNTRY || a.status === "gone" || new Date(a.updated || a.added) < cut) continue;
       const c = adToCar(a, "group");
@@ -201,7 +211,8 @@ const groupErr = e => ({code: L("The group code is wrong: check it in Menu > Gro
 let EV = null;
 function evalSheet(ad, howTo = false) {          // ad.page: it came from a results page (page.js), and goes back to it
   EV = Object.assign({id: "", url: "", site: "", host: "", title: "", name: "", year: "", km: "", price: "", version: "", gear: AUTO ? "a" : "m",
-                      body: "", town: null, ufHint: "", raw: "", photo: "", red: [], page: false, howTo}, ad || {});
+                      body: "", town: null, ufHint: "", raw: "", photo: "", photos: [], desc: "", red: [], green: [], read: false, seller: "", posted: "", page: false, full: false, howTo}, ad || {});
+  EV.full = !!(EV.full && EV.name && EV.year && EV.price);
   if (EV.name && !EV.body) EV.body = bodiesOf(EV.name)[0] || "";
   paintEval();
   if (!EV.town && EV.raw) loadTowns().then(() => {
@@ -214,7 +225,8 @@ function recordOf(a) {                           // an ad as this phone keeps it
   return {id: a.id || (a.url ? hashId(cleanUrl(a.url) || a.url) : "sh" + Date.now().toString(36)), country: COUNTRY, site: a.site || "", url: a.url || "",
     name: a.name, family: n?.family || "", year: +a.year || "", km: +a.km || "", price: +a.price || "", version: a.version || "", gear: a.gear,
     body: a.body || "", city: tn.split(",")[0].trim(), uf: (tn.split(",")[1] || a.ufHint || "").trim(),
-    lat: a.town?.geo?.[0] ?? "", lon: a.town?.geo?.[1] ?? "", title: a.title || "", photo: a.photo || "", red: a.red || []};
+    lat: a.town?.geo?.[0] ?? "", lon: a.town?.geo?.[1] ?? "", title: a.title || "",
+    photos: (a.photos?.length ? a.photos : [a.photo]).filter(Boolean).slice(0, 24), desc: a.desc || "", red: a.red || [], green: a.green || [], read: !!a.read, seller: a.seller || "", posted: a.posted || ""};
 }
 const evRecord = () => recordOf(EV);
 function evalOut() {
@@ -247,18 +259,20 @@ function paintEval(msg = "", show = false) {
   const tk = n && EV.year ? typicalKm(n.name, +EV.year) : null;
   const towns = [...(LOC.active ? [LOC.active] : []), ...LOC.favs].filter((t, i, a) => a.findIndex(x => x.name === t.name) === i).slice(0, 4);
   const from = site.label ? L(`From ${esc(site.label)}.`, `Site: ${esc(site.label)}.`) + " " : "", twin = EV.name && EV.year && EV.price ? twinOf({...EV, year: +EV.year, km: +EV.km, price: +EV.price}) : null;
+  const lead = EV.page || EV.full, shots = EV.photos.length ? EV.photos : [EV.photo].filter(Boolean), likes = lead ? lookAlikes(EV) : [];
   const spot = EV.page && !EV.url && EV.price && PAGE?.url ? PAGE.url + "#:~:text=" + encodeURIComponent(nf(+EV.price)) : "";       // Chrome scrolls to that price
   openSheet(`
     ${EV.page ? `<button class="linkbtn back" id="evBack" type="button">${L("Back to the page's cars", "Voltar aos carros da página")}</button>` : ""}
-    ${EV.page && EV.photo ? `<div class="evphoto"><img class="mph" src="${esc(EV.photo)}" alt=""></div>` : ""}
-    <h2>${EV.page ? esc(`${EV.year} ${EV.name}`) : EV.url ? L("Check an ad", "Avaliar anúncio") : L("Check ads", "Avaliar anúncios")}</h2>
-    <p class="sub">${EV.page ? `${[money(+EV.price), EV.km ? kmFmt(+EV.km) : "", esc(EV.town?.name || "")].filter(Boolean).join(", ")}. ` : ""}${EV.url ? `${from}<a href="${esc(EV.url)}" target="_blank" rel="noopener">${L("Open the ad", "Abrir o anúncio")}</a>`
+    ${lead && shots.length ? `<div class="photo evphoto" data-id="ev">${galHTML({id: "ev", photos: shots.slice(0, 1), more: shots.slice(1)})}<span class="nophoto" hidden>${L("No photo", "Sem foto")}</span>${shots.length > 1 ? `<span class="pcount">1/${shots.length}</span>` : ""}</div>` : ""}
+    <h2>${lead ? esc(`${EV.year} ${EV.name}`) : EV.url ? L("Check an ad", "Avaliar anúncio") : L("Check ads", "Avaliar anúncios")}</h2>
+    <p class="sub">${lead ? `${[money(+EV.price), EV.km ? kmFmt(+EV.km) : "", esc(EV.town?.name || "")].filter(Boolean).join(", ")}. ` : ""}${EV.url ? `${from}<a href="${esc(EV.url)}" target="_blank" rel="noopener">${L("Open the ad", "Abrir o anúncio")}</a>`
+      : EV.full ? from
       : EV.page ? from + (spot ? `<a href="${esc(spot)}" target="_blank" rel="noopener">${L("Find it on the page", "Achar na página")}</a>` : L("The text had no links: find it on the site by its price.", "O texto veio sem links: ache-o no site pelo preço."))
       : L(`Paste an ad's link or text, or a whole page of results, from any site (${COUNTRY === "BR" ? "OLX, Mercado Livre, Webmotors, Marketplace" : "Marketplace, CarPages"}...). On Android you can also share them straight to CarWatch.`,
           `Cole o link ou o texto de um anúncio, ou uma página inteira de resultados, de qualquer site (${COUNTRY === "BR" ? "OLX, Mercado Livre, Webmotors, Marketplace" : "Marketplace, CarPages"}...). No Android, dá para compartilhar direto para o CarWatch.`)}</p>
     ${twin ? `<button class="linkbtn" id="evTwin" type="button">${L(`Same car on ${esc(SITES[twin.source]?.label || "CarWatch")}, ${money(twin.price)}`, `Mesmo carro no ${esc(SITES[twin.source]?.label || "CarWatch")}, ${money(twin.price)}`)}</button>` : ""}
-    ${EV.url || EV.page ? "" : pasteHTML(EV.howTo)}
-    ${EV.page ? `<div id="evOut">${evalOut()}</div><details class="howto" id="evFix"${EV.fix ? " open" : ""}><summary>${L("Something wrong? Correct it", "Algo errado? Corrija")}</summary>` : ""}
+    ${EV.url || lead ? pageAsk() : pasteHTML(EV.howTo)}
+    ${lead ? `<div id="evOut">${evalOut()}</div>${textHTML(EV)}${linkAsk(likes)}<details class="howto" id="evFix"${EV.fix ? " open" : ""}><summary>${L("Something wrong? Correct it", "Algo errado? Corrija")}</summary>` : ""}
     <div class="evform">
       <label class="wide">${L("Model", "Modelo")}<select id="evName"><option value="">${L("Choose", "Escolha")}</option>${(by => Object.keys(by).sort((a, b) => a.localeCompare(b)).map(b =>
         `<optgroup label="${esc(b)}">${by[b].map(x => `<option value="${esc(x.name)}" ${x.name === EV.name ? "selected" : ""}>${esc(x.name)} (${x.years[0]}–${x.years[1]})</option>`).join("")}</optgroup>`).join(""))(
@@ -275,10 +289,11 @@ function paintEval(msg = "", show = false) {
         placeholder="${L("Where the car is, e.g. Kingston, ON", "Onde o carro está, ex.: Campinas, SP")}"></label>
       ${COUNTRY === "BR" ? `<datalist id="evTowns"></datalist>` : ""}
       ${towns.length ? `<div class="wide opt-group">${towns.map(t => `<button class="opt" type="button" data-evtown="${esc(t.name)}" aria-pressed="${EV.town?.name === t.name}">${esc(t.name)}</button>`).join("")}</div>` : ""}
+      ${EV.url ? "" : `<label class="wide">${L("Ad link", "Link do anúncio")}<input id="evLink" inputmode="url" autocomplete="off" placeholder="https://"></label>`}
     </div>
-    ${EV.page ? "</details>" : `<div id="evOut">${evalOut()}</div>`}
+    ${lead ? "</details>" : `<div id="evOut">${evalOut()}</div>`}
     <div class="sheet-actions">
-      <button id="evSave" type="button">${known ? L("Update my copy", "Atualizar minha cópia") : L("Save to my list", "Salvar na minha lista")}</button>
+      <button id="evSave" type="button"${g.url && g.code ? "" : ` class="go"`}>${known ? L("Update in CarWatch", "Atualizar no CarWatch") : L("Add to CarWatch", "Adicionar ao CarWatch")}</button>
       ${g.url && g.code ? `<button class="go" id="evSend" type="button">${L("Send to the group", "Enviar ao grupo")}</button>` : ""}
     </div>
     <p class="addmsg" id="evMsg" role="status">${esc(msg)}${show ? ` <button class="linkbtn" id="evShow" type="button">${L("See it in the list", "Ver na lista")}</button>` : ""}</p>
@@ -314,6 +329,11 @@ function paintEval(msg = "", show = false) {
   if ($("#evBack")) $("#evBack").onclick = () => pageSheet();
   if ($("#evFix")) $("#evFix").ontoggle = e => { EV.fix = e.target.open; };
   if ($("#evTwin")) $("#evTwin").onclick = () => openCar(twin.id);
+  const link = u => { const url = (String(u || "").match(/https?:\/\/[^\s"]+/g) || []).find(adKey); if (!url) return false; Object.assign(EV, {url: linkOf(url), host: hostOf(url), site: siteOf(hostOf(url))}); paintEval(); return true; };
+  if ($("#evLink")) $("#evLink").onchange = e => link(e.target.value) || ($("#evMsg").textContent = L("That isn't an ad's address.", "Isso não é o endereço de um anúncio."));
+  document.querySelectorAll("[data-like]").forEach(b => b.onclick = () => link(linkFrom(likes[+b.dataset.like])));
+  if ($("#evPage")) $("#evPage").onclick = () => readClipboard().then(got => got && !/^\s*https?:\/\/\S+\s*$/.test(got.text || "") ? takePaste(got) : ($("#evPageMsg").textContent = L("Copy the ad's page first: on it, Select all, then Copy.", "Copie primeiro a página do anúncio: nela, Selecionar tudo e Copiar.")));
+  if ($("#evAsk")) $("#evAsk").onclick = () => readClipboard().then(got => got && link((got.text || "") + " " + (got.html || "").replace(/<[^>]*>/g, " ")) || ($("#evAskMsg").textContent = L("Copy the ad's address first: tap Chrome's address bar, then the copy icon.", "Copie primeiro o endereço do anúncio: toque na barra do Chrome e no ícone de copiar.")));
   const check = () => {
     const r = evRecord();
     if (!r.name || !r.year || !r.price) { $("#evMsg").textContent = L("Fill in the model, year and price first.", "Preencha modelo, ano e preço primeiro."); return null; }
@@ -322,18 +342,17 @@ function paintEval(msg = "", show = false) {
   $("#evSave").onclick = () => {
     const r = check();
     if (!r) return;
-    const old = mineAds().find(a => a.id === r.id), now = new Date().toISOString();
-    lsSet("cw-mine-" + COUNTRY, [{...r, added: old?.added || now, updated: now}, ...mineAds().filter(a => a.id !== r.id)].slice(0, 200));
-    SHARED_VER++; EV.id = r.id;
-    if (state.tab === "list") render();
-    paintEval(L("Saved: it's in your list with a score.", "Salvo: está na sua lista, com nota."), true);
+    const old = keptOne(r.id), out = old ? {...renewed(old, {price: r.price}), ...Object.fromEntries(["name", "family", "year", "km", "version", "gear", "body", "city", "uf", "lat", "lon", "url", "site"].map(k => [k, r[k]]))} : addKept({...EV, id: r.id});
+    if (old) keepAll([out, ...mineAds().filter(a => a.id !== r.id)]);
+    showKept(out.id, old ? L("Updated.", "Atualizado.") : L("Added: it's in your list with the others.", "Adicionado: está na sua lista com os outros."));
   };
   if ($("#evSend")) $("#evSend").onclick = () => {
     const r = check();
     if (!r) return;
     if (!r.url) { $("#evMsg").textContent = L("To send it to the group, paste the ad's link.", "Para enviar ao grupo, cole o link do anúncio."); return; }
     $("#evSend").disabled = true; $("#evMsg").textContent = L("Sending…", "Enviando…");
-    groupPost({action: "add", ad: {...r, gear: r.gear === "a" ? "a" : "m"}}).then(d => {
+    const {photos, desc, red, green, read, seller, posted, ...ad} = r;            // the group's sheet keeps the basics
+    groupPost({action: "add", ad: {...ad, gear: r.gear === "a" ? "a" : "m"}}).then(d => {
       if (!d.ok) throw new Error(d.error);
       const now = new Date().toISOString(), old = feedAds().find(a => a.id === r.id);
       lsSet("cw-feed-" + COUNTRY, {at: Date.now(), ads: [{...r, added: old?.added || now, updated: now, status: "active"}, ...feedAds().filter(a => a.id !== r.id)]});
@@ -359,9 +378,9 @@ function extActions(c) {                         // buttons under a saved or gro
 }
 function bindExt(c) {
   const rec = () => mineAds().find(a => a.id === c.id) || feedAds().find(a => a.id === c.id);
-  const asEV = a => ({...a, town: a.city ? {name: a.city + (a.uf ? ", " + a.uf : ""), geo: a.lat !== "" && a.lat != null ? [+a.lat, +a.lon] : null} : null});
-  if ($("#extEdit")) $("#extEdit").onclick = () => { const a = rec(); if (a) evalSheet(asEV(a)); };
-  if ($("#extSend")) $("#extSend").onclick = () => { const a = rec(); if (a) { evalSheet(asEV(a)); $("#evSend")?.click(); } };
+  if (c.mine) bindKept(c);
+  if ($("#extEdit")) $("#extEdit").onclick = () => { const a = rec(); if (a) evalSheet(asForm(a)); };
+  if ($("#extSend")) $("#extSend").onclick = () => { const a = rec(); if (a) { evalSheet(asForm(a)); $("#evSend")?.click(); } };
   if ($("#extDel")) $("#extDel").onclick = () => {
     lsSet("cw-mine-" + COUNTRY, mineAds().filter(a => a.id !== c.id));
     SHARED_VER++; closeSheet(); render();
@@ -468,7 +487,7 @@ function handleIncoming() {
     if (!openCar(id)) loadAuto().then(() => openCar(id) || miss()).catch(miss);
     return;
   }
-  if (INCOMING.share && manyAds(INCOMING.share.text)) { INCOMING.page = {text: INCOMING.share.text + "\n" + INCOMING.share.url}; INCOMING.share = null; }      // a whole page of results
+  if (INCOMING.share && (manyAds(INCOMING.share.text) || INCOMING.share.text.split("\n").length > 6)) { INCOMING.page = {text: INCOMING.share.text + "\n" + INCOMING.share.url}; INCOMING.share = null; }      // a whole page, of results or of one ad
   if (INCOMING.page) { const p = INCOMING.page; INCOMING.page = null; return void takePaste(p); }      // after a change of country, too
   if (!INCOMING.share) return;
   if (RULES?.country !== COUNTRY && !INCOMING.tried) {                          // what tells the car: once, then without
@@ -483,8 +502,7 @@ function handleIncoming() {
   const hit = listedCar(a.url);
   if (hit) return detailSheet(hit);
   const id = a.url ? hashId(cleanUrl(a.url) || a.url) : "", saved = id && (mineAds().find(x => x.id === id) || feedAds().find(x => x.id === id));
-  evalSheet(saved ? {...saved, town: saved.city ? {name: saved.city + (saved.uf ? ", " + saved.uf : ""), geo: saved.lat !== "" && saved.lat != null ? [+saved.lat, +saved.lon] : null} : null}
-                  : {...a, id});
+  evalSheet(saved ? asForm(saved) : {...a, id});
 }
 window.addEventListener("beforeinstallprompt", e => { INSTALL = e; });          // Chrome's own install banner still shows
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

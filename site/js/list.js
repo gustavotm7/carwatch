@@ -65,7 +65,7 @@ function renderList() {
   const word = AUTO ? L("automatic cars", "carros automáticos") : L("cars", "carros");
   const where = LOC.active ? " " + esc(locLabel()) : "";
   const lvl = LOCAL ? `<span class="lvl">${L("Prices here", "Preços aqui")}: ${localTxt(cars.length ? cars : DATA.cars)}. ${L("Scores and % use the local price.", "Notas e % usam o preço local.")}</span>` : "";
-  $("#list").innerHTML = autoNote + locRowHTML() + visitNote() + garageHTML() + dailyHTML() + (cars.length
+  $("#list").innerHTML = autoNote + locRowHTML() + visitNote() + keptNote() + garageHTML() + dailyHTML() + (cars.length
     ? `<div class="listbar"><span class="count">${cars.length === DATA.cars.length || dailyCount() && !activeFilterCount() && !LOC.active ? `${nf(cars.length)} ${word}` : `${nf(cars.length)} ${L("of", "de")} ${nf(DATA.cars.length)} ${word}`}${where}</span>${sortHTML()}${lvl}</div><div id="more"></div>`
     : (LOC.active
       ? `<div class="empty">${L(`No ${word}${where} with these filters.`, `Nenhum carro${AUTO ? " automático" : ""}${where} com estes filtros.`)}<br><button id="locEdit2">${L("Change distance or town", "Mudar distância ou cidade")}</button></div>`

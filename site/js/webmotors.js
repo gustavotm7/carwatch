@@ -3,7 +3,7 @@
 // Webmotors' pages can't be read, but it publishes the address of every ad, which says the model, version, gearbox and
 // year. The collector keeps the tracked cars (collector/cw_index.py). Without a price they have no score, so they stay
 // apart from the list: one tap opens the ad, and sharing it back to CarWatch gives the verdict.
-let INDEX = null;                              // {read: day, base: address, ads: [{id, name, family, year, version, trans, path, updated, first}]}
+let INDEX = null;                              // {site, read: day, base: address, ads: [{id, name, family, year, version, trans, path, updated: the day it was posted, first}]}
 function loadIndex() {
   const file = MAN_DATA?.index_file, want = COUNTRY;
   INDEX = null;
@@ -40,8 +40,8 @@ function indexSheet() {
   const groups = [...by].sort((x, y) => x[0].localeCompare(y[0], CUR().locale));
   openSheet(`
     <h2>${L("On Webmotors", "No Webmotors")}</h2>
-    <p class="sub">${L("Webmotors doesn't let CarWatch read prices and km, only which cars are for sale. Liked one? Share the ad to CarWatch and type its price and km to see if it's a good deal and what to offer.",
-      "O Webmotors não deixa o CarWatch ler preço e km, só quais carros estão à venda. Gostou de um? Compartilhe o anúncio com o CarWatch e digite o preço e a km para ver se vale a pena e quanto oferecer.")}</p>
+    <p class="sub">${L("Webmotors doesn't let CarWatch read prices and km, only which cars are for sale. Liked one? Open it, copy its whole page and paste it here: it joins your list with its price, photos and score.",
+      "O Webmotors não deixa o CarWatch ler preço e km, só quais carros estão à venda. Gostou de um? Abra, copie a página inteira e cole aqui: ele entra na sua lista com preço, fotos e nota.")}</p>
     ${groups.map(([name, ads]) => {
       const fresh = ads.filter(idxNew).length;
       return `<details class="idx"${groups.length < 3 ? " open" : ""}><summary><small>${esc(brandOf(name))}</small> <b>${esc(name)}</b><span class="n">${nf(ads.length)}</span>${fresh
@@ -50,6 +50,6 @@ function indexSheet() {
         .map(a => `<li><a href="${esc(INDEX.base + a.path)}" target="_blank" rel="noopener"><b>${a.year}</b> <span>${esc(a.version)}</span>${idxNew(a)
           ? `<i class="nw">${L("new", "novo")}</i>` : ""}<small>${idxAge(a.updated)}</small></a></li>`).join("")}</ul></details>`;
     }).join("")}
-    <p class="fine">${L("The date is the ad's last update. Ads untouched for six months are left out.", "A data é a última atualização do anúncio. Anúncios parados há seis meses ficam de fora.")}</p>`,
+    <p class="fine">${L("The date is the day the ad was posted. Ads older than six months are left out.", "A data é o dia em que o anúncio foi publicado. Anúncios com mais de seis meses ficam de fora.")}</p>`,
     L("On Webmotors", "No Webmotors"));
 }

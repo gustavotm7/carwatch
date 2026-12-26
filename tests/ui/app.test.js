@@ -261,7 +261,7 @@ const tests = {
     await p.locator("[data-pg]").first().click(); await settle(p); await close();
     await copy("2004 Mazda RX-8 $6,500 https://www.facebook.com/marketplace/item/1234567890/");       // one ad, without km or town
     await paste(); await p.waitForFunction(() => EV.name === "SE3P RX-8");
-    assert.deepEqual(await p.evaluate(() => [EV.price, EV.km, EV.town, EV.page]), [6500, "", null, false]);
+    assert.deepEqual(await p.evaluate(() => [EV.price, EV.km || 0, EV.town, EV.page]), [6500, 0, null, false]);
     await close();
     await copy("see you at eight"); await paste();
     assert.match(await p.locator("#evSaid").innerText(), /No ad in what was pasted/);
@@ -272,6 +272,97 @@ const tests = {
     assert.deepEqual([row.tops, row.full, row.below], [1, true, true]); assert.match(row.said, /S2000[^]*(M3|more)/);
     await p.click("#tabPicks"); assert.ok(await p.locator("#pasteBtn").isVisible());
     await p.done();
+  },
+  async "a Webmotors ad's page becomes an ad of the list, with a price that doesn't update by itself, and goes when it leaves the daily list"() {
+    const ad = data("cars_br_index.json").ads.find(a => a.name === "Opala" && a.trans === "m"), wm = "https://www.webmotors.com.br/comprar/";
+    let up = {read: "2026-12-26", days: {"2026-10-20": "1 2 " + ad.id}};
+    const page = (price, link = "") => `<meta name="cw-page" content="${link}"><header>Webmotors</header><nav><a>Chevrolet</a><a>Opala</a></nav><div>${[1, 2, 3, 4].map(i => `<img src="https://image.webmotors.com.br/_fotos/${i}.jpg?s=fill&w=1920">`).join("")}</div>
+      <h1>CHEVROLET OPALA<br><span>4.1 DIPLOMATA SE 12V GASOLINA 4P MANUAL</span></h1><strong>R$ ${price}</strong><p>Abaixo da FIPE</p><div>Simule a sua parcela</div><div>R$ 2.050,00/mês</div>
+      <ul><li><h2>Cidade</h2><strong>Itu - SP</strong></li><li><h2>Ano</h2><strong>${ad.year - 1}/${ad.year}</strong></li><li><h2>KM</h2><strong>98.500</strong></li><li><h2>Câmbio</h2><strong>Manual</strong></li><li><h2>Final de placa</h2><strong>8</strong></li><li><h2>Aceita troca</h2><strong>Sim</strong></li></ul>
+      <h2>Sobre este carro</h2><p>Segundo dono, sem batida. Carro de repasse, vendo no estado.</p><p>Outros Opcionais: MP3 Player</p><h2>Tabela FIPE</h2><p>R$ 41.000</p><h2>Histórico</h2><p>Consulte passagem por leilão</p>
+      <h2>Veículos similares</h2>${[7, 8, 9].map(n => `<div><a href="${wm}chevrolet/opala/x/4-portas/1988/9000000${n}"><img src="https://image.webmotors.com.br/${n}.jpg"><h3>CHEVROLET OPALA 1988</h3><b>R$ 1${n}.900</b><p>50.000 km</p></a></div>`).join("")}`;
+    const p = await phone({country: "BR", json: {"cars_br.json": d => { d.up_file = "cars_br_up.json"; }, "cars_br_up.json": () => up}});
+    const put = async html => { await p.evaluate("evalSheet()"); await settle(p); await paste(p, html); await settle(p); };
+    await p.waitForFunction("INDEX");
+    await put(page("59.900")); await p.waitForSelector("#sheet .evphoto");
+    const seen = await sheetText(p);
+    assert.match(seen, new RegExp(`${ad.year} Opala`)); assert.match(seen, /R\$\s59\.900, 99 mil km, Itu, SP/); assert.match(seen, /Falta o link/);
+    assert.match(seen, /Sem batida ou leilão/); assert.match(seen, /Vendido no estado|Repasse|no estado/i); assert.doesNotMatch(seen, /41\.000|1[789]\.900/);
+    assert.equal(await p.locator("#sheet .gal img").count(), 4);
+    await p.click("#evFix summary"); await p.fill("#evLink", wm + ad.path + "?pos=1"); await p.locator("#evLink").blur(); await settle(p);        // its link, typed or pasted
+    await p.click("#evSave"); await p.waitForSelector("#sheet #kSame"); await settle(p);
+    const live = await sheetText(p);
+    assert.match(live, /Preço de 26 de dez\. Não atualiza sozinho|Preço de \d+ de \S+ Não atualiza sozinho/); assert.match(live, /No ar no Webmotors em 26 de dez\./); assert.match(live, /Anunciado em 20 de out\. de 2026 \(Webmotors\)/);
+    assert.equal(await p.locator("#sheet .dbar a.primary").getAttribute("href"), wm + ad.path);
+    await p.evaluate(() => { const k = mineAds(); Object.assign(k[0], {price_on: "2026-12-01", hist: [["2026-12-01", 59900]]}); keepAll(k); render(); sharedCars(); openCar(k[0].id); }); await settle(p);      // weeks later
+    assert.match(await sheetText(p), /Preço de 1 de dez\./);
+    await p.click("#kNew"); await p.fill("#kPrice", "57.500"); await p.click("#kForm button"); await settle(p); await settle(p);      // the price typed in
+    assert.match(await p.locator("#toast").innerText(), /agora R\$\s57\.500, era R\$\s59\.900/);
+    await p.click("#sheet [data-close]"); await settle(p);
+    await p.evaluate(() => { state.names = ["Opala"]; render(); });
+    const card = p.locator(".card:has(.pnote)");
+    assert.match(await card.innerText(), /Webmotors[^]*Adicionado[^]*▼ R\$\s2\.400[^]*R\$\s57\.500[^]*Preço de \d+ de [^]*não atualiza sozinho/);
+    await put(page("54.900", wm + ad.path)); await p.waitForSelector("#sheet #kSame");                         // the ad pasted again
+    assert.match(await sheetText(p), /R\$\s54\.900/); assert.equal(await p.evaluate("mineAds().length"), 1); assert.deepEqual(await p.evaluate("mineAds()[0].hist.map(h => h[1])"), [59900, 54900]);
+    up = {read: "2026-12-28", days: {"2026-10-20": "1 2"}}; await p.reload(); await p.waitForSelector("#list .visit");
+    assert.match(await p.locator("#list .visit").innerText(), /Opala saiu do Webmotors: provavelmente vendido/);
+    assert.equal(await p.locator(".card:has(.pnote)").count(), 0);
+    await p.click("#list .visit button"); assert.match(await p.locator("#list .gonead").innerText(), /Saiu do Webmotors em 28 de dez\./);
+    up = {read: "2026-12-29", days: {"2026-10-20": "1 2 " + ad.id}}; await p.reload(); await p.waitForSelector("#list .card:has(.pnote)");       // it was only paused
+    assert.equal(await p.locator("#list .gonead").count(), 0);
+    await p.done();
+  },
+  async "a search with one result opens that ad, and an ad's page never takes another ad's link"() {
+    const p = await phone({country: "BR"}), wm = "https://www.webmotors.com.br/comprar/", form = () => p.evaluate(() => [EV.name, EV.year, EV.price, EV.km, EV.url]);
+    const put = async html => { await p.evaluate("evalSheet()"); await settle(p); await paste(p, html); await settle(p); await settle(p); };
+    const card = (path, title, version, year, km, price) => `<div class="card"><a href="${wm}${path}?pos=a"><img src="https://image.webmotors.com.br/1.jpg"><h2>${title}</h2><h3>${version}</h3><div>${year - 1}/${year} • ${km} Km</div><div>Itu (SP)</div><strong>R$ ${price}</strong></a></div>`;
+    const si = card("honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2007-2008/83000001", "HONDA CIVIC", "2.0 SI 16V GASOLINA 4P MANUAL", 2008, "163.000", "85.000");
+    await put(`<header>Webmotors</header><h1>Honda Civic usados</h1><main>${si}</main><footer>Webmotors S.A.</footer>`);                 // the page's only ad: its piece is the whole page
+    assert.deepEqual(await form(), ["FA5 Civic Si", 2008, 85000, 163000, wm + "honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2007-2008/83000001"]);
+    const own = (more, path = "") => `<header>Webmotors</header><h1>HONDA CIVIC<br><span>2.0 SI 16V GASOLINA 4P MANUAL</span></h1><strong>R$ 79.900</strong><ul><li><h2>Cidade</h2><strong>Itu - SP</strong></li><li><h2>Ano</h2><strong>2008/2009</strong></li><li><h2>KM</h2><strong>151.000</strong></li></ul>
+      <h2>Sobre este carro</h2><p>Carro revisado, manual e chave reserva.</p>${path ? `<a href="${wm}${path}">Denunciar anúncio</a>` : ""}${more}`;
+    await put(own(`<h2>Veja também</h2>${si}`));                                             // one other ad on it: a 2008, not this one
+    assert.deepEqual(await form(), ["FA5 Civic Si", 2009, 79900, 151000, ""]);
+    await put(own("", "honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2008-2009/83000002"));      // its own link, in its report button
+    assert.deepEqual(await form(), ["FA5 Civic Si", 2009, 79900, 151000, wm + "honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2008-2009/83000002"]);
+    await p.done();
+  },
+  async "a Webmotors ad its daily list never had: the details say it can't be followed"() {
+    const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+    let up = {read: day(0), days: {"2026-10-20": "1 2"}};
+    const p = await phone({country: "BR", json: {"cars_br.json": d => { d.up_file = "cars_br_up.json"; }, "cars_br_up.json": () => up}});
+    const box = async () => { await p.evaluate(() => { sharedCars(); openCar(mineAds()[0].id); }); await settle(p); return p.locator("#sheet .kept").innerText(); };
+    await p.evaluate(() => { addKept({site: "webmotors", url: "https://www.webmotors.com.br/comprar/honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2007-2008/83000001", name: "FA5 Civic Si", year: 2008, km: 163000, price: 85000, gear: "m"}); return checkUp(); });
+    assert.match(await box(), /O CarWatch procura este anúncio na lista diária/);            // newer than today's list, perhaps
+    up = {read: day(1), days: {"2026-10-20": "1 2"}}; await p.reload(); await p.waitForSelector("#list .card"); await p.evaluate("checkUp()");
+    assert.match(await box(), /Não está na lista do Webmotors de/); assert.equal(await p.evaluate("goneKept().length"), 0);
+    up = {read: day(2), days: {"2026-10-20": "1 2 83000001"}}; await p.reload(); await p.waitForSelector("#list .card"); await p.evaluate("checkUp()");
+    assert.match(await box(), /No ar no Webmotors em/);
+    up = {read: day(3), days: {"2026-10-20": "1 2"}}; await p.reload(); await p.waitForSelector("#list .visit");
+    assert.equal(await p.evaluate("goneKept().length"), 1);
+    await p.done();
+  },
+  async "an ad's link alone asks for its page, and the page then keeps the link"() {
+    const p = await phone({country: "BR", permissions: ["clipboard-read", "clipboard-write"]}), link = "https://www.webmotors.com.br/comprar/honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2007-2008/83000001";
+    await p.evaluate("evalSheet()"); await settle(p); await paste(p, "", link); await p.waitForSelector("#evPage");
+    assert.deepEqual(await p.evaluate(() => [EV.name, EV.year, EV.price || 0]), ["FA5 Civic Si", 2008, 0]);
+    await p.evaluate(() => navigator.clipboard.writeText("HONDA CIVIC\n2.0 SI 16V GASOLINA 4P MANUAL\nR$ 85.000\nCidade\nGuarulhos - SP\nAno\n2007/2008\nKM\n163.000\nCâmbio\nManual\nSobre este carro\nCarro revisado, único dono, manual e chave reserva."));
+    await p.click("#evPage"); await p.waitForFunction("EV.price === 85000");
+    assert.deepEqual(await p.evaluate(() => [EV.url, EV.km, EV.town.name, EV.green]), [link, 163000, "Guarulhos, SP", ["Service records", "One owner"]]);
+    // kept, then seen again on a results page: a new price, and what its own page said stays
+    await p.click("#evSave"); await p.waitForSelector("#kSame"); await settle(p);
+    await p.evaluate("evalSheet()"); await settle(p);
+    await paste(p, "", ["Webmotors", "HONDA CIVIC", "2.0 SI 16V GASOLINA 4P MANUAL", "2007/2008 • 163.000 Km", "Guarulhos (SP)", "R$ 82.000", "FIAT UNO", "1.0 MILLE FIRE", "2009/2010 • 90.000 Km", "Osasco (SP)", "R$ 21.900", "VOLKSWAGEN GOL", "1.0 MI", "2004/2004 • 151.000 Km", "Santos (SP)", "R$ 18.000"].join("\n"));
+    await p.waitForSelector("#pgList li"); await settle(p); await settle(p);
+    assert.match(await p.locator("#toast").innerText(), /agora R\$\s82\.000, era R\$\s85\.000/);
+    assert.deepEqual(await p.evaluate(() => mineAds().map(k => [k.price, k.read, k.green, k.url === "https://www.webmotors.com.br/comprar/honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2007-2008/83000001"])), [[82000, true, ["Service records", "One owner"], true]]);
+    assert.equal(await p.locator("[data-pgsave]").first().getAttribute("aria-pressed"), "true");
+    await p.done();
+    // one ad's page through Android's Share: its text, with the address Chrome adds
+    const q = await phone({country: "BR", url: "?" + new URLSearchParams({text: `"Webmotors\nHONDA CIVIC\n2.0 SI 16V GASOLINA 4P MANUAL\nR$ 85.000\nCidade\nGuarulhos - SP\nAno\n2007/2008\nKM\n163.000\nCâmbio\nManual\nSobre este carro\nPassagem por leilão, vendido no estado.\nItens de veículo\nAirbag"\n ${link}#:~:text=Webmotors,Airbag`})});
+    await q.waitForSelector("#evSave"); await settle(q);
+    assert.deepEqual(await q.evaluate(() => [EV.full, EV.url, EV.price, EV.km, EV.red]), [true, link, 85000, 163000, ["Accident mentioned", "Sold as-is"]]);
+    await q.done();
   },
   async "a car on four sites: a short label on its card, every ad in its details"() {
     let id;

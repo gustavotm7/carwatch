@@ -139,6 +139,7 @@ GREEN = {
 NO_SAFETY = re.compile(r"\bnot (?:safety )?certified|\bcertification (?:is )?available|\bcan be certified|\bsafety(?: certif\w*)? not included|\buncertified|\bnot e-?tested")
 OLD_YEAR = re.compile(r"\b(?:ipva|licenciamento|documento|documentacao|doc)\W{0,3}(?:\w+ ){0,2}?(20[12]\d)\b(?! ?/)")
 FROM_TEXT = set(RED) | {"Old ad", "Safety extra"}           # flags read in the text; the others come from the ad's data
+FIXABLE = ("Engine trouble", "Needs work", "Gearbox problem", "Clutch slipping", "Rust")        # "clutch replaced": put right, no longer a flag
 LOOSE = {"Accident mentioned": r"accident|collision|leil|sinistr|carfax shows|claims?", "Modified": r"preparad|supercharg|mods|modified|tuned|stage|coilover|headers|rebaixad|remap|turbinad|escape",
          "Needs work": r"needs|check engine|project car|does not run|not running|precisa|para reforma", "Sold as-is": r"as[- ]is|certified|safety|tel quel|no estado",
          "Rebuilt title": r"rebuilt|reconstruit", "Salvage title": r"salvage|irrecup", "Gearbox problem": r"cambio|transmission|gear|marcha", "Clutch slipping": r"clutch|embreagem"}
@@ -148,7 +149,7 @@ def flags_of(text):
     """-> ('red; flags', 'green; flags') in the seller's words. Negatives ("no accidents", "sem leilao") don't count."""
     t = plain(seller_text(text))
     # ("offers will not be accepted by phone this vehicle will go to public auction": that negative isn't about the auction)
-    red = [k for k in cc.SCORE["red"] if k in RED and (re.search(RED[k], t) if k == "Goes to auction" else said(RED[k], t, fixed_ok=k in ("Engine trouble", "Needs work", "Gearbox problem", "Clutch slipping", "Rust")))]
+    red = [k for k in cc.SCORE["red"] if k in RED and (re.search(RED[k], t) if k == "Goes to auction" else said(RED[k], t, fixed_ok=k in FIXABLE))]
     if any(int(m.group(1)) <= cc.dt.date.today().year - 2 for m in OLD_YEAR.finditer(t)):
         red.append("Old ad")
     if "Sold as-is" not in red and NO_SAFETY.search(t):
@@ -195,6 +196,13 @@ def reread_flags(rows, today=""):
         if whole or facts:                               # (today's price against the text: it may have changed since)
             r["facts"] = json.dumps(facts, separators=(",", ":")).strip("{}")
     return n
+
+
+def app_words():
+    """The words above, for the text of an ad pasted in the app (site/js/flags.js reads it the way flags_of does)."""
+    return {"red": [[k, RED[k]] for k in cc.SCORE["red"] if k in RED], "green": [[k, GREEN[k]] for k in cc.SCORE["green"] if k in GREEN],
+            "no": NEGATOR.pattern, "fixed": FIXED.pattern, "no_safety": NO_SAFETY.pattern, "old_year": OLD_YEAR.pattern,
+            "fixable": FIXABLE}
 
 
 # ---------- the gearbox ----------
@@ -353,5 +361,5 @@ def km_from_miles(text, km):
     return None
 
 
-__all__ = ["ALREADY_SOLD", "AUTO_TRIMS", "MANUAL_ONLY", "MANUAL_TRIMS", "NO_TEXT", "classify_trans", "flags_of", "gear_words", "km_from_miles", "not_a_car",
+__all__ = ["ALREADY_SOLD", "AUTO_TRIMS", "MANUAL_ONLY", "MANUAL_TRIMS", "NO_TEXT", "app_words", "classify_trans", "flags_of", "gear_words", "km_from_miles", "not_a_car",
            "plain", "price_facts", "reread_flags", "said", "seller_text"]

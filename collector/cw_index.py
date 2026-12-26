@@ -9,8 +9,11 @@ but not the price, km, town or photos. So these cars get no score and stay out o
 app shows them apart, each one tap from its ad. Commuters (the config's "daily" cars) are left out: hundreds of FB Civics
 without a price help nobody.
 
-Kept in <data-dir>/webmotors.json, so a run can tell a new ad from yesterday's. Part of car_collector.py (see
-cw_alerts.py on how the files share state)."""
+Kept in <data-dir>/webmotors.json, so a run can tell a new ad from yesterday's. A second list, webmotors_up.json, has the
+number of every ad of a tracked car, commuters, automatics and old ones too, with the day it was posted (the index calls it
+lastmod, but it follows the ad number and never moves when a price does): an ad pasted in the app is looked up there each
+day, to say when it is gone. Part of car_collector.py (see cw_alerts.py
+on how the files share state)."""
 from __future__ import annotations
 
 import datetime as dt
@@ -23,8 +26,10 @@ from urllib.parse import unquote
 import car_collector as cc
 
 INDEX_FILE = "webmotors.json"
+UP_FILE = "webmotors_up.json"
+UP = {}                                            # ad number -> day it was posted, from this run's reading
 INDEX_BASE = "https://www.webmotors.com.br/comprar/"
-INDEX_DAYS = 180                                   # an ad untouched for longer is probably forgotten: left out
+INDEX_DAYS = 180                                   # an ad posted longer ago is probably forgotten: left out
 AUTO_WORDS = re.compile(r"\b(automatico|automatizad\w*|steptronic|tiptronic|selectshift|powershift|multitronic|\w*tronic|dkg|dct|dsg|pdk|cvt|"
                         r"dualogic|easytronic|i ?motion|smg)\b")
 FUEL = {"gasolina", "alcool", "flex", "etanol", "diesel", "hibrido", "manual", "eletrico"}
@@ -58,28 +63,38 @@ def webmotors(site, base):
     if not files:
         raise ValueError("no lists of ads in the index")
     oldest = (dt.date.today() - dt.timedelta(days=INDEX_DAYS)).isoformat()
-    out = []
+    out, up, cars = [], {}, {}                         # cars: what each kind of address is, worked out once
+
+    def car_of(make, model, version, year):
+        words = version_words(version)
+        ident = cc.identify(f"{year} {make} {model} {words}".replace("-", " "), "", year, words)[1]
+        if not ident:
+            return None
+        fam, name = ident[0], ident[2]
+        for rx, sub in cc.SPLITS.get(fam, []):             # a trim with its own chip (FA5 Civic Si)
+            if re.search(rx, words):
+                fam, name = sub["family"], sub["name"]
+        return ident[0], fam, name, "manual" not in words.split() and bool(AUTO_WORDS.search(words))
     for f in files:
         raw = site.ask(f).content
         text = (gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).decode("utf-8", "replace")
         for url, day in re.findall(r"<loc>\s*(.*?)\s*</loc>\s*<lastmod>\s*(\d{4}-\d\d-\d\d)", text):
-            ad = read_address(url.split("/comprar/")[-1]) if day >= oldest else None
+            ad = read_address(url.split("/comprar/")[-1])
             if not ad:
                 continue
             make, model, version, year, number = ad
-            words = version_words(version)
-            ident = cc.identify(f"{year} {make} {model} {words}".replace("-", " "), "", year, words)[1]
-            if not ident or ident[0] in cc.DAILY:
+            if ad[:4] not in cars:
+                cars[ad[:4]] = car_of(*ad[:4])
+            if not cars[ad[:4]]:
                 continue
-            fam, name = ident[0], ident[2]
-            for rx, sub in cc.SPLITS.get(fam, []):         # a trim with its own chip (FA5 Civic Si)
-                if re.search(rx, words):
-                    fam, name = sub["family"], sub["name"]
-            auto = "manual" not in words.split() and bool(AUTO_WORDS.search(words))
-            if auto and fam not in cc.ALLOW_AUTO:
+            up[number] = day
+            whole, fam, name, auto = cars[ad[:4]]
+            if day < oldest or whole in cc.DAILY or auto and fam not in cc.ALLOW_AUTO:
                 continue
             out.append({"id": number, "family": fam, "name": name, "year": year, "version": version_text(version),
                         "trans": "a" if auto else "m", "path": url.split("/comprar/")[-1], "updated": day})
+    UP.clear()
+    UP.update(up)
     return out
 
 
@@ -112,8 +127,19 @@ def update_index(ads, today):
 
 def take_index(ads, stats, today):
     """After the sites were read: stores the reading and counts what is new."""
-    data = update_index(ads, today)
+    data = update_index(ads, today)                    # raises when the reading isn't believed: the other list stays too
+    save_up(today)
     stats["index"], stats["index_new"] = len(data["ads"]), sum(a["first"] == today for a in data["ads"])
+
+
+def save_up(today):
+    """The ad numbers grouped by the day they were posted, a day per line: most lines stay as they were tomorrow."""
+    days = {}
+    for number, day in UP.items():
+        days.setdefault(day, []).append(number)
+    if days:
+        with open(os.path.join(cc.DATA_DIR, UP_FILE), "w", encoding="utf-8") as f:
+            f.write(f'{{"read": "{today}", "days": {{\n' + ",\n".join(f'"{d}": "{" ".join(sorted(n))}"' for d, n in sorted(days.items())) + "\n}}\n")
 
 
 def index_lines(today):
@@ -137,6 +163,19 @@ def export_index(path):
     return os.path.basename(out)
 
 
+def export_up(path):
+    """The app's copy of that list (cars_br_up.json), fetched only by a phone that keeps a Webmotors ad. -> its name or None"""
+    try:
+        with open(os.path.join(cc.DATA_DIR, UP_FILE), encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        return None
+    out = re.sub(r"\.json$", "", path) + "_up.json"
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(text)
+    return os.path.basename(out)
+
+
 cc.READERS["webmotors"] = webmotors
 
-__all__ = ["AUTO_WORDS", "INDEX_DAYS", "export_index", "index_lines", "load_index", "read_address", "take_index", "update_index", "version_text", "version_words", "webmotors"]
+__all__ = ["AUTO_WORDS", "INDEX_DAYS", "UP", "export_index", "export_up", "index_lines", "load_index", "read_address", "save_up", "take_index", "update_index", "version_text", "version_words", "webmotors"]

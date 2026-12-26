@@ -13,6 +13,8 @@ The order of work is in `docs/MVP_PLAN.md`; this is everything else.
   once e-mail is switched on in its settings). A small Google script in Gustavo's account could read those e-mails and add
   the ads to the group's sheet, which the app already shows with a score. Needs one real e-mail from each to know what it
   holds. OLX only notifies in its app: share the ad to CarWatch from there.
+- **A pasted ad on every device:** ads added in the app live on the phone they were pasted on. The group's sheet already
+  carries the basics between devices; photos and text would need a wider sheet.
 - **First tries of the page reader** on the real OLX, Webmotors, Mercado Livre and Marketplace. If a site reads badly, the
   text pasted in the chat is enough to fix it.
 

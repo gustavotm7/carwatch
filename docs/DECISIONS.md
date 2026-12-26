@@ -103,6 +103,24 @@ What was decided and why, newest first. Change a rule here before changing the c
   closed sites' layouts (3,566 ads): no wrong price, year or km from a copy or a shared page; pieces cut at random never
   passed unnoticed. **Not tried on the closed sites themselves:** their layouts come from search-engine excerpts. If one
   reads badly, its pasted text is what is needed to fix it.
+- **A pasted ad can become a live one** (Gustavo: "grab the info from the ad i pasted and transform it into a live ad"). It gets
+  what the ads CarWatch reads itself have, from the page he copied: photos, the seller's words and their warnings, by the
+  collector's own rules (a test compares both readers on every saved text). It lives on his phone only.
+- **Its price is dated, never presented as current** (his ask: "there should be a note"). The card and the details say from
+  which day it is and that it doesn't update by itself; one tap confirms it, or the new price is typed or pasted. One price a
+  day is kept, so a typo corrected at once is not a price cut.
+- **Webmotors' date is the day an ad was posted, not its last edit.** The index calls it lastmod and CarWatch had read it that
+  way; but over 562 ads it follows the ad number (rank correlation 0.9998) and moved for none of them in two days. So it can't
+  tell that a price changed; it does tell how long the ad has been up. All 3,263 ads of tracked cars are kept with it
+  (`webmotors_up.json`, 38 KB), so commuters, automatics and old ads can be looked up, too.
+- **Gone is said carefully.** A pasted ad is gone when it was on that list and no longer is; one never seen there gets no
+  verdict, and once a later day's list came without it the details say it can't be followed. Ads were seen to leave for a day and return, so a returning one simply comes back. OLX, Mercado Livre and
+  Marketplace publish no such list: the ad says when it was last seen.
+- **Measured on real pages:** 12 ad pages of Kijiji, Autotrader, NaPista and Mobiauto, against CarWatch's own data: 11 right in
+  every field, warnings included; the twelfth is a dealer's wrong version that only the hidden text gives away.
+- **A search with one result** has no neighbour to tell where its ad ends: it came out twice, or with the filters' km ("Within
+  65 km") and the footer's car. Its piece is now the smallest one with the price, and a car CarWatch doesn't follow says so. A
+  link inside a pasted ad's page counts as its own only when it names the same car and year and stands by no other price.
 - **Long shares used to break:** the shared text travels in the address, and the server refuses long ones. The service
   worker now asks for the page without it.
 
@@ -115,7 +133,7 @@ What was decided and why, newest first. Change a rule here before changing the c
   Yaris left out), all with a price. Commuters are not taken from them: the older sites have thousands.
 - **Webmotors' cars stay apart.** An address says what the car is, not what it costs, so they get no score, no place in
   the list and no part in the fair price. On 23 Dec: 451 manual enthusiast cars updated in the last six months, more than
-  the list had. Ads untouched for longer are left out: some in the index date from 2006.
+  the list had. Ads posted longer ago are left out: some in the index date from 2006.
 - **The new sites are read side by side**, a thread and a pace for each, while NaPista and Mobiauto are read: they add
   little to a run that was already near its limit. Search data leads and confirms; each new ad's page is opened once for
   its text and photos.

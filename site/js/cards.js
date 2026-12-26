@@ -9,8 +9,8 @@ const unpackPhotos = p => {                      // '<prefix>{}<suffix> tok tok'
   const [tpl, ...toks] = p.split(" "), i = tpl.indexOf("{}");
   return toks.filter(Boolean).map(t => tpl.slice(0, i) + t + tpl.slice(i + 2));
 };
-const morePhotos = c => (MORE[DATA?.photos_file] || {})[c.id] || [];
-const photosKnown = c => !!(MORE[DATA?.photos_file] || {})[c.id];   // the collector has read the ad's whole set
+const morePhotos = c => c.more || (MORE[DATA?.photos_file] || {})[c.id] || [];      // c.more: an ad you added brings its own
+const photosKnown = c => !!c.more?.length || !!(MORE[DATA?.photos_file] || {})[c.id];   // the collector has read the ad's whole set
 function galHTML(c) {
   const more = morePhotos(c);
   return `<div class="gal">` +
@@ -62,20 +62,20 @@ function card(c, note = "") {
       ? `<span class="tag ${tc.diff < 0 ? "drop" : "rise"}">${tc.diff < 0 ? "▼" : "▲"} ${money(Math.abs(tc.diff))}</span>` : "";
   const km = c.km ?? 0, kmW = Math.min(100, km / 250000 * 100);
   const flags = c.red.map(f => `<span class="flag${HARD().includes(f) ? " hard" : ""}">${flagTxt(f)}</span>`).join("");
-  return `<article class="card${c.mine || c.shared ? " ext" : ""}" tabindex="0" data-id="${esc(c.id)}" aria-label="${esc(c.year + " " + c.name + ", " + money(c.price))}">
+  return `<article class="card${(c.mine || c.shared) && !c.photos.length ? " ext" : ""}" tabindex="0" data-id="${esc(c.id)}" aria-label="${esc(c.year + " " + c.name + ", " + money(c.price))}">
     <div class="photo">
       ${c.photos.length ? galHTML(c) : ""}
       <span class="nophoto"${c.photos.length ? " hidden" : ""}>${L("No photo", "Sem foto")}</span>
       <span class="name"><small>${esc(brandOf(c.name))}</small>${esc(c.name)}</span>
       ${gauge(scoreOf(c))}
       <span class="src">${site.domain ? `<img src="https://www.google.com/s2/favicons?domain=${site.domain}&sz=64" alt="" loading="lazy">` : ""}${esc(site.label)}${c.also?.length > 1 ? ` + ${c.also.length} ${L("sites", "sites")}` : (c.also || []).map(a => " + " + esc((SITES[a.source] || {label: a.source}).label)).join("")}</span>
-      <span class="tags">${c.shared ? `<span class="tag grp">${L("Group", "Grupo")}</span>` : c.mine ? `<span class="tag grp">${L("Saved", "Salvo")}</span>`
+      <span class="tags">${c.shared ? `<span class="tag grp">${L("Group", "Grupo")}</span>` : c.mine ? `<span class="tag grp">${L("Added", "Adicionado")}</span>`
         : isNew(c) ? `<span class="tag new">${L("New", "Novo")}</span>` : ""}${change}${daysTag(c)}</span>
     </div>
     <div class="body">
       <div class="row1"><span class="price">${money(c.price)}</span>${deal}
         ${saveBtn(c)}</div>
-      ${note}
+      ${note}${priceNote(c)}
       ${countHTML(c)}
       ${flags ? `<div class="flags">${flags}</div>` : ""}
       <div class="facts">
