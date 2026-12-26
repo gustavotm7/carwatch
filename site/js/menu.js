@@ -160,7 +160,7 @@ function searchGroups(auto) {
   for (const n of [...(d.names_all || []), ...(d.names || [])]) models.set(n.model || n.name, {brand: n.brand || "", fams: [...(models.get(n.model || n.name)?.fams || []), n.family]});
   const market = (brand, model) => {
     const m = model.split(" / ")[0].replace(/\(.*?\)/g, "").trim(), q = plain(m).startsWith(plain(brand)) ? m : `${brand} ${m}`.trim();
-    return {site: "Marketplace", url: `https://www.facebook.com/marketplace/${COUNTRY === "BR" ? "saopaulo/" : ""}search/?query=${encodeURIComponent(q)}`};
+    return {site: COUNTRY === "BR" ? "Marketplace SP" : "Marketplace", url: `https://www.facebook.com/marketplace/${COUNTRY === "BR" ? "saopaulo/" : ""}search/?query=${encodeURIComponent(q)}`};
   };
   const brandFor = g => [...models.values()].find(m => m.fams.some(f => g.families.includes(f)))?.brand || "";
   const groups = d.links?.length ? d.links.map(g => ({...g, brand: brandFor(g), links: (auto ? g.links_auto : g.links) || []})).filter(g => g.links.length)
@@ -189,7 +189,8 @@ function linksSheet(auto = AUTO) {
     <div class="sheet-actions top"><button class="go" id="linkPaste" type="button">${L("Paste a page", "Colar uma página")}</button></div>
     <p class="fine">${L("If a button opens the site's app, hold it instead and choose to open it in Chrome.", "Se um botão abrir o app do site, segure o dedo nele e escolha abrir no Chrome.")}</p>
     ${toggle}
-    <div class="linkset">${groups.map(g => `<div><h3>${g.brand && !plain(g.model).startsWith(plain(g.brand)) ? `<small>${esc(g.brand)}</small> ` : ""}${esc(g.model)}</h3><div class="btns">${g.links.map(l =>
+    <div class="linkset">${groups.every(g => g.links.length === 1) ? `<div class="btns">${groups.map(g =>       // one site only: the cars themselves are the buttons
+      `<a href="${esc(g.links[0].url)}" target="_blank" rel="noopener">${plain(g.model).startsWith(plain(g.brand)) ? "" : esc(g.brand) + " "}${esc(g.model)}</a>`).join("")}</div>` : groups.map(g => `<div><h3>${g.brand && !plain(g.model).startsWith(plain(g.brand)) ? `<small>${esc(g.brand)}</small> ` : ""}${esc(g.model)}</h3><div class="btns">${g.links.map(l =>
       `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.site)}</a>`).join("")}</div></div>`).join("")}</div>`, L("Search other sites", "Pesquisar em outros sites"));
   if ($("#linkGear")) $("#linkGear").onclick = () => linksSheet(!LINK_AUTO);
   $("#linkPaste").onclick = () => evalSheet({}, true);

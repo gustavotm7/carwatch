@@ -227,6 +227,22 @@ const tests = {
     assert.match(await p.evaluate("lastPage().ads[0].url"), /anuncio-1300000000$/);
     await p.done();
   },
+  async "the Paste button reads the clipboard, and a long page shared to the app never reaches the server"() {
+    const cars = [{title: "Honda Civic Sedan SI 2.0 16V 192cv 4P", year: 2008, km: 121300, price: 79000}, {title: "Fiat Uno Mille 1.0 Fire", year: 2010, km: 98000, price: 19900}];
+    const p = await phone({country: "BR", sw: "allow", permissions: ["clipboard-read", "clipboard-write"]});
+    await p.evaluate("evalSheet()"); await settle(p);
+    await p.evaluate(h => navigator.clipboard.write([new ClipboardItem({"text/html": new Blob([h], {type: "text/html"}), "text/plain": new Blob(["x"], {type: "text/plain"})})]), olxPage(cars));
+    assert.equal(await p.locator("#evRead").innerText(), "Colar");
+    await p.click("#evRead"); await p.waitForSelector("#pgList li");
+    assert.match((await rowsOf(p))[0], /^2008 FA5 Civic Si/);
+    await p.evaluate("navigator.serviceWorker.ready"); await p.reload(); await p.waitForSelector("#list .card"); await p.waitForTimeout(500);
+    const text = "Mercado Livre\n" + Array.from({length: 48}, (_, i) => `Honda Civic 2.0 Si 16v Gasolina 4p Manual\nPlaca e chassi verificados\nHonda Civic 2.0 Si 16v Gasolina 4p Manual\nR$${brl(70000 + i * 500)}\n2008\n${brl(80000 + i * 1711)} Km\nBelo Horizonte - Minas Gerais`).join("\n");
+    asked.length = 0;
+    await p.goto(base + "/?" + new URLSearchParams({title: "", text: `"${text}"`})); await p.waitForSelector("#pgList li");
+    assert.equal(await p.locator("#pgList li").count(), 48);
+    assert.ok(asked.length && Math.max(...asked.map(u => u.length)) < 200, "the shared text went to the server");
+    await p.done();
+  },
   async "a car on four sites: a short label on its card, every ad in its details"() {
     let id;
     const p = await phone({country: "BR", json: {"cars_br.json": d => {

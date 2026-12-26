@@ -418,7 +418,7 @@ function pasteHTML(open) {
         "<b>Não deu para copiar?</b> A página é longa demais para o Android. Selecione tudo de novo, toque em <b>Compartilhar</b> em vez de Copiar e escolha o CarWatch. Funciona em qualquer página, só vem sem os links.")}</p>${standalone() ? "" : installHint()}` : ""}
       <button class="linkbtn" id="evMark" type="button">${L("Can't select or copy? Use a bookmark", "Não dá para selecionar ou copiar? Use um favorito")}</button>
       <button class="linkbtn" id="evSites" type="button">${L("Open a search on another site", "Abrir uma busca em outro site")}</button></details>
-    ${P?.ads.length ? `<button class="linkbtn" id="evLast" type="button">${L(`Last page${site ? " from " + site : ""}, ${ago(P.at).replace("updated ", "")}`, `Última página${site ? " do " + site : ""}, ${ago(P.at).replace("atualizado ", "")}`)}</button>` : ""}`;
+    ${P?.ads.length ? `<button class="linkbtn" id="evLast" type="button">${L(`Last page${site ? ` (${site})` : ""}, ${ago(P.at).replace("updated ", "")}`, `Última página${site ? ` (${site})` : ""}, ${ago(P.at).replace("atualizado ", "")}`)}</button>` : ""}`;
 }
 function bindPaste() {
   const box = $("#evPaste"), btn = $("#evRead");

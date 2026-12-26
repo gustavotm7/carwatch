@@ -13,9 +13,8 @@ The order of work is in `docs/MVP_PLAN.md`; this is everything else.
   once e-mail is switched on in its settings). A small Google script in Gustavo's account could read those e-mails and add
   the ads to the group's sheet, which the app already shows with a score. Needs one real e-mail from each to know what it
   holds. OLX only notifies in its app: share the ad to CarWatch from there.
-- **A reader for a whole search page.** On a computer, one click on a bookmark could send every ad of an OLX, Mercado Livre,
-  Marketplace or Webmotors search to CarWatch, prices included. On a phone it is clumsy: their links open their own apps,
-  and Chrome runs a bookmark only from the address bar.
+- **First tries of the page reader** on the real OLX, Webmotors, Mercado Livre and Marketplace. If a site reads badly, the
+  text pasted in the chat is enough to fix it.
 
 ## Car lists
 

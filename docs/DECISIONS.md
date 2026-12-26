@@ -9,7 +9,7 @@ What was decided and why, newest first. Change a rule here before changing the c
 - **One line stays: no getting past a site's block.** A 403, a check page or a login is a refusal; there are no disguises, no
   rotating addresses, no scraping services, no use of his accounts by a robot. It also protects those accounts and the GitHub
   one the app lives on. OLX, Mercado Livre, Facebook Marketplace and Webmotors' own pages come in through a person: pasted
-  or shared (**Check an ad**). What a site itself publishes for other software (an index, an endpoint) is a front door.
+  or shared (**Check ads**). What a site itself publishes for other software (an index, an endpoint) is a front door.
 - **No manufacturer logos.** The app groups models by brand name, in text.
 - **Metric units, power in cv.** Generations are named by chassis code (AP1, E46, R56).
 - **Brazil is manual-only**, with these exceptions behind the app's Manual/Automatic button (`allow_auto`): the FA5
@@ -80,6 +80,31 @@ What was decided and why, newest first. Change a rule here before changing the c
   are mostly the sold ones. The safety check counts every ad confirmed that day, or it would block real removals.
 - **GitHub's schedule:** the cron is 09:17 UTC, but GitHub often starts it hours late (it skipped 1 Dec entirely);
   hence the watchdog. Sites this workspace can't reach are probed on GitHub with `probes/site_probe.py` (the probe workflow).
+
+## 26 December 2026 (a page of results, read for the person who opened it)
+
+- **Gustavo opens the page, the app reads it.** No robot visits OLX, Webmotors, Mercado Livre or Marketplace: he selects
+  the page and pastes or shares it (`site/js/page.js`). Nothing pasted leaves the phone.
+- **Three ways in, because none is certain on a phone.** A copy brings the page's HTML, so each ad has its link and photo,
+  but with the styles Chrome writes into it a page weighs 0.4 to 1.3 MB (measured on Autotrader, NaPista and Kijiji) and
+  Android gives up near 1 MB. Chrome's Share passes the text alone, up to 100,000 characters (those pages: 4 to 7 KB). The
+  bookmark reads the open page itself and hands it over after the `#` of CarWatch's address, which no server sees.
+- **A copy is cut by links, a text by its lines.** An ad is the largest piece of the page whose links all lead to one ad.
+  In plain text only the order of the lines tells: OLX title, km, year, gearbox, price, town, date; Webmotors title,
+  version, years and km, town (UF), price last; Mercado Livre title, price, year, km, town - state; Marketplace price, old
+  price, title, town, km (`R$28,000` when Facebook is in English).
+- **A price on the wrong car is the one mistake that matters:** it would invent a bargain. Webmotors' order and
+  Marketplace's repeat the same lines and differ only at the page's ends, so the site, the ends and the fair prices vote
+  (cut in the wrong place, every car gets its neighbour's price, and that shows). When they don't settle it, nothing is
+  shown and the whole page is asked for.
+- **Unstated gearboxes are priced as manual** (automatics ask 7 to 25% more, so the verdict errs on the careful side), say so,
+  and lose half a point. Under 35% of the fair price it isn't a whole car: a part, a down payment, or a price to get calls.
+- **Measured** on five real pages of open sites (187 ads, their own data as the answer key) and 168 generated pages in the
+  closed sites' layouts (3,566 ads): no wrong price, year or km from a copy or a shared page; pieces cut at random never
+  passed unnoticed. **Not tried on the closed sites themselves:** their layouts come from search-engine excerpts. If one
+  reads badly, its pasted text is what is needed to fix it.
+- **Long shares used to break:** the shared text travels in the address, and the server refuses long ones. The service
+  worker now asks for the page without it.
 
 ## 24 December 2026 (sites that weren't read)
 

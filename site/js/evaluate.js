@@ -197,7 +197,7 @@ const groupErr = e => ({code: L("The group code is wrong: check it in Menu > Gro
   nogroup: L("Join a group first: Menu > Group.", "Entre em um grupo primeiro: Menu > Grupo.")}[e] ||
   L("Couldn't reach the group. Check the connection and try again.", "Não foi possível falar com o grupo. Confira a conexão e tente de novo."));
 
-// the "Check an ad" sheet
+// the "Check ads" sheet
 let EV = null;
 function evalSheet(ad, howTo = false) {          // ad.page: it came from a results page (page.js), and goes back to it
   EV = Object.assign({id: "", url: "", site: "", host: "", title: "", name: "", year: "", km: "", price: "", version: "", gear: AUTO ? "a" : "m",
@@ -254,8 +254,8 @@ function paintEval(msg = "", show = false) {
     <h2>${EV.page ? esc(`${EV.year} ${EV.name}`) : EV.url ? L("Check an ad", "Avaliar anúncio") : L("Check ads", "Avaliar anúncios")}</h2>
     <p class="sub">${EV.page ? `${[money(+EV.price), EV.km ? kmFmt(+EV.km) : "", esc(EV.town?.name || "")].filter(Boolean).join(", ")}. ` : ""}${EV.url ? `${from}<a href="${esc(EV.url)}" target="_blank" rel="noopener">${L("Open the ad", "Abrir o anúncio")}</a>`
       : EV.page ? from + (spot ? `<a href="${esc(spot)}" target="_blank" rel="noopener">${L("Find it on the page", "Achar na página")}</a>` : L("The text had no links: find it on the site by its price.", "O texto veio sem links: ache-o no site pelo preço."))
-      : L("Paste an ad's link or text, or a whole page of results, from any site (OLX, Mercado Livre, Webmotors, Marketplace...). On Android you can also share them straight to CarWatch.",
-          "Cole o link ou o texto de um anúncio, ou uma página inteira de resultados, de qualquer site (OLX, Mercado Livre, Webmotors, Marketplace...). No Android, dá para compartilhar direto para o CarWatch.")}</p>
+      : L(`Paste an ad's link or text, or a whole page of results, from any site (${COUNTRY === "BR" ? "OLX, Mercado Livre, Webmotors, Marketplace" : "Marketplace, CarPages"}...). On Android you can also share them straight to CarWatch.`,
+          `Cole o link ou o texto de um anúncio, ou uma página inteira de resultados, de qualquer site (${COUNTRY === "BR" ? "OLX, Mercado Livre, Webmotors, Marketplace" : "Marketplace, CarPages"}...). No Android, dá para compartilhar direto para o CarWatch.`)}</p>
     ${twin ? `<button class="linkbtn" id="evTwin" type="button">${L(`Same car on ${esc(SITES[twin.source]?.label || "CarWatch")}, ${money(twin.price)}`, `Mesmo carro no ${esc(SITES[twin.source]?.label || "CarWatch")}, ${money(twin.price)}`)}</button>` : ""}
     ${EV.url || EV.page ? "" : pasteHTML(EV.howTo)}
     ${EV.page ? `<div id="evOut">${evalOut()}</div><details class="howto" id="evFix"${EV.fix ? " open" : ""}><summary>${L("Something wrong? Correct it", "Algo errado? Corrija")}</summary>` : ""}
@@ -381,8 +381,8 @@ const inviteLink = g => location.origin + location.pathname + "?g=" + encodeURIC
 const standalone = () => window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
 function installHint() {
   if (standalone()) return `<p class="fine">${L("Installed: share an ad from any app and pick CarWatch.", "Instalado: compartilhe um anúncio de qualquer app e escolha o CarWatch.")}</p>`;
-  return `<p class="fine">${L("To get CarWatch in Android's Share menu, install it: Chrome menu ⋮ > Install app (or Add to home screen). On an iPhone, paste the link in Check an ad.",
-    "Para o CarWatch aparecer no menu Compartilhar do Android, instale o app: menu ⋮ do Chrome > Instalar app (ou Adicionar à tela inicial). No iPhone, cole o link em Avaliar anúncio.")}</p>`
+  return `<p class="fine">${L("To get CarWatch in Android's Share menu, install it: Chrome menu ⋮ > Install app (or Add to home screen). On an iPhone, paste the link in Check ads.",
+    "Para o CarWatch aparecer no menu Compartilhar do Android, instale o app: menu ⋮ do Chrome > Instalar app (ou Adicionar à tela inicial). No iPhone, cole o link em Avaliar anúncios.")}</p>`
     + (INSTALL ? `<div class="confirm"><button id="doInstall" type="button">${L("Install CarWatch", "Instalar o CarWatch")}</button></div>` : "");
 }
 function bindInstall() {
