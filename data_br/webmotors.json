@@ -1,4 +1,4 @@
-{"read": "2026-12-29", "since": "2026-12-24", "ads": [
+{"read": "2026-12-30", "since": "2026-12-24", "ads": [
 {"id": "83210671", "family": "B986S", "name": "986 Boxster S", "year": 2001, "version": "3.2 S I6 24V", "trans": "m", "path": "porsche/boxster/32-s-i6-24v-gasolina-2p-manual/2-portas/2000-2001/83210671", "updated": "2026-12-17", "first": "2026-12-28"},
 {"id": "78606548", "family": "B987", "name": "987 Boxster", "year": 2007, "version": "2.7 I6 24V", "trans": "m", "path": "porsche/boxster/27-i6-24v-gasolina-2p-manual/2-portas/2007/78606548", "updated": "2026-08-31", "first": ""},
 {"id": "74905795", "family": "B987", "name": "987 Boxster", "year": 2010, "version": "2.9 I6 24V", "trans": "m", "path": "porsche/boxster/29-i6-24v-gasolina-2p-manual/2-portas/2009-2010/74905795", "updated": "2026-07-17", "first": ""},
@@ -241,7 +241,6 @@
 {"id": "81890333", "family": "OPALA", "name": "Opala", "year": 1978, "version": "2.5 DE Luxo 8V", "trans": "m", "path": "chevrolet/opala/25-de-luxo-8v-gasolina-2p-manual/2-portas/1978/81890333", "updated": "2026-11-04", "first": ""},
 {"id": "82852043", "family": "OPALA", "name": "Opala", "year": 1978, "version": "4.1 DE Luxo 12V", "trans": "m", "path": "chevrolet/opala/41-de-luxo-12v-gasolina-2p-manual/2-portas/1978/82852043", "updated": "2026-12-02", "first": ""},
 {"id": "82963388", "family": "OPALA", "name": "Opala", "year": 1978, "version": "4.1 DE Luxo 12V", "trans": "m", "path": "chevrolet/opala/41-de-luxo-12v-gasolina-2p-manual/2-portas/1978/82963388", "updated": "2026-12-07", "first": ""},
-{"id": "73415235", "family": "OPALA", "name": "Opala", "year": 1979, "version": "4.1 L 12V", "trans": "m", "path": "chevrolet/opala/41-l-12v-gasolina-2p-manual/2-portas/1979/73415235", "updated": "2026-07-02", "first": ""},
 {"id": "81549611", "family": "OPALA", "name": "Opala", "year": 1979, "version": "2.5 L 8V", "trans": "m", "path": "chevrolet/opala/25-l-8v-gasolina-2p-manual/2-portas/1979/81549611", "updated": "2026-10-25", "first": ""},
 {"id": "81986216", "family": "OPALA", "name": "Opala", "year": 1979, "version": "4.1 Comodoro 12V", "trans": "m", "path": "chevrolet/opala/41-comodoro-12v-gasolina-2p-manual/2-portas/1979/81986216", "updated": "2026-11-06", "first": ""},
 {"id": "82333148", "family": "OPALA", "name": "Opala", "year": 1979, "version": "2.5 L 8V", "trans": "m", "path": "chevrolet/opala/25-l-8v-gasolina-4p-manual/4-portas/1979/82333148", "updated": "2026-11-16", "first": ""},
@@ -257,7 +256,6 @@
 {"id": "83381125", "family": "OPALA", "name": "Opala", "year": 1985, "version": "4.1 Diplomata 12V", "trans": "m", "path": "chevrolet/opala/41-diplomata-12v-gasolina-2p-manual/2-portas/1985/83381125", "updated": "2026-12-26", "first": "2026-12-27"},
 {"id": "64508597", "family": "OPALA", "name": "Opala", "year": 1986, "version": "2.5 Comodoro 8V", "trans": "m", "path": "chevrolet/opala/25-comodoro-8v-alcool-2p-manual/2-portas/1986/64508597", "updated": "2026-08-21", "first": ""},
 {"id": "82303599", "family": "OPALA", "name": "Opala", "year": 1987, "version": "4.1 Diplomata SE 12V", "trans": "m", "path": "chevrolet/opala/41-diplomata-se-12v-alcool-4p-manual/4-portas/1987/82303599", "updated": "2026-11-15", "first": ""},
-{"id": "73450773", "family": "OPALA", "name": "Opala", "year": 1988, "version": "4.1 Comodoro SLE 12V", "trans": "m", "path": "chevrolet/opala/41-comodoro-sle-12v-gasolina-4p-manual/4-portas/1988/73450773", "updated": "2026-07-02", "first": ""},
 {"id": "80036949", "family": "OPALA", "name": "Opala", "year": 1988, "version": "4.1 Comodoro SLE 12V", "trans": "m", "path": "chevrolet/opala/41-comodoro-sle-12v-alcool-4p-manual/4-portas/1988/80036949", "updated": "2026-09-22", "first": ""},
 {"id": "81271918", "family": "OPALA", "name": "Opala", "year": 1988, "version": "4.1 Diplomata SE 12V", "trans": "m", "path": "chevrolet/opala/41-diplomata-se-12v-alcool-4p-manual/4-portas/1988/81271918", "updated": "2026-10-17", "first": ""},
 {"id": "83148622", "family": "OPALA", "name": "Opala", "year": 1988, "version": "2.5 Comodoro SLE 8V", "trans": "m", "path": "chevrolet/opala/25-comodoro-sle-8v-gasolina-2p-manual/2-portas/1988/83148622", "updated": "2026-12-15", "first": ""},
