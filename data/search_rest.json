@@ -1,4 +1,8 @@
 {
+ "https://www.autotrader.ca/cars/chevrolet/ss": {
+  "empty": 1,
+  "read": "2026-12-30"
+ },
  "https://www.autotrader.ca/cars/mitsubishi/3000-gt": {
   "empty": 8,
   "read": "2026-12-29"
@@ -43,6 +47,10 @@
   "empty": 8,
   "read": "2026-12-29"
  },
+ "https://www.kijiji.ca/b-cars-trucks/canada/lotus-elise/k0c174l0": {
+  "empty": 1,
+  "read": "2026-12-30"
+ },
  "https://www.kijiji.ca/b-cars-trucks/canada/pontiac-g8-gxp/k0c174l0": {
   "empty": 8,
   "read": "2026-12-29"
@@ -52,7 +60,7 @@
   "read": "2026-12-29"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/supra-mk3/k0c174l0": {
-  "empty": 4,
-  "read": "2026-12-29"
+  "empty": 5,
+  "read": "2026-12-30"
  }
 }
