@@ -24,7 +24,8 @@ track the same cars, grouped by brand in the app (tap a brand, then a model):
 - **Web app:** `https://gustavotm7.github.io/carwatch/` (add it to your phone's home screen).
 - **Update now:** Actions tab > **update** > **Run workflow** (or the app's menu, for the owner). A run takes 40
   to 110 minutes (budgets: Canada 85, Brazil 110; Brazil's searches alone take about 30).
-- **Daily run:** automatic, early every morning (09:17 UTC). Nothing runs on your PC.
+- **Daily run:** automatic, in time for the Toronto morning: asked for at 01:17 UTC, since GitHub starts it 6 to 14 hours
+  late. Nothing runs on your PC.
 - **Owner's tools:** open the app once with `?owner=1` and the menu also shows Update now, the last run's report
   (what it found and anything wrong) and groups. `?owner=0` hides them again.
 - **Where this is going:** `docs/MVP_PLAN.md`.
@@ -46,7 +47,7 @@ Edit `cars_config.json` and push (the GitHub web editor works). Copy a block und
 | `comps` | Optional sold prices from Bring a Trailer: `bat` = results page id(s) of the model, `match` = regex the auction title must contain, `body` = body when the title doesn't say |
 | `none_body` | Bodies the listing page states that drop the ad (a hatchback Yaris, a Civic coupe) |
 | `base`, `in_text`, `in_desc` | Optional: the title may stop at the `base` car ("2019 Subaru WRX") when the seller's text begins by naming this one (`in_text`) or has words, anywhere, that only this car's ads have (`in_desc`: an STI's DCCD) |
-| `split` | Optional: a version priced on its own, with its own chip (FA5 / FB Civic Si, Supra Turbo); `body` forces the body |
+| `split` | Optional: a version priced on its own, with its own chip (FA5 Civic Si, Supra Turbo); `body` forces the body |
 | `code` | Optional, per generation: the chassis code in an ad's title (S13, FD, R34) picks that generation at a boundary year |
 | `need` | Optional, per generation: a word the ad must have (`evo` for the Evolution I to VII: a 1993 Lancer GSR is another car) |
 | `body` | Optional, per generation: the only body it came in (MR2 Spyder: `conv`) |
@@ -76,8 +77,8 @@ English. The data stays in English inside (flag names, gearbox codes), and the a
 - Prices in R$. The score works the same way, against the other Brazilian cars of the same model.
 - Manual only, except the FA5 and FB Civic (not the Si), the Yaris sedan and the R56/R57 Mini Cooper 1.6, Cooper S and John Cooper Works (`allow_auto` in the config): their automatics are
   shown with the Manual | Automatic toggle at the start of the car chips. The app always opens on Manual.
-- The FA5 and FB Civic Si are their own cars (`split` in the config): own chip and own fair price. Brazil only
-  had the FB Si as a coupe, so Brazil's FB Civic Si list is coupes; Canada's is the Si sedan.
+- The Civic Si are their own cars: own chip and own fair price. Brazil's 9th-generation Si only came as a coupe (FG4);
+  Canada had it as a sedan (FB Civic Si) and as a coupe.
 - Most of the enthusiast cars (S2000, NSX, Genesis Coupe, the Japanese imports, the American V8s, the BMW Z and 1 Series
   cars) are rare in Brazil with a manual gearbox: few ads on the sites read, and no FIPE price. Their OLX,
   Webmotors and Mercado Livre links are in the list, and the ad reader recognizes them.

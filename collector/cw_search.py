@@ -68,6 +68,16 @@ def vin_mark(vin):
 KIJIJI_BODY = {"coup": "Coupe", "conv": "Convertible", "sedan": "Sedan", "hatch": "Hatchback", "htchbk": "Hatchback", "wagon": "Wagon"}
 
 
+def kijiji_gallery(html, number):
+    """Every photo of an ad on its own page: the page's structured data names only the first four."""
+    a = (next_data(html).get("__APOLLO_STATE__") or {}).get(f"AutosListing:{number}") or {}
+    return kijiji_photos(a)
+
+
+def kijiji_photos(a):
+    return [u.split("?")[0] + "?rule=kijijica-960-jpg" for u in a.get("imageUrls") or [] if str(u).startswith("https://media.kijiji.ca/")]      # one size for all
+
+
 def kijiji_items(html):
     """-> (ads, pages the search has) from a Kijiji search page."""
     st = next_data(html).get("__APOLLO_STATE__") or {}
@@ -87,7 +97,7 @@ def kijiji_items(html):
                     "price": round(cents / 100) if isinstance(cents, (int, float)) else None, "km": cc.to_int(at.get("carmileageinkms")),
                     "place": cc._place(town.group(1), town.group(2)) if town else str(loc.get("name") or ""),
                     "geo": point((at_["latitude"], at_["longitude"])) if at_.get("latitude") else "", "vin": vin_mark(at.get("vin")),
-                    "photos": [], "listed": when if re.match(r"\d{4}-\d\d-\d\d", when) else "", "opening": str(a.get("description") or ""),
+                    "photos": kijiji_photos(a), "listed": when if re.match(r"\d{4}-\d\d-\d\d", when) else "", "opening": str(a.get("description") or ""),
                     "seller": {"ownr": "p", "delr": "d"}.get(at.get("forsaleby"), "")})
     page = next((v.get("pagination") or {} for k, v in (st.get("ROOT_QUERY") or {}).items()
                  if k.startswith("searchResultsPageByUrl") and isinstance(v, dict)), {})
@@ -168,4 +178,4 @@ def br_search_items(source, html):
     return out
 
 
-__all__ = ["GUESS", "ITEMS", "MOBI_IMG", "PAGES", "WHOLE", "autotrader_items", "br_pages", "br_search_items", "guess_listed", "info_of", "kijiji_items", "same_opening", "vin_mark"]
+__all__ = ["GUESS", "ITEMS", "MOBI_IMG", "PAGES", "WHOLE", "autotrader_items", "br_pages", "br_search_items", "guess_listed", "info_of", "kijiji_gallery", "kijiji_items", "same_opening", "vin_mark"]

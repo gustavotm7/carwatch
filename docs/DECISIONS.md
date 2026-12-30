@@ -74,12 +74,30 @@ What was decided and why, newest first. Change a rule here before changing the c
   it hides nearly every ad (22 Dec probe: Civic manual 785 ads on the site, 7 with 2006-2015; Civic automatic 6,328
   and 14; Yaris automatic 178 and 1), and `fregfrom` alone is ignored. So no search uses them, in the car list or
   added by the collector. A search reads 3 pages (60 ads), the newest first.
-- **Kijiji:** each ad page lists its photos as JSON-LD ImageObjects (`contentUrl`; `url` is the ad itself).
+- **Kijiji:** its search pages carry every photo of every ad (`imageUrls`), and so does an ad's own page data; the page's
+  JSON-LD names only the first four, which is all CarWatch had until 30 Dec 2026.
+- **One car, several model names on a site.** NaPista files a Mini Cooper S under the model "Mini" (297 ads; "Cooper" has 31), and
+  Mobiauto has the John Cooper Works and the Cooper Cabrio apart. When a car is added, look at the make's own list of models.
 - **Brazilian empty searches** are usually genuine: no cars for sale.
 - **Brazil's sold ads:** ads seen on search pages are confirmed without being opened, so the ads that do get opened
   are mostly the sold ones. The safety check counts every ad confirmed that day, or it would block real removals.
-- **GitHub's schedule:** the cron is 09:17 UTC, but GitHub often starts it hours late (it skipped 1 Dec entirely);
-  hence the watchdog. Sites this workspace can't reach are probed on GitHub with `probes/site_probe.py` (the probe workflow).
+- **GitHub's schedule:** scheduled runs start 5.7 to 13.7 hours late (40 runs, 19 Nov to 29 Dec 2026; half of them over 8.5), and
+  1 Dec was skipped; hence the watchdog, and a cron at 01:17 UTC for a list ready in the Toronto morning. Sites this workspace can't reach are probed on GitHub with `probes/site_probe.py` (the probe workflow).
+
+## 30 December 2026 (every car on every site)
+
+- **Every car has a search on every site that can be read.** Some cars had only ever been given one in Canada:
+  170 WRXs from Autotrader and one from Kijiji, no Golf GTI, 911 or Challenger from Kijiji, no Focus ST or Elantra N from
+  Autotrader. With the missing searches, a trial on the real sites found 270 ads for Canada and 79 for Brazil that CarWatch
+  didn't have: 152 and 45 different cars once the same car on two sites is joined, 38 of them Minis.
+- **Kijiji's gearbox field is trusted for a plain automatic** (1 of 306 known manuals had it wrong, and said "6-Speed Manual" in its
+  first line), so the wider searches don't open every automatic to turn it away. An ad that doesn't say is still opened.
+- **One 9th-generation Civic Si in Brazil,** the coupe (`FG4_SI`): three cars had been split in two models, each with its own fair price.
+  A plain Civic that a dealer lists as an Si goes back to the FB (`back_to`).
+- **An Omega whose text calls it a Suprema comes off,** as it does by its title: the wagon isn't on the list, and dealers pick the CD
+  for a four-cylinder GLS. A Z3 named "E36 Z3M" is not an E36, and a "Cooper Cabrio S" is a Cooper S.
+- **The Webmotors list is believed make by make.** If one make's file comes out under half its size, the reading is dropped (for
+  three days at most): an empty Mini file would have marked every pasted Mini as sold.
 
 ## 26 December 2026 (a page of results, read for the person who opened it)
 

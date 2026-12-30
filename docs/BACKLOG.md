@@ -22,17 +22,6 @@ The order of work is in `docs/MVP_PLAN.md`; this is everything else.
 
 ## Car lists
 
-- **Civic Si coupe in two families (Brazil).** 2012-2015 Si coupes can land in `FG4_SI` (its own generation) or in
-  `FB_SI` (the split of the FB sedan, `body: coupe`). Saved ads from before `FG4_SI` stay `FB_SI`; new ones go to
-  `FG4_SI`, except 2016 cars, which only `FB_SI` covers. Pick one family for the 9th-gen Si coupe (and its years),
-  then drop `FB_SI` from `KNOWN_MOVED` in the tests.
-- **Mini Cooper 1.6 chassis code.** The `code` rule (`r5[67]`) accepts an ad naming R56 / R57 one year outside
-  2011-2013; a 2010 R56 has the older N12 engine. Drop `code` for this family, or set it only where it helps.
-- **Mini automatic checklist.** The Cooper 1.6 checklist has no item on the 6-speed automatic (the Cooper S and JCW
-  lists have one); add it.
-- **JCW on the sites.** The Cooper S and JCW are read from the Cooper searches; if NaPista or Mobiauto list the JCW as
-  a model of its own, add that search.
-
 - **Close to cars on the list, but not on it:** the GC8 WRX that isn't an STI (Canada, two or three at a time), the GD WRX in
   Brazil (Webmotors had five on 24 Dec), the Mustang Shelby GT350 / GT500 and Bullitt.
 

@@ -290,6 +290,7 @@ def test_webmotors_index(net):
         ("1", "OPALA", 1990, "4.1 Diplomata SE 12V", "m"), ("4", "OMEGA_A", 1995, "4.1 SFI CD 12V", "m")]       # not the automatic, the 2.0, the Onix or the old one
     assert not any("BYD" in u for u, _ in web.asked)                                                       # only the makes on the list are read
     recent = (dt.date.today() - dt.timedelta(days=2)).isoformat()
+    assert cc.FILES == {"chevrolet": 6}
     assert cc.UP == {"1": recent, "2": recent, "4": recent, "9": "2019-04-20"}            # to look up a pasted ad: the automatic and the old one count, too
     assert cc.read_address("honda/civic/24-si-16v-gasolina-2p-manual/2-portas/2013-2014/77") == ("honda", "civic", "24-si-16v-gasolina-2p-manual", 2014, "77")
     assert cc.read_address("honda/civic") is None and cc.version_text("14-16v-t-jet-gasolina-4p-manual") == "1.4 16V T-Jet"
@@ -300,11 +301,17 @@ def test_webmotors_ads_still_up(net, monkeypatch, tmp_path):
     monkeypatch.setattr(cc, "DATA_DIR", str(tmp_path))
     ad = lambda n: {"id": str(n), "family": "OPALA", "name": "Opala", "year": 1990, "version": "4.1 SS", "trans": "m", "path": opala(n), "updated": "2026-12-20"}
     assert cc.export_up(str(tmp_path / "cars_br.json")) is None                                                # nothing read yet
-    cc.UP.clear(); cc.UP.update({"31": "2026-12-20", "7": "2026-12-25", "30": "2026-12-20"})
+    cc.UP.clear(); cc.UP.update({"31": "2026-12-20", "7": "2026-12-25", "30": "2026-12-20"}); cc.FILES.clear(); cc.FILES.update({"mini": 900, "chevrolet": 40000})
     cc.take_index([ad(n) for n in range(30)], {}, "2026-12-26")
-    assert (tmp_path / "webmotors_up.json").read_text().splitlines() == ['{"read": "2026-12-26", "days": {', '"2026-12-20": "30 31",', '"2026-12-25": "7"', "}}"]
+    assert (tmp_path / "webmotors_up.json").read_text().splitlines() == ['{"read": "2026-12-26", "files": {"chevrolet": 40000, "mini": 900}, "days": {', '"2026-12-20": "30 31",', '"2026-12-25": "7"', "}}"]
     with pytest.raises(ValueError):                                                                        # a reading with half the ads missing isn't believed
         cc.take_index([ad(1)], {}, "2026-12-27")
+    for files in ({"mini": 0, "chevrolet": 40000}, {"chevrolet": 40000}):                                    # nor one with a make's file empty or absent: its cars would look sold
+        cc.FILES.clear(); cc.FILES.update(files)
+        with pytest.raises(ValueError, match="mini fell from 900 ads to 0"):
+            cc.take_index([ad(n) for n in range(30)], {}, "2026-12-27")
+    assert json.loads((tmp_path / "webmotors_up.json").read_text())["read"] == "2026-12-26"
+    cc.check_files("2026-12-30")                                                                             # still so four days later: it is how the site is now
     assert cc.export_up(str(tmp_path / "cars_br.json")) == "cars_br_up.json"
     assert json.loads((tmp_path / "cars_br_up.json").read_text())["read"] == "2026-12-26"
 
