@@ -266,6 +266,17 @@ def test_first_day_of_a_site_is_not_news():
     assert [r["listing_id"] for _, r, _ in cc.alert_events(ads, TODAY)] == ["napista:2"]
 
 
+def test_a_search_added_today_is_not_news():
+    """30 Dec 2026: Kijiji's first search for the WRX brought 65 at once. Only the ads dated these days are news, and a rare car's first."""
+    cc = load("ca")
+    ad = lambda n, fam, name, src="kijiji", first=TODAY, listed="": row(cc, listing_id=f"{src}:{n}", source=src, family=fam, name=name, year="2018", km=str(60000 + 7 * n), price="21000", first_seen=first, listed=listed, status="active", trans="m", place=f"T{n}")
+    ago = lambda n: (dt.date.fromisoformat(TODAY) - dt.timedelta(days=n)).isoformat()
+    ads = [ad(1, "WRX_VA", "VA WRX", first=ago(9)), *[ad(n, "WRX_VA", "VA WRX") for n in range(10, 30)], ad(40, "WRX_VA", "VA WRX", listed=ago(1)), ad(41, "WRX_VA", "VA WRX", listed=ago(6)), ad(42, "WRX_VA", "VA WRX", listed=ago(1) + "~"),
+           ad(50, "E30M3", "E30 M3"),                                                                       # one, with no date: a find
+           *[ad(n, "S550", "S550 Mustang GT", first=ago(9)) for n in range(60, 70)], *[ad(n, "S550", "S550 Mustang GT") for n in range(70, 74)]]      # an ordinary day
+    assert sorted(r["listing_id"] for _, r, _ in cc.alert_events(ads, TODAY)) == ["kijiji:40", "kijiji:50", "kijiji:70", "kijiji:71", "kijiji:72", "kijiji:73"]
+
+
 # ---- Webmotors' index ----
 WM = "https://www.webmotors.com.br/comprar/"
 
@@ -301,9 +312,9 @@ def test_webmotors_ads_still_up(net, monkeypatch, tmp_path):
     monkeypatch.setattr(cc, "DATA_DIR", str(tmp_path))
     ad = lambda n: {"id": str(n), "family": "OPALA", "name": "Opala", "year": 1990, "version": "4.1 SS", "trans": "m", "path": opala(n), "updated": "2026-12-20"}
     assert cc.export_up(str(tmp_path / "cars_br.json")) is None                                                # nothing read yet
-    cc.UP.clear(); cc.UP.update({"31": "2026-12-20", "7": "2026-12-25", "30": "2026-12-20"}); cc.FILES.clear(); cc.FILES.update({"mini": 900, "chevrolet": 40000})
+    cc.UP.clear(); cc.UP.update({"31": "2026-12-20", "7": "2026-12-25", "30": "2026-12-20"}); cc.FILES.clear(); cc.FILES.update({"mini": 900, "chevrolet": 40000, "agrale": 50})      # a make since taken off the list doesn't count
     cc.take_index([ad(n) for n in range(30)], {}, "2026-12-26")
-    assert (tmp_path / "webmotors_up.json").read_text().splitlines() == ['{"read": "2026-12-26", "files": {"chevrolet": 40000, "mini": 900}, "days": {', '"2026-12-20": "30 31",', '"2026-12-25": "7"', "}}"]
+    assert (tmp_path / "webmotors_up.json").read_text().splitlines() == ['{"read": "2026-12-26", "files": {"agrale": 50, "chevrolet": 40000, "mini": 900}, "days": {', '"2026-12-20": "30 31",', '"2026-12-25": "7"', "}}"]
     with pytest.raises(ValueError):                                                                        # a reading with half the ads missing isn't believed
         cc.take_index([ad(1)], {}, "2026-12-27")
     for files in ({"mini": 0, "chevrolet": 40000}, {"chevrolet": 40000}):                                    # nor one with a make's file empty or absent: its cars would look sold

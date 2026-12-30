@@ -2,8 +2,8 @@ name: update
 # Daily: check every listed ad, look for new ones, rebuild the web app's data, publish the site.
 on:
   schedule:
-    # GitHub starts this repository's scheduled runs 6 to 14 hours late (40 runs, 19 Nov to 29 Dec 2026; half of them over 8.5),
-    # so 1:17 UTC is asked for the list to be ready in the Toronto morning: started around 5 am, an hour's work.
+    # GitHub starts this repository's scheduled runs hours late: about 9, and from 2 to 22 (40 runs, 19 Nov to 29 Dec 2026). So 1:17
+    # UTC is asked for, to have the list in the Toronto morning: with those delays it would start by 8 am on 27 days in 40.
     - cron: "17 1 * * *"
   workflow_dispatch:               # "Run workflow" button = update now
   push:

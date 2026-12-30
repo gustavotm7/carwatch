@@ -56,11 +56,16 @@ def read_address(path):
     return (p[0], p[1], p[2], int(m[1]), p[-1]) if m else None
 
 
+def makes():
+    """The makes on the car list, as Webmotors' files spell them."""
+    return {cc._slug(m.get("make") or m["brand"]) for m in cc.MODELS} | {cc._slug(m["brand"]) for m in cc.MODELS}
+
+
 def webmotors(site, base):
     """Reader for take_sites: the tracked cars in the index. Any make's file failing fails the whole reading, so that
     a gap in it can't look like cars that were sold."""
-    makes = {cc._slug(m.get("make") or m["brand"]) for m in cc.MODELS} | {cc._slug(m["brand"]) for m in cc.MODELS}
-    files = [f for f in cc.locs(site.ask(base).text) if cc._slug(unquote(f.rsplit("DA-index-", 1)[-1].split(".xml")[0])) in makes]
+    ours = makes()
+    files = [f for f in cc.locs(site.ask(base).text) if cc._slug(unquote(f.rsplit("DA-index-", 1)[-1].split(".xml")[0])) in ours]
     if not files:
         raise ValueError("no lists of ads in the index")
     oldest = (dt.date.today() - dt.timedelta(days=INDEX_DAYS)).isoformat()
@@ -139,7 +144,7 @@ def check_files(today):
     if (dt.date.fromisoformat(today) - dt.date.fromisoformat(old["read"])).days > 3:
         return
     for make, was in (old.get("files") or {}).items():
-        if was >= 20 and FILES.get(make, 0) < was / 2:
+        if make in makes() and was >= 20 and FILES.get(make, 0) < was / 2:
             raise ValueError(f"the index of {make} fell from {was} ads to {FILES.get(make, 0)}: last reading kept")
 
 

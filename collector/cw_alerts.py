@@ -63,11 +63,17 @@ def alert_events(rows, today):
     cap = cc.MAX_PRICE.get(cc.COUNTRY["country"], 10 ** 7)
     br, sym, money = _money_fmt()
     out, seen, same = [], set(), cc.same_cars(rows)
-    ads = {}                                             # site -> [its ads, those first seen today]
+    ads = {}                                             # site, and each car on it -> [its ads, those first seen today]
     for r in rows:
-        n = ads.setdefault(r["source"], [0, 0])
-        n[0] += 1
-        n[1] += r["first_seen"] == today
+        for k in (r["source"], (r["source"], r["family"])):
+            n = ads.setdefault(k, [0, 0])
+            n[0] += 1
+            n[1] += r["first_seen"] == today
+
+    def old_news(r):                                     # a search added today brings all of a car's ads: only the ones dated these days are news
+        n, new = ads[r["source"], r["family"]]
+        up = cc.d(r.get("listed")) if not str(r.get("listed") or "").endswith("~") else None
+        return new >= 3 and new >= .6 * n and not (up and (cc.d(today) - up).days <= 3)
     for r in rows:
         if ads[r["source"]][0] == ads[r["source"]][1] >= 10:     # the site's first day: every ad would look new
             continue
@@ -79,7 +85,7 @@ def alert_events(rows, today):
         pts = cc.car_hist(r, same)
         car = f'{r["year"]} {r["name"]}' + (f', {money(r["km"])[len(sym):]} km' if r["km"] else "") \
               + (" (aut.)" if r["trans"] == "a" else "")
-        if r["first_seen"] == today and cc.went_up(r) and not cc.older_ads(r, same):
+        if r["first_seen"] == today and cc.went_up(r) and not cc.older_ads(r, same) and not old_news(r):
             line = f'{"Novo" if br else "New"}: {car}, {money(r["price"])}' + (f', {r["place"]}' if r["place"] else "")
         elif len(pts) > 1 and pts[-1][0] == today and pts[-1][1] < pts[-2][1]:
             line = f'\u25bc {money(pts[-2][1] - pts[-1][1])}: {car}, {"agora" if br else "now"} {money(pts[-1][1])}'

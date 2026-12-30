@@ -24,8 +24,8 @@ track the same cars, grouped by brand in the app (tap a brand, then a model):
 - **Web app:** `https://gustavotm7.github.io/carwatch/` (add it to your phone's home screen).
 - **Update now:** Actions tab > **update** > **Run workflow** (or the app's menu, for the owner). A run takes 40
   to 110 minutes (budgets: Canada 85, Brazil 110; Brazil's searches alone take about 30).
-- **Daily run:** automatic, in time for the Toronto morning: asked for at 01:17 UTC, since GitHub starts it 6 to 14 hours
-  late. Nothing runs on your PC.
+- **Daily run:** automatic, in time for the Toronto morning: asked for at 01:17 UTC, since GitHub starts it about
+  9 hours late. Nothing runs on your PC.
 - **Owner's tools:** open the app once with `?owner=1` and the menu also shows Update now, the last run's report
   (what it found and anything wrong) and groups. `?owner=0` hides them again.
 - **Where this is going:** `docs/MVP_PLAN.md`.

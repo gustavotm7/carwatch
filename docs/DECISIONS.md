@@ -81,8 +81,8 @@ What was decided and why, newest first. Change a rule here before changing the c
 - **Brazilian empty searches** are usually genuine: no cars for sale.
 - **Brazil's sold ads:** ads seen on search pages are confirmed without being opened, so the ads that do get opened
   are mostly the sold ones. The safety check counts every ad confirmed that day, or it would block real removals.
-- **GitHub's schedule:** scheduled runs start 5.7 to 13.7 hours late (40 runs, 19 Nov to 29 Dec 2026; half of them over 8.5), and
-  1 Dec was skipped; hence the watchdog, and a cron at 01:17 UTC for a list ready in the Toronto morning. Sites this workspace can't reach are probed on GitHub with `probes/site_probe.py` (the probe workflow).
+- **GitHub's schedule:** scheduled runs start hours late: about 9, and from 2 to 22 (40 runs, 19 Nov to 29 Dec 2026). Hence the
+  watchdog, and a cron at 01:17 UTC for a list ready in the Toronto morning. Sites this workspace can't reach are probed on GitHub with `probes/site_probe.py` (the probe workflow).
 
 ## 30 December 2026 (every car on every site)
 
@@ -98,6 +98,8 @@ What was decided and why, newest first. Change a rule here before changing the c
   for a four-cylinder GLS. A Z3 named "E36 Z3M" is not an E36, and a "Cooper Cabrio S" is a Cooper S.
 - **The Webmotors list is believed make by make.** If one make's file comes out under half its size, the reading is dropped (for
   three days at most): an empty Mini file would have marked every pasted Mini as sold.
+- **The first day of a search is not news.** A search added for a car brings all its ads at once (65 WRXs): only the ones the site
+  dates within three days send an alert.
 
 ## 26 December 2026 (a page of results, read for the person who opened it)
 
