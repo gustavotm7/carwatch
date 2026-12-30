@@ -74,6 +74,12 @@ def kijiji_gallery(html, number):
     return kijiji_photos(a)
 
 
+def kijiji_no_price(html, number):
+    """The ad is up, and its seller asks to be contacted instead of naming a price."""
+    a = (next_data(html).get("__APOLLO_STATE__") or {}).get(f"AutosListing:{number}") or {}
+    return str(a.get("status") or "ACTIVE").upper() == "ACTIVE" and (a.get("price") or {}).get("type") in ("CONTACT", "SWAP_TRADE")
+
+
 def kijiji_photos(a):
     return [u.split("?")[0] + "?rule=kijijica-960-jpg" for u in a.get("imageUrls") or [] if str(u).startswith("https://media.kijiji.ca/")]      # one size for all
 
@@ -178,4 +184,4 @@ def br_search_items(source, html):
     return out
 
 
-__all__ = ["GUESS", "ITEMS", "MOBI_IMG", "PAGES", "WHOLE", "autotrader_items", "br_pages", "br_search_items", "guess_listed", "info_of", "kijiji_gallery", "kijiji_items", "same_opening", "vin_mark"]
+__all__ = ["GUESS", "ITEMS", "MOBI_IMG", "PAGES", "WHOLE", "autotrader_items", "br_pages", "br_search_items", "guess_listed", "info_of", "kijiji_gallery", "kijiji_items", "kijiji_no_price", "same_opening", "vin_mark"]
