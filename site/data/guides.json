@@ -6333,8 +6333,8 @@
    ]
   },
   "R56_COOPER": {
-   "intro_en": "The R56 Cooper 1.6 is the most reliable R56: check oil use, the timing chain, the cooling system and the steering pump.",
-   "intro_pt": "O Cooper 1.6 R56 é o R56 mais confiável: confira consumo de óleo, corrente de comando, arrefecimento e bomba da direção.",
+   "intro_en": "The R56 Cooper 1.6 is the most reliable R56: check oil use, the timing chain, the cooling system, the steering pump and, on an automatic, how it shifts when hot.",
+   "intro_pt": "O Cooper 1.6 R56 é o R56 mais confiável: confira consumo de óleo, corrente de comando, arrefecimento, bomba da direção e, no automático, as trocas com o câmbio quente.",
    "items": [
     {
      "en": "Start it cold and listen for a rattle from the timing chain; look for oil leaks at the valve cover",
@@ -6365,8 +6365,15 @@
      "src": "https://www.parkers.co.uk/mini/hatchback/hatchback-2006/used-review/"
     },
     {
-     "en": "Check the clutch: a high bite point or slipping in a high gear means it is worn",
-     "pt": "Confira a embreagem: ponto de acionamento alto ou patinando em marcha alta indica desgaste",
+     "en": "Automatic: drive it for 20 minutes, until it is hot; shifts should stay smooth, without a bang, a flare or a delay",
+     "pt": "Automático: ande uns 20 minutos, até esquentar; as trocas devem continuar suaves, sem tranco, patinação ou demora",
+     "why_en": "It is the Aisin 6-speed the Cooper S has, and its usual fault is a worn valve body, which often shows only when hot. Ask whether the fluid was ever changed.",
+     "why_pt": "É o Aisin de 6 marchas do Cooper S, e o defeito comum dele é o corpo de válvulas gasto, que muitas vezes só aparece quente. Pergunte se o fluido já foi trocado.",
+     "src": "https://www.minimania.com/part/G2NMD2110/Mini-Cooper-Automatic-Transmission-Valve-Body-Oem-Gen2-R55-r61"
+    },
+    {
+     "en": "Manual: a clutch with a high bite point, or slipping in a high gear, is worn",
+     "pt": "Manual: embreagem com ponto de acionamento alto, ou patinando em marcha alta, está gasta",
      "why_en": "Clutch failure is among the common Mini Cooper repairs.",
      "why_pt": "Falha de embreagem está entre os reparos comuns do Mini Cooper.",
      "src": "https://mechanicbase.com/?p=65703"

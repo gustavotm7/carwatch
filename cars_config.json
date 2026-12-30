@@ -98,7 +98,8 @@
          "desc": "BMW E46 330i / 330Ci (M Sport / ZHP)",
          "trims": [["\\bzhp\\b|performance package", "ZHP"], ["m ?sport|m ?tech", "M Sport"]]}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/kw_bmw-330i-m-sport"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/kw_bmw-330i-m-sport"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/bmw-330i-manual/k0c174l0"]}
     },
     {
       "enabled": true, "model": "3 Series wagon", "brand": "BMW", "make": "bmw",
@@ -180,7 +181,8 @@
           "need": "\\bsi\\b",
           "desc": "Honda Civic Si coupe (FC3) 2017-2020, 1.5 turbo (208 cv), 6-speed manual"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/honda/civic/tr_manual", "https://www.autotrader.ca/cars/honda/civic/tr_automatic"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/honda-civic-sedan-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/honda-civic-si/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/honda-civic-si-coupe/k0c174l0"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/honda/civic/tr_manual", "https://www.autotrader.ca/cars/honda/civic/tr_automatic"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/honda-civic-sedan-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/honda-civic-si/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/honda-civic-si-coupe/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/civic-si-manual/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Yaris sedan", "brand": "Toyota", "make": "toyota", "match": ["\\byaris\\b"],
@@ -206,7 +208,7 @@
          "trims": [["3[.,]8|\\bv6\\b|tr11484|^y201[56]", "3.8 V6"], ["2[.,]0|\\bi4\\b|turbo|2 0t", "2.0T"]]}
       ],
       "searches": {"autotrader": ["https://www.autotrader.ca/cars/hyundai/genesis-coupe/tr_manual"],
-                   "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/hyundai-genesis-coupe-manual/k0c174l0"]}
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/genesis-coupe/k0c174l0"]}
     },
     {
       "enabled": true, "model": "NSX", "brand": "Acura", "match": ["\\bnsx\\b"], "bodies": ["coupe"],
@@ -254,7 +256,8 @@
          "desc": "Mazda RX-7 FD3S 1992-2002 (North America 1993-1995), 13B-REW sequential twin turbo, 259 cv US, up to 280 cv JDM",
          "trims": [["spirit ?r", "Spirit R"], ["type ?rs\\b", "Type RS"], ["type ?rz", "Type RZ"], ["type ?rb", "Type RB"], ["type ?r\\b", "Type R"], ["\\br2\\b", "R2"], ["\\br1\\b", "R1"], ["touring", "Touring"], ["bathurst", "Bathurst"]]}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/mazda/rx-7"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/mazda-rx7/k0c174l0"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/mazda/rx-7"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/mazda-rx7/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/rx7/k0c174l0"]}
     },
     {
       "enabled": true, "model": "RX-8", "brand": "Mazda", "match": ["\\brx ?8\\b"],
@@ -298,7 +301,8 @@
          "desc": "Toyota MR2 Spyder / MR-S ZZW30 1999-2007 (North America 2000-2005), 1ZZ-FE 1.8 140 cv; clutchless SMT optional from 2002",
          "trims": [["\\bsmt\\b|sequential", "SMT"], ["v ?edition", "V Edition"]]}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/toyota/mr-2"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/toyota-mr2/k0c174l0"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/toyota/mr-2"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/toyota-mr2/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mr2/k0c174l0"]}
     },
     {
       "enabled": true, "model": "AE86", "brand": "Toyota", "match": ["\\bae ?86\\b|trueno|levin|corolla.*\\b(gt ?s|sr ?5)\\b|\\b(gt ?s|sr ?5)\\b.*corolla"], "none": ["\\bfx ?(16)?\\b|\\bae ?8[0-5]\\b|\\bae ?9\\d\\b|\\bae ?1[01]\\d\\b|sedan|wagon|\\b[45] ?(dr|door|portes)\\b|\\bfwd\\b|front ?wheel|tercel|\\bgr ?86\\b|\\bgt ?86\\b|\\bbrz\\b|\\bfr ?s\\b"],
@@ -332,7 +336,8 @@
          "desc": "Nissan Silvia S15 1999-2002 (Japan only); Spec-R SR20DET 250 cv with the 6-speed",
          "trims": [["spec ?r", "Spec-R"], ["spec ?s", "Spec-S"], ["autech", "Autech"], ["varietta", "Varietta"]]}
       ],
-      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/nissan-silvia/k0c174l0"]}
+      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/nissan-silvia/k0c174l0"],
+                  "autotrader": ["https://www.autotrader.ca/cars/nissan/silvia"]}
     },
     {
       "enabled": true, "model": "MX-5", "brand": "Mazda", "recheck": true, "match": ["\\bmx ?5\\b|\\bmiata\\b|\\beunos ?roadster\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -354,7 +359,8 @@
          "trims2": [["35th|tr14279", "35th Anniversary"], ["30th", "30th Anniversary"], ["100th", "100th Anniversary"], ["\\bclub\\b", "Club"], ["\\bgs ?p\\b|tr11816", "GS-P"], ["grand ?touring|\\bgt\\b|tr11729", "GT"], ["\\bgs\\b(?! ?p\\b)|tr11767", "GS"], ["\\bgx\\b|tr11802", "GX"]],
          "desc": "Mazda MX-5 ND 2016-: 2.0 Skyactiv (157 cv, 184 cv from 2019); RF targa"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/mazda/mx-5-miata/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/mazda-miata-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mazda-mx5-manual/k0c174l0"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/mazda/mx-5-miata/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/mazda-miata-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mazda-mx5-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mazda-mx-5/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/miata/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Z3 M / Z4 M", "brand": "BMW", "recheck": true, "match": ["\\bz ?[34] ?m\\b|\\bm ?(roadster|coup[eé]?)\\b"], "none": ["m ?sport|m ?package|m ?pkg|m ?tech|m ?aero|m ?wheels?\\b|m ?style|sdrive|\\bm ?40 ?i\\b|\\be89\\b|\\bg29\\b|1 ?series|\\b1 ?m\\b|\\be82\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -390,7 +396,8 @@
          "trims": [["\\b987\\.?2\\b|\\b2\\.9\\b", "987.2"], ["design ?edition", "Design Edition"], ["black ?edition", "Black Edition"]],
          "split": [{"match": "\\bspyder\\b", "family": "B987SP", "name": "987 Boxster Spyder", "color": "#C3A36E", "desc": "Porsche Boxster Spyder 2011-2012, 3.4 (320 cv), lighter, with a manual roof", "trims": [[".", "Spyder"]]}, {"match": "box(s)?ter[ -]?s\\b|\\broadster s\\b|\\b3[.,][24] ?l?\\b|\\brs[ -]?60\\b|mt3650\\b", "family": "B987S", "name": "987 Boxster S", "color": "#C3A36E", "desc": "Porsche Boxster S 987 2005-2012: 3.2 (280-295 cv); 987.2 from 2009 with the 3.4 (310 cv)", "trims": [["rs ?60", "RS 60 Spyder"], ["\\b987\\.?2\\b|\\b3\\.4\\b", "987.2"], ["design ?edition", "Design Edition"], ["black ?edition", "Black Edition"], [".", "S"]]}]}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/porsche/boxster/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/porsche-boxster-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/porsche-boxster-s-manual/k0c174l0"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/porsche/boxster/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/porsche-boxster/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Integra Type R", "brand": "Acura", "recheck": true, "match": ["\\bintegra\\b", "type ?r\\b|\\bitr\\b"], "none": ["\\bdc5\\b|type ?s\\b|replica|clone|tribute|conver(sion|ted)|(type ?r|itr) ?(look|style|kit|seats?|wheels?|rims?|front|swap|badges?)|\\bgs ?r\\b|\\bls\\b|\\brs\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -504,7 +511,8 @@
          "desc": "Mitsubishi Lancer Evolution X CZ4A 2008-2015 (Japan from 2007), 4B11 2.0 turbo 295 cv; GSR with the 5-speed manual, MR mostly with the TC-SST twin-clutch",
          "trims": [["final ?edition|tr14408", "Final Edition"], ["\\bmr\\b", "MR"], ["\\bgsr\\b", "GSR"], ["\\bse\\b", "SE"]]}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/mitsubishi/lancer/va_lancer-evolution", "https://www.autotrader.ca/cars/mitsubishi/lancer?modelyearfrom=1992&modelyearto=2007"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/lancer-evolution/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mitsubishi-evo/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/evo-x-gsr/k0c174l0"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/mitsubishi/lancer/va_lancer-evolution", "https://www.autotrader.ca/cars/mitsubishi/lancer?modelyearfrom=1992&modelyearto=2007"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/lancer-evolution/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mitsubishi-evo/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/evo-x-gsr/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/lancer-evo/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Impreza WRX STI", "brand": "Subaru", "recheck": true, "match": ["\\bsti(?=\\b|\\d)(?! ?(?:look|style|wheels?|rims?|mags|seats?|front|wing|spoiler|bumpers?|badges?|emblems?|logo|engine|motor|brakes?|exhaust|intake|swap|(?:body ?)?kit|parts?|transmission|trans\\b|gear ?box|diff|lip|short|springs|inspired|clone|replica|conversion)\\b)|\\b22b\\b|\\bs20[1-9]\\b|\\bimpreza\\b.*\\btype ?r\\b|va2673(?!\\d)|tr486493(?!\\d)", "wrx|impreza|subaru|\\bsti s20[1-9]\\b"], "none": ["\\bswap(ped)?\\b|scion|toyota|\\bfr ?s\\b|\\bbrz\\b|forester|legacy|outback|crosstrek|silvia|skyline|\\bintegra\\b|\\blancer\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -686,7 +694,8 @@
          "desc": "Ford Mustang GT S550 2015-2023, 5.0 Coyote V8: 441 cv 2015-2017, 466 cv from 2018; 6-speed manual (MT82, revised MT82-D4 from 2018)",
          "trims": [["\\bbullitt\\b", "Bullitt"], ["mach ?1", "Mach 1"], ["california ?special|\\bgt ?cs\\b", "California Special"], ["performance ?pack(age)? ?(2|two)|\\bpp ?2\\b", "Performance Pack 2"], ["performance ?(pack|pkg)|\\bpp ?1?\\b", "Performance Pack"], ["premium|tr11146", "Premium"], ["50 ?(th|years)", "50 Years"]]}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/ford/mustang/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/mustang-gt-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/ford-mustang-gt-6-speed/k0c174l0"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/ford/mustang/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/mustang-gt-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/ford-mustang-gt-6-speed/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/mustang-gt/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Camaro SS", "brand": "Chevrolet", "recheck": true, "match": ["\\bcamaro\\b", "\\b[12]?ss[12]?\\b|\\b1le\\b|\\bls3\\b|\\b6\\.2\\b"], "none": ["\\bzl ?1\\b|\\bz ?28\\b|\\b[123]lt\\b|\\blt[123]?\\b|\\b[12]ls\\b|\\bls\\b|\\bv6\\b|\\b3\\.6\\b|\\bcopo\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -696,7 +705,8 @@
          "desc": "Chevrolet Camaro SS fifth generation 2010-2015, 6.2 LS3 V8 432 cv with the Tremec TR6060 6-speed (the automatics had the 406 cv L99); 1LE track package 2013-2015",
          "trims": [["zl1", "ZL1"], ["\\b1le\\b", "1LE"], ["\\b2ss\\b|\\bss ?2\\b|tr11824", "2SS"], ["\\b1ss\\b|\\bss ?1\\b|tr11625", "1SS"], ["45th", "45th Anniversary"], ["transformers", "Transformers"], ["indy|pace ?car", "Indy 500"], ["\\brs\\b", "RS"], ["synergy", "Synergy"]]}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/chevrolet/camaro/tr_manual"], "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/camaro-ss-manual/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/camaro-2ss-manual/k0c174l0"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/chevrolet/camaro/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/camaro-ss/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Corvette", "brand": "Chevrolet", "recheck": true, "match": ["\\bcorvette\\b|\\bvette\\b"], "none": ["\\bc[12348]\\b|sting ?ray|\\b(z ?06|zr ?1) ?(look|style|wheels?|rims?|kit)\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b"],
@@ -738,7 +748,8 @@
          "trims": [["autobahn|tr11593", "Autobahn"], ["rabbit|tr11599", "Rabbit"], ["\\b40 ?th|40e", "40th"], ["trendline|\\bbase\\b", "Base"]],
          "desc": "VW Golf GTI Mk7 / 7.5 2015-2021, 2.0 TSI EA888 (213-231 cv)"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/volkswagen/gti/tr_manual", "https://www.autotrader.ca/cars/volkswagen/golf-gti/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/volkswagen/gti/tr_manual", "https://www.autotrader.ca/cars/volkswagen/golf-gti/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/golf-gti/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Golf R", "brand": "Volkswagen", "recheck": true, "match": ["\\bgolf ?r\\b"], "none": ["\\bline\\b|\\br ?line\\b|\\br32\\b|\\bmk ?8\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -747,7 +758,8 @@
         {"family": "GOLFR_MK7", "years": [2015, 2019], "name": "Mk7 Golf R", "color": "#72A2D4", "smg_risk": false, "code": "\\bmk ?7(\\.5)?\\b",
          "desc": "VW Golf R Mk7 2015-2019, 2.0 TSI, 4Motion all-wheel drive (296 cv)"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/volkswagen/golf-r/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/volkswagen/golf-r/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/golf-r/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Focus ST", "brand": "Ford", "recheck": true, "match": ["\\bfocus\\b", "\\bst\\b"], "none": ["\\bst ?line\\b|\\brs\\b|\\bse\\b ?sport|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -757,7 +769,8 @@
          "trims": [["\\bst ?3\\b", "ST3"], ["\\bst ?2\\b", "ST2"], ["\\bst ?1\\b", "ST1"]],
          "desc": "Ford Focus ST Mk3 2013-2018, 2.0 EcoBoost (256 cv), 6-speed manual"}
       ],
-      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/ford-focus-st/k0c174l0"]}
+      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/ford-focus-st/k0c174l0"],
+                  "autotrader": ["https://www.autotrader.ca/cars/ford/focus/tr_manual"]}
     },
     {
       "enabled": true, "model": "Fiesta ST", "brand": "Ford", "recheck": true, "match": ["\\bfiesta\\b", "\\bst\\b"], "none": ["\\bst ?line\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -766,7 +779,8 @@
         {"family": "FIESTA_ST", "manual_only": true, "years": [2014, 2019], "name": "Mk7 Fiesta ST", "color": "#7DA4C1", "smg_risk": false,
          "desc": "Ford Fiesta ST 2014-2019, 1.6 EcoBoost (200 cv), 6-speed manual only"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/ford/fiesta/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/ford/fiesta/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/ford-fiesta-st/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Mazdaspeed3", "brand": "Mazda", "recheck": true, "match": ["mazda ?speed ?3|\\bms ?3\\b|\\bspeed ?3\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -786,7 +800,8 @@
         {"family": "VELO_N", "years": [2019, 2022], "name": "JS Veloster N", "color": "#D08DDA", "smg_risk": false,
          "desc": "Hyundai Veloster N 2019-2022, 2.0 turbo (279 cv with Performance Pack); 6-speed manual or 8-speed DCT"}
       ],
-      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/veloster-n/k0c174l0"]}
+      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/veloster-n/k0c174l0"],
+                  "autotrader": ["https://www.autotrader.ca/cars/hyundai/veloster/tr_manual"]}
     },
     {
       "enabled": true, "model": "Elantra N", "brand": "Hyundai", "recheck": true, "match": ["\\belantra ?n\\b"], "none": ["\\bn ?line\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -795,7 +810,8 @@
         {"family": "ELAN_N", "years": [2022, 2026], "name": "CN7 Elantra N", "color": "#BD7CC8", "smg_risk": false,
          "desc": "Hyundai Elantra N 2022-, 2.0 turbo (280 cv); 6-speed manual or 8-speed DCT"}
       ],
-      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/hyundai-elantra-n/k0c174l0"]}
+      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/hyundai-elantra-n/k0c174l0"],
+                  "autotrader": ["https://www.autotrader.ca/cars/hyundai/elantra/tr_manual"]}
     },
     {
       "enabled": true, "model": "Cooper S", "brand": "MINI", "recheck": true, "match": ["\\bcooper ?s\\b|\\bjcw\\b|john ?cooper"], "none": ["countryman|clubman|paceman|\\bse\\b|electric|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -810,7 +826,8 @@
          "trims": [["jcw|john ?cooper|works", "JCW"]],
          "desc": "MINI Cooper S Convertible (R52) 2005-2008, 1.6 supercharged"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/mini/cooper/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/mini/cooper/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/mini-cooper-s-manual/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Cayman", "brand": "Porsche", "recheck": true, "match": ["\\bcayman\\b"], "none": ["\\b718\\b|\\bgt4\\b ?rs|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -825,7 +842,8 @@
          "desc": "Porsche Cayman S 981 (3.4, 325 cv), GTS (340 cv) and GT4 (3.8, 385 cv)"}],
          "desc": "Porsche Cayman 981 2013-2016, 2.7 (275 cv)"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/porsche/cayman/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/porsche/cayman/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/porsche-cayman/k0c174l0"]}
     },
     {
       "enabled": true, "model": "911 Carrera", "brand": "Porsche", "recheck": true, "match": ["\\b911\\b|\\bcarrera\\b"], "none": ["\\bturbo\\b|\\bgt ?[23]\\b|\\bgts\\b|va274(?:mt|\\b)|va2965(?:mt|\\b)|\\b99[123]\\b|\\b964\\b|\\b930\\b|\\bsc\\b|cayman|boxster|carrera ?gt\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -841,7 +859,8 @@
          "trims": [["carrera ?4\\b|\\bc4\\b|tr482103", "4"]], "trims2": [["\\btarga\\b", "Targa"]], "none_text": "\\b(?:porsche|(?:19|20)\\d\\d) (?:911|996|997)(?: \\w+){0,2} (?:gt ?[23]|turbo)\\b",
          "desc": "Porsche 911 Carrera (997) 2005-2012, 3.6 (325-345 cv); 997.2 from 2009"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/porsche/911/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/porsche/911/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/porsche-911-manual/k0c174l0"]}
     },
     {
       "enabled": true, "model": "540i", "brand": "BMW", "recheck": true, "match": ["\\b540 ?i\\b"], "none": ["\\bm5\\b|\\be60\\b|\\bf10\\b|\\bg30\\b|xdrive|540 ?xi|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -850,17 +869,19 @@
         {"family": "E39_540", "years": [1997, 2003], "name": "E39 540i", "color": "#C6BBFF", "smg_risk": false, "code": "\\be39\\b",
          "desc": "BMW 540i (E39) 1997-2003, 4.4 V8 (286 cv); 6-speed manual sedans"}
       ],
-      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/bmw-540i-manual/k0c174l0"]}
+      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/bmw-540i-manual/k0c174l0"],
+                  "autotrader": ["https://www.autotrader.ca/cars/kw_bmw-540i"]}
     },
     {
-      "enabled": true, "model": "3 Series (E36)", "brand": "BMW", "recheck": true, "match": ["\\b3(18|23|25|28) ?(i|is|ic|ti)\\b|\\be36\\b"], "none": ["\\bm3\\b|\\be46\\b|\\be90\\b|\\be30\\b|\\bz3\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
+      "enabled": true, "model": "3 Series (E36)", "brand": "BMW", "recheck": true, "match": ["\\b3(18|23|25|28) ?(i|is|ic|ti)\\b|\\be36\\b"], "none": ["\\bm3\\b|\\be46\\b|\\be90\\b|\\be30\\b|\\bz3m?\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
       "bodies": ["coupe", "sedan", "conv", "hatch"],
       "generations": [
         {"family": "E36_3", "years": [1992, 1999], "name": "E36 3 Series", "color": "#CCC2FF", "smg_risk": false, "code": "\\be36\\b",
          "trims": [["328", "328i"], ["325", "325i"], ["323", "323i"], ["318", "318i"]],
          "desc": "BMW 3 Series E36 1992-1999 (not M3): 318i/is/ti, 323i/is, 325i/is, 328i/is"}
       ],
-      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/bmw-e36-manual/k0c174l0"]}
+      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/bmw-e36-manual/k0c174l0"],
+                  "autotrader": ["https://www.autotrader.ca/cars/bmw/3-series/tr_manual"]}
     },
     {
       "enabled": true, "model": "M235i / M240i", "brand": "BMW", "recheck": true, "match": ["\\bm ?2[34]0? ?i\\b|\\bm235 ?i\\b|\\bm240 ?i\\b"], "none": ["xdrive|gran ?coupe|\\bg42\\b|\\bf44\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -873,7 +894,8 @@
          "trims": [["x ?drive", "xDrive"]],
          "desc": "BMW M240i (F22/F23) 2017-2021, 3.0 B58 turbo six (340 cv); 6-speed manual"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/bmw/2-series/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/bmw/2-series/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/bmw-m235i/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/bmw-m240i/k0c174l0"]}
     },
     {
       "enabled": true, "model": "IS300", "brand": "Lexus", "recheck": true, "match": ["\\bis ?300\\b"], "none": ["\\bh\\b ?hybrid|\\bawd\\b|\\bf ?sport\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -882,7 +904,8 @@
         {"family": "IS300_XE10", "years": [2001, 2005], "name": "XE10 IS300", "color": "#DDA49A", "smg_risk": false, "code": "\\bxe10\\b|\\bsxe10\\b|\\bjce10\\b|\\b2jz\\b",
          "desc": "Lexus IS300 (XE10) 2001-2005, 2JZ-GE 3.0 six (218 cv); 5-speed manual 2002-2004"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/lexus/is-300"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/lexus/is-300"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/lexus-is300/k0c174l0"]}
     },
     {
       "enabled": true, "model": "280ZX", "brand": "Datsun", "recheck": true, "match": ["\\b280 ?zx\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -909,7 +932,8 @@
          "trims": [["sport ?tech|tr478245|tr478256", "Sport-tech"], ["raiu", "Raiu Edition"], ["\\bsport\\b|tr478261|tr478255", "Sport"], ["\\bbase\\b", "Base"]],
          "desc": "Subaru WRX (VA) 2015-2021, 2.0 FA20DIT turbo (272 cv)"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/subaru/wrx/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/subaru/wrx/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/subaru-wrx/k0c174l0", "https://www.kijiji.ca/b-cars-trucks/canada/subaru-wrx-manual/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Chevrolet SS", "brand": "Chevrolet", "recheck": true, "match": ["\\bchev(rolet|y)? ss\\b"], "none": ["camaro|impala|cobalt|\\bhhr\\b|silverado|malibu|monte|trailblazer|tahoe|colorado|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -918,7 +942,8 @@
         {"family": "CHEVY_SS", "years": [2014, 2017], "name": "VF Chevrolet SS", "color": "#7CA857", "smg_risk": false,
          "desc": "Chevrolet SS 2014-2017 (Holden VF), 6.2 LS3 V8 (421 cv); 6-speed manual from 2015"}
       ],
-      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/chevrolet-ss-sedan/k0c174l0"]}
+      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/chevrolet-ss-sedan/k0c174l0"],
+                  "autotrader": ["https://www.autotrader.ca/cars/chevrolet/ss"]}
     },
     {
       "enabled": true, "model": "G8 GXP", "brand": "Pontiac", "recheck": true, "match": ["\\bg8\\b", "\\bgxp\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -927,7 +952,8 @@
         {"family": "G8_GXP", "years": [2009, 2009], "name": "G8 GXP", "color": "#84B05F", "smg_risk": false,
          "desc": "Pontiac G8 GXP 2009, 6.2 LS3 V8 (421 cv); 6-speed manual or automatic"}
       ],
-      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/pontiac-g8-gxp/k0c174l0"]}
+      "searches": {"kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/pontiac-g8-gxp/k0c174l0"],
+                  "autotrader": ["https://www.autotrader.ca/cars/pontiac/g8"]}
     },
     {
       "enabled": true, "model": "CTS-V", "brand": "Cadillac", "recheck": true, "match": ["\\bcts ?v\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -937,7 +963,8 @@
          "trims": [["wagon", "Wagon"], ["coupe", "Coupe"]],
          "desc": "Cadillac CTS-V (2nd gen) 2009-2015, 6.2 supercharged LSA V8 (564 cv); 6-speed manual on sedan and coupe"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/cadillac/cts-v"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/cadillac/cts-v"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/cadillac-cts-v/k0c174l0"]}
     },
     {
       "enabled": true, "model": "GR Corolla", "brand": "Toyota", "recheck": true, "match": ["\\bgr ?corolla\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -947,7 +974,8 @@
          "trims": [["morizo|tr478371", "Morizo"], ["circuit", "Circuit"], ["premium|tr485134", "Premium"], ["\\bcore\\b", "Core"]],
          "desc": "Toyota GR Corolla 2023-, 1.6 turbo three-cylinder G16E-GTS (304 cv), GR-Four all-wheel drive, 6-speed manual"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/toyota/gr-corolla"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/toyota/gr-corolla"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/gr-corolla/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Integra", "brand": "Acura", "recheck": true, "match": ["\\bintegra\\b"], "none": ["type ?r\\b|\\bgs ?-?r\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -957,7 +985,8 @@
          "split": [{"match": "type ?s\\b|tr17504\\b", "family": "DE_INTS", "manual_only": true, "name": "DE Integra Type S", "color": "#CD5D8E", "desc": "Acura Integra Type S 2024-, 2.0 turbo (324 cv), 6-speed manual only"}],
          "desc": "Acura Integra (DE) 2023-, 1.5 turbo (203 cv); the 6-speed manual comes with the A-Spec Technology package"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/acura/integra/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/acura/integra/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/acura-integra/k0c174l0"]}
     },
     {
       "enabled": true, "model": "TSX", "brand": "Acura", "recheck": true, "match": ["\\btsx\\b"], "none": ["wagon|\\bv6\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -968,7 +997,8 @@
         {"family": "CU2", "years": [2009, 2014], "name": "CU2 TSX", "color": "#E582AA", "smg_risk": false, "code": "\\bcu2\\b|2nd gen",
          "desc": "Acura TSX (CU2) 2009-2014, 2.4 K24Z3 (204 cv), 6-speed manual"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/acura/tsx/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/acura/tsx/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/acura-tsx-manual/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Challenger", "brand": "Dodge", "recheck": true, "match": ["\\bchallenger\\b"], "none": ["\\bsxt\\b|\\bv6\\b|3\\.6|\\bgt\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -978,7 +1008,8 @@
          "trims": [["hellcat|demon|\\bmt15360", "Hellcat"], ["scat ?pack|\\b392\\b|\\b6[.,]4\\b|srt ?8|\\bsrt\\b|mt1535[89]", "392"], ["\\br[/ ]?t\\b|\\b5[.,]7|shaker|mt15357", "R/T"]],
          "desc": "Dodge Challenger (LC) 2009-2023: 5.7 Hemi R/T, 6.4 392 Scat Pack / SRT, 6.2 supercharged Hellcat; Tremec 6-speed manual"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/dodge/challenger/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/dodge/challenger/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/dodge-challenger-manual/k0c174l0"]}
     },
     {
       "enabled": true, "model": "S4", "brand": "Audi", "recheck": true, "match": ["\\bs4\\b"], "none": ["\\brs ?4\\b|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -993,7 +1024,8 @@
         {"family": "B8_S4", "years": [2010, 2016], "name": "B8 S4", "color": "#74A1A9", "smg_risk": false, "code": "\\bb8(\\.5)?\\b",
          "desc": "Audi S4 (B8 / B8.5) 2010-2016, 3.0 supercharged V6 (333 cv), quattro"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/audi/s4/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/audi/s4/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/audi-s4-manual/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Eclipse", "brand": "Mitsubishi", "recheck": true, "match": ["\\beclipse\\b"], "none": ["cross|\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -1003,7 +1035,8 @@
          "need": "\\bgs ?-?t\\b|\\bgsx\\b|turbo",
          "desc": "Mitsubishi Eclipse 2G GS-T / GSX 1995-1999, 2.0 turbo 4G63T (213 cv); GSX all-wheel drive"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/mitsubishi/eclipse/tr_manual"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/mitsubishi/eclipse/tr_manual"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/mitsubishi-eclipse-manual/k0c174l0"]}
     },
     {
       "enabled": true, "model": "Elise", "brand": "Lotus", "recheck": true, "match": ["\\belise\\b"], "none": ["\\bwanted\\b|\\bwtb\\b|\\bbuying\\b|parting|part ?out|parts ?car|\\bshell\\b|rolling ?chassis|\\broller\\b|\\bpecas\\b|sucata"],
@@ -1012,7 +1045,8 @@
         {"family": "ELISE_S2", "manual_only": true, "years": [2005, 2011], "name": "S2 Elise", "color": "#9EE1AB", "smg_risk": false,
          "desc": "Lotus Elise (S2, US/Canada) 2005-2011, Toyota 1.8 2ZZ (192 cv; 221 cv supercharged SC), 6-speed manual"}
       ],
-      "searches": {"autotrader": ["https://www.autotrader.ca/cars/lotus/elise"]}
+      "searches": {"autotrader": ["https://www.autotrader.ca/cars/lotus/elise"],
+                  "kijiji": ["https://www.kijiji.ca/b-cars-trucks/canada/lotus-elise/k0c174l0"]}
     }
   ]
 }

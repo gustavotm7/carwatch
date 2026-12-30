@@ -188,12 +188,25 @@ def test_saved_flags_are_read_again():
     assert rows[0]["green_flags"] == "No accidents stated"
 
 
+def test_a_recorded_accident_however_it_is_written():
+    """30 Dec 2026: a Cooper S "com sinistro no documento" had no warning; only "leilao" was looked for after com / possui."""
+    cc = load("br")
+    for t in ("VEICULO COM SINISTRO NO DOCUMENTOE E NO  LAUDO CAUTELAR", "documentação ok ℹ️ possui sinistro 💰 R$ 80.000,00", "Consta sinistro no documento", "veículo com sinistro informado.", "**Proveniente de leião/sinistro**",
+              "Honda Civic, sinistro recuperado", "veículo proveniente de leilão!", "teve um leve sinistro na traseira"):
+        assert "Accident mentioned" in cc.flags_of(t)[0], t
+    for t in ("sem sinistro", "Não possui sinistro", "nunca teve sinistro", "livres de sinistro, financiamentos com ou sem entrada", "Leilão ou sinistro: Não", "s/ enchente, sem leilão e sinistro", "Não trabalhamos com veículos com sinistro", "O leão da Peugeot"):
+        assert "Accident mentioned" not in cc.flags_of(t)[0], t
+    assert cc.flags_of("Laudo cautelar aprovado com apontamento")[1] == "" and cc.flags_of('laudo cautelar aprovado com "apontamento" em razão de: painel traseiro recuperado')[1] == ""
+    assert cc.flags_of("Laudo cautelar aprovado, com garantia")[1] == "Inspection approved"
+    assert load("ca").flags_of("Clutch is a little slippery and may need replacing")[0] == "Clutch slipping"
+
+
 def test_an_ad_that_is_something_else_comes_off():
     cc = load("br")
     ad = lambda fam, note, desc, src="napista": {"status": "active", "family": fam, "note": note, "desc": desc, "source": src, "body": "hatch", "trim": "", "gen": "", "name": ""}
     rows = [ad("PUNTO_TJET", "2015 Fiat Punto 1.4 16v Turbo T Jet", "PUNTO 1.4 ATRACTIVE SUPER CONSERVADO!!!"), ad("PUNTO_TJET", "2014 Fiat Punto T Jet", "Punto T-Jet impecável, único dono"),
             ad("MONZA", "1989 Chevrolet Monza 2.0 Sl E", "RARIDADE NA ÁREA! CHEVETTE SL 1.6 1989!"), ad("CHEVETTE", "1981 Chevrolet Chevette Sl", "Chevette SL 1981, pistões forjados de Monza 1.8"),
-            ad("FB_SI", "2015 Honda Civic Sedan Si 2.0 16v 192cv 4p", "Honda Civic Sedan LXS 1.8 Flex 16V Manual 2014/2015")]
+            ad("FG4_SI", "2015 Honda Civic Sedan Si 2.0 16v 192cv 4p", "Honda Civic Sedan LXS 1.8 Flex 16V Manual 2014/2015")]
     out = cc.drop_by_text(rows)
     assert [r["status"] for r in rows] == ["skip", "active", "skip", "active", "active"] and len(out) == 3
     assert (rows[4]["family"], rows[4]["trim"]) == ("FB", "LXS")                                    # the Si it isn't

@@ -913,13 +913,14 @@ def drop_by_text(rows):
     """Ads whose own words say they are something else come off the list: a wanted ad, a hardtop sold alone, a "Punto
     T-Jet" whose text describes a Punto Attractive (dealers pick the wrong version from the site's list). 'none_desc' looks
     in the whole text, 'none_text' where the seller names the car, at its start. A version that belongs to a tracked
-    model goes back to it: a "Civic Si" described as an LXS is an LXS. 'other_models': the maker's other cars, which count
+    model goes back to it ('back_to' when it isn't that car's split): a "Civic Si" described as an LXS is an LXS. 'other_models': the maker's other cars, which count
     only when the text doesn't name this one (a Chevette with Monza pistons is a Chevette). -> [(row, why)]."""
     pats, owners = {}, {}
     for m in MODELS:
         for g in m["generations"]:
             for x in [g] + g.get("split", []):
-                pats[x["family"]] = (m, m.get("none_desc") or [], x.get("none_text"), g if x is not g else None)
+                back = g if x is not g else next((o for o in m["generations"] if o["family"] == x.get("back_to")), None)
+                pats[x["family"]] = (m, m.get("none_desc") or [], x.get("none_text"), back)
                 owners.setdefault(x["family"], []).append(m)
     out = []
     for r in rows:
@@ -992,7 +993,7 @@ def page_photos(row, html, info):
         out = [u for u in info.get("images") or [] if isinstance(u, str) and u.startswith("https://")
                and IMG_URL.search(u) and u != row["url"]]
         if row["source"] == "kijiji":                   # one size for all, as the first photo is stored
-            out = [u.split("?")[0] + "?rule=kijijica-960-jpg" if "media.kijiji.ca" in u else u for u in out]
+            out = kijiji_gallery(html, id_key(row)) or [u.split("?")[0] + "?rule=kijijica-960-jpg" if "media.kijiji.ca" in u else u for u in out]
     return list(dict.fromkeys(out))
 
 
@@ -1222,7 +1223,9 @@ def refresh_existing(sess, rows, today, stats, new_waiting=False):
             for k in ("place", "geo", "vin"):
                 if seen.get(k) and row["source"] in ITEMS:
                     row[k] = seen[k]
-            if seen.get("photos") and not row.get("photo_more"):
+            if seen.get("photos") and row["source"] == "kijiji":
+                row["photo_id"] = seen["photos"][0]      # the whole gallery, as it is today
+            if seen.get("photos") and (not row.get("photo_more") or row["source"] == "kijiji"):
                 set_photos(row, seen["photos"], complete=row["source"] != "napista" and not seen.get("one_photo"))
             stats["seen_in_search"] = stats.get("seen_in_search", 0) + 1
             seen_by[row["source"]] = seen_by.get(row["source"], 0) + 1
@@ -1362,6 +1365,14 @@ def bodies_apart(sess, base):
     return out
 
 
+def plain_auto(key, it):
+    """Kijiji's field says automatic, on a car wanted as a manual, and neither the title nor the first words say otherwise
+    (30 Dec 2026: one manual in 306 had the field wrong, and said "6-Speed Manual" there)."""
+    slug, fam = ad_slug(it["source"], it["url"]), family_of(key, it["year"], it["title"])
+    return it.get("gear") == "Automatic" and fam not in ALLOW_AUTO and classify_trans(
+        fam, it["gear"], it.get("opening") or "", f'{it["title"]} {slug}', version_in(fam, it["title"], slug, it["year"])) == "a"
+
+
 def search_ids(sess, known, stats):
     found = {}
     SEARCH_ORDER.clear()
@@ -1399,8 +1410,9 @@ def search_ids(sess, known, stats):
                             seen_here.add(lid)
                             SEARCH_ORDER.setdefault(base, []).append(lid)
                         SEARCH_LISTED.add(lid)
-                        if not detect_key(it["title"], ad_slug(source, it["url"]), it["year"], text=it.get("desc") or it.get("opening") or ""):
-                            stats["prefiltered"] = stats.get("prefiltered", 0) + (lid not in known)       # another car: not opened
+                        key = detect_key(it["title"], ad_slug(source, it["url"]), it["year"], text=it.get("desc") or it.get("opening") or "")
+                        if not key or source == "kijiji" and lid not in known and plain_auto(key, it):
+                            stats["prefiltered"] = stats.get("prefiltered", 0) + (lid not in known)       # another car, or an automatic: not opened
                             continue
                         SEARCH_SEEN[lid] = it
                         if lid not in known:

@@ -335,10 +335,12 @@ const tests = {
     await p.evaluate(() => { addKept({site: "webmotors", url: "https://www.webmotors.com.br/comprar/honda/civic/20-si-16v-gasolina-4p-manual/4-portas/2007-2008/83000001", name: "FA5 Civic Si", year: 2008, km: 163000, price: 85000, gear: "m"}); return checkUp(); });
     assert.match(await box(), /O CarWatch procura este anúncio na lista diária/);            // newer than today's list, perhaps
     up = {read: day(1), days: {"2026-10-20": "1 2"}}; await p.reload(); await p.waitForSelector("#list .card"); await p.evaluate("checkUp()");
+    assert.match(await box(), /O CarWatch procura este anúncio na lista diária/);            // read early, that list may still be the day before's
+    up = {read: day(2), days: {"2026-10-20": "1 2"}}; await p.reload(); await p.waitForSelector("#list .card"); await p.evaluate("checkUp()");
     assert.match(await box(), /Não está na lista do Webmotors de/); assert.equal(await p.evaluate("goneKept().length"), 0);
-    up = {read: day(2), days: {"2026-10-20": "1 2 83000001"}}; await p.reload(); await p.waitForSelector("#list .card"); await p.evaluate("checkUp()");
+    up = {read: day(3), days: {"2026-10-20": "1 2 83000001"}}; await p.reload(); await p.waitForSelector("#list .card"); await p.evaluate("checkUp()");
     assert.match(await box(), /No ar no Webmotors em/);
-    up = {read: day(3), days: {"2026-10-20": "1 2"}}; await p.reload(); await p.waitForSelector("#list .visit");
+    up = {read: day(4), days: {"2026-10-20": "1 2"}}; await p.reload(); await p.waitForSelector("#list .visit");
     assert.equal(await p.evaluate("goneKept().length"), 1);
     await p.done();
   },

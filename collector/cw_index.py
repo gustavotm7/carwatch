@@ -28,6 +28,7 @@ import car_collector as cc
 INDEX_FILE = "webmotors.json"
 UP_FILE = "webmotors_up.json"
 UP = {}                                            # ad number -> day it was posted, from this run's reading
+FILES = {}                                         # make -> how many ads its file had, of any car
 INDEX_BASE = "https://www.webmotors.com.br/comprar/"
 INDEX_DAYS = 180                                   # an ad posted longer ago is probably forgotten: left out
 AUTO_WORDS = re.compile(r"\b(automatico|automatizad\w*|steptronic|tiptronic|selectshift|powershift|multitronic|\w*tronic|dkg|dct|dsg|pdk|cvt|"
@@ -55,15 +56,20 @@ def read_address(path):
     return (p[0], p[1], p[2], int(m[1]), p[-1]) if m else None
 
 
+def makes():
+    """The makes on the car list, as Webmotors' files spell them."""
+    return {cc._slug(m.get("make") or m["brand"]) for m in cc.MODELS} | {cc._slug(m["brand"]) for m in cc.MODELS}
+
+
 def webmotors(site, base):
     """Reader for take_sites: the tracked cars in the index. Any make's file failing fails the whole reading, so that
     a gap in it can't look like cars that were sold."""
-    makes = {cc._slug(m.get("make") or m["brand"]) for m in cc.MODELS} | {cc._slug(m["brand"]) for m in cc.MODELS}
-    files = [f for f in cc.locs(site.ask(base).text) if cc._slug(unquote(f.rsplit("DA-index-", 1)[-1].split(".xml")[0])) in makes]
+    ours = makes()
+    files = [f for f in cc.locs(site.ask(base).text) if cc._slug(unquote(f.rsplit("DA-index-", 1)[-1].split(".xml")[0])) in ours]
     if not files:
         raise ValueError("no lists of ads in the index")
     oldest = (dt.date.today() - dt.timedelta(days=INDEX_DAYS)).isoformat()
-    out, up, cars = [], {}, {}                         # cars: what each kind of address is, worked out once
+    out, up, cars, sizes = [], {}, {}, {}              # cars: what each kind of address is, worked out once
 
     def car_of(make, model, version, year):
         words = version_words(version)
@@ -78,6 +84,7 @@ def webmotors(site, base):
     for f in files:
         raw = site.ask(f).content
         text = (gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).decode("utf-8", "replace")
+        sizes[cc._slug(unquote(f.rsplit("DA-index-", 1)[-1].split(".xml")[0]))] = text.count("<loc>")
         for url, day in re.findall(r"<loc>\s*(.*?)\s*</loc>\s*<lastmod>\s*(\d{4}-\d\d-\d\d)", text):
             ad = read_address(url.split("/comprar/")[-1])
             if not ad:
@@ -93,8 +100,9 @@ def webmotors(site, base):
                 continue
             out.append({"id": number, "family": fam, "name": name, "year": year, "version": version_text(version),
                         "trans": "a" if auto else "m", "path": url.split("/comprar/")[-1], "updated": day})
-    UP.clear()
-    UP.update(up)
+    for kept, new in ((UP, up), (FILES, sizes)):
+        kept.clear()
+        kept.update(new)
     return out
 
 
@@ -125,8 +133,24 @@ def update_index(ads, today):
     return data
 
 
+def check_files(today):
+    """One make's file cut short would look like all of its cars sold: such a reading is not believed (for three days at
+    most: by then it is how the site is)."""
+    try:
+        with open(os.path.join(cc.DATA_DIR, UP_FILE), encoding="utf-8") as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        return
+    if (dt.date.fromisoformat(today) - dt.date.fromisoformat(old["read"])).days > 3:
+        return
+    for make, was in (old.get("files") or {}).items():
+        if make in makes() and was >= 20 and FILES.get(make, 0) < was / 2:
+            raise ValueError(f"the index of {make} fell from {was} ads to {FILES.get(make, 0)}: last reading kept")
+
+
 def take_index(ads, stats, today):
     """After the sites were read: stores the reading and counts what is new."""
+    check_files(today)
     data = update_index(ads, today)                    # raises when the reading isn't believed: the other list stays too
     save_up(today)
     stats["index"], stats["index_new"] = len(data["ads"]), sum(a["first"] == today for a in data["ads"])
@@ -139,7 +163,7 @@ def save_up(today):
         days.setdefault(day, []).append(number)
     if days:
         with open(os.path.join(cc.DATA_DIR, UP_FILE), "w", encoding="utf-8") as f:
-            f.write(f'{{"read": "{today}", "days": {{\n' + ",\n".join(f'"{d}": "{" ".join(sorted(n))}"' for d, n in sorted(days.items())) + "\n}}\n")
+            f.write(f'{{"read": "{today}", "files": {json.dumps(dict(sorted(FILES.items())))}, "days": {{\n' + ",\n".join(f'"{d}": "{" ".join(sorted(n))}"' for d, n in sorted(days.items())) + "\n}}\n")
 
 
 def index_lines(today):
@@ -178,4 +202,4 @@ def export_up(path):
 
 cc.READERS["webmotors"] = webmotors
 
-__all__ = ["AUTO_WORDS", "INDEX_DAYS", "UP", "export_index", "export_up", "index_lines", "load_index", "read_address", "save_up", "take_index", "update_index", "version_text", "version_words", "webmotors"]
+__all__ = ["AUTO_WORDS", "FILES", "INDEX_DAYS", "UP", "check_files", "export_index", "export_up", "index_lines", "load_index", "read_address", "save_up", "take_index", "update_index", "version_text", "version_words", "webmotors"]

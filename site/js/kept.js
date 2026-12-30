@@ -71,10 +71,10 @@ async function checkUp() {
   const now = mineAds().map(k => {
     const n = adNumber(k), posted = up.day.get(n);
     if (!n || up.read === k.checked && !!posted === !k.gone) return k;
-    // Seen there before and missing from a newer whole list: gone. Never seen there: too new for that day's list, or, on a
-    // later day's, an ad it can't follow (sold at once, another address): the details say so.
+    // Seen there before and missing from a newer whole list: gone. Never seen there: too new for that list, which may be the
+    // site's of the day before, or, two days later, an ad it can't follow (sold at once, another address): the details say so.
     const out = posted ? {...k, checked: up.read, up: up.read, posted, gone: "", missed: "", told: false} : k.up && up.all && up.read > k.up ? {...k, checked: up.read, gone: k.gone || up.read}
-      : {...k, checked: up.read, missed: !k.up && up.all && up.read > String(k.added || "").slice(0, 10) ? up.read : ""};
+      : {...k, checked: up.read, missed: !k.up && up.all && asDate(up.read) - asDate(String(k.added || up.read).slice(0, 10)) > DAY ? up.read : ""};
     if (out.gone !== k.gone || out.posted !== k.posted || out.up !== k.up || out.missed !== (k.missed || "")) moved = true;
     return out;
   });

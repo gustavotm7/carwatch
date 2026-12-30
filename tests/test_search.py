@@ -38,6 +38,7 @@ def kj_ad(n, title="2013 Subaru WRX STI 6 speed", year="2013", cents=2500000, km
     at = {"caryear": year, "carmileageinkms": km, "cartransmission": gear, "carbodytype": kw.get("body", "sedan"), "forsaleby": kw.get("by", "ownr")}
     return {"id": str(n), "title": title, "url": f"https://www.kijiji.ca/v-cars-trucks/ottawa/2013-subaru-wrx-sti/{n}", "description": text, "activationDate": when,
             "price": {"type": "FIXED", "amount": cents} if cents else {"type": "CONTACT"},
+            "imageUrls": [f"https://media.kijiji.ca/api/v1/ca-prod-fsbo-ads/images/{n}/{n}-photo{i}?rule=kijijica-200-jpg" for i in range(kw.get("photos", 0))],
             "attributes": {"all": [{"canonicalName": k, "canonicalValues": [v]} for k, v in at.items()]}, "location": {"name": "Ottawa"}}
 
 
@@ -388,6 +389,29 @@ def test_kijiji_says_the_gearbox_in_its_results(cc, monkeypatch):
     ads = [kj_ad(i, title="2013 Hyundai Genesis Coupe", text="Selling my car. ...") for i in (1, 2)]
     web, _, _ = run(cc, monkeypatch, {"/b-cars": kj_page(ads)}, rows, [("kijiji", base)])
     assert [(r["trans"], r["gear"]) for r in rows] == [("m", "Manual"), ("a", "Manual")] and not [u for u in web.asked if "/v-cars" in u]
+
+
+def test_kijijis_whole_gallery(cc, monkeypatch):
+    """The ad's structured data names four photos; the search page and the ad's own data have them all."""
+    base, row = "https://www.kijiji.ca/b-cars-trucks/canada/subaru-wrx-sti/k0c174l0", {**{c: "" for c in cc.COLS}, "listing_id": "kijiji:1", "source": "kijiji", "family": "STI_GR", "name": "GV WRX STI", "year": "2013", "price": "25000",
+        "km": "90500", "trans": "m", "body": "sedan", "status": "active", "url": kj_ad(1)["url"], "desc": "Selling my car. ...", "first_seen": "2026-12-20", "last_seen": "2026-12-23", "page_read": "2026-12-20", "note": "2013 Subaru WRX STI",
+        "photo_id": "https://media.kijiji.ca/old/1?rule=kijijica-960-jpg", "photo_more": "https://media.kijiji.ca/old/{}?rule=kijijica-960-jpg 2 3 4"}
+    web, _, _ = run(cc, monkeypatch, {"/b-cars": kj_page([kj_ad(1, photos=20)])}, [row], [("kijiji", base)])
+    more = cc.unpack_photos(row["photo_more"])
+    assert row["photo_id"].endswith("/1-photo0?rule=kijijica-960-jpg") and len(more) == cc.MAX_PHOTOS - 1 and more[0].endswith("/1-photo1?rule=kijijica-960-jpg")
+    assert not [u for u in web.asked if "/v-cars" in u]
+    four = [f"https://media.kijiji.ca/api/v1/ca-prod-fsbo-ads/images/1/1-photo{i}?rule=kijijica-640-webp" for i in range(4)]       # opened again: not back to four
+    assert len(cc.page_photos(row, kj_page([kj_ad(1, photos=7)]), {"images": four})) == 7 and len(cc.page_photos(row, "<html></html>", {"images": four})) == 4
+
+
+def test_a_plain_automatic_on_kijiji_is_not_opened(cc, monkeypatch):
+    """The wider searches list every WRX: an automatic is told from the search page; one whose own words say manual is opened."""
+    ad = lambda n, title, year="2018", gear="2", text="Selling my car.": {**kj_ad(n, title=title, year=year, gear=gear, text=text), "url": f"https://www.kijiji.ca/v-cars-trucks/ottawa/2018-subaru-wrx/{n}"}
+    ads = [ad(1, "2018 Subaru WRX Sport"), ad(2, "2018 Subaru WRX 6-speed manual"), ad(3, "2018 Subaru WRX Sport", text="Manual transmission, one owner."),
+           ad(4, "2018 Subaru WRX", gear="1"), ad(5, "2018 Subaru WRX", gear=""), ad(6, "2014 Honda Civic LX sedan", year="2014")]
+    web, stats, _ = run(cc, monkeypatch, {"/b-cars": kj_page(ads)}, [], [("kijiji", "https://www.kijiji.ca/b-cars-trucks/canada/subaru-wrx/k0c174l0")])
+    assert sorted(u.rsplit("/", 1)[1] for u in web.asked if "/v-cars" in u) == ["2", "3", "4", "5", "6"]              # not 1; the Civic is wanted as an automatic, too
+    assert stats["prefiltered"] == 1
 
 
 def test_the_opening_of_a_kijiji_text(cc):

@@ -55,6 +55,11 @@ HAND = {
         ("MINI COOPER S 1.6 TURBO", 2012, "Hatch", ("R56_S", "R56", "hatch")),
         ("Mini Cooper S Cabrio 1.6 Aut.", 2013, "Conversível", ("R56_S", "R57", "conv")),
         ("Mini Cooper S 1.6", 2009, "Hatch", None),                               # N14: not tracked
+        ("Mini Cooper Cabrio S 1.6 Aut.", 2011, "Conversível", ("R56_S", "R57", "conv")),       # NaPista, December 2026: read as the 1.6
+        ("MINI Cooper Cabrio Cooper  S 1.6 (Aut) Conversível", 2013, "Conversível", ("R56_S", "R57", "conv")),
+        ("MINI Cooper Cabrio Cooper  1.6 (Aut)", 2012, "Conversível", ("R56_COOPER", "R57", "conv")),
+        ("Mini Cooper SE Sport Elétrico 2P", 2011, "", None),                      # Chaves na Mao: a dealer's wrong version, no way to tell which car
+        ("Mini Cooper 1.6 R56", 2010, "Hatch", None),                             # the older N12 engine, whatever chassis it names
         ("Mini Cooper S Countryman ALL4", 2012, "", None),
         ("Mini Cooper S Coupe", 2012, "Cupê", None),
         ("MINI COOPER John Works 1.6 Aut.", 2013, "", ("R56_JCW", "R56", "hatch")),   # FIPE's naming
@@ -92,15 +97,14 @@ def test_hand_picked(country, title, year, body, want):
 
 
 # Saved ads that the current car list now places elsewhere on purpose, by family: checked by hand, see BACKLOG.
-KNOWN_MOVED = {
-    "br": {"FB_SI"},      # 2014-2015 Civic Si coupes saved as FB_SI before FG4_SI took them (resync keeps both)
-}
+KNOWN_MOVED = {}
 # Single ads a new rule moves on purpose, until the next run saves them where they belong: (family, title or address, new
 # family, None when it leaves the list)
 STI = re.compile(r"va2673(?!\d)|sti2-5")
 MOVING = {
     "br": [("R56_COOPER", re.compile(r"Cooper 1\.6 S\b"), "R56_S"),      # 24 Dec 2026: Mobiauto's "Cooper 1.6 S Exclusive"
-           ("EVOX", re.compile(r"\bL200\b"), None)],                    # a pickup, the "L200 3.2 Evolution"
+           ("EVOX", re.compile(r"\bL200\b"), None),                    # a pickup, the "L200 3.2 Evolution"
+           ("FB_SI", re.compile(r"\bSi\b"), "FG4_SI")],                  # 30 Dec 2026: one 9th-generation Si coupe, not two
     "ca": [("WRX_VA", STI, "STI_VA"), ("WRX_GR", STI, "STI_GR"), ("STI_GD", re.compile(r"\bwagon\b", re.I), "STI_GD")],
 }
 
