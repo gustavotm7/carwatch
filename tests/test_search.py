@@ -163,6 +163,14 @@ def test_when_the_page_carries_no_data(cc, monkeypatch):
     assert list(found) == [UID.format(1)] and not cc.SEARCH_SEEN and len(web.asked) <= 6
 
 
+def test_an_empty_search_suggests_other_cars(cc, monkeypatch):
+    """30 Dec 2026: 55 trucks and SUVs opened in a day, from the "you may also like" under searches with no result."""
+    links = "".join(f'<a href="https://www.autotrader.ca/offers/gmc-sierra-2500hd-{UID.format(n)}">x</a>' for n in range(20))
+    monkeypatch.setattr(cc, "SEARCHES", [("autotrader", "https://www.autotrader.ca/cars/chevrolet/ss")])
+    web, stats = Web({"/chevrolet/ss": at_page([], pages=0).replace("</html>", links + "</html>")}), new_stats()
+    assert cc.search_ids(web, set(), stats) == {} and stats["searches"][0][2] == 0 and len(web.asked) == 1
+
+
 def test_kijiji(cc, monkeypatch):
     """Known ads are confirmed from the search page; new ones are opened (it cuts the text); a rewritten text is read again."""
     base = "https://www.kijiji.ca/b-cars-trucks/canada/subaru-wrx-sti/k0c174l0"
@@ -402,6 +410,22 @@ def test_kijijis_whole_gallery(cc, monkeypatch):
     assert not [u for u in web.asked if "/v-cars" in u]
     four = [f"https://media.kijiji.ca/api/v1/ca-prod-fsbo-ads/images/1/1-photo{i}?rule=kijijica-640-webp" for i in range(4)]       # opened again: not back to four
     assert len(cc.page_photos(row, kj_page([kj_ad(1, photos=7)]), {"images": four})) == 7 and len(cc.page_photos(row, "<html></html>", {"images": four})) == 4
+
+
+def test_ads_that_only_look_for_sale(cc, monkeypatch):
+    """30 Dec 2026: ten Chaves na Mao ads whose page said "vendido" far below its menus, two on Kijiji whose seller took the price
+    away (a Civic at $2,000 for four weeks), one on CarPages nobody could confirm since November: all still on the list."""
+    row = lambda lid, src, url, **kw: {**{c: "" for c in cc.COLS}, "listing_id": lid, "source": src, "family": "STI_GR", "name": "GV WRX STI", "year": "2013", "price": "25000", "km": "90500", "trans": "m", "body": "sedan",
+                                       "status": "active", "url": url, "first_seen": "2026-11-10", "last_seen": "2026-12-23", "verified": "2026-12-23", "note": "2013 Subaru WRX STI", **kw}
+    sold = row("chavesnamao:9245988", "chavesnamao", "https://www.chavesnamao.com.br/carro/pr-curitiba/porsche-boxster-2008/id-9245988/")
+    asks = row("kijiji:1", "kijiji", kj_ad(1)["url"])
+    pages = {"id-9245988": "<title>Porsche Boxster 2008 | Chaves na Mão</title><p>" + "Imóveis Aluguel " * 900 + "</p><p>O veículo desta página foi vendido ou está indisponível.</p>", "/v-cars": kj_page([kj_ad(1, cents=None)])}
+    web, stats, _ = run(cc, monkeypatch, pages, [sold, asks], [])
+    assert sold["status"] == "gone" and stats["gone"] == 1
+    assert (asks["status"], asks["price"], asks["red_flags"], asks["verified"]) == ("active", "25000", "Price hidden", TODAY)
+    ago = lambda n: (dt.date.fromisoformat(TODAY) - dt.timedelta(days=n)).isoformat()
+    rows = [row("carpages:1", "carpages", "https://x/1", verified=ago(42)), row("kijiji:2", "kijiji", "https://x/2", verified=ago(14)), row("kijiji:3", "kijiji", "https://x/3", verified=""), row("kijiji:4", "kijiji", "https://x/4", verified=ago(42), status="gone")]
+    assert cc.set_aside(rows, TODAY) == 1 and [r["status"] for r in rows] == ["unverified", "active", "active", "gone"]
 
 
 def test_a_plain_automatic_on_kijiji_is_not_opened(cc, monkeypatch):

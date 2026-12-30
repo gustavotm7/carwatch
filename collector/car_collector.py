@@ -1042,6 +1042,8 @@ def set_photos(row, photos, complete=True):
 GONE_TEXT = re.compile(r"no longer available|has been sold|listing (?:has )?(?:expired|been removed)|"
                        r"ad (?:is no longer|has been deleted)|n.est plus disponible|annonce (?:a expir|est expir)|"
                        r"P\u00e1gina n\u00e3o encontrada|posting has (?:been deleted|expired)", re.I)
+SOLD_PAGE = re.compile(r"ve\u00edculo desta p\u00e1gina foi vendido", re.I)      # Chaves na Mao, far below its menus
+STALE_DAYS = 14                                    # an ad nobody could confirm for this long isn't shown as for sale
 
 
 def same_odometer(row, km):
@@ -1070,8 +1072,10 @@ def check_listing(sess, row):
     info = parse_listing(r.text)
     if info.get("status") and info["status"].upper() not in ("PUBLISHED", "ACTIVE", "ONLINE"):
         return "gone", f"ad status {info['status']}"
-    if GONE_TEXT.search(info.get("text", "")[:6000]) and info.get("price") is None:
+    if info.get("price") is None and (GONE_TEXT.search(info.get("text", "")[:6000]) or SOLD_PAGE.search(info.get("text", ""))):
         return "gone", "page says the listing is no longer available"
+    if info.get("price") is None and row["source"] == "kijiji" and kijiji_no_price(r.text, id_key(row)):
+        info["price"] = 0                                # still for sale, "please contact": the last price stays, with a warning
     if info.get("price") is None:
         return "fail", "could not read the price from the page"
     if info.get("km") and row["km"] and not same_odometer(row, info["km"]):
@@ -1182,6 +1186,15 @@ SKIP_SOURCES = set()
 
 def _days_ago(today, n):
     return (d(today) - dt.timedelta(days=n)).isoformat()
+
+
+def set_aside(rows, today):
+    """Ads no site confirmed for two weeks (a site that stopped answering, a page nobody can read) leave the list until one
+    does: they would pass for cars still for sale at that price. -> how many."""
+    old = [r for r in rows if r["status"] == "active" and d(r.get("verified")) and (d(today) - d(r["verified"])).days > STALE_DAYS]
+    for r in old:
+        r["status"] = "unverified"
+    return len(old)
 
 
 def refresh_existing(sess, rows, today, stats, new_waiting=False):
@@ -1401,7 +1414,7 @@ def search_ids(sess, known, stats):
             read = True
             if source in ITEMS:
                 items, n_pages = ITEMS[source](r.text)
-                if items or pages:
+                if items or pages or n_pages:            # with its data, an empty search is empty: the links on it are other cars, suggested
                     pages = max(pages or 1, n_pages or 1)
                     for it in items:
                         lid = make_id(source, it["key"])
@@ -2430,6 +2443,9 @@ def run(args):
         # photos last: a gallery waits a day, a re-check or a new ad should not
         stats["photos_read"] = read_photos(sess, rows + new_rows, today.isoformat())
         stats["minutes"] = (round((t1 - t0) / 60), round((t2 - t1) / 60), round((time.time() - t2) / 60))
+        n_old = set_aside(rows, today.isoformat())
+        if n_old:
+            print(f"{n_old} ads not confirmed for {STALE_DAYS} days: off the list until they are", flush=True)
         for r in rows + new_rows:
             apply_split(r)
         resync_versions(rows + new_rows)

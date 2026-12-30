@@ -101,6 +101,11 @@ What was decided and why, newest first. Change a rule here before changing the c
 - **"Com sinistro" counts like "com leilão".** A 2013 Cooper S "com sinistro no documento" had no warning: after com, possui or consta
   only leilão was looked for. Five ads on the list said it. Both kinds ask 11% less than a clean car (39 and 8 ads), so they share the
   one warning. "Laudo aprovado com apontamento" no longer earns the good sign.
+- **Ads that only look for sale.** Chaves na Mao answers a sold car's address with "O veículo desta página foi vendido", far below its
+  menus: ten such ads had stayed on the list for up to a week. A Kijiji seller who takes the price away ("please contact") leaves the last
+  one with a "Price hidden" warning; it used to pass for today's price (a Civic at $2,000 for four weeks). And an ad no site
+  confirmed for two weeks leaves the list until one does (one from CarPages, unseen since 18 November).
+- **An empty Autotrader search is empty.** Its page suggests other cars: 55 trucks and SUVs were opened for nothing in a day.
 - **The first day of a search is not news.** A search added for a car brings all its ads at once (65 WRXs): only the ones the site
   dates within three days send an alert.
 
