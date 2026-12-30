@@ -98,6 +98,9 @@ What was decided and why, newest first. Change a rule here before changing the c
   for a four-cylinder GLS. A Z3 named "E36 Z3M" is not an E36, and a "Cooper Cabrio S" is a Cooper S.
 - **The Webmotors list is believed make by make.** If one make's file comes out under half its size, the reading is dropped (for
   three days at most): an empty Mini file would have marked every pasted Mini as sold.
+- **"Com sinistro" counts like "com leilão".** A 2013 Cooper S "com sinistro no documento" had no warning: after com, possui or consta
+  only leilão was looked for. Five ads on the list said it. Both kinds ask 11% less than a clean car (39 and 8 ads), so they share the
+  one warning. "Laudo aprovado com apontamento" no longer earns the good sign.
 - **The first day of a search is not news.** A search added for a car brings all its ads at once (65 WRXs): only the ones the site
   dates within three days send an alert.
 

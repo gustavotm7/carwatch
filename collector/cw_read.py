@@ -44,7 +44,7 @@ def seller_text(desc):
 NEGATOR = re.compile(
     r"\b(?:no|non|zero|without|free of|free from|nor|none|nothing|except|never|not(?! (?:inspected|certified|safetied|e-?tested))|isn'?t|hasn'?t|haven'?t|doesn'?t|minimal|very little|almost no|clean"
     r"|nao (?:possui|tem|consta|constam|ha|teve|houve|foi|e|eh|sao|(?:se trata|trata-?se)(?: de(?: um)? (?:veiculo|carro)s?)?|vendemos|trabalhamos|trabalhos|trabalha|compramos|pegamos|aceitamos|temos)(?: com)?"
-    r"|nao|naot|sem|nunca|nem|nenhum\w*|jamais|livre de|isent[oa] de|zero|combat\w*"
+    r"|nao|naot|sem|nunca|nem|nenhum\w*|jamais|livres? de|isent[oa]s? de|zero|combat\w*"
     r"|pas|aucune?s?|sans|ni|tres peu)\b"
     # ... with nothing in between that starts another statement
     r"(?:(?!\b(?:has|have|had|but|needs?|some|minor|will|is|are|was|possui|consta|tem|mas|porem|apenas|mais|presence|un peu|had an?)\b"
@@ -74,7 +74,8 @@ RED = {
         r"|\baccidents? (?:history for|repaired|reported|in (?:19|20)\d\d)|\b(?:collision|accident|insurance|minor|small) claims?\b|\bclaims? (?:of|totall?ing|for) \$ ?\d"
         r"|\bhit (?:a|the) (?:guard|curb|deer|pole)|\b(?:front|rear|side|body|hail|flood|water|frame|structural)(?: \w+)? damaged?\b|\baccidente?e?s?\b(?= (?:en|a l|sur|repare))"
         # Brazil: auctions and insurance write-offs
-        r"|\b(?:passagem|historico|registros?|procedencia) (?:por|de|em|com) (?:leil|sinistr|seguradora)|\b(?:possui|consta|tem|com|de|teve) leil(?:ao|oes)\b"
+        r"|\b(?:passagem|historico|registros?|procedencia) (?:por|de|em|com) (?:leil|sinistr|seguradora)|\b(?:possui|consta|tem|com|de|teve) leil?(?:ao|oes)\b"
+        r"|\b(?:possui|consta|tem|com|teve|houve|apresenta) (?:um |leve |pequeno |algum ){0,2}sinistros?\b|\bsinistro (?:(?:no|em|na) (?:doc|crlv|laudo)|informado|registrado|recuperad)|\bproveniente de (?:leil?ao|sinistr|seguradora)"
         r"|\bleilao (?:de |da )?(?:financeira|seguradora|financiamento|banco|media|pequena|grande|recuperad)|\bsinistrad[oa]s?\b"
         r"|\brecuperad[oa]s? (?:de |do )?(?:sinistro|leilao|seguradora|financeira)|\bchassis? remarcad|\bindenizad[oa] (?:pela|por)|\b(?:pequena|media|grande) monta\b",
     "Failed inspection": r"\b(?:laudo|cautelar|pericia|vistoria|inspecao)(?: cautelar| veicular)?(?: foi| esta)? reprovad",
@@ -107,7 +108,7 @@ RED = {
     "Gearbox problem":
         r"\bcambio (?:dando |com |da )?(?:trancos?|solavancos?)|\bcambio (?:patinando|arranhando|com (?:defeito|problema|barulho|ruido))|\bmarchas? (?:escapando|arranhando)|\b(?:defeito|problema) no cambio"
         r"|\b(?:transmission|gearbox) (?:is |has )?(?:slipping|slips|problem|issue|needs|grind)|\b(?:slipping|harsh) (?:shifts?|shifting)|\bgrinds? (?:into|in|going into) (?:\w+ )?gear",
-    "Clutch slipping": r"\bembreagem (?:patinando|alta|no fim|ruim|batendo)|\bclutch (?:is )?slipping|\bslipping clutch|\bclutch (?:is )?(?:worn|on its way out|needs)"
+    "Clutch slipping": r"\bembreagem (?:patinando|alta|no fim|ruim|batendo)|\bclutch (?:is |feels |seems )?(?:a (?:little|bit) |starting to |slightly )?(?:slipping|slippery|slips?\b)|\bslipping clutch|\bclutch (?:is )?(?:worn|on its way out|needs)"
                        r"|\bembrayage\b[^.;|]{0,22}\b(?:a (?:changer|remplacer|refaire)|glisse|patine|finie?)\b",
     "Down payment not in price":
         r"\bvalor(?:es)?[^.;|!]{0,50}(?:referente|refere-?se|relativo)[^.;|!]{0,60}financ[^.;|!]{0,45}entrada|\bnao (?:se )?refere-?se a(?:o)? (?:preco|valor) a vista",
@@ -130,7 +131,7 @@ GREEN = {
     "One owner": r"\bone[ -]owner\b|\b1(?:st)?[ -]owner\b|\bsingle owner|\boriginal owner|\b1er? proprietaire|\b(?:un )?seul proprietaire|\bunic[oa] don[oa]|\b1 don[oa]\b",
     "Winter stored": r"\bnever (?:been )?(?:seen|driven in) (?:a |the )?(?:winter|snow)|\bno winters?\b|\bwinter stored|\bstored (?:for the |in |indoors? )*(?:the )?winters?|\bsummer (?:car|only|driven)|\bnever winter[ -]driven|\bjamais (?:\w+ ){0,3}hiver|\bremisee? l.hiver|\bentrepose",
     "No rust stated": r"\b(?:no|zero|0|without(?: any)?|not a spec of|free of(?: any)?|absolutely no|aucune|pas de|sans|sem) (?:sign of |signs of )?(?:rust|rouille|ferrugem)\b|\brust[ -]?free\b",
-    "Inspection approved": r"\b(?:laudo|vistoria|pericia|cautelar)(?: cautelar| veicular| pericial)?(?: \d+%)?(?: foi| esta)? aprovad|\bcautelar (?:100% )?(?:aprovad|ok)|\bpericiado e aprovado",
+    "Inspection approved": r"\b(?:laudo|vistoria|pericia|cautelar)(?: cautelar| veicular| pericial)?(?: \d+%)?(?: foi| esta)? aprovad(?![oa] com [\"' ]*(?:apontament|ressalva|restric))|\bcautelar (?:100% )?(?:aprovad(?![oa] com [\"' ]*(?:apontament|ressalva|restric))|ok)|\bpericiado e aprovado",
     "Collector plate": r"\bplacas? (?:pretas?|de colec\w*|colec\w*)\b|\bveiculo de colecao\b",
     "Safety included": r"\b(?:price |prices )?includ\w* (?:a |the |ontario |full |new )*(?:safety|certification)|\bsafety (?:certif\w* |inspection )?(?:is |was )?(?:included|done|passed)|\b(?:comes?|sold|fully|being sold|ontario|safety)[ -](?:safety )?certified\b(?! pre| for an)"
                        r"|\bsafetied\b|\bfresh (?:ontario )?safety|\bnew mvi\b|\binspecte (?:saaq|et pret)",

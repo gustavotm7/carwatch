@@ -58,6 +58,7 @@ HAND = {
         ("Mini Cooper Cabrio S 1.6 Aut.", 2011, "Conversível", ("R56_S", "R57", "conv")),       # NaPista, December 2026: read as the 1.6
         ("MINI Cooper Cabrio Cooper  S 1.6 (Aut) Conversível", 2013, "Conversível", ("R56_S", "R57", "conv")),
         ("MINI Cooper Cabrio Cooper  1.6 (Aut)", 2012, "Conversível", ("R56_COOPER", "R57", "conv")),
+        ("Mini Cooper SE Sport Elétrico 2P", 2011, "", None),                      # Chaves na Mao: a dealer's wrong version, no way to tell which car
         ("Mini Cooper 1.6 R56", 2010, "Hatch", None),                             # the older N12 engine, whatever chassis it names
         ("Mini Cooper S Countryman ALL4", 2012, "", None),
         ("Mini Cooper S Coupe", 2012, "Cupê", None),
