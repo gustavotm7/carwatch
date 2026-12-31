@@ -1,39 +1,32 @@
 {
  "country": "BR",
- "updated": "2026-12-30T08:34:29Z",
- "ok": false,
- "problems": [
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~472 ads now not read (HTTP 502): https://www.socarrao.com.br/honda/civic",
-   "pt": "Busca que costuma ter ~472 anúncios agora not read (HTTP 502): https://www.socarrao.com.br/honda/civic"
-  }
- ],
- "active": 4270,
- "active_before": 4189,
- "checked": 688,
- "unreadable": 10,
- "seen_in_search": 3635,
- "listed": 4,
- "candidates": 105,
- "new": 104,
- "rejected": 49,
- "gone": 29,
- "back": 11,
- "price_changes": 0,
+ "updated": "2026-12-31T08:57:19Z",
+ "ok": true,
+ "problems": [],
+ "active": 4182,
+ "active_before": 4270,
+ "checked": 485,
+ "unreadable": 1,
+ "seen_in_search": 3758,
+ "listed": 111,
+ "candidates": 102,
+ "new": 112,
+ "rejected": 52,
+ "gone": 240,
+ "back": 40,
+ "price_changes": 6,
  "photos_read": 0,
  "late": 0,
  "minutes": [
-  28,
-  28,
-  7
+  29,
+  20,
+  8
  ],
  "refused": {},
  "safety": [],
  "fipe": "ok",
  "searches": 313,
- "searches_empty": 11,
- "searches_resting": 43,
- "run": "52703374014",
- "rebuilt": "2026-12-30T16:01:50Z"
+ "searches_empty": 8,
+ "searches_resting": 44,
+ "run": "52927487323"
 }
