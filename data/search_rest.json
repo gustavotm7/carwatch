@@ -1,11 +1,27 @@
 {
  "https://www.autotrader.ca/cars/chevrolet/ss": {
+  "empty": 2,
+  "read": "2026-12-31"
+ },
+ "https://www.autotrader.ca/cars/infiniti/q60/tr_manual": {
   "empty": 1,
-  "read": "2026-12-30"
+  "read": "2026-12-31"
+ },
+ "https://www.autotrader.ca/cars/kw_bmw-325xi-touring": {
+  "empty": 1,
+  "read": "2026-12-31"
+ },
+ "https://www.autotrader.ca/cars/kw_bmw-330i-m-sport": {
+  "empty": 1,
+  "read": "2026-12-31"
  },
  "https://www.autotrader.ca/cars/mitsubishi/3000-gt": {
   "empty": 8,
   "read": "2026-12-29"
+ },
+ "https://www.autotrader.ca/cars/pontiac/gto": {
+  "empty": 1,
+  "read": "2026-12-31"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/240sx-s14/k0c174l0": {
   "empty": 8,
@@ -48,8 +64,8 @@
   "read": "2026-12-29"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/lotus-elise/k0c174l0": {
-  "empty": 1,
-  "read": "2026-12-30"
+  "empty": 2,
+  "read": "2026-12-31"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/pontiac-g8-gxp/k0c174l0": {
   "empty": 8,
@@ -60,7 +76,7 @@
   "read": "2026-12-29"
  },
  "https://www.kijiji.ca/b-cars-trucks/canada/supra-mk3/k0c174l0": {
-  "empty": 5,
-  "read": "2026-12-30"
+  "empty": 6,
+  "read": "2026-12-31"
  }
 }

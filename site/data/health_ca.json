@@ -1,33 +1,53 @@
 {
  "country": "CA",
- "updated": "2026-12-30T08:25:21Z",
- "ok": true,
- "problems": [],
- "active": 3143,
- "active_before": 2877,
- "checked": 257,
- "unreadable": 2,
- "seen_in_search": 2674,
+ "updated": "2026-12-31T08:40:41Z",
+ "ok": false,
+ "problems": [
+  {
+   "code": "empty_search",
+   "en": "Search usually with ~20 ads now empty: https://www.autotrader.ca/cars/kw_bmw-330i-m-sport",
+   "pt": "Busca que costuma ter ~20 anúncios agora vazia: https://www.autotrader.ca/cars/kw_bmw-330i-m-sport"
+  },
+  {
+   "code": "empty_search",
+   "en": "Search usually with ~20 ads now empty: https://www.autotrader.ca/cars/kw_bmw-325xi-touring",
+   "pt": "Busca que costuma ter ~20 anúncios agora vazia: https://www.autotrader.ca/cars/kw_bmw-325xi-touring"
+  },
+  {
+   "code": "empty_search",
+   "en": "Search usually with ~19 ads now empty: https://www.autotrader.ca/cars/infiniti/q60/tr_manual",
+   "pt": "Busca que costuma ter ~19 anúncios agora vazia: https://www.autotrader.ca/cars/infiniti/q60/tr_manual"
+  },
+  {
+   "code": "empty_search",
+   "en": "Search usually with ~13 ads now empty: https://www.autotrader.ca/cars/pontiac/gto",
+   "pt": "Busca que costuma ter ~13 anúncios agora vazia: https://www.autotrader.ca/cars/pontiac/gto"
+  }
+ ],
+ "active": 3134,
+ "active_before": 3143,
+ "checked": 281,
+ "unreadable": 0,
+ "seen_in_search": 2922,
  "listed": 4,
- "candidates": 988,
- "new": 321,
- "rejected": 116,
- "gone": 49,
- "back": 4,
- "price_changes": 37,
+ "candidates": 618,
+ "new": 59,
+ "rejected": 2,
+ "gone": 61,
+ "back": 5,
+ "price_changes": 61,
  "photos_read": 0,
  "late": 0,
  "minutes": [
-  22,
-  11,
-  20
+  23,
+  12,
+  4
  ],
  "refused": {},
  "safety": [],
  "fipe": null,
  "searches": 223,
- "searches_empty": 6,
+ "searches_empty": 10,
  "searches_resting": 13,
- "run": "52703374014",
- "rebuilt": "2026-12-30T16:01:39Z"
+ "run": "52927487323"
 }
