@@ -1,17 +1,17 @@
 {
  "country": "CA",
- "updated": "2026-12-31T08:40:41Z",
+ "updated": "2027-01-01T09:09:59Z",
  "ok": false,
  "problems": [
   {
    "code": "empty_search",
-   "en": "Search usually with ~20 ads now empty: https://www.autotrader.ca/cars/kw_bmw-330i-m-sport",
-   "pt": "Busca que costuma ter ~20 anúncios agora vazia: https://www.autotrader.ca/cars/kw_bmw-330i-m-sport"
+   "en": "Search usually with ~19 ads now empty: https://www.autotrader.ca/cars/kw_bmw-330i-m-sport",
+   "pt": "Busca que costuma ter ~19 anúncios agora vazia: https://www.autotrader.ca/cars/kw_bmw-330i-m-sport"
   },
   {
    "code": "empty_search",
-   "en": "Search usually with ~20 ads now empty: https://www.autotrader.ca/cars/kw_bmw-325xi-touring",
-   "pt": "Busca que costuma ter ~20 anúncios agora vazia: https://www.autotrader.ca/cars/kw_bmw-325xi-touring"
+   "en": "Search usually with ~19 ads now empty: https://www.autotrader.ca/cars/kw_bmw-325xi-touring",
+   "pt": "Busca que costuma ter ~19 anúncios agora vazia: https://www.autotrader.ca/cars/kw_bmw-325xi-touring"
   },
   {
    "code": "empty_search",
@@ -24,30 +24,30 @@
    "pt": "Busca que costuma ter ~13 anúncios agora vazia: https://www.autotrader.ca/cars/pontiac/gto"
   }
  ],
- "active": 3134,
- "active_before": 3143,
- "checked": 281,
+ "active": 3099,
+ "active_before": 3134,
+ "checked": 322,
  "unreadable": 0,
- "seen_in_search": 2922,
+ "seen_in_search": 2893,
  "listed": 4,
- "candidates": 618,
- "new": 59,
- "rejected": 2,
- "gone": 61,
- "back": 5,
- "price_changes": 61,
+ "candidates": 612,
+ "new": 52,
+ "rejected": 4,
+ "gone": 80,
+ "back": 2,
+ "price_changes": 50,
  "photos_read": 0,
  "late": 0,
  "minutes": [
   23,
-  12,
+  14,
   4
  ],
  "refused": {},
  "safety": [],
  "fipe": null,
  "searches": 223,
- "searches_empty": 10,
+ "searches_empty": 11,
  "searches_resting": 13,
- "run": "52927487323"
+ "run": "53113009423"
 }
