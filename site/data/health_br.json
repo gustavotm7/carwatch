@@ -1,38 +1,32 @@
 {
  "country": "BR",
- "updated": "2027-01-01T09:22:53Z",
- "ok": false,
- "problems": [
-  {
-   "code": "empty_search",
-   "en": "Search usually with ~5 ads now not read (HTTP 502): https://www.socarrao.com.br/bmw/m3",
-   "pt": "Busca que costuma ter ~5 anúncios agora not read (HTTP 502): https://www.socarrao.com.br/bmw/m3"
-  }
- ],
- "active": 4179,
- "active_before": 4182,
- "checked": 559,
+ "updated": "2027-01-02T08:36:21Z",
+ "ok": true,
+ "problems": [],
+ "active": 4157,
+ "active_before": 4179,
+ "checked": 240,
  "unreadable": 0,
- "seen_in_search": 3862,
- "listed": 7,
- "candidates": 77,
- "new": 13,
- "rejected": 49,
- "gone": 22,
- "back": 6,
- "price_changes": 2,
+ "seen_in_search": 3866,
+ "listed": 111,
+ "candidates": 72,
+ "new": 3,
+ "rejected": 46,
+ "gone": 24,
+ "back": 0,
+ "price_changes": 0,
  "photos_read": 0,
  "late": 0,
  "minutes": [
-  28,
-  23,
+  29,
+  10,
   3
  ],
  "refused": {},
  "safety": [],
  "fipe": "ok",
  "searches": 313,
- "searches_empty": 9,
+ "searches_empty": 8,
  "searches_resting": 44,
- "run": "53113009423"
+ "run": "53268130686"
 }
